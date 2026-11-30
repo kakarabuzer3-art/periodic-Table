@@ -15,6 +15,7 @@ interface Props {
   onBlock: (b: Block | null) => void
   onState: (s: StateFilter | null) => void
   onReset: () => void
+  rightSlot?: React.ReactNode
 }
 
 const selectClass =
@@ -29,7 +30,7 @@ function Field({ label, id, children }: { label: string; id: string; children: R
   )
 }
 
-export function FilterBar({ filters, filtering, statusText, stateOptions, onPeriod, onGroup, onBlock, onState, onReset }: Props) {
+export function FilterBar({ filters, filtering, statusText, stateOptions, onPeriod, onGroup, onBlock, onState, onReset, rightSlot }: Props) {
   const uid = useId()
   const toNum = (v: string) => (v === '' ? null : Number(v))
   return (
@@ -73,6 +74,7 @@ export function FilterBar({ filters, filtering, statusText, stateOptions, onPeri
         <RotateCcw size={15} aria-hidden="true" />
         Reset filters
       </button>
+      {rightSlot && <div className="ml-auto flex flex-wrap items-center gap-2">{rightSlot}</div>}
       <p role="status" aria-live="polite" className="basis-full text-sm text-muted">{statusText}</p>
     </div>
   )

@@ -1,0 +1,30 @@
+{
+  "name": "Periodic Table Explorer",
+  "short_name": "Periodic Table",
+  "description": "Interactive periodic table of all 118 elements with CIAAW 2024 atomic weights, 3,557 isotopes, provenance labels, and a 3D shell and orbital atom viewer.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -13,9 +13,10 @@ interface Props {
   tabbable: boolean
   onSelect: (z: number) => void
   onFocusTile: (z: number) => void
+  onHover?: (z: number | null) => void
 }
 
-function ElementTileImpl({ element: e, tone, selected, dimmed, tabbable, onSelect, onFocusTile }: Props) {
+function ElementTileImpl({ element: e, tone, selected, dimmed, tabbable, onSelect, onFocusTile, onHover }: Props) {
   return (
     <button
       type="button"
@@ -30,7 +31,11 @@ function ElementTileImpl({ element: e, tone, selected, dimmed, tabbable, onSelec
       tabIndex={tabbable ? 0 : -1}
       style={{ gridRow: e.position.row + 1, gridColumn: e.position.col + 1, ...toneStyle(tone) }}
       onClick={() => onSelect(e.number)}
-      onFocus={() => onFocusTile(e.number)}
+      onMouseEnter={() => onHover?.(e.number)}
+      onFocus={() => {
+        onFocusTile(e.number)
+        onHover?.(e.number)
+      }}
     >
       {/* The accessible name is built from the VISIBLE text (spans hidden by CSS are left out of it), so it always matches what is on screen.
           The hidden span adds what a narrow tile cannot show. Explicit spaces keep the visible text "26 Fe Iron 55.845" readable. */}

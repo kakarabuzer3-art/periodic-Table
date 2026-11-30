@@ -67,12 +67,12 @@ test.describe('axe-core in a real browser (WCAG 2.0/2.1/2.2 A and AA, plus best 
 // axe reports colour contrast on coloured tiles as "incomplete" (it cannot resolve color-mix backgrounds). This check computes WCAG contrast
 // itself from the browser's resolved colours for every tile in the real rendering: atomic number, symbol and (where shown) the value.
 test.describe('tile text contrast, computed from resolved colours', () => {
-  for (const mode of ['family', 'state', 'density', 'melting', 'electronegativity', 'ionization', 'affinity', 'boiling', 'blocks', 'origin']) {
+  for (const mode of ['family', 'metal', 'block', 'state', 'origin', 'electronegativity', 'ionization', 'affinity', 'melting', 'boiling', 'density']) {
     test(`mode ${mode}`, async ({ page }, info) => {
       test.skip(info.project.name !== 'w1440', 'tile colours do not depend on the viewport; checked once at 1440px')
       await load(page)
       const ids = await page.getByLabel('Colour the table by').locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))
-      test.skip(!ids.includes(mode), `no colour mode "${mode}"`)
+      expect(ids).toContain(mode)
       await page.getByLabel('Colour the table by').selectOption(mode)
       const worst = await page.locator('button[data-z]').evaluateAll((tiles) => {
         const toRGB = (css: string) => {
@@ -92,19 +92,29 @@ test.describe('tile text contrast, computed from resolved colours', () => {
           const [hi, lo] = [lum(a), lum(b)].sort((p, q) => q - p)
           return (hi! + 0.05) / (lo! + 0.05)
         }
+        const rootStyle = getComputedStyle(document.documentElement)
+        const hatchBgs = [
+          toRGB(rootStyle.getPropertyValue('--color-panel').trim() || '#121b2a'),
+          toRGB(rootStyle.getPropertyValue('--color-panel-2').trim() || '#1a2640'),
+        ]
         let min = Infinity
         let where = ''
         for (const t of tiles) {
           const cs = getComputedStyle(t)
-          if (t.getAttribute('data-nodata') === 'true' || cs.backgroundImage !== 'none') continue // hatched "no value" tiles use an image, checked by eye
-          const bg = toRGB(cs.backgroundColor)
+          const bgs =
+            t.getAttribute('data-nodata') === 'true' || cs.backgroundImage !== 'none'
+              ? hatchBgs
+              : [toRGB(cs.backgroundColor)]
           for (const sel of ['.tile-z', '.tile-sym', '.tile-mass']) {
             const el = t.querySelector<HTMLElement>(sel)
             if (!el || getComputedStyle(el).display === 'none') continue
-            const r = ratio(toRGB(getComputedStyle(el).color), bg)
-            if (r < min) {
-              min = r
-              where = `z${(t as HTMLElement).dataset.z} ${sel}`
+            const fg = toRGB(getComputedStyle(el).color)
+            for (const bg of bgs) {
+              const r = ratio(fg, bg)
+              if (r < min) {
+                min = r
+                where = `z${(t as HTMLElement).dataset.z} ${sel}${t.getAttribute('data-nodata') === 'true' ? ' (hatched)' : ''}`
+              }
             }
           }
         }

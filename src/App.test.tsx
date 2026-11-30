@@ -499,4 +499,22 @@ describe('atomic weight and provenance in the inspector', () => {
     // The same marker appears next to the value itself, so it is not hidden in a collapsed list.
     expect(details().getAllByText('Unverified').length).toBeGreaterThan(0)
   })
+
+  it('opens and closes the full-screen Everyday Formulas & Reactions Observatory from the header button', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+
+    const button = screen.getByRole('button', { name: /Everyday Chemistry & Reactions Lab/i })
+    expect(button).toBeInTheDocument()
+
+    // Click to open modal
+    await user.click(button)
+    const dialog = screen.getByRole('dialog', { name: 'Everyday Chemical Formulas & Reactions Observatory' })
+    expect(dialog).toBeInTheDocument()
+    expect(within(dialog).getByRole('heading', { name: /Everyday Life Chemical Formulas & Reactions/i })).toBeVisible()
+
+    // Click Close
+    await user.click(within(dialog).getByRole('button', { name: 'Close Observatory' }))
+    expect(screen.queryByRole('dialog', { name: 'Everyday Chemical Formulas & Reactions Observatory' })).not.toBeInTheDocument()
+  })
 })

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
-import { isotopesOf, loadIsotopes, weightedAtomicMass } from '../../data/isotopeLoader.ts'
-import { DECAY_LABELS, HALF_LIFE_UNITS, defaultIsotope, formatHalfLife, neutronsOf, stabilityOf, type IsotopeFile, type Stability } from '../../domain/isotopes.ts'
+import { useMemo } from 'react'
+import { weightedAtomicMass } from '../../data/isotopeLoader.ts'
+import { DECAY_LABELS, HALF_LIFE_UNITS, formatHalfLife, neutronsOf, stabilityOf, type Isotope, type IsotopeFile, type Stability } from '../../domain/isotopes.ts'
 import type { ElementRecord } from '../../domain/schema.ts'
 import { inInterval } from '../../domain/atomicWeight.ts'
 import { formatInterval, formatUncertainty } from '../../lib/format.ts'
@@ -22,19 +22,16 @@ function Row({ label, children }: { label: React.ReactNode; children: React.Reac
   )
 }
 
-export function IsotopeExplorer({ element }: { element: ElementRecord }) {
-  const [file, setFile] = useState<IsotopeFile | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [chosen, setChosen] = useState<number | null>(null)
+interface Props {
+  element: ElementRecord
+  file: IsotopeFile | null
+  failed: boolean
+  list: readonly Isotope[]
+  selected: Isotope | undefined
+  onSelect: (massNumber: number) => void
+}
 
-  useEffect(() => {
-    let alive = true
-    loadIsotopes().then((f) => alive && setFile(f)).catch(() => alive && setFailed(true))
-    return () => { alive = false }
-  }, [])
-
-  const list = useMemo(() => (file ? isotopesOf(file, element.number) : []), [file, element.number])
-  const selected = list.find((i) => i.a === chosen) ?? defaultIsotope(list)
+export function IsotopeExplorer({ element, file, failed, list, selected, onSelect }: Props) {
   const average = useMemo(() => weightedAtomicMass(list), [list])
 
   if (failed) return <p role="alert" className="py-2 text-sm text-warn">Isotope data could not be loaded. The rest of this panel still works.</p>
@@ -67,7 +64,7 @@ export function IsotopeExplorer({ element }: { element: ElementRecord }) {
             <button
               key={i.a} type="button" aria-pressed={on}
               aria-label={`${element.name}-${i.a}, ${(STABILITY_LABEL[s].split(' (')[0] ?? '').toLowerCase()}${i.abundance !== null ? ', occurs naturally' : ''}`}
-              onClick={() => setChosen(i.a)}
+              onClick={() => onSelect(i.a)}
               className={`min-h-9 min-w-11 rounded-md border px-2 text-sm hover:border-text ${on ? 'border-text bg-panel-2 font-bold' : 'border-line bg-panel'}`}
             >
               <span aria-hidden="true" className="mr-1 text-[0.65rem]">{STABILITY_MARK[s]}</span>{i.a}

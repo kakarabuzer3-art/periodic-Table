@@ -432,6 +432,14 @@
     "uncertaintyEV": 1.2e-11,
     "basis": "theoretical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 13.5984,
+     "kJPerMol": 1312,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -588,6 +596,20 @@
     "uncertaintyEV": 2.5e-8,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 24.5874,
+     "kJPerMol": 2372.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 54.4178,
+     "kJPerMol": 5250.5,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -751,6 +773,26 @@
     "uncertaintyEV": 2.2e-8,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.39171,
+     "kJPerMol": 520.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 75.6401,
+     "kJPerMol": 7298.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 3,
+     "eV": 122.454,
+     "kJPerMol": 11815,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -914,6 +956,32 @@
     "uncertaintyEV": 0.000007,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 9.3227,
+     "kJPerMol": 899.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.2111,
+     "kJPerMol": 1757.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 153.896,
+     "kJPerMol": 14848.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 217.719,
+     "kJPerMol": 21006.6,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -1082,6 +1150,38 @@
     "uncertaintyEV": 0.000003,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 8.29802,
+     "kJPerMol": 800.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 25.1548,
+     "kJPerMol": 2427.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 37.9306,
+     "kJPerMol": 3659.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 259.374,
+     "kJPerMol": 25025.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 340.226,
+     "kJPerMol": 32826.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -1252,6 +1352,44 @@
     "uncertaintyEV": 0.0000011,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 11.2603,
+     "kJPerMol": 1086.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 24.3831,
+     "kJPerMol": 2352.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 47.8878,
+     "kJPerMol": 4620.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 64.4935,
+     "kJPerMol": 6222.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 392.091,
+     "kJPerMol": 37831,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 489.993,
+     "kJPerMol": 47277.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -1424,6 +1562,50 @@
     "uncertaintyEV": 0.00004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 14.5341,
+     "kJPerMol": 1402.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 29.6013,
+     "kJPerMol": 2856.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 47.4453,
+     "kJPerMol": 4577.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 77.4735,
+     "kJPerMol": 7475.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 97.8901,
+     "kJPerMol": 9445,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 552.067,
+     "kJPerMol": 53266.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 667.046,
+     "kJPerMol": 64360.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -1590,6 +1772,56 @@
     "uncertaintyEV": 0.000007,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 13.6181,
+     "kJPerMol": 1313.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 35.1211,
+     "kJPerMol": 3388.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 54.9355,
+     "kJPerMol": 5300.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 77.4135,
+     "kJPerMol": 7469.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 113.899,
+     "kJPerMol": 10989.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 138.119,
+     "kJPerMol": 13326.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 739.327,
+     "kJPerMol": 71334.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 871.41,
+     "kJPerMol": 84078.3,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -1750,6 +1982,62 @@
     "uncertaintyEV": 0.00005,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 17.4228,
+     "kJPerMol": 1681,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 34.9708,
+     "kJPerMol": 3374.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 62.708,
+     "kJPerMol": 6050.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 87.175,
+     "kJPerMol": 8411.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 114.249,
+     "kJPerMol": 11023.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 157.163,
+     "kJPerMol": 15163.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 185.187,
+     "kJPerMol": 17867.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 953.898,
+     "kJPerMol": 92037.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 1103.12,
+     "kJPerMol": 106434.7,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -1907,6 +2195,68 @@
     "uncertaintyEV": 0.000007,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 21.5645,
+     "kJPerMol": 2080.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 40.963,
+     "kJPerMol": 3952.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 63.4233,
+     "kJPerMol": 6119.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 97.19,
+     "kJPerMol": 9377.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 126.247,
+     "kJPerMol": 12181,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 157.934,
+     "kJPerMol": 15238.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 207.271,
+     "kJPerMol": 19998.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 239.097,
+     "kJPerMol": 23069.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 1195.81,
+     "kJPerMol": 115378,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 1362.2,
+     "kJPerMol": 131432.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -2073,6 +2423,74 @@
     "uncertaintyEV": 2.5e-7,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.13908,
+     "kJPerMol": 495.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 47.2864,
+     "kJPerMol": 4562.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 71.62,
+     "kJPerMol": 6910.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 98.936,
+     "kJPerMol": 9545.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 138.404,
+     "kJPerMol": 13354,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 172.23,
+     "kJPerMol": 16617.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 208.504,
+     "kJPerMol": 20117.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 264.192,
+     "kJPerMol": 25490.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 299.856,
+     "kJPerMol": 28931.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 1465.1,
+     "kJPerMol": 141360.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 1648.7,
+     "kJPerMol": 159075.6,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -2237,6 +2655,80 @@
     "uncertaintyEV": 0.000004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.64624,
+     "kJPerMol": 737.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 15.0353,
+     "kJPerMol": 1450.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 80.1436,
+     "kJPerMol": 7732.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 109.265,
+     "kJPerMol": 10542.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 141.33,
+     "kJPerMol": 13636.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 186.76,
+     "kJPerMol": 18019.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 225.02,
+     "kJPerMol": 21711.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 265.924,
+     "kJPerMol": 25657.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 327.99,
+     "kJPerMol": 31646.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 367.489,
+     "kJPerMol": 35457.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 1761.8,
+     "kJPerMol": 169988.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 1962.66,
+     "kJPerMol": 189368.3,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -2405,6 +2897,80 @@
     "uncertaintyEV": 0.000003,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.98577,
+     "kJPerMol": 577.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.8285,
+     "kJPerMol": 1816.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 28.4476,
+     "kJPerMol": 2744.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 119.992,
+     "kJPerMol": 11577.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 153.825,
+     "kJPerMol": 14841.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 190.49,
+     "kJPerMol": 18379.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 241.76,
+     "kJPerMol": 23326.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 284.64,
+     "kJPerMol": 27463.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 330.21,
+     "kJPerMol": 31860.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 398.65,
+     "kJPerMol": 38463.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 442.005,
+     "kJPerMol": 42647,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 2085.98,
+     "kJPerMol": 201266.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -2574,6 +3140,80 @@
     "uncertaintyEV": 0.00003,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 8.15168,
+     "kJPerMol": 786.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.3458,
+     "kJPerMol": 1577.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 33.493,
+     "kJPerMol": 3231.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 45.1418,
+     "kJPerMol": 4355.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 166.767,
+     "kJPerMol": 16090.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 205.279,
+     "kJPerMol": 19806.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 246.57,
+     "kJPerMol": 23790.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 303.59,
+     "kJPerMol": 29292,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 351.28,
+     "kJPerMol": 33893.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 401.38,
+     "kJPerMol": 38727.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 476.273,
+     "kJPerMol": 45953.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 523.415,
+     "kJPerMol": 50501.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -2743,6 +3383,80 @@
     "uncertaintyEV": 0.000015,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 10.4867,
+     "kJPerMol": 1011.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 19.7695,
+     "kJPerMol": 1907.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 30.2026,
+     "kJPerMol": 2914.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 51.4439,
+     "kJPerMol": 4963.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 65.0251,
+     "kJPerMol": 6274,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 220.43,
+     "kJPerMol": 21268.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 263.57,
+     "kJPerMol": 25430.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 309.6,
+     "kJPerMol": 29871.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 372.31,
+     "kJPerMol": 35922.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 424.4,
+     "kJPerMol": 40948.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 479.44,
+     "kJPerMol": 46258.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 560.62,
+     "kJPerMol": 54091.6,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -2913,6 +3627,80 @@
     "uncertaintyEV": 0.00012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 10.36,
+     "kJPerMol": 999.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 23.3379,
+     "kJPerMol": 2251.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 34.86,
+     "kJPerMol": 3363.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 47.222,
+     "kJPerMol": 4556.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 72.5945,
+     "kJPerMol": 7004.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 88.0529,
+     "kJPerMol": 8495.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 280.954,
+     "kJPerMol": 27107.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 328.794,
+     "kJPerMol": 31723.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 9,
+     "eV": 379.84,
+     "kJPerMol": 36649,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 447.7,
+     "kJPerMol": 43196.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 504.55,
+     "kJPerMol": 48681.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 564.41,
+     "kJPerMol": 54457.3,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -3083,6 +3871,80 @@
     "uncertaintyEV": 0.000016,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 12.9676,
+     "kJPerMol": 1251.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 23.8136,
+     "kJPerMol": 2297.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 39.8,
+     "kJPerMol": 3840.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 53.24,
+     "kJPerMol": 5136.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 67.68,
+     "kJPerMol": 6530.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 96.94,
+     "kJPerMol": 9353.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 114.201,
+     "kJPerMol": 11018.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 348.306,
+     "kJPerMol": 33606.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 9,
+     "eV": 400.851,
+     "kJPerMol": 38676.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 10,
+     "eV": 456.7,
+     "kJPerMol": 44064.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 530,
+     "kJPerMol": 51137.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 591.58,
+     "kJPerMol": 57078.8,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -3243,6 +4105,80 @@
     "uncertaintyEV": 5e-7,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 15.7596,
+     "kJPerMol": 1520.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 27.6297,
+     "kJPerMol": 2665.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 40.735,
+     "kJPerMol": 3930.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 59.58,
+     "kJPerMol": 5748.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 74.84,
+     "kJPerMol": 7221,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 91.29,
+     "kJPerMol": 8808.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 124.41,
+     "kJPerMol": 12003.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 143.457,
+     "kJPerMol": 13841.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 422.6,
+     "kJPerMol": 40774.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 479.76,
+     "kJPerMol": 46289.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 540.4,
+     "kJPerMol": 52140.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 619,
+     "kJPerMol": 59724.4,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -3410,6 +4346,80 @@
     "uncertaintyEV": 9e-8,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 4.34066,
+     "kJPerMol": 418.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 31.625,
+     "kJPerMol": 3051.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 45.8031,
+     "kJPerMol": 4419.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 60.917,
+     "kJPerMol": 5877.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 82.66,
+     "kJPerMol": 7975.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 99.44,
+     "kJPerMol": 9594.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 117.56,
+     "kJPerMol": 11342.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 154.87,
+     "kJPerMol": 14942.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 175.817,
+     "kJPerMol": 16963.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 503.67,
+     "kJPerMol": 48596.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 565.6,
+     "kJPerMol": 54572.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 631.1,
+     "kJPerMol": 60891.9,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -3573,6 +4583,80 @@
     "uncertaintyEV": 2.5e-7,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.11316,
+     "kJPerMol": 589.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.8717,
+     "kJPerMol": 1145.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 50.9132,
+     "kJPerMol": 4912.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 67.2732,
+     "kJPerMol": 6490.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 84.34,
+     "kJPerMol": 8137.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 108.78,
+     "kJPerMol": 10495.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 127.21,
+     "kJPerMol": 12273.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 147.24,
+     "kJPerMol": 14206.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 9,
+     "eV": 188.54,
+     "kJPerMol": 18191.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 211.275,
+     "kJPerMol": 20384.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 591.6,
+     "kJPerMol": 57080.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 658.2,
+     "kJPerMol": 63506.6,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -3739,6 +4823,80 @@
     "uncertaintyEV": 0.00006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.56149,
+     "kJPerMol": 633.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12.7998,
+     "kJPerMol": 1235,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 24.7568,
+     "kJPerMol": 2388.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 73.4894,
+     "kJPerMol": 7090.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 91.95,
+     "kJPerMol": 8871.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 110.68,
+     "kJPerMol": 10679,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 137.99,
+     "kJPerMol": 13314,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 158.08,
+     "kJPerMol": 15252.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 180.03,
+     "kJPerMol": 17370.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 10,
+     "eV": 225.18,
+     "kJPerMol": 21726.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 249.798,
+     "kJPerMol": 24101.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 687.36,
+     "kJPerMol": 66320.2,
+     "basis": "measured"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -3907,6 +5065,80 @@
     "uncertaintyEV": 0.000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.82812,
+     "kJPerMol": 658.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 13.5755,
+     "kJPerMol": 1309.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 27.4917,
+     "kJPerMol": 2652.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 43.2672,
+     "kJPerMol": 4174.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 99.299,
+     "kJPerMol": 9580.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 119.533,
+     "kJPerMol": 11533.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 140.68,
+     "kJPerMol": 13573.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 170.5,
+     "kJPerMol": 16450.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 192.1,
+     "kJPerMol": 18534.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 215.92,
+     "kJPerMol": 20833.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 11,
+     "eV": 265.07,
+     "kJPerMol": 25575.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 291.5,
+     "kJPerMol": 28125.5,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -4075,6 +5307,80 @@
     "uncertaintyEV": 0.000021,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.74619,
+     "kJPerMol": 650.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 14.634,
+     "kJPerMol": 1412,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 29.3111,
+     "kJPerMol": 2828.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 46.709,
+     "kJPerMol": 4506.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 65.2816,
+     "kJPerMol": 6298.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 128.125,
+     "kJPerMol": 12362.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 150.72,
+     "kJPerMol": 14542.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 173.55,
+     "kJPerMol": 16745,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 206,
+     "kJPerMol": 19876,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 230.5,
+     "kJPerMol": 22239.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 254.8,
+     "kJPerMol": 24584.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 308.5,
+     "kJPerMol": 29765.7,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -4246,6 +5552,80 @@
     "uncertaintyEV": 0.00004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.76651,
+     "kJPerMol": 652.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.4863,
+     "kJPerMol": 1590.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 30.959,
+     "kJPerMol": 2987.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 49.16,
+     "kJPerMol": 4743.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 69.46,
+     "kJPerMol": 6701.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 90.6349,
+     "kJPerMol": 8744.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 160.29,
+     "kJPerMol": 15465.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 184.76,
+     "kJPerMol": 17826.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 209.5,
+     "kJPerMol": 20213.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 244.5,
+     "kJPerMol": 23590.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 270.8,
+     "kJPerMol": 26128.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 296.7,
+     "kJPerMol": 28627.2,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -4417,6 +5797,80 @@
     "uncertaintyEV": 0.0000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.43404,
+     "kJPerMol": 717.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 15.64,
+     "kJPerMol": 1509,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 33.668,
+     "kJPerMol": 3248.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 51.21,
+     "kJPerMol": 4941,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 72.41,
+     "kJPerMol": 6986.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 95.604,
+     "kJPerMol": 9224.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 119.203,
+     "kJPerMol": 11501.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 195.5,
+     "kJPerMol": 18862.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 221.89,
+     "kJPerMol": 21409.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 248.6,
+     "kJPerMol": 23986.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 286.1,
+     "kJPerMol": 27604.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 314.4,
+     "kJPerMol": 30335,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -4590,6 +6044,80 @@
     "uncertaintyEV": 0.0000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.90247,
+     "kJPerMol": 762.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.1992,
+     "kJPerMol": 1563,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 30.651,
+     "kJPerMol": 2957.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 54.91,
+     "kJPerMol": 5298,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 75,
+     "kJPerMol": 7236.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 98.985,
+     "kJPerMol": 9550.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 124.967,
+     "kJPerMol": 12057.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 151.06,
+     "kJPerMol": 14575.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 9,
+     "eV": 233.6,
+     "kJPerMol": 22539,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 262.1,
+     "kJPerMol": 25288.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 290.9,
+     "kJPerMol": 28067.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 330.8,
+     "kJPerMol": 31917.3,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -4759,6 +6287,80 @@
     "uncertaintyEV": 0.00012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.88101,
+     "kJPerMol": 760.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 17.0844,
+     "kJPerMol": 1648.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 33.5,
+     "kJPerMol": 3232.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 51.27,
+     "kJPerMol": 4946.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 79.5,
+     "kJPerMol": 7670.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 102,
+     "kJPerMol": 9841.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 128.9,
+     "kJPerMol": 12437,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 157.8,
+     "kJPerMol": 15225.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 186.14,
+     "kJPerMol": 17959.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 10,
+     "eV": 275.4,
+     "kJPerMol": 26572.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 305.32,
+     "kJPerMol": 29458.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 336.1,
+     "kJPerMol": 32428.7,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -4927,6 +6529,80 @@
     "uncertaintyEV": 0.000017,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.63988,
+     "kJPerMol": 737.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.1688,
+     "kJPerMol": 1753,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 35.187,
+     "kJPerMol": 3395,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 54.92,
+     "kJPerMol": 5299,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 76.06,
+     "kJPerMol": 7338.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 108,
+     "kJPerMol": 10420.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 132,
+     "kJPerMol": 12736.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 162,
+     "kJPerMol": 15630.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 193.2,
+     "kJPerMol": 18641,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 224.7,
+     "kJPerMol": 21680.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 319.5,
+     "kJPerMol": 30827.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 351.6,
+     "kJPerMol": 33924.2,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -5094,6 +6770,80 @@
     "uncertaintyEV": 0.000004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.72638,
+     "kJPerMol": 745.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 20.2924,
+     "kJPerMol": 1957.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 36.841,
+     "kJPerMol": 3554.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 57.38,
+     "kJPerMol": 5536.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 79.8,
+     "kJPerMol": 7699.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 103,
+     "kJPerMol": 9938,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 139,
+     "kJPerMol": 13411.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 166,
+     "kJPerMol": 16016.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 198,
+     "kJPerMol": 19104.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 232.2,
+     "kJPerMol": 22403.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 265.33,
+     "kJPerMol": 25600.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 12,
+     "eV": 367,
+     "kJPerMol": 35410.1,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -5259,6 +7009,80 @@
     "uncertaintyEV": 0.000006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 9.3942,
+     "kJPerMol": 906.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 17.9644,
+     "kJPerMol": 1733.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 39.7233,
+     "kJPerMol": 3832.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 59.573,
+     "kJPerMol": 5747.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 82.6,
+     "kJPerMol": 7969.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 108,
+     "kJPerMol": 10420.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 133.9,
+     "kJPerMol": 12919.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 173.9,
+     "kJPerMol": 16778.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 203,
+     "kJPerMol": 19586.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 238,
+     "kJPerMol": 22963.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 274.4,
+     "kJPerMol": 26475.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 310.8,
+     "kJPerMol": 29987.6,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -5430,6 +7254,80 @@
     "uncertaintyEV": 0.0000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.9993,
+     "kJPerMol": 578.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 20.5151,
+     "kJPerMol": 1979.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 30.7258,
+     "kJPerMol": 2964.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 63.241,
+     "kJPerMol": 6101.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 86.01,
+     "kJPerMol": 8298.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 112.7,
+     "kJPerMol": 10873.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 140.8,
+     "kJPerMol": 13585.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 169.9,
+     "kJPerMol": 16392.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 211,
+     "kJPerMol": 20358.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 244,
+     "kJPerMol": 23542.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 280,
+     "kJPerMol": 27015.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 319,
+     "kJPerMol": 30778.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -5600,6 +7498,80 @@
     "uncertaintyEV": 0.000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.89944,
+     "kJPerMol": 762.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 15.9346,
+     "kJPerMol": 1537.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 34.0576,
+     "kJPerMol": 3286.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 45.7155,
+     "kJPerMol": 4410.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 90.5,
+     "kJPerMol": 8731.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 115.9,
+     "kJPerMol": 11182.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 144.9,
+     "kJPerMol": 13980.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 176.4,
+     "kJPerMol": 17020,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 212.5,
+     "kJPerMol": 20503.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 252.1,
+     "kJPerMol": 24324,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 286,
+     "kJPerMol": 27594.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 326,
+     "kJPerMol": 31454.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -5770,6 +7742,80 @@
     "uncertaintyEV": 0.00025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 9.78855,
+     "kJPerMol": 944.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.5892,
+     "kJPerMol": 1793.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 28.349,
+     "kJPerMol": 2735.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 50.15,
+     "kJPerMol": 4838.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 62.77,
+     "kJPerMol": 6056.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 121.19,
+     "kJPerMol": 11693.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 147,
+     "kJPerMol": 14183.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 180,
+     "kJPerMol": 17367.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 213,
+     "kJPerMol": 20551.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 247,
+     "kJPerMol": 23831.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 296,
+     "kJPerMol": 28559.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 333,
+     "kJPerMol": 32129.6,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -5942,6 +7988,80 @@
     "uncertaintyEV": 0.000006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 9.75237,
+     "kJPerMol": 941,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 21.196,
+     "kJPerMol": 2045.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 31.697,
+     "kJPerMol": 3058.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 42.947,
+     "kJPerMol": 4143.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 68.3,
+     "kJPerMol": 6589.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 81.83,
+     "kJPerMol": 7895.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 155.327,
+     "kJPerMol": 14986.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 184,
+     "kJPerMol": 17753.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 219,
+     "kJPerMol": 21130.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 255,
+     "kJPerMol": 24603.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 291,
+     "kJPerMol": 28077.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 342.9,
+     "kJPerMol": 33084.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -6111,6 +8231,80 @@
     "uncertaintyEV": 0.00006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 11.8138,
+     "kJPerMol": 1139.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 21.591,
+     "kJPerMol": 2083.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 34.871,
+     "kJPerMol": 3364.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 47.782,
+     "kJPerMol": 4610.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 59.595,
+     "kJPerMol": 5750,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 87.39,
+     "kJPerMol": 8431.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 103.03,
+     "kJPerMol": 9940.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 192.61,
+     "kJPerMol": 18584,
+     "basis": "measured"
+    },
+    {
+     "stage": 9,
+     "eV": 224,
+     "kJPerMol": 21612.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 261,
+     "kJPerMol": 25182.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 301,
+     "kJPerMol": 29042.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 338,
+     "kJPerMol": 32612,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -6276,6 +8470,80 @@
     "uncertaintyEV": 0.000002,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 13.9996,
+     "kJPerMol": 1350.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 24.3598,
+     "kJPerMol": 2350.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 35.838,
+     "kJPerMol": 3457.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 50.85,
+     "kJPerMol": 4906.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 64.69,
+     "kJPerMol": 6241.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 78.49,
+     "kJPerMol": 7573.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 109.13,
+     "kJPerMol": 10529.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 125.802,
+     "kJPerMol": 12138,
+     "basis": "measured"
+    },
+    {
+     "stage": 9,
+     "eV": 233,
+     "kJPerMol": 22481.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 268,
+     "kJPerMol": 25858.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 308,
+     "kJPerMol": 29717.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 350,
+     "kJPerMol": 33769.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -6442,6 +8710,80 @@
     "uncertaintyEV": 0.0000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 4.17713,
+     "kJPerMol": 403,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 27.2895,
+     "kJPerMol": 2633,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 39.247,
+     "kJPerMol": 3786.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 52.2,
+     "kJPerMol": 5036.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 68.44,
+     "kJPerMol": 6603.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 82.9,
+     "kJPerMol": 7998.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 98.67,
+     "kJPerMol": 9520.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 132.79,
+     "kJPerMol": 12812.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 150.628,
+     "kJPerMol": 14533.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 10,
+     "eV": 277.12,
+     "kJPerMol": 26738,
+     "basis": "measured"
+    },
+    {
+     "stage": 11,
+     "eV": 313.1,
+     "kJPerMol": 30209.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 356,
+     "kJPerMol": 34348.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -6606,6 +8948,80 @@
     "uncertaintyEV": 1.2e-7,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.69487,
+     "kJPerMol": 549.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.0303,
+     "kJPerMol": 1064.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 42.8835,
+     "kJPerMol": 4137.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 56.28,
+     "kJPerMol": 5430.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 70.7,
+     "kJPerMol": 6821.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 88,
+     "kJPerMol": 8490.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 104,
+     "kJPerMol": 10034.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 121.21,
+     "kJPerMol": 11695,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 158.33,
+     "kJPerMol": 15276.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 177.3,
+     "kJPerMol": 17106.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 11,
+     "eV": 324.07,
+     "kJPerMol": 31268,
+     "basis": "measured"
+    },
+    {
+     "stage": 12,
+     "eV": 362,
+     "kJPerMol": 34927.7,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -6773,6 +9189,80 @@
     "uncertaintyEV": 0.0001,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.21726,
+     "kJPerMol": 599.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12.2236,
+     "kJPerMol": 1179.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 20.5244,
+     "kJPerMol": 1980.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 60.6072,
+     "kJPerMol": 5847.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 75.35,
+     "kJPerMol": 7270.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 91.39,
+     "kJPerMol": 8817.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 110.02,
+     "kJPerMol": 10615.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 128.12,
+     "kJPerMol": 12361.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 145.64,
+     "kJPerMol": 14052.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 185.7,
+     "kJPerMol": 17917.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 205.814,
+     "kJPerMol": 19858,
+     "basis": "measured"
+    },
+    {
+     "stage": 12,
+     "eV": 374.04,
+     "kJPerMol": 36089.4,
+     "basis": "measured"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -6939,6 +9429,80 @@
     "uncertaintyEV": 0.000005,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.63413,
+     "kJPerMol": 640.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 13.13,
+     "kJPerMol": 1266.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 23.17,
+     "kJPerMol": 2235.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 34.4184,
+     "kJPerMol": 3320.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 80.348,
+     "kJPerMol": 7752.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 96.38,
+     "kJPerMol": 9299.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 112,
+     "kJPerMol": 10806.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 133.7,
+     "kJPerMol": 12900.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 153,
+     "kJPerMol": 14762.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 172.02,
+     "kJPerMol": 16597.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 214.9,
+     "kJPerMol": 20734.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 236.252,
+     "kJPerMol": 22794.9,
+     "basis": "measured"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -7109,6 +9673,80 @@
     "uncertaintyEV": 0.00004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.75885,
+     "kJPerMol": 652.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 14.32,
+     "kJPerMol": 1381.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 25.04,
+     "kJPerMol": 2416,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 37.611,
+     "kJPerMol": 3628.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 50.5728,
+     "kJPerMol": 4879.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 102.069,
+     "kJPerMol": 9848.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 119.1,
+     "kJPerMol": 11491.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 136,
+     "kJPerMol": 13122,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 159.2,
+     "kJPerMol": 15360.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 180,
+     "kJPerMol": 17367.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 200.28,
+     "kJPerMol": 19324.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 246.1,
+     "kJPerMol": 23745,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -7281,6 +9919,80 @@
     "uncertaintyEV": 0.00004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.09243,
+     "kJPerMol": 684.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.16,
+     "kJPerMol": 1559.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 27.13,
+     "kJPerMol": 2617.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 40.33,
+     "kJPerMol": 3891.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 54.417,
+     "kJPerMol": 5250.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 68.827,
+     "kJPerMol": 6640.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 125.638,
+     "kJPerMol": 12122.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 143.6,
+     "kJPerMol": 13855.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 9,
+     "eV": 164.12,
+     "kJPerMol": 15835.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 10,
+     "eV": 186.3,
+     "kJPerMol": 17975.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 209.3,
+     "kJPerMol": 20194.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 230.28,
+     "kJPerMol": 22218.6,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -7451,6 +10163,80 @@
     "uncertaintyEV": 0.00003,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.11938,
+     "kJPerMol": 686.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 15.26,
+     "kJPerMol": 1472.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 29.55,
+     "kJPerMol": 2851.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 41,
+     "kJPerMol": 3955.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 57,
+     "kJPerMol": 5499.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 72,
+     "kJPerMol": 6946.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 88,
+     "kJPerMol": 8490.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 150,
+     "kJPerMol": 14472.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 169,
+     "kJPerMol": 16306,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 189.9,
+     "kJPerMol": 18322.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 214,
+     "kJPerMol": 20647.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 239,
+     "kJPerMol": 23060,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -7626,6 +10412,80 @@
     "uncertaintyEV": 0.00005,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.3605,
+     "kJPerMol": 710.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.76,
+     "kJPerMol": 1617.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 28.47,
+     "kJPerMol": 2746.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 45,
+     "kJPerMol": 4341.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 59,
+     "kJPerMol": 5692.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 76,
+     "kJPerMol": 7332.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 93,
+     "kJPerMol": 8973.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 110,
+     "kJPerMol": 10613.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 178.41,
+     "kJPerMol": 17213.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 198,
+     "kJPerMol": 19104.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 219.9,
+     "kJPerMol": 21217.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 245,
+     "kJPerMol": 23638.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -7797,6 +10657,80 @@
     "uncertaintyEV": 0.00005,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.4589,
+     "kJPerMol": 719.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.08,
+     "kJPerMol": 1744.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 31.06,
+     "kJPerMol": 2996.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 42,
+     "kJPerMol": 4052.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 63,
+     "kJPerMol": 6078.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 80,
+     "kJPerMol": 7718.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 97,
+     "kJPerMol": 9359.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 115.1,
+     "kJPerMol": 11105.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 135,
+     "kJPerMol": 13025.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 207.51,
+     "kJPerMol": 20021.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 228,
+     "kJPerMol": 21998.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 252.1,
+     "kJPerMol": 24324,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -7964,6 +10898,80 @@
     "uncertaintyEV": 0.00001,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 8.33684,
+     "kJPerMol": 804.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 19.43,
+     "kJPerMol": 1874.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 32.93,
+     "kJPerMol": 3177.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 46,
+     "kJPerMol": 4438.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 61,
+     "kJPerMol": 5885.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 84.1,
+     "kJPerMol": 8114.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 101,
+     "kJPerMol": 9745,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 120,
+     "kJPerMol": 11578.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 141,
+     "kJPerMol": 13604.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 159.9,
+     "kJPerMol": 15428,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 238.57,
+     "kJPerMol": 23018.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 260,
+     "kJPerMol": 25086.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -8133,6 +11141,80 @@
     "uncertaintyEV": 0.000025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.57623,
+     "kJPerMol": 731,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 21.4844,
+     "kJPerMol": 2072.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 34.8,
+     "kJPerMol": 3357.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 49,
+     "kJPerMol": 4727.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 65,
+     "kJPerMol": 6271.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 82,
+     "kJPerMol": 7911.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 106,
+     "kJPerMol": 10227.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 125,
+     "kJPerMol": 12060.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 145.1,
+     "kJPerMol": 14000,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 167,
+     "kJPerMol": 16113.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 188,
+     "kJPerMol": 18139.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 271.46,
+     "kJPerMol": 26191.9,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -8298,6 +11380,80 @@
     "uncertaintyEV": 0.000016,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 8.99382,
+     "kJPerMol": 867.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.9083,
+     "kJPerMol": 1631.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 37.468,
+     "kJPerMol": 3615.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 51,
+     "kJPerMol": 4920.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 67.9,
+     "kJPerMol": 6551.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 87,
+     "kJPerMol": 8394.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 105,
+     "kJPerMol": 10131,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 130.1,
+     "kJPerMol": 12552.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 150,
+     "kJPerMol": 14472.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 173,
+     "kJPerMol": 16692,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 195,
+     "kJPerMol": 18814.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 218,
+     "kJPerMol": 21033.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -8468,6 +11624,80 @@
     "uncertaintyEV": 5e-7,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.78636,
+     "kJPerMol": 558.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.8704,
+     "kJPerMol": 1820.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 28.0441,
+     "kJPerMol": 2705.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 55.45,
+     "kJPerMol": 5350.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 69.3,
+     "kJPerMol": 6686.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 90,
+     "kJPerMol": 8683.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 109,
+     "kJPerMol": 10516.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 130.1,
+     "kJPerMol": 12552.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 156,
+     "kJPerMol": 15051.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 178,
+     "kJPerMol": 17174.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 201,
+     "kJPerMol": 19393.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 226,
+     "kJPerMol": 21805.7,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -8639,6 +11869,80 @@
     "uncertaintyEV": 0.000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.34392,
+     "kJPerMol": 708.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 14.6331,
+     "kJPerMol": 1411.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 30.506,
+     "kJPerMol": 2943.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 40.74,
+     "kJPerMol": 3930.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 77.03,
+     "kJPerMol": 7432.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 94,
+     "kJPerMol": 9069.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 112.9,
+     "kJPerMol": 10893.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 135,
+     "kJPerMol": 13025.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 156,
+     "kJPerMol": 15051.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 184,
+     "kJPerMol": 17753.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 208,
+     "kJPerMol": 20068.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 232,
+     "kJPerMol": 22384.6,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -8810,6 +12114,80 @@
     "uncertaintyEV": 0.000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 8.60839,
+     "kJPerMol": 830.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.626,
+     "kJPerMol": 1604.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 25.3235,
+     "kJPerMol": 2443.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 43.804,
+     "kJPerMol": 4226.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 55,
+     "kJPerMol": 5306.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 99.51,
+     "kJPerMol": 9601.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 117,
+     "kJPerMol": 11288.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 139,
+     "kJPerMol": 13411.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 162,
+     "kJPerMol": 15630.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 185,
+     "kJPerMol": 17849.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 214,
+     "kJPerMol": 20647.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 238,
+     "kJPerMol": 22963.5,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -8981,6 +12359,80 @@
     "uncertaintyEV": 0.000006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 9.00981,
+     "kJPerMol": 869.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.6,
+     "kJPerMol": 1794.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 27.84,
+     "kJPerMol": 2686.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 37.4155,
+     "kJPerMol": 3610,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 59.3,
+     "kJPerMol": 5721.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 69.1,
+     "kJPerMol": 6667.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 124.2,
+     "kJPerMol": 11983.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 143,
+     "kJPerMol": 13797.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 167,
+     "kJPerMol": 16113.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 191.1,
+     "kJPerMol": 18438.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 215,
+     "kJPerMol": 20744.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 245,
+     "kJPerMol": 23638.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -9153,6 +12605,80 @@
     "uncertaintyEV": 0.000025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 10.4512,
+     "kJPerMol": 1008.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 19.1313,
+     "kJPerMol": 1845.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 29.57,
+     "kJPerMol": 2853.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 40.357,
+     "kJPerMol": 3893.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 51.52,
+     "kJPerMol": 4970.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 74.4,
+     "kJPerMol": 7178.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 87.61,
+     "kJPerMol": 8453.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 150.81,
+     "kJPerMol": 14551,
+     "basis": "measured"
+    },
+    {
+     "stage": 9,
+     "eV": 171,
+     "kJPerMol": 16499,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 197,
+     "kJPerMol": 19007.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 220.9,
+     "kJPerMol": 21313.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 247,
+     "kJPerMol": 23831.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -9319,6 +12845,80 @@
     "uncertaintyEV": 0.0000015,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 12.1298,
+     "kJPerMol": 1170.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 20.975,
+     "kJPerMol": 2023.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 31.05,
+     "kJPerMol": 2995.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 42.2,
+     "kJPerMol": 4071.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 54.1,
+     "kJPerMol": 5219.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 66.703,
+     "kJPerMol": 6435.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 91.6,
+     "kJPerMol": 8838.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 105.978,
+     "kJPerMol": 10225.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 9,
+     "eV": 179.84,
+     "kJPerMol": 17351.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 10,
+     "eV": 202,
+     "kJPerMol": 19490,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 229.02,
+     "kJPerMol": 22097.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 255,
+     "kJPerMol": 24603.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -9485,6 +13085,80 @@
     "uncertaintyEV": 1.7e-10,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 3.89391,
+     "kJPerMol": 375.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 23.1575,
+     "kJPerMol": 2234.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 33.195,
+     "kJPerMol": 3202.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 43,
+     "kJPerMol": 4148.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 56,
+     "kJPerMol": 5403.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 69.1,
+     "kJPerMol": 6667.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 82.9,
+     "kJPerMol": 7998.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 110.1,
+     "kJPerMol": 10623,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 125.61,
+     "kJPerMol": 12119.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 213.3,
+     "kJPerMol": 20580.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 11,
+     "eV": 233,
+     "kJPerMol": 22481.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 261,
+     "kJPerMol": 25182.7,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -9650,6 +13324,80 @@
     "uncertaintyEV": 0.0000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.21166,
+     "kJPerMol": 502.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 10.0038,
+     "kJPerMol": 965.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 35.8438,
+     "kJPerMol": 3458.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 47,
+     "kJPerMol": 4534.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 58,
+     "kJPerMol": 5596.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 71,
+     "kJPerMol": 6850.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 86,
+     "kJPerMol": 8297.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 101,
+     "kJPerMol": 9745,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 130.5,
+     "kJPerMol": 12591.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 146.52,
+     "kJPerMol": 14137,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 241,
+     "kJPerMol": 23253,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 267.1,
+     "kJPerMol": 25771.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -9818,6 +13566,80 @@
     "uncertaintyEV": 0.0006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.5769,
+     "kJPerMol": 538.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.185,
+     "kJPerMol": 1079.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 19.1773,
+     "kJPerMol": 1850.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 49.95,
+     "kJPerMol": 4819.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 61.6,
+     "kJPerMol": 5943.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 74,
+     "kJPerMol": 7139.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 88,
+     "kJPerMol": 8490.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 105,
+     "kJPerMol": 10131,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 119,
+     "kJPerMol": 11481.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 151.4,
+     "kJPerMol": 14607.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 168.77,
+     "kJPerMol": 16283.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 275,
+     "kJPerMol": 26533.5,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -9985,6 +13807,80 @@
     "uncertaintyEV": 0.0004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.5386,
+     "kJPerMol": 534.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 10.956,
+     "kJPerMol": 1057.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 20.1974,
+     "kJPerMol": 1948.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 36.906,
+     "kJPerMol": 3560.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 65.55,
+     "kJPerMol": 6324.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 77.6,
+     "kJPerMol": 7487.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 91,
+     "kJPerMol": 8780.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 106,
+     "kJPerMol": 10227.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 125,
+     "kJPerMol": 12060.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 140,
+     "kJPerMol": 13507.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 172,
+     "kJPerMol": 16595.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 192.24,
+     "kJPerMol": 18548.3,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -10154,6 +14050,80 @@
     "uncertaintyEV": 0.0004,
     "basis": "semi-empirical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.4702,
+     "kJPerMol": 527.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 2,
+     "eV": 10.631,
+     "kJPerMol": 1025.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 21.6237,
+     "kJPerMol": 2086.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 38.981,
+     "kJPerMol": 3761.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 57.53,
+     "kJPerMol": 5550.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 82,
+     "kJPerMol": 7911.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 97,
+     "kJPerMol": 9359.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 112,
+     "kJPerMol": 10806.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 131,
+     "kJPerMol": 12639.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 148,
+     "kJPerMol": 14279.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 162,
+     "kJPerMol": 15630.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 196,
+     "kJPerMol": 18911.1,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -10321,6 +14291,80 @@
     "uncertaintyEV": 0.0006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.525,
+     "kJPerMol": 533.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 10.783,
+     "kJPerMol": 1040.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 22.09,
+     "kJPerMol": 2131.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 40.6,
+     "kJPerMol": 3917.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 60,
+     "kJPerMol": 5789.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 84,
+     "kJPerMol": 8104.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 99,
+     "kJPerMol": 9552,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 114,
+     "kJPerMol": 10999.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 136,
+     "kJPerMol": 13122,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 152,
+     "kJPerMol": 14665.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 168,
+     "kJPerMol": 16209.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 195,
+     "kJPerMol": 18814.6,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -10485,6 +14529,80 @@
     "uncertaintyEV": 0.00004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.58187,
+     "kJPerMol": 538.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 10.938,
+     "kJPerMol": 1055.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 22.44,
+     "kJPerMol": 2165.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 41.17,
+     "kJPerMol": 3972.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 61.7,
+     "kJPerMol": 5953.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 85,
+     "kJPerMol": 8201.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 101,
+     "kJPerMol": 9745,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 116,
+     "kJPerMol": 11192.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 138,
+     "kJPerMol": 13315,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 155,
+     "kJPerMol": 14955.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 174,
+     "kJPerMol": 16788.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 202,
+     "kJPerMol": 19490,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -10657,6 +14775,80 @@
     "uncertaintyEV": 0.000021,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.64372,
+     "kJPerMol": 544.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.078,
+     "kJPerMol": 1068.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 23.55,
+     "kJPerMol": 2272.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 41.64,
+     "kJPerMol": 4017.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 62.7,
+     "kJPerMol": 6049.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 87,
+     "kJPerMol": 8394.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 103,
+     "kJPerMol": 9938,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 118,
+     "kJPerMol": 11385.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 141,
+     "kJPerMol": 13604.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 158,
+     "kJPerMol": 15244.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 179,
+     "kJPerMol": 17270.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 208,
+     "kJPerMol": 20068.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -10824,6 +15016,80 @@
     "uncertaintyEV": 0.000005,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.67038,
+     "kJPerMol": 547.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.24,
+     "kJPerMol": 1084.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 24.84,
+     "kJPerMol": 2396.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 42.94,
+     "kJPerMol": 4143.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 63.2,
+     "kJPerMol": 6097.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 89,
+     "kJPerMol": 8587.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 105,
+     "kJPerMol": 10131,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 120,
+     "kJPerMol": 11578.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 144,
+     "kJPerMol": 13893.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 161,
+     "kJPerMol": 15534.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 183,
+     "kJPerMol": 17656.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 213,
+     "kJPerMol": 20551.4,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -10993,6 +15259,80 @@
     "uncertaintyEV": 0.00004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.1498,
+     "kJPerMol": 593.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12.076,
+     "kJPerMol": 1165.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 20.54,
+     "kJPerMol": 1981.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 44.44,
+     "kJPerMol": 4287.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 64.8,
+     "kJPerMol": 6252.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 89,
+     "kJPerMol": 8587.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 106,
+     "kJPerMol": 10227.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 123,
+     "kJPerMol": 11867.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 144,
+     "kJPerMol": 13893.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 165,
+     "kJPerMol": 15920.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 183,
+     "kJPerMol": 17656.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 213,
+     "kJPerMol": 20551.4,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -11162,6 +15502,80 @@
     "uncertaintyEV": 0.0006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.8638,
+     "kJPerMol": 565.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.513,
+     "kJPerMol": 1110.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 21.82,
+     "kJPerMol": 2105.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 39.33,
+     "kJPerMol": 3794.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 66.5,
+     "kJPerMol": 6416.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 90,
+     "kJPerMol": 8683.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 108,
+     "kJPerMol": 10420.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 125,
+     "kJPerMol": 12060.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 143,
+     "kJPerMol": 13797.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 168,
+     "kJPerMol": 16209.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 186,
+     "kJPerMol": 17946.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 216,
+     "kJPerMol": 20840.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -11331,6 +15745,80 @@
     "uncertaintyEV": 0.000006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.93906,
+     "kJPerMol": 573,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.647,
+     "kJPerMol": 1123.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 22.89,
+     "kJPerMol": 2208.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 41.23,
+     "kJPerMol": 3978.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 62.1,
+     "kJPerMol": 5991.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 93,
+     "kJPerMol": 8973.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 110,
+     "kJPerMol": 10613.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 127,
+     "kJPerMol": 12253.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 152,
+     "kJPerMol": 14665.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 170,
+     "kJPerMol": 16402.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 192,
+     "kJPerMol": 18525.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 224,
+     "kJPerMol": 21612.7,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -11498,6 +15986,80 @@
     "uncertaintyEV": 0.0006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.0215,
+     "kJPerMol": 581,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.781,
+     "kJPerMol": 1136.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 22.79,
+     "kJPerMol": 2198.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 42.52,
+     "kJPerMol": 4102.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 63.9,
+     "kJPerMol": 6165.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 95,
+     "kJPerMol": 9166.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 112,
+     "kJPerMol": 10806.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 129,
+     "kJPerMol": 12446.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 155,
+     "kJPerMol": 14955.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 173,
+     "kJPerMol": 16692,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 197,
+     "kJPerMol": 19007.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 229,
+     "kJPerMol": 22095.1,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -11666,6 +16228,80 @@
     "uncertaintyEV": 0.001,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.1077,
+     "kJPerMol": 589.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.916,
+     "kJPerMol": 1149.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 22.7,
+     "kJPerMol": 2190.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 42.42,
+     "kJPerMol": 4092.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 65.1,
+     "kJPerMol": 6281.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 96,
+     "kJPerMol": 9262.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 114,
+     "kJPerMol": 10999.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 131,
+     "kJPerMol": 12639.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 158,
+     "kJPerMol": 15244.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 177,
+     "kJPerMol": 17077.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 201,
+     "kJPerMol": 19393.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 235,
+     "kJPerMol": 22674.1,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -11834,6 +16470,80 @@
     "uncertaintyEV": 0.000009,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.1844,
+     "kJPerMol": 596.7,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12.065,
+     "kJPerMol": 1164.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 23.66,
+     "kJPerMol": 2282.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 42.41,
+     "kJPerMol": 4091.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 65.4,
+     "kJPerMol": 6310.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 98,
+     "kJPerMol": 9455.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 116,
+     "kJPerMol": 11192.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 133,
+     "kJPerMol": 12832.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 160,
+     "kJPerMol": 15437.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 180,
+     "kJPerMol": 17367.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 205,
+     "kJPerMol": 19779.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 239,
+     "kJPerMol": 23060,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -12001,6 +16711,80 @@
     "uncertaintyEV": 0.000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.25416,
+     "kJPerMol": 603.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12.1792,
+     "kJPerMol": 1175.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 25.053,
+     "kJPerMol": 2417.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 43.61,
+     "kJPerMol": 4207.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 65.6,
+     "kJPerMol": 6329.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 99,
+     "kJPerMol": 9552,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 117,
+     "kJPerMol": 11288.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 135,
+     "kJPerMol": 13025.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 163,
+     "kJPerMol": 15727.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 182,
+     "kJPerMol": 17560.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 209,
+     "kJPerMol": 20165.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 244,
+     "kJPerMol": 23542.4,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -12172,6 +16956,80 @@
     "uncertaintyEV": 0.000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.42587,
+     "kJPerMol": 523.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 14.13,
+     "kJPerMol": 1363.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 20.9594,
+     "kJPerMol": 2022.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 45.249,
+     "kJPerMol": 4365.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 66.8,
+     "kJPerMol": 6445.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 98,
+     "kJPerMol": 9455.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 117,
+     "kJPerMol": 11288.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 136,
+     "kJPerMol": 13122,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 159,
+     "kJPerMol": 15341.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 185,
+     "kJPerMol": 17849.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 205,
+     "kJPerMol": 19779.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 238,
+     "kJPerMol": 22963.5,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -12341,6 +17199,80 @@
     "uncertaintyEV": 0.000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.82507,
+     "kJPerMol": 658.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 14.61,
+     "kJPerMol": 1409.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 3,
+     "eV": 22.55,
+     "kJPerMol": 2175.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 33.37,
+     "kJPerMol": 3219.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 68.37,
+     "kJPerMol": 6596.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 98,
+     "kJPerMol": 9455.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 118,
+     "kJPerMol": 11385.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 137,
+     "kJPerMol": 13218.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 157,
+     "kJPerMol": 15148.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 187,
+     "kJPerMol": 18042.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 209,
+     "kJPerMol": 20165.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 230,
+     "kJPerMol": 22191.6,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -12512,6 +17444,80 @@
     "uncertaintyEV": 0.000025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.54957,
+     "kJPerMol": 728.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.2,
+     "kJPerMol": 1563.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 23.1,
+     "kJPerMol": 2228.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 35,
+     "kJPerMol": 3377,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 48.272,
+     "kJPerMol": 4657.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 94.01,
+     "kJPerMol": 9070.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 119,
+     "kJPerMol": 11481.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 139,
+     "kJPerMol": 13411.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 159,
+     "kJPerMol": 15341.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 180,
+     "kJPerMol": 17367.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 213,
+     "kJPerMol": 20551.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 235,
+     "kJPerMol": 22674.1,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -12685,6 +17691,80 @@
     "uncertaintyEV": 0.0001,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.86403,
+     "kJPerMol": 758.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.37,
+     "kJPerMol": 1579.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 26,
+     "kJPerMol": 2508.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 38.2,
+     "kJPerMol": 3685.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 51.6,
+     "kJPerMol": 4978.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 64.77,
+     "kJPerMol": 6249.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 122.01,
+     "kJPerMol": 11772.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 141.2,
+     "kJPerMol": 13623.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 160.2,
+     "kJPerMol": 15457,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 179,
+     "kJPerMol": 17270.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 208.9,
+     "kJPerMol": 20155.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 231.6,
+     "kJPerMol": 22346,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -12858,6 +17938,80 @@
     "uncertaintyEV": 0.00011,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.83352,
+     "kJPerMol": 755.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.6,
+     "kJPerMol": 1601.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 27,
+     "kJPerMol": 2605.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 39.1,
+     "kJPerMol": 3772.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 51.9,
+     "kJPerMol": 5007.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 67,
+     "kJPerMol": 6464.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 82.71,
+     "kJPerMol": 7980.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 144.4,
+     "kJPerMol": 13932.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 165,
+     "kJPerMol": 15920.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 187,
+     "kJPerMol": 18042.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 208,
+     "kJPerMol": 20068.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 236,
+     "kJPerMol": 22770.5,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -13032,6 +18186,80 @@
     "uncertaintyEV": 0.0002,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 8.43823,
+     "kJPerMol": 814.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 17,
+     "kJPerMol": 1640.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 25,
+     "kJPerMol": 2412.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 41,
+     "kJPerMol": 3955.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 55,
+     "kJPerMol": 5306.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 70.1,
+     "kJPerMol": 6763.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 85.1,
+     "kJPerMol": 8210.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 102.02,
+     "kJPerMol": 9843.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 168.7,
+     "kJPerMol": 16277.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 190,
+     "kJPerMol": 18332.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 213,
+     "kJPerMol": 20551.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 235,
+     "kJPerMol": 22674.1,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -13208,6 +18436,80 @@
     "uncertaintyEV": 0.00022,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 8.96702,
+     "kJPerMol": 865.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 17,
+     "kJPerMol": 1640.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 28,
+     "kJPerMol": 2701.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 40,
+     "kJPerMol": 3859.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 57,
+     "kJPerMol": 5499.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 72,
+     "kJPerMol": 6946.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 89,
+     "kJPerMol": 8587.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 105,
+     "kJPerMol": 10131,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 122.7,
+     "kJPerMol": 11838.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 10,
+     "eV": 194.8,
+     "kJPerMol": 18795.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 217,
+     "kJPerMol": 20937.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 240,
+     "kJPerMol": 23156.5,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -13382,6 +18684,80 @@
     "uncertaintyEV": 0.0001,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 8.95883,
+     "kJPerMol": 864.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.56,
+     "kJPerMol": 1790.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 29,
+     "kJPerMol": 2798.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 43,
+     "kJPerMol": 4148.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 56,
+     "kJPerMol": 5403.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 75,
+     "kJPerMol": 7236.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 91,
+     "kJPerMol": 8780.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 109,
+     "kJPerMol": 10516.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 126,
+     "kJPerMol": 12157.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 144.9,
+     "kJPerMol": 13980.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 11,
+     "eV": 220.4,
+     "kJPerMol": 21265.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 245,
+     "kJPerMol": 23638.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -13554,6 +18930,80 @@
     "uncertaintyEV": 0.000004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 9.22555,
+     "kJPerMol": 890.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 20.203,
+     "kJPerMol": 1949.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 30,
+     "kJPerMol": 2894.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 45,
+     "kJPerMol": 4341.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 60,
+     "kJPerMol": 5789.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 74,
+     "kJPerMol": 7139.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 94,
+     "kJPerMol": 9069.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 112,
+     "kJPerMol": 10806.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 130.1,
+     "kJPerMol": 12552.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 149,
+     "kJPerMol": 14376.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 168.2,
+     "kJPerMol": 16228.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 12,
+     "eV": 248,
+     "kJPerMol": 23928.4,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -13720,6 +19170,80 @@
     "uncertaintyEV": 0.000006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 10.4375,
+     "kJPerMol": 1007.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.7569,
+     "kJPerMol": 1809.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 34.49,
+     "kJPerMol": 3327.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 48.55,
+     "kJPerMol": 4684.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 61.2,
+     "kJPerMol": 5904.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 76.6,
+     "kJPerMol": 7390.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 7,
+     "eV": 93,
+     "kJPerMol": 8973.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 8,
+     "eV": 113.9,
+     "kJPerMol": 10989.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 134,
+     "kJPerMol": 12929,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 153,
+     "kJPerMol": 14762.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 173,
+     "kJPerMol": 16692,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 192.7,
+     "kJPerMol": 18592.7,
+     "basis": "semi-empirical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -13891,6 +19415,80 @@
     "uncertaintyEV": 0.0000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.10829,
+     "kJPerMol": 589.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 20.4283,
+     "kJPerMol": 1971,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 29.852,
+     "kJPerMol": 2880.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 51.14,
+     "kJPerMol": 4934.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 62.6,
+     "kJPerMol": 6040,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 80,
+     "kJPerMol": 7718.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 97.9,
+     "kJPerMol": 9445.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 116,
+     "kJPerMol": 11192.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 135,
+     "kJPerMol": 13025.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 158,
+     "kJPerMol": 15244.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 177,
+     "kJPerMol": 17077.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 198,
+     "kJPerMol": 19104.1,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -14064,6 +19662,80 @@
     "uncertaintyEV": 6e-7,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.41668,
+     "kJPerMol": 715.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 15.0325,
+     "kJPerMol": 1450.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 31.9373,
+     "kJPerMol": 3081.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 42.3326,
+     "kJPerMol": 4084.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 68.8,
+     "kJPerMol": 6638.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 82.9,
+     "kJPerMol": 7998.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 100.1,
+     "kJPerMol": 9658.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 120,
+     "kJPerMol": 11578.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 138,
+     "kJPerMol": 13315,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 158,
+     "kJPerMol": 15244.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 182,
+     "kJPerMol": 17560.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 203,
+     "kJPerMol": 19586.5,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": false,
    "propertiesTheoretical": false,
    "provenance": {
@@ -14237,6 +19909,80 @@
     "uncertaintyEV": 0.000006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.28552,
+     "kJPerMol": 702.9,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 16.703,
+     "kJPerMol": 1611.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 25.5708,
+     "kJPerMol": 2467.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 45.37,
+     "kJPerMol": 4377.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 54.856,
+     "kJPerMol": 5292.8,
+     "basis": "measured"
+    },
+    {
+     "stage": 6,
+     "eV": 88.4,
+     "kJPerMol": 8529.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 103,
+     "kJPerMol": 9938,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 122,
+     "kJPerMol": 11771.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 143,
+     "kJPerMol": 13797.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 161.1,
+     "kJPerMol": 15543.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 183,
+     "kJPerMol": 17656.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 208,
+     "kJPerMol": 20068.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -14405,6 +20151,80 @@
     "uncertaintyEV": 0.000004,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 8.41807,
+     "kJPerMol": 812.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 19.3,
+     "kJPerMol": 1862.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 27.3,
+     "kJPerMol": 2634,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 36,
+     "kJPerMol": 3473.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 57,
+     "kJPerMol": 5499.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 69.1,
+     "kJPerMol": 6667.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 108,
+     "kJPerMol": 10420.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 125,
+     "kJPerMol": 12060.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 146.1,
+     "kJPerMol": 14096.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 166,
+     "kJPerMol": 16016.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 186,
+     "kJPerMol": 17946.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 209,
+     "kJPerMol": 20165.4,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -14573,6 +20393,80 @@
     "uncertaintyEV": 0.00008,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 9.31751,
+     "kJPerMol": 899,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 17.88,
+     "kJPerMol": 1725.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 26.58,
+     "kJPerMol": 2564.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 39.65,
+     "kJPerMol": 3825.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 50.39,
+     "kJPerMol": 4861.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 72,
+     "kJPerMol": 6946.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 85.1,
+     "kJPerMol": 8210.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 130.1,
+     "kJPerMol": 12552.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 149,
+     "kJPerMol": 14376.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 169,
+     "kJPerMol": 16306,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 192.1,
+     "kJPerMol": 18534.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 212,
+     "kJPerMol": 20454.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -14741,6 +20635,80 @@
     "uncertaintyEV": null,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 10.7485,
+     "kJPerMol": 1037.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 18.99,
+     "kJPerMol": 1832.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 3,
+     "eV": 29.4,
+     "kJPerMol": 2836.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 36.9,
+     "kJPerMol": 3560.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 52.9,
+     "kJPerMol": 5104.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 64,
+     "kJPerMol": 6175.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 88,
+     "kJPerMol": 8490.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 102,
+     "kJPerMol": 9841.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 154,
+     "kJPerMol": 14858.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 173.9,
+     "kJPerMol": 16778.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 195,
+     "kJPerMol": 18814.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 218,
+     "kJPerMol": 21033.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -14906,6 +20874,80 @@
     "uncertaintyEV": 0.0000011,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 4.07274,
+     "kJPerMol": 393,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 22.4,
+     "kJPerMol": 2161.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 33.5,
+     "kJPerMol": 3232.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 39.1,
+     "kJPerMol": 3772.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 50,
+     "kJPerMol": 4824.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 67,
+     "kJPerMol": 6464.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 80,
+     "kJPerMol": 7718.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 106,
+     "kJPerMol": 10227.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 120,
+     "kJPerMol": 11578.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 179,
+     "kJPerMol": 17270.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 200,
+     "kJPerMol": 19297.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 222.1,
+     "kJPerMol": 21429.4,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -15075,6 +21117,80 @@
     "uncertaintyEV": 0.0000025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.27842,
+     "kJPerMol": 509.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 10.1472,
+     "kJPerMol": 979.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 31,
+     "kJPerMol": 2991,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 41,
+     "kJPerMol": 3955.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 52.9,
+     "kJPerMol": 5104.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 64,
+     "kJPerMol": 6175.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 82,
+     "kJPerMol": 7911.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 97,
+     "kJPerMol": 9359.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 124,
+     "kJPerMol": 11964.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 140,
+     "kJPerMol": 13507.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 204.9,
+     "kJPerMol": 19769.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 227,
+     "kJPerMol": 21902.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -15239,6 +21355,80 @@
     "uncertaintyEV": 0.000012,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.38023,
+     "kJPerMol": 519.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.75,
+     "kJPerMol": 1133.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 17.436,
+     "kJPerMol": 1682.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 44.8,
+     "kJPerMol": 4322.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 55,
+     "kJPerMol": 5306.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 67,
+     "kJPerMol": 6464.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 79,
+     "kJPerMol": 7622.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 98.9,
+     "kJPerMol": 9542.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 113.9,
+     "kJPerMol": 10989.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 143.9,
+     "kJPerMol": 13884.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 161.1,
+     "kJPerMol": 15543.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 233,
+     "kJPerMol": 22481.1,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -15410,6 +21600,80 @@
     "uncertaintyEV": 0.00025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.3067,
+     "kJPerMol": 608.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12.1,
+     "kJPerMol": 1167.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 18.32,
+     "kJPerMol": 1767.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 28.648,
+     "kJPerMol": 2764.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 58,
+     "kJPerMol": 5596.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 69.1,
+     "kJPerMol": 6667.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 82,
+     "kJPerMol": 7911.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 95,
+     "kJPerMol": 9166.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 118,
+     "kJPerMol": 11385.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 133,
+     "kJPerMol": 12832.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 165,
+     "kJPerMol": 15920.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 181,
+     "kJPerMol": 17463.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -15579,6 +21843,80 @@
     "uncertaintyEV": 0.12,
     "basis": "semi-empirical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.89,
+     "kJPerMol": 568.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 2,
+     "eV": 11.9,
+     "kJPerMol": 1148.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 18.6,
+     "kJPerMol": 1794.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 30.9,
+     "kJPerMol": 2981.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 44.3,
+     "kJPerMol": 4274.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 72,
+     "kJPerMol": 6946.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 85.1,
+     "kJPerMol": 8210.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 98.9,
+     "kJPerMol": 9542.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 111,
+     "kJPerMol": 10709.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 137,
+     "kJPerMol": 13218.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 153,
+     "kJPerMol": 14762.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 187,
+     "kJPerMol": 18042.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -15751,6 +22089,80 @@
     "uncertaintyEV": 0.00006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.19405,
+     "kJPerMol": 597.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.6,
+     "kJPerMol": 1119.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 3,
+     "eV": 19.8,
+     "kJPerMol": 1910.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 4,
+     "eV": 36.7,
+     "kJPerMol": 3541,
+     "basis": "measured"
+    },
+    {
+     "stage": 5,
+     "eV": 46,
+     "kJPerMol": 4438.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 62,
+     "kJPerMol": 5982.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 89,
+     "kJPerMol": 8587.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 101,
+     "kJPerMol": 9745,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 116,
+     "kJPerMol": 11192.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 128.9,
+     "kJPerMol": 12437,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 158,
+     "kJPerMol": 15244.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 173,
+     "kJPerMol": 16692,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -15922,6 +22334,80 @@
     "uncertaintyEV": 0.00025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.26554,
+     "kJPerMol": 604.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.5,
+     "kJPerMol": 1109.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 19.7,
+     "kJPerMol": 1900.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 33.8,
+     "kJPerMol": 3261.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 48,
+     "kJPerMol": 4631.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 65,
+     "kJPerMol": 6271.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 92,
+     "kJPerMol": 8876.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 107,
+     "kJPerMol": 10323.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 121,
+     "kJPerMol": 11674.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 136,
+     "kJPerMol": 13122,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 151,
+     "kJPerMol": 14569.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 179,
+     "kJPerMol": 17270.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -16096,6 +22582,80 @@
     "uncertaintyEV": 0.00025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.02576,
+     "kJPerMol": 581.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.5,
+     "kJPerMol": 1109.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 21.1,
+     "kJPerMol": 2035.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 35,
+     "kJPerMol": 3377,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 49,
+     "kJPerMol": 4727.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 80,
+     "kJPerMol": 7718.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 95,
+     "kJPerMol": 9166.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 109,
+     "kJPerMol": 10516.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 124,
+     "kJPerMol": 11964.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 139,
+     "kJPerMol": 13411.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 159,
+     "kJPerMol": 15341.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 179,
+     "kJPerMol": 17270.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -16268,6 +22828,80 @@
     "uncertaintyEV": 0.00025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.97381,
+     "kJPerMol": 576.4,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.7,
+     "kJPerMol": 1128.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 21.7,
+     "kJPerMol": 2093.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 36.8,
+     "kJPerMol": 3550.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 50,
+     "kJPerMol": 4824.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 67.9,
+     "kJPerMol": 6551.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 95,
+     "kJPerMol": 9166.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 110,
+     "kJPerMol": 10613.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 125,
+     "kJPerMol": 12060.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 141,
+     "kJPerMol": 13604.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 163,
+     "kJPerMol": 15727.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 184,
+     "kJPerMol": 17753.3,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -16440,6 +23074,80 @@
     "uncertaintyEV": 0.00002,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 5.99224,
+     "kJPerMol": 578.2,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12.4,
+     "kJPerMol": 1196.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 20.1,
+     "kJPerMol": 1939.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 37.7,
+     "kJPerMol": 3637.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 51,
+     "kJPerMol": 4920.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 69.1,
+     "kJPerMol": 6667.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 97,
+     "kJPerMol": 9359.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 112,
+     "kJPerMol": 10806.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 128,
+     "kJPerMol": 12350.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 144,
+     "kJPerMol": 13893.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 167,
+     "kJPerMol": 16113.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 190,
+     "kJPerMol": 18332.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -16612,6 +23320,80 @@
     "uncertaintyEV": 0.00025,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.19785,
+     "kJPerMol": 598,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 11.9,
+     "kJPerMol": 1148.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 21.6,
+     "kJPerMol": 2084.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 36,
+     "kJPerMol": 3473.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 56,
+     "kJPerMol": 5403.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 70.1,
+     "kJPerMol": 6763.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 90,
+     "kJPerMol": 8683.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 114,
+     "kJPerMol": 10999.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 130,
+     "kJPerMol": 12543.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 147,
+     "kJPerMol": 14183.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 171,
+     "kJPerMol": 16499,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 195,
+     "kJPerMol": 18814.6,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -16784,6 +23566,80 @@
     "uncertaintyEV": 0.000006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.28188,
+     "kJPerMol": 606.1,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12,
+     "kJPerMol": 1157.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 22.4,
+     "kJPerMol": 2161.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 37.7,
+     "kJPerMol": 3637.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 51.9,
+     "kJPerMol": 5007.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 75,
+     "kJPerMol": 7236.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 91,
+     "kJPerMol": 8780.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 112.9,
+     "kJPerMol": 10893.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 133,
+     "kJPerMol": 12832.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 152,
+     "kJPerMol": 14665.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 178,
+     "kJPerMol": 17174.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 201,
+     "kJPerMol": 19393.6,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -16955,6 +23811,80 @@
     "uncertaintyEV": 0.00006,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.3684,
+     "kJPerMol": 614.5,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12.2,
+     "kJPerMol": 1177.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 22.7,
+     "kJPerMol": 2190.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 38.8,
+     "kJPerMol": 3743.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 54.1,
+     "kJPerMol": 5219.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 71,
+     "kJPerMol": 6850.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 97,
+     "kJPerMol": 9359.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 112.9,
+     "kJPerMol": 10893.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 137,
+     "kJPerMol": 13218.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 157,
+     "kJPerMol": 15148.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 180,
+     "kJPerMol": 17367.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 206,
+     "kJPerMol": 19876,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": false,
    "provenance": {
@@ -17125,6 +24055,80 @@
     "uncertaintyEV": 0.07,
     "basis": "semi-empirical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.5,
+     "kJPerMol": 627.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 2,
+     "eV": 12.4,
+     "kJPerMol": 1196.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 23.2,
+     "kJPerMol": 2238.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 39.3,
+     "kJPerMol": 3791.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 55,
+     "kJPerMol": 5306.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 74,
+     "kJPerMol": 7139.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 93,
+     "kJPerMol": 8973.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 120,
+     "kJPerMol": 11578.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 136,
+     "kJPerMol": 13122,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 162,
+     "kJPerMol": 15630.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 185,
+     "kJPerMol": 17849.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 209,
+     "kJPerMol": 20165.4,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -17296,6 +24300,80 @@
     "uncertaintyEV": 0.07,
     "basis": "semi-empirical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.58,
+     "kJPerMol": 634.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 2,
+     "eV": 12.4,
+     "kJPerMol": 1196.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 24.3,
+     "kJPerMol": 2344.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 40,
+     "kJPerMol": 3859.4,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 54.1,
+     "kJPerMol": 5219.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 76,
+     "kJPerMol": 7332.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 96,
+     "kJPerMol": 9262.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 115.1,
+     "kJPerMol": 11105.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 143.9,
+     "kJPerMol": 13884.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 162,
+     "kJPerMol": 15630.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 187,
+     "kJPerMol": 18042.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 215,
+     "kJPerMol": 20744.3,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -17467,6 +24545,80 @@
     "uncertaintyEV": 0.00005,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.62621,
+     "kJPerMol": 639.3,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 12.93,
+     "kJPerMol": 1247.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 3,
+     "eV": 25.8,
+     "kJPerMol": 2489.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 41.5,
+     "kJPerMol": 4004.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 60,
+     "kJPerMol": 5789.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 74,
+     "kJPerMol": 7139.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 97,
+     "kJPerMol": 9359.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 119,
+     "kJPerMol": 11481.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 140,
+     "kJPerMol": 13507.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 170,
+     "kJPerMol": 16402.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 187,
+     "kJPerMol": 18042.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 216,
+     "kJPerMol": 20840.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -17637,6 +24789,80 @@
     "uncertaintyEV": 0.05,
     "basis": "measured"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 4.96,
+     "kJPerMol": 478.6,
+     "basis": "measured"
+    },
+    {
+     "stage": 2,
+     "eV": 14.54,
+     "kJPerMol": 1402.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 3,
+     "eV": 21.8,
+     "kJPerMol": 2103.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 43.6,
+     "kJPerMol": 4206.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 56,
+     "kJPerMol": 5403.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 80,
+     "kJPerMol": 7718.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 96,
+     "kJPerMol": 9262.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 121,
+     "kJPerMol": 11674.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 143,
+     "kJPerMol": 13797.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 165,
+     "kJPerMol": 15920.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 197,
+     "kJPerMol": 19007.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 216,
+     "kJPerMol": 20840.8,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -17809,6 +25035,80 @@
     "uncertaintyEV": 0.04,
     "basis": "theoretical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.02,
+     "kJPerMol": 580.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 2,
+     "eV": 14.35,
+     "kJPerMol": 1384.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 3,
+     "eV": 23.84,
+     "kJPerMol": 2300.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 31.87,
+     "kJPerMol": 3075,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 64,
+     "kJPerMol": 6175.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 77,
+     "kJPerMol": 7429.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 102,
+     "kJPerMol": 9841.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 119,
+     "kJPerMol": 11481.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 146.1,
+     "kJPerMol": 14096.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 169,
+     "kJPerMol": 16306,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 193,
+     "kJPerMol": 18621.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 225,
+     "kJPerMol": 21709.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -17980,6 +25280,80 @@
     "uncertaintyEV": 0.5,
     "basis": "theoretical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 6.8,
+     "kJPerMol": 656.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 2,
+     "eV": 14,
+     "kJPerMol": 1350.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 3,
+     "eV": 23.1,
+     "kJPerMol": 2228.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 4,
+     "eV": 33,
+     "kJPerMol": 3184,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 5,
+     "eV": 43,
+     "kJPerMol": 4148.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 6,
+     "eV": 86,
+     "kJPerMol": 8297.7,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 7,
+     "eV": 98.9,
+     "kJPerMol": 9542.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 126,
+     "kJPerMol": 12157.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 145.1,
+     "kJPerMol": 14000,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 172,
+     "kJPerMol": 16595.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 196,
+     "kJPerMol": 18911.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 220.9,
+     "kJPerMol": 21313.6,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -18152,6 +25526,80 @@
     "uncertaintyEV": 0.5,
     "basis": "semi-empirical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.8,
+     "kJPerMol": 752.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 2,
+     "eV": 17.1,
+     "kJPerMol": 1649.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 25.8,
+     "kJPerMol": 2489.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 35.5,
+     "kJPerMol": 3425.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 47.2,
+     "kJPerMol": 4554.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 59.3,
+     "kJPerMol": 5721.6,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 109,
+     "kJPerMol": 10516.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 122,
+     "kJPerMol": 11771.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 152,
+     "kJPerMol": 14665.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 170,
+     "kJPerMol": 16402.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 200,
+     "kJPerMol": 19297.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 224,
+     "kJPerMol": 21612.7,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -18325,6 +25773,80 @@
     "uncertaintyEV": 0.5,
     "basis": "semi-empirical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.7,
+     "kJPerMol": 742.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 2,
+     "eV": 17.5,
+     "kJPerMol": 1688.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 26.7,
+     "kJPerMol": 2576.2,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 37.3,
+     "kJPerMol": 3598.9,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 49,
+     "kJPerMol": 4727.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 62.1,
+     "kJPerMol": 5991.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 74.9,
+     "kJPerMol": 7226.8,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 134,
+     "kJPerMol": 12929,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 148,
+     "kJPerMol": 14279.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 178,
+     "kJPerMol": 17174.4,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 198,
+     "kJPerMol": 19104.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 228,
+     "kJPerMol": 21998.7,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -18498,6 +26020,80 @@
     "uncertaintyEV": 0.5,
     "basis": "semi-empirical"
    },
+   "ionizationEnergies": [
+    {
+     "stage": 1,
+     "eV": 7.6,
+     "kJPerMol": 733.3,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 2,
+     "eV": 18.2,
+     "kJPerMol": 1756,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 3,
+     "eV": 29.3,
+     "kJPerMol": 2827,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 4,
+     "eV": 37.7,
+     "kJPerMol": 3637.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 5,
+     "eV": 51.2,
+     "kJPerMol": 4940,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 6,
+     "eV": 64,
+     "kJPerMol": 6175.1,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 7,
+     "eV": 78.1,
+     "kJPerMol": 7535.5,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 8,
+     "eV": 91.7,
+     "kJPerMol": 8847.7,
+     "basis": "semi-empirical"
+    },
+    {
+     "stage": 9,
+     "eV": 159.9,
+     "kJPerMol": 15428,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 173.9,
+     "kJPerMol": 16778.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 206.1,
+     "kJPerMol": 19885.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 227,
+     "kJPerMol": 21902.2,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -18666,6 +26262,44 @@
     ]
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [
+    {
+     "stage": 5,
+     "eV": 50,
+     "kJPerMol": 4824.3,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 8,
+     "eV": 94,
+     "kJPerMol": 9069.6,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 109,
+     "kJPerMol": 10516.9,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 187,
+     "kJPerMol": 18042.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 202,
+     "kJPerMol": 19490,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 235.9,
+     "kJPerMol": 22760.9,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -18835,6 +26469,38 @@
     ]
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [
+    {
+     "stage": 6,
+     "eV": 65,
+     "kJPerMol": 6271.5,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 9,
+     "eV": 112.9,
+     "kJPerMol": 10893.2,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 10,
+     "eV": 128,
+     "kJPerMol": 12350.1,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 11,
+     "eV": 216,
+     "kJPerMol": 20840.8,
+     "basis": "theoretical"
+    },
+    {
+     "stage": 12,
+     "eV": 231,
+     "kJPerMol": 22288.1,
+     "basis": "theoretical"
+    }
+   ],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -19003,6 +26669,7 @@
     ]
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -19170,6 +26837,7 @@
     ]
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -19334,6 +27002,7 @@
     "other": []
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -19501,6 +27170,7 @@
     "other": []
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -19668,6 +27338,7 @@
     "other": []
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -19838,6 +27509,7 @@
     ]
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -20007,6 +27679,7 @@
     ]
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {
@@ -20178,6 +27851,7 @@
     ]
    },
    "ionizationEnergy1": null,
+   "ionizationEnergies": [],
    "noStableIsotope": true,
    "propertiesTheoretical": true,
    "provenance": {

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { elements, getElementBySymbol } from '../data/index.ts'
+import { elements, getElementBySlug, getElementBySymbol } from '../data/index.ts'
 import { NAV_KEY, elementHash, isNavEntry, parseElementHash } from '../state/navigation.ts'
 
 const fromLocation = (): number | null => {
   const symbol = parseElementHash(window.location.hash)
-  return (symbol && getElementBySymbol(symbol)?.number) || null
+  if (symbol) return getElementBySymbol(symbol)?.number ?? null
+  const match = /^\/elements\/([a-z-]+)\/?$/i.exec(window.location.pathname)
+  return (match?.[1] && getElementBySlug(match[1])?.number) || null
 }
 
 interface Options {
@@ -71,8 +73,9 @@ export function useElementNavigation({ selected, onChange }: Options) {
     if (isNavEntry(history.state)) {
       history.back() // popstate will update the selection
     } else {
-      // Arrived by a pasted link: there is no earlier entry of ours, so replace the URL rather than leave the site.
-      history.replaceState(null, '', window.location.pathname + window.location.search)
+      // Arrived by a pasted link or direct /elements/<slug> route: return cleanly to root without leaving the site.
+      const nextPath = /^\/elements\//i.test(window.location.pathname) ? '/' : window.location.pathname
+      history.replaceState(null, '', nextPath + window.location.search)
       apply(null)
     }
   }, [apply])

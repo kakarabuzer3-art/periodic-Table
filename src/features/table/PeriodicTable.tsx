@@ -19,6 +19,8 @@ interface Props {
   categoryCounts: Readonly<Record<CategoryId, number>>
   onSelect: (z: number) => void
   onToggleCategory: (c: CategoryId) => void
+  onClearCategories?: () => void
+  onHover?: (z: number | null) => void
 }
 
 const KEY_TO_DIR: Record<string, Direction> = {
@@ -56,6 +58,7 @@ export function PeriodicTable(props: Props) {
         role="group"
         aria-label="Periodic table of the elements. Use the arrow keys to move between elements."
         onKeyDown={onKeyDown}
+        onMouseLeave={() => props.onHover?.(null)}
       >
         {GROUPS.map((g) => (
           <span key={`g${g}`} className="pt-label" aria-hidden="true" style={{ gridRow: 1, gridColumn: g + 1 }}>{g}</span>
@@ -68,7 +71,11 @@ export function PeriodicTable(props: Props) {
           {props.view.kind === 'family' ? (
             <Legend active={props.activeCategories} counts={props.categoryCounts} onToggle={props.onToggleCategory} />
           ) : (
-            <ModeLegend view={props.view} activeCategoryCount={props.activeCategories.size} />
+            <ModeLegend
+              view={props.view}
+              activeCategoryCount={props.activeCategories.size}
+              onClearCategories={props.onClearCategories}
+            />
           )}
         </div>
 
@@ -85,6 +92,7 @@ export function PeriodicTable(props: Props) {
             tabbable={focusZ === e.number}
             onSelect={onSelect}
             onFocusTile={handleFocus}
+            onHover={props.onHover}
           />
         ))}
       </div>

@@ -130,6 +130,15 @@ export const ElementSchema = z
         basis: z.enum(['measured', 'semi-empirical', 'theoretical']),
       })
       .nullable(),
+    /** Successive ionisation energies (IE1..IE12 where available) from NIST ASD via mendeleev. */
+    ionizationEnergies: z.array(
+      z.strictObject({
+        stage: z.number().int().positive(),
+        eV: z.number().positive(),
+        kJPerMol: z.number().positive(),
+        basis: z.enum(['measured', 'semi-empirical', 'theoretical']),
+      }),
+    ),
     noStableIsotope: z.boolean(),
     /** True from Z=100 up: numeric property values are estimates or predictions. */
     propertiesTheoretical: z.boolean(),

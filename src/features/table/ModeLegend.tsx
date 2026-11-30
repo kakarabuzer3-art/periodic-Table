@@ -3,8 +3,9 @@ import type { LegendItem, ModeView } from '../../lib/tableModes.ts'
 
 interface Props {
   view: ModeView
-  /** Category filters stay active in every mode but can only be changed in the family mode. */
+  /** Category filters stay active in every mode; offer a direct clear action here so users are never trapped. */
   activeCategoryCount: number
+  onClearCategories?: () => void
 }
 
 function Swatch({ item }: { item: LegendItem }) {
@@ -23,7 +24,7 @@ function Swatch({ item }: { item: LegendItem }) {
 }
 
 /** Key for the current colour mode. Every entry has text; colour is never the only signal. */
-export function ModeLegend({ view, activeCategoryCount }: Props) {
+export function ModeLegend({ view, activeCategoryCount, onClearCategories }: Props) {
   return (
     <div aria-label={`Key: ${view.label}`} role="group" className="flex flex-col gap-2">
       <ul className="flex flex-wrap gap-1.5">
@@ -34,7 +35,7 @@ export function ModeLegend({ view, activeCategoryCount }: Props) {
               {item.label}
               {view.unit && item.heat && <span className="sr-only"> {view.unit}</span>}
             </span>
-            <span className="font-mono text-[0.65rem] text-muted">{item.count}</span>
+            <span className="font-mono text-[0.65rem] text-muted tabular-nums">{item.count}</span>
           </li>
         ))}
       </ul>
@@ -45,7 +46,20 @@ export function ModeLegend({ view, activeCategoryCount }: Props) {
         </p>
       )}
       {activeCategoryCount > 0 && (
-        <p className="text-xs text-warn">A category filter is on. Switch to Element families to change it, or use Reset filters.</p>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-warn">
+          <span>A category filter is on ({activeCategoryCount} selected). Switch to Element families to change it, or</span>
+          {onClearCategories ? (
+            <button
+              type="button"
+              onClick={onClearCategories}
+              className="rounded border border-warn/60 bg-warn/10 px-2 py-0.5 font-semibold text-text hover:bg-warn/20"
+            >
+              Clear family filter
+            </button>
+          ) : (
+            <span>use Reset filters.</span>
+          )}
+        </div>
       )}
     </div>
   )

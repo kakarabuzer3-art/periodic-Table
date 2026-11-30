@@ -1,6 +1,6 @@
 import { LayoutGrid, List, Search, X } from 'lucide-react'
-import { useCallback, useMemo, useReducer, useRef } from 'react'
-import { elements, getElementBySymbol } from '../../data/index.ts'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import { elements, getElementBySlug, getElementBySymbol } from '../../data/index.ts'
 import { CATEGORY_IDS, type CategoryId } from '../../domain/classification.ts'
 import { useElementNavigation } from '../../hooks/useElementNavigation.ts'
 import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
@@ -18,22 +18,63 @@ import { Legend } from '../table/Legend.tsx'
 import { ModeLegend } from '../table/ModeLegend.tsx'
 import { ModeNotes, ModeSelect } from '../table/ModePicker.tsx'
 import { PeriodicTable } from '../table/PeriodicTable.tsx'
+import { TemperatureBar } from '../table/TemperatureBar.tsx'
 
-function selectedFromHash(): number | null {
+function selectedFromLocation(): number | null {
   const symbol = parseElementHash(window.location.hash)
-  return (symbol && getElementBySymbol(symbol)?.number) || null
+  if (symbol) return getElementBySymbol(symbol)?.number ?? null
+  const match = /^\/elements\/([a-z-]+)\/?$/i.exec(window.location.pathname)
+  return (match?.[1] && getElementBySlug(match[1])?.number) || null
 }
 
-export function ExploreScreen() {
+interface ExploreScreenProps {
+  filterRightSlot?: ReactNode
+  tempRightSlot?: ReactNode
+}
+
+export function ExploreScreen({ filterRightSlot, tempRightSlot }: ExploreScreenProps = {}) {
   const wide = useMediaQuery('(min-width: 1280px)')
   const small = useMediaQuery('(max-width: 767px)')
   const [state, dispatch] = useReducer(reducer, undefined, () =>
-    initialState(window.matchMedia('(max-width: 767px)').matches ? 'list' : 'table', selectedFromHash()),
+    initialState(window.matchMedia('(max-width: 767px)').matches ? 'list' : 'table', selectedFromLocation()),
   )
   const { filters, selected, view, mode } = state
-  const modeView = useMemo(() => buildModeView(mode, elements), [mode])
+  const [hoveredZ, setHoveredZ] = useState<number | null>(null)
+  const [tempK, setTempK] = useState<number>(298)
+  const prevModeBeforeTempRef = useRef<typeof mode | null>(null)
+
+  const modeView = useMemo(() => buildModeView(mode, elements, tempK), [mode, tempK])
   const tones = useMemo(() => elements.map((e) => modeView.tone(e)), [modeView])
   const searchRef = useRef<HTMLInputElement>(null)
+
+  const handleTempChange = useCallback(
+    (nextK: number) => {
+      setTempK(nextK)
+      const isRoom = Math.abs(nextK - 298) < 0.5
+      if (!isRoom && mode !== 'state') {
+        prevModeBeforeTempRef.current = mode
+        dispatch({ type: 'setMode', mode: 'state' })
+      } else if (isRoom && prevModeBeforeTempRef.current) {
+        const restore = prevModeBeforeTempRef.current
+        prevModeBeforeTempRef.current = null
+        dispatch({ type: 'setMode', mode: restore })
+      }
+    },
+    [mode],
+  )
+
+  // Ctrl+K / Cmd+K focuses the element search box from anywhere on the table screen.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        searchRef.current?.focus()
+        searchRef.current?.select()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   // Selection is browser history: see useElementNavigation (push on open, popstate, Escape, focus restoration).
   const { open, back } = useElementNavigation({ selected, onChange: (z) => dispatch({ type: 'select', number: z }) })
@@ -57,7 +98,9 @@ export function ExploreScreen() {
 
   const select = useCallback((z: number) => open(z), [open])
   const toggleCategory = useCallback((category: CategoryId) => dispatch({ type: 'toggleCategory', category }), [])
+  const clearCategories = useCallback(() => dispatch({ type: 'clearCategories' }), [])
   const selectedElement = selected ? (elements[selected - 1] ?? null) : null
+  const hoveredElement = hoveredZ ? (elements[hoveredZ - 1] ?? null) : null
   const stateOptions = useMemo(() => availableStates(elements), [])
   const statusText = describeFilterStatus(visible, elements.length, filters, filtering)
 
@@ -66,7 +109,7 @@ export function ExploreScreen() {
       <h2 id="explore-h" className="sr-only">Periodic table of the elements</h2>
 
       {/* One toolbar: every control for the table lives here and nowhere else. */}
-      <div role="search" aria-label="Table controls" className="mb-4 space-y-3 rounded-xl border border-line bg-panel p-3 sm:p-4">
+      <div role="search" aria-label="Table controls" className="observatory-card mb-4 space-y-3 rounded-xl border border-line bg-panel p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="relative min-w-0 flex-1 basis-56 sm:max-w-sm">
             <label htmlFor="search" className="sr-only">Search elements by name, symbol or atomic number</label>
@@ -117,7 +160,13 @@ export function ExploreScreen() {
               </button>
             ))}
           </div>
-          <ModeSelect view={modeView} onChange={(id) => dispatch({ type: 'setMode', mode: id })} />
+          <ModeSelect
+            view={modeView}
+            onChange={(id) => {
+              prevModeBeforeTempRef.current = null
+              dispatch({ type: 'setMode', mode: id })
+            }}
+          />
         </div>
 
         <FilterBar
@@ -130,11 +179,13 @@ export function ExploreScreen() {
           onBlock={(block) => dispatch({ type: 'setBlock', block })}
           onState={(state) => dispatch({ type: 'setState', state })}
           onReset={() => dispatch({ type: 'resetFilters' })}
+          rightSlot={filterRightSlot}
         />
+        <TemperatureBar elements={elements} tempK={tempK} onChangeTemp={handleTempChange} rightSlot={tempRightSlot} />
         <ModeNotes view={modeView} />
       </div>
 
-      <div className={wide ? 'grid grid-cols-[minmax(0,1fr)_25rem] items-start gap-5' : ''}>
+      <div className={wide ? 'grid grid-cols-[minmax(0,1fr)_26rem] items-start gap-5' : ''}>
         <div className="min-w-0">
           {view === 'table' ? (
             <>
@@ -150,6 +201,8 @@ export function ExploreScreen() {
                 categoryCounts={categoryCounts}
                 onSelect={select}
                 onToggleCategory={toggleCategory}
+                onClearCategories={clearCategories}
+                onHover={setHoveredZ}
               />
             </>
           ) : (
@@ -158,14 +211,24 @@ export function ExploreScreen() {
                 {modeView.kind === 'family' ? (
                   <Legend active={filters.categories} counts={categoryCounts} onToggle={toggleCategory} />
                 ) : (
-                  <ModeLegend view={modeView} activeCategoryCount={filters.categories.size} />
+                  <ModeLegend
+                    view={modeView}
+                    activeCategoryCount={filters.categories.size}
+                    onClearCategories={clearCategories}
+                  />
                 )}
               </div>
               <ElementList elements={visible} selected={selected} tones={tones} onSelect={select} />
             </>
           )}
         </div>
-        <DetailContainer element={selectedElement} docked={wide} onBack={back} />
+        <DetailContainer
+          element={selectedElement}
+          hoveredElement={hoveredElement}
+          onSelectElement={select}
+          docked={wide}
+          onBack={back}
+        />
       </div>
       <Attribution className="mt-6" />
     </section>

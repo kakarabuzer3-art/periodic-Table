@@ -70,6 +70,7 @@ const MendElement = z.object({
   uses: z.string().nullable(), sources: z.string().nullable(), abundance_crust: nn, abundance_sea: nn,
   oxidationStates: z.array(z.tuple([z.number().int(), z.string()])),
   ionizationEnergy1: z.object({ ionization_energy: z.number(), uncertainty: nn, is_theoretical: z.number(), is_semi_empirical: z.number() }).nullable(),
+  ionizationEnergies: z.array(z.object({ ion_charge: z.number().int(), ionization_energy: z.number(), uncertainty: nn, is_theoretical: z.number(), is_semi_empirical: z.number() })).optional(),
   phaseTransitions: z.array(z.object({
     melting_point: nn, boiling_point: nn, allotrope: z.string().nullable(),
     is_sublimation_point: z.number().nullable(), is_transition: z.number().nullable(),
@@ -256,6 +257,18 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
     ie1FromCommunity = true
     communityOnly.ionizationEnergy1!++
   }
+  const ionizationEnergies = (m.ionizationEnergies ?? [])
+    .filter((entry) => entry.ion_charge >= 0 && entry.ion_charge < 12 && entry.ionization_energy > 0)
+    .sort((a, b) => a.ion_charge - b.ion_charge)
+    .map((entry) => ({
+      stage: entry.ion_charge + 1,
+      eV: Number(entry.ionization_energy.toPrecision(6)),
+      kJPerMol: Number((entry.ionization_energy * KJ_PER_EV).toFixed(1)),
+      basis: (entry.is_theoretical ? 'theoretical' : entry.is_semi_empirical ? 'semi-empirical' : 'measured') as
+        | 'measured'
+        | 'semi-empirical'
+        | 'theoretical',
+    }))
 
   // ---- Properties that moved from the unlicensed community file to CRC-cited values (via mendeleev) ----
   const pick = (prop: string, sourced: number | null, community: number | null | undefined, tol: number): { value: number | null; from: 'crc' | 'community' | 'none' } => {
@@ -380,6 +393,7 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
     thermalConductivityWPerMK: m.thermal_conductivity ?? null,
     oxidationStates: { common: oxCommon, other: oxOther },
     ionizationEnergy1,
+    ionizationEnergies,
     noStableIsotope: !(byZ[String(z)] as Isotope[]).some((x) => stabilityOf(x) === 'stable'),
     propertiesTheoretical: theoretical,
     provenance,

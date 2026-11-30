@@ -4,6 +4,7 @@ import type { ElementRecord } from '../domain/schema.ts'
 import { BIN_COUNT, HEAT_STEPS, binOf, makeScale, type HeatStep, type Scale } from './colorScale.ts'
 import { formatDensity, missingLabel } from './format.ts'
 import { isUnmeasured } from './provenance.ts'
+import { phaseAtTemperature } from './temperature.ts'
 
 export type ModeId =
   | 'family'
@@ -447,8 +448,25 @@ const FAMILY_VIEW = (elements: readonly ElementRecord[]): ModeView => {
   }
 }
 
-export function buildModeView(id: ModeId, elements: readonly ElementRecord[]): ModeView {
+export function buildModeView(id: ModeId, elements: readonly ElementRecord[], tempK = 298): ModeView {
   if (id === 'family') return FAMILY_VIEW(elements)
+  if (id === 'state' && Math.abs(tempK - 298) >= 0.5) {
+    const dynamicStateDef: QualDef = {
+      ...QUALITATIVE.state,
+      label: `Physical state at ${tempK.toLocaleString('en-US')} K`,
+      blurb: `Simulated physical state at ${tempK.toLocaleString('en-US')} K (${Math.round(tempK - 273.15)} °C) and 1 atm, computed by comparing against each element's melting and boiling points.`,
+      caveats: [
+        'Where melting or boiling point is missing in the dataset (e.g., superheavy elements), state shows as Unknown rather than guessing.',
+        'Carbon and arsenic sublime at atmospheric pressure; above their triple-point/sublimation range they are marked as gas/sublimation.',
+        ...QUALITATIVE.state.caveats,
+      ],
+      classify: (e) => {
+        const sim = phaseAtTemperature(e, tempK)
+        return { key: sim.phase, estimated: sim.estimated }
+      },
+    }
+    return buildQualitative(dynamicStateDef, elements)
+  }
   if (id === 'metal' || id === 'block' || id === 'state' || id === 'origin') return buildQualitative(QUALITATIVE[id], elements)
   return buildQuantitative(QUANTITATIVE[id], elements)
 }

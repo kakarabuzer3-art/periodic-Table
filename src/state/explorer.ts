@@ -17,6 +17,7 @@ export interface ExplorerState {
 export type Action =
   | { type: 'setQuery'; query: string }
   | { type: 'toggleCategory'; category: CategoryId }
+  | { type: 'clearCategories' }
   | { type: 'setPeriod'; period: number | null }
   | { type: 'setGroup'; group: number | null }
   | { type: 'setBlock'; block: Block | null }
@@ -39,6 +40,8 @@ export function reducer(state: ExplorerState, action: Action): ExplorerState {
       if (!categories.delete(action.category)) categories.add(action.category)
       return { ...state, filters: { ...state.filters, categories } }
     }
+    case 'clearCategories':
+      return { ...state, filters: { ...state.filters, categories: new Set() } }
     case 'setPeriod':
       return { ...state, filters: { ...state.filters, period: action.period } }
     case 'setGroup':

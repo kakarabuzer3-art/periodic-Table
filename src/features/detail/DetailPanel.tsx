@@ -1,14 +1,20 @@
-import { ArrowLeft } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ArrowLeft, Atom, Maximize2 } from 'lucide-react'
+import { useState, type ReactNode, type RefObject } from 'react'
 import { datasetMeta } from '../../data/index.ts'
 import { CATEGORIES } from '../../domain/classification.ts'
+import type { Isotope, IsotopeFile } from '../../domain/isotopes.ts'
 import { PROPERTY_KEYS, type ElementRecord, type PropertyKey } from '../../domain/schema.ts'
 import { confidenceOf } from '../../lib/confidence.ts'
 import { describeDiscovery, formatDensity, formatInterval, formatKelvin, formatNeutrons, formatUncertainty, missingLabel } from '../../lib/format.ts'
 import { PROPERTY_LABELS } from '../../lib/provenance.ts'
+import { AtomViewer, type AtomViewState, type OrbitalSelection } from '../atom/AtomViewer.tsx'
+import type { AtomViewMode, CameraSnapshot } from '../atom/AtomScene.tsx'
 import { ConfidenceChip, ConfidenceSummary, LicenceChip, Marker } from './Confidence.tsx'
 import { Term } from '../learn/Term.tsx'
+import { IonizationLadder } from './IonizationLadder.tsx'
 import { IsotopeExplorer } from './IsotopeExplorer.tsx'
+import { RealWorldVault } from './RealWorldVault.tsx'
+import { FullScreenDetailModal } from './FullScreenDetailModal.tsx'
 
 function Missing({ el }: { el: ElementRecord }) {
   return <span className="italic text-muted">{missingLabel(el)}</span>
@@ -23,9 +29,9 @@ function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   )
 }
 
-function Section({ title, children, prose = false }: { title: string; children: ReactNode; prose?: boolean }) {
+function Section({ id, title, children, prose = false }: { id?: string; title: string; children: ReactNode; prose?: boolean }) {
   return (
-    <section className="mt-5">
+    <section id={id} className="mt-5 scroll-mt-4">
       <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">{title}</h3>
       {/* <dl> may only contain term/description groups, so free text sections use a plain div. */}
       {prose ? <div>{children}</div> : <dl>{children}</dl>}
@@ -51,40 +57,99 @@ interface Props {
   /** Goes back one step in history. The same action as Escape and the browser's Back button. */
   onBack: () => void
   headingId: string
+  isotopeFile: IsotopeFile | null
+  isotopesFailed: boolean
+  isotopeList: readonly Isotope[]
+  selectedIsotope: Isotope | undefined
+  onSelectIsotope: (massNumber: number) => void
+  atomViewState: AtomViewState
+  cameraSnapshotRef: RefObject<CameraSnapshot | null>
+  onModeChange: (mode: AtomViewMode) => void
+  onOrbitalSelectionChange: (selection: OrbitalSelection | null) => void
+  onElectronMotionChange: (enabled: boolean) => void
 }
 
-export function DetailPanel({ element: e, onBack, headingId }: Props) {
+export function DetailPanel({
+  element: e,
+  onBack,
+  headingId,
+  isotopeFile,
+  isotopesFailed,
+  isotopeList,
+  selectedIsotope,
+  onSelectIsotope,
+  atomViewState,
+  cameraSnapshotRef,
+  onModeChange,
+  onOrbitalSelectionChange,
+  onElectronMotionChange,
+}: Props) {
+  const [isFullScreenOpen, setIsFullScreenOpen] = useState(false)
   const cat = CATEGORIES[e.category]
   const mass = e.atomicMass
   const ie1 = e.ionizationEnergy1
   const sourceName = (id: string) => datasetMeta.sources.find((s) => s.id === id)?.name ?? id
 
   return (
-    <article data-cat={e.category} aria-labelledby={headingId} className="p-4 sm:p-5">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-3 inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm font-medium hover:bg-panel-2"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Back to table
-      </button>
-      <header className="flex items-start gap-4">
+    <article data-cat={e.category} aria-labelledby={headingId} className="p-3.5 sm:p-4">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm font-medium hover:bg-panel-2"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to table
+        </button>
+        <button
+          type="button"
+          onClick={() => setIsFullScreenOpen(true)}
+          aria-label={`View Full Detail for ${e.name}`}
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-accent/70 bg-accent/15 px-3.5 text-xs font-bold text-accent shadow-sm hover:bg-accent/25 hover:border-accent"
+        >
+          <Maximize2 size={15} aria-hidden="true" />
+          <span>View Full Detail</span>
+        </button>
+      </div>
+      <header className="flex items-start gap-3">
         <div
-          className="grid h-20 w-20 flex-none place-items-center rounded-lg border-t-4 text-4xl font-bold"
+          className="grid h-14 w-14 flex-none place-items-center rounded-lg border-t-4 text-2xl font-bold sm:h-16 sm:w-16 sm:text-3xl"
           style={{ borderColor: 'var(--cat, #8da2c4)', background: 'color-mix(in oklab, var(--cat, #8da2c4) 20%, var(--color-panel))' }}
           aria-hidden="true"
         >
           {e.symbol}
         </div>
         <div className="min-w-0 flex-1">
-          <h2 id={headingId} className="text-2xl font-bold leading-tight">{e.name}</h2>
+          <h2 id={headingId} className="text-xl font-bold leading-tight sm:text-2xl">{e.name}</h2>
           <p className="mt-0.5 text-sm text-muted">
             <Term id="atomic-number">Atomic number</Term> {e.number} &middot; {cat.label}
             {e.classificationBasis === 'predicted' && <ConfidenceChip id="predicted" className="ml-2" />}
           </p>
         </div>
       </header>
+
+      <div id="sec-atom-top">
+        {!isFullScreenOpen ? (
+          <AtomViewer
+            element={e}
+            selectedIsotope={selectedIsotope ?? null}
+            isotopesLoading={!isotopeFile && !isotopesFailed}
+            isotopesFailed={isotopesFailed}
+            viewState={atomViewState}
+            cameraSnapshotRef={cameraSnapshotRef}
+            onModeChange={onModeChange}
+            onOrbitalSelectionChange={onOrbitalSelectionChange}
+            onElectronMotionChange={onElectronMotionChange}
+          />
+        ) : (
+          <div className="h-44 rounded-xl border border-dashed border-accent/40 bg-accent/5 flex flex-col items-center justify-center p-4 text-center text-xs text-muted">
+            <Atom size={28} className="text-accent animate-pulse mb-1" aria-hidden="true" />
+            <p className="font-semibold text-text">3D Quantum Laboratory Active in Full Screen</p>
+            <p className="mt-0.5">WebGL canvas transferred to full-screen view</p>
+          </div>
+        )}
+      </div>
+
       <ConfidenceSummary el={e} />
 
       <p className="mt-3 text-sm text-muted">{cat.description}</p>
@@ -101,7 +166,29 @@ export function DetailPanel({ element: e, onBack, headingId }: Props) {
         </p>
       )}
 
-      <Section title="Identity">
+      <div role="group" aria-label="Jump to section" className="mt-4 flex flex-wrap gap-1.5 border-y border-line/60 py-2">
+        {([
+          ['sec-atom-top', '3D Atom'],
+          ['sec-identity', 'Identity'],
+          ['sec-structure', 'Structure'],
+          ['sec-isotopes', 'Isotopes'],
+          ['sec-physical', 'Physical'],
+          ['sec-chemical', 'Chemical'],
+          ['sec-specimen', 'Real-World & Ores'],
+          ['sec-sources', 'Sources'],
+        ] as const).map(([targetId, label]) => (
+          <button
+            key={targetId}
+            type="button"
+            onClick={() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="inline-flex min-h-9 items-center rounded-full border border-line bg-ink/40 px-2.5 text-xs font-medium text-muted hover:border-accent hover:text-text"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <Section id="sec-identity" title="Identity">
         <Row label={<Term id="atomic-number">Atomic number</Term>}>{e.number}</Row>
         <Row label="Symbol">{e.symbol}</Row>
         <Row label={mass.kind === 'massNumber' ? <Term id="mass-number">Mass number</Term> : <Term id="atomic-weight">Atomic weight</Term>}>
@@ -136,7 +223,7 @@ export function DetailPanel({ element: e, onBack, headingId }: Props) {
         <Row label={<Term id="block">Block</Term>}>{e.block}-block</Row>
       </Section>
 
-      <Section title="Atomic structure">
+      <Section id="sec-structure" title="Atomic structure">
         <Row label={<Term id="proton">Protons</Term>}>{e.number}</Row>
         <Row label={<Term id="electron">Electrons (neutral)</Term>}>{e.number}</Row>
         <Row label={<Term id="neutron">Neutrons</Term>}>{formatNeutrons(e)}</Row>
@@ -148,11 +235,18 @@ export function DetailPanel({ element: e, onBack, headingId }: Props) {
         </Row>
       </Section>
 
-      <Section title="Isotopes" prose>
-        <IsotopeExplorer key={e.number} element={e} />
+      <Section id="sec-isotopes" title="Isotopes" prose>
+        <IsotopeExplorer
+          element={e}
+          file={isotopeFile}
+          failed={isotopesFailed}
+          list={isotopeList}
+          selected={selectedIsotope}
+          onSelect={onSelectIsotope}
+        />
       </Section>
 
-      <Section title="Physical properties">
+      <Section id="sec-physical" title="Physical properties">
         <Row label="State at 298 K, 1 atm">
           {e.phase ?? <Missing el={e} />}
           {e.phase && <Marker el={e} prop="phase" />}
@@ -181,7 +275,7 @@ export function DetailPanel({ element: e, onBack, headingId }: Props) {
         <Row label="Electrical conductivity"><span className="italic text-muted">Not in dataset yet</span></Row>
       </Section>
 
-      <Section title="Chemical properties">
+      <Section id="sec-chemical" title="Chemical properties">
         <Row label={<Term id="electronegativity">Electronegativity</Term>}>
           <Num el={e} prop="electronegativity" value={e.electronegativityPauling}>{e.electronegativityPauling} (Pauling)</Num>
         </Row>
@@ -212,6 +306,10 @@ export function DetailPanel({ element: e, onBack, headingId }: Props) {
         </Row>
         <Row label="Reactivity and bonding"><span className="italic text-muted">Not in dataset yet</span></Row>
       </Section>
+
+      <IonizationLadder element={e} />
+
+      <RealWorldVault element={e} />
 
       <Section title="Scientific background">
         <Row label="Discovery">{describeDiscovery(e)}</Row>
@@ -257,7 +355,7 @@ export function DetailPanel({ element: e, onBack, headingId }: Props) {
         )}
       </Section>
 
-      <details className="mt-5 rounded-lg border border-line p-3 text-xs leading-relaxed">
+      <details id="sec-sources" className="mt-5 scroll-mt-4 rounded-lg border border-line p-3 text-xs leading-relaxed">
         <summary className="cursor-pointer text-sm font-semibold">Sources and reuse terms for {e.name}</summary>
         <p className="mt-2 text-muted">
           Each property shows <strong>how far to trust it</strong> (confidence) and, separately, <strong>what the source allows</strong> (reuse terms).
@@ -286,6 +384,22 @@ export function DetailPanel({ element: e, onBack, headingId }: Props) {
           repository README.
         </p>
       </details>
+
+      {isFullScreenOpen && (
+        <FullScreenDetailModal
+          element={e}
+          isOpen={isFullScreenOpen}
+          onClose={() => setIsFullScreenOpen(false)}
+          selectedIsotope={selectedIsotope}
+          isotopeFile={isotopeFile}
+          isotopesFailed={isotopesFailed}
+          atomViewState={atomViewState}
+          cameraSnapshotRef={cameraSnapshotRef}
+          onModeChange={onModeChange}
+          onOrbitalSelectionChange={onOrbitalSelectionChange}
+          onElectronMotionChange={onElectronMotionChange}
+        />
+      )}
     </article>
   )
 }

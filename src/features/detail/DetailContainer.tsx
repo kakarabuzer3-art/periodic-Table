@@ -1,40 +1,158 @@
-import { useEffect, useId, useRef } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react'
+import { isotopesOf, loadIsotopes } from '../../data/isotopeLoader.ts'
+import { defaultIsotope, type Isotope, type IsotopeFile } from '../../domain/isotopes.ts'
 import type { ElementRecord } from '../../domain/schema.ts'
+import type { AtomViewMode, CameraSnapshot } from '../atom/AtomScene.tsx'
+import type { AtomViewState, OrbitalSelection } from '../atom/AtomViewer.tsx'
 import { DetailPanel } from './DetailPanel.tsx'
+import { ElementSpotlight } from './ElementSpotlight.tsx'
 
 interface Props {
   element: ElementRecord | null
+  hoveredElement?: ElementRecord | null
+  onSelectElement?: (z: number) => void
   /** True on wide screens: panel is docked beside the table. Otherwise it is a modal sheet. */
   docked: boolean
   /** Goes back one step in browser history (or clears a pasted link). Same action as Escape and the browser Back button. */
   onBack: () => void
 }
 
-export function DetailContainer({ element, docked, onBack }: Props) {
+interface PanelSharedProps {
+  isotopeFile: IsotopeFile | null
+  isotopesFailed: boolean
+  isotopeList: readonly Isotope[]
+  selectedIsotope: Isotope | undefined
+  onSelectIsotope: (massNumber: number) => void
+  atomViewState: AtomViewState
+  cameraSnapshotRef: RefObject<CameraSnapshot | null>
+  onModeChange: (mode: AtomViewMode) => void
+  onOrbitalSelectionChange: (selection: OrbitalSelection | null) => void
+  onElectronMotionChange: (enabled: boolean) => void
+}
+
+function defaultMotionEnabled() {
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return false
+  }
+  return true
+}
+
+export function DetailContainer({ element, hoveredElement = null, onSelectElement, docked, onBack }: Props) {
   const headingId = useId()
+
+  // Single source of truth owned above the responsive docked/modal boundary so crossing the
+  // viewport breakpoint preserves element, isotope, Shell/Orbital mode, subshell/orbital, and Electron Motion.
+  const [isotopeFile, setIsotopeFile] = useState<IsotopeFile | null>(null)
+  const [isotopesFailed, setIsotopesFailed] = useState(false)
+  const [prevElementNumber, setPrevElementNumber] = useState<number | null>(element?.number ?? null)
+  const [chosenIsotopeA, setChosenIsotopeA] = useState<number | null>(null)
+  const [mode, setMode] = useState<AtomViewMode>('shell')
+  const [orbitalSelection, setOrbitalSelection] = useState<OrbitalSelection | null>(null)
+  const [electronMotion, setElectronMotion] = useState(defaultMotionEnabled)
+  const cameraSnapshotRef = useRef<CameraSnapshot | null>(null)
+
+  const currentElementNumber = element?.number ?? null
+  if (prevElementNumber !== currentElementNumber) {
+    setPrevElementNumber(currentElementNumber)
+    // Always resolve the new element's default isotope and default subshell when switching elements or closing.
+    setChosenIsotopeA(null)
+    setOrbitalSelection(null)
+    if (currentElementNumber === null) {
+      // Inspector fully closed: start fresh on next element open.
+      setMode('shell')
+      setElectronMotion(defaultMotionEnabled())
+    }
+  }
+
+  useEffect(() => {
+    cameraSnapshotRef.current = null
+  }, [currentElementNumber])
+
+  // Keep isotope loading strictly on-demand (triggered only when an element is actually inspected).
+  useEffect(() => {
+    if (!element || isotopeFile || isotopesFailed) return
+    let alive = true
+    loadIsotopes()
+      .then((f) => {
+        if (alive) setIsotopeFile(f)
+      })
+      .catch(() => {
+        if (alive) setIsotopesFailed(true)
+      })
+    return () => {
+      alive = false
+    }
+  }, [element, isotopeFile, isotopesFailed])
+
+  const isotopeList = useMemo(
+    () => (isotopeFile && element ? isotopesOf(isotopeFile, element.number) : []),
+    [isotopeFile, element],
+  )
+
+  const selectedIsotope = useMemo(
+    () => isotopeList.find((i) => i.a === chosenIsotopeA) ?? defaultIsotope(isotopeList),
+    [isotopeList, chosenIsotopeA],
+  )
+
+  const handleSelectIsotope = useCallback((massNumber: number) => {
+    setChosenIsotopeA(massNumber)
+  }, [])
+
+  const atomViewState = useMemo<AtomViewState>(
+    () => ({ mode, orbitalSelection, electronMotion }),
+    [mode, orbitalSelection, electronMotion],
+  )
+
+  const sharedPanelProps: PanelSharedProps = {
+    isotopeFile,
+    isotopesFailed,
+    isotopeList,
+    selectedIsotope,
+    onSelectIsotope: handleSelectIsotope,
+    atomViewState,
+    cameraSnapshotRef,
+    onModeChange: setMode,
+    onOrbitalSelectionChange: setOrbitalSelection,
+    onElectronMotionChange: setElectronMotion,
+  }
 
   if (docked) {
     return (
       <aside
         aria-label="Element details"
-        className="sticky top-4 max-h-[calc(100vh-2rem)] self-start overflow-y-auto rounded-xl border border-line bg-panel"
+        className={`observatory-card self-start rounded-xl border border-line bg-panel ${
+          element ? '' : 'sticky top-4'
+        }`}
       >
         {element ? (
-          <DetailPanel element={element} onBack={onBack} headingId={headingId} />
+          <DetailPanel element={element} onBack={onBack} headingId={headingId} {...sharedPanelProps} />
         ) : (
-          <div className="p-6 text-sm text-muted">
-            <h2 className="mb-2 text-base font-semibold text-text">Select an element</h2>
-            Choose any element in the table to see its structure, properties and background. Values the data does not cover are
-            marked as missing, not guessed.
-          </div>
+          <ElementSpotlight
+            hoveredElement={hoveredElement}
+            onSelectElement={onSelectElement ?? (() => {})}
+          />
         )}
       </aside>
     )
   }
-  return <ModalSheet element={element} onBack={onBack} headingId={headingId} />
+  return <ModalSheet element={element} onBack={onBack} headingId={headingId} panelProps={sharedPanelProps} />
 }
 
-function ModalSheet({ element, onBack, headingId }: { element: ElementRecord | null; onBack: () => void; headingId: string }) {
+function ModalSheet({
+  element,
+  onBack,
+  headingId,
+  panelProps,
+}: {
+  element: ElementRecord | null
+  onBack: () => void
+  headingId: string
+  panelProps: PanelSharedProps
+}) {
   const ref = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -55,13 +173,17 @@ function ModalSheet({ element, onBack, headingId }: { element: ElementRecord | n
       ref={ref}
       className="sheet"
       aria-labelledby={headingId}
-      onClose={onBack} // fires after Escape or a programmatic close; the navigation hook ignores it when the selection is already cleared
+      onCancel={(ev) => {
+        ev.preventDefault()
+        onBack()
+      }}
+      onClose={onBack} // fires after programmatic close or fallback; the navigation hook ignores it when the selection is already cleared
       onClick={(ev) => {
         if (ev.target === ev.currentTarget) onBack() // click on the backdrop
       }}
     >
       <div className="mx-auto mt-6 max-h-[calc(100%-3rem)] w-[min(100%-1.5rem,40rem)] overflow-y-auto rounded-xl border border-line bg-panel">
-        {element && <DetailPanel element={element} onBack={onBack} headingId={headingId} />}
+        {element && <DetailPanel element={element} onBack={onBack} headingId={headingId} {...panelProps} />}
       </div>
     </dialog>
   )
