@@ -19,6 +19,12 @@ import type { Phase2Model } from './phase2.ts'
  * or destroyed; first ionization energy is the energy to remove
  * the most loosely held electron from a neutral gaseous atom,
  * X(g) -> X+(g) + e-, always endothermic, in kJ/mol.
+ *
+ * v6.1 — SIMPLER. Section captions are shorter; each panel starts
+ * with a numbered 1-2-3 "What happens" list (sectionSteps); a
+ * "What am I looking at?" line (viewHint) describes only the
+ * sections that are on; button meanings are one short phrase each.
+ * No numbers changed — only the words around them.
  */
 
 /** One section of the Phase 2 lab. */
@@ -34,10 +40,13 @@ export interface SectionMeta {
 }
 
 export const PHASE2_SECTION_META: readonly SectionMeta[] = [
-  { id: 'bonding', label: 'Bonding', simple: 'How do the atoms hold together?' },
-  { id: 'shells', label: 'Shells', simple: 'The rings the electrons sit on — only the outer ring reacts.' },
-  { id: 'electrons', label: 'Electrons', simple: 'Who loses electrons, who gains them, who shares?' },
-  { id: 'ionization', label: 'Ionization Energy', simple: 'How much energy does it take to pull an electron off?' },
+  // v6.1: the "simple" line is the plain meaning shown UNDER the
+  // button name, so a beginner knows what the button does before
+  // pressing it. One short phrase each — no questions, no jargon.
+  { id: 'bonding', label: 'Bonding', simple: 'how atoms join' },
+  { id: 'shells', label: 'Shells', simple: 'the rings around atoms' },
+  { id: 'electrons', label: 'Electrons', simple: 'who gives and takes' },
+  { id: 'ionization', label: 'Ionization Energy', simple: 'energy to pull an electron off' },
 ]
 
 /** Which sections are showing. Default is all four on (v5 behaviour). */
@@ -230,22 +239,160 @@ export function ionizationPanel(
 /* ------------------------------------------------------------------ */
 
 export function sectionCaption(model: Phase2Model, id: Phase2Section): string {
+  // v6.1: shorter. One or two short sentences each — the numbered
+  // 1-2-3 steps (sectionSteps) now carry the story, so the caption
+  // only has to say the one idea. Numbers are unchanged.
   if (id === 'bonding') return model.caption
   if (id === 'shells') {
-    return 'Only the outer shell takes part. The inner shells stay put — they are held tightly and do not give away or share electrons in an ordinary reaction.'
+    return 'Only the outer shell takes part. The inner shells stay put.'
   }
   if (id === 'electrons') {
     if (model.kind === 'ionic') {
-      return `Electrons are not created or destroyed here: ${model.donorSymbol} loses ${Math.max(1, model.electronsLost)} and ${model.acceptorSymbol} gains ${Math.max(1, model.electronsGained)}. Losing is called oxidation, gaining is called reduction.`
+      return `Nothing is lost. ${model.donorSymbol} loses ${Math.max(1, model.electronsLost)} and ${model.acceptorSymbol} gains ${Math.max(1, model.electronsGained)}.`
     }
     if (model.kind === 'covalent') {
-      return 'Nobody fully gives an electron away. The shared pair spends time between the two atoms — that sharing is the bond.'
+      return 'Nobody fully gives an electron away. Sharing is the bond.'
     }
     if (model.kind === 'metallic') {
-      return 'The outer electrons do not belong to one atom. They drift in a shared sea between all the metal atoms.'
+      return 'The outer electrons drift in a shared sea between the atoms.'
     }
-    return 'No electron moves here. A full outer shell does not give away or share electrons.'
+    return 'No electron moves here. A full outer shell does not share.'
   }
   // ionization
-  return 'First ionization energy is the energy to remove the outermost electron from a neutral gaseous atom: X(g) → X⁺(g) + e−. It always costs energy — it is never free.'
+  return 'Ionization energy is the energy to pull the outermost electron off. It always costs energy — it is never free.'
+}
+
+/* ------------------------------------------------------------------ */
+/* v6.1 — "What happens", in 3 numbered steps. One short sentence    */
+/* per step, in the order things happen — a storyboard, not a          */
+/* paragraph. Every count and number comes from the model or from     */
+/* the ionization rows (dataset only). A section that is off simply   */
+/* has no steps, because its panel is hidden.                          */
+/* ------------------------------------------------------------------ */
+
+export function sectionSteps(
+  model: Phase2Model,
+  id: Phase2Section,
+  ionizationRows?: readonly { symbol: string; ie1KJPerMol: number | null }[],
+): string[] {
+  if (id === 'bonding') {
+    if (model.kind === 'ionic') {
+      const n = Math.max(1, model.electronsLost)
+      return [
+        `${model.donorSymbol} gives away ${n} electron${n === 1 ? '' : 's'}.`,
+        `${model.acceptorSymbol} takes ${n === 1 ? 'it' : 'them'}.`,
+        `+ and − pull together. That pull is the bond.`,
+      ]
+    }
+    if (model.kind === 'covalent') {
+      return [
+        'Each atom brings electrons.',
+        'They share a pair in the middle.',
+        'Sharing holds them together.',
+      ]
+    }
+    if (model.kind === 'metallic') {
+      return [
+        'Outer electrons leave their atoms.',
+        'They drift in a shared sea.',
+        'The sea holds all the atoms together.',
+      ]
+    }
+    if (model.kind === 'inert') {
+      return [
+        'The outer shell is already full.',
+        'Nothing is given or shared.',
+        'So no bond forms.',
+      ]
+    }
+    return [
+      'Pick 2 or more elements.',
+      'Then a bond can form here.',
+      'The main lab shows the real numbers.',
+    ]
+  }
+
+  if (id === 'shells') {
+    return [
+      'Look at the green ring — the outer shell.',
+      'Only its electrons move.',
+      'The dim rings inside stay still.',
+    ]
+  }
+
+  if (id === 'electrons') {
+    if (model.kind === 'ionic') {
+      const lost = Math.max(1, model.electronsLost)
+      const gained = Math.max(1, model.electronsGained)
+      return [
+        `${model.donorSymbol} loses ${lost} electron${lost === 1 ? '' : 's'}. Losing is called oxidation.`,
+        `${model.acceptorSymbol} gains ${gained} electron${gained === 1 ? '' : 's'}. Gaining is called reduction.`,
+        'Nothing is lost — 1 out, 1 in.',
+      ]
+    }
+    if (model.kind === 'covalent') {
+      return [
+        'Each atom brings electrons.',
+        'They share a pair in the middle.',
+        'Nobody fully gives one away.',
+      ]
+    }
+    if (model.kind === 'metallic') {
+      return [
+        'Outer electrons leave their atoms.',
+        'They drift in the shared sea.',
+        'They belong to no single atom.',
+      ]
+    }
+    return [
+      'No electron moves here.',
+      'A full outer shell does not give or share.',
+      'So the atoms stay as they are.',
+    ]
+  }
+
+  // ionization — the numbers come from the rows passed in (dataset
+  // only). Without rows, the steps stay generic and honest.
+  const known = (ionizationRows ?? []).filter((r) => r.ie1KJPerMol !== null)
+  if (known.length === 0) {
+    return [
+      'Find the amber dot — the outermost electron.',
+      'Pulling it off costs energy.',
+      'No number is known for these elements.',
+    ]
+  }
+  const costs = known.map((r) => `${r.symbol} needs ${r.ie1KJPerMol} kJ/mol`).join('. ')
+  return [
+    'Find the amber dot — the outermost electron.',
+    'Pulling it off costs energy.',
+    `${costs}.`,
+  ]
+}
+
+/* ------------------------------------------------------------------ */
+/* v6.1 — "What am I looking at?" One short line under the 3D view,   */
+/* built only from the sections that are ON, so the picture is never  */
+/* unexplained and never describes something hidden.                   */
+/* ------------------------------------------------------------------ */
+
+export function viewHint(sel: SectionSelection, model: Phase2Model): string {
+  if (!sel.bonding && !sel.shells && !sel.electrons && !sel.ionization) {
+    return 'Pick a section above to see it here.'
+  }
+  const parts: string[] = []
+  if (sel.bonding && model.kind === 'ionic') {
+    parts.push(`Watch 1 electron fly from ${model.donorSymbol} to ${model.acceptorSymbol}.`)
+  } else if (sel.bonding && model.kind === 'covalent') {
+    parts.push('Watch the shared pair in the middle.')
+  } else if (sel.bonding && model.kind === 'metallic') {
+    parts.push('Watch the electrons drift in the shared sea.')
+  } else if (sel.bonding) {
+    parts.push('No bond forms here.')
+  }
+  if (sel.shells) parts.push('Green ring = outer shell. Dim rings = inner shells.')
+  if (sel.electrons && model.kind === 'ionic') {
+    parts.push(`${model.donorSymbol} loses, ${model.acceptorSymbol} gains.`)
+  }
+  if (sel.ionization) parts.push('Amber dot = the outermost electron.')
+  return parts.join(' ')
 }

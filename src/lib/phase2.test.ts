@@ -5,9 +5,17 @@ import {
   atomModel,
   buildPhase2Model,
   cameraDistance,
+  consumeWheelNotches,
   layoutAtoms,
+  PHASE2_MAX_ZOOM,
+  PHASE2_MIN_ZOOM,
+  PHASE2_ZOOM_STEP_NORMAL,
+  PHASE2_ZOOM_STEP_SLOW,
+  PHASE2_ZOOM_STEP_V6,
   phase2ZoomIn,
   phase2ZoomOut,
+  smoothZoomTowards,
+  zoomStepForSpeed,
 } from './phase2.ts'
 import {
   allSectionsOn,
@@ -16,8 +24,10 @@ import {
   isAllOn,
   noSectionsOn,
   sectionCaption,
+  sectionSteps,
   selectAllSections,
   toggleSection,
+  viewHint,
 } from './phase2Sections.ts'
 
 function bySymbol(sym: string) {
@@ -130,11 +140,13 @@ describe('layoutAtoms — 1 to 10 atoms always fit on one screen', () => {
     expect(cameraDistance(layoutAtoms(10))).toBeGreaterThan(cameraDistance(layoutAtoms(2)))
   })
 
-  it('zoom clamps at 0.5x and 3x', () => {
-    expect(phase2ZoomIn(3)).toBe(3)
-    expect(phase2ZoomOut(0.5)).toBe(0.5)
-    expect(phase2ZoomIn(1)).toBe(1.25)
-    expect(phase2ZoomOut(1)).toBe(0.75)
+  it('v6.1 zoom clamps at 0.75x and 2x (was 0.5x and 3x in v6)', () => {
+    expect(PHASE2_MIN_ZOOM).toBe(0.75)
+    expect(PHASE2_MAX_ZOOM).toBe(2)
+    expect(phase2ZoomIn(2)).toBe(2)
+    expect(phase2ZoomOut(0.75)).toBe(0.75)
+    expect(phase2ZoomIn(1)).toBe(1.1)
+    expect(phase2ZoomOut(1)).toBe(0.9)
   })
 })
 
@@ -319,5 +331,160 @@ describe('v6 ionization — IE1 values come from the dataset only', () => {
     const empty = ionizationPanel([])
     expect(empty.totalKJPerMol).toBeNull()
     expect(empty.comparison).toContain('no ionization energy')
+  })
+})
+
+describe('v6.1 zoom — slower than v6, one step per notch, damped', () => {
+  it('Slow (0.05) is slower than Normal (0.1), and both are slower than v6 (0.25)', () => {
+    expect(PHASE2_ZOOM_STEP_SLOW).toBe(0.05)
+    expect(PHASE2_ZOOM_STEP_NORMAL).toBe(0.1)
+    expect(PHASE2_ZOOM_STEP_V6).toBe(0.25)
+    expect(zoomStepForSpeed('slow')).toBeLessThan(zoomStepForSpeed('normal'))
+    expect(zoomStepForSpeed('normal')).toBeLessThan(PHASE2_ZOOM_STEP_V6)
+    expect(zoomStepForSpeed('slow')).toBe(PHASE2_ZOOM_STEP_SLOW)
+    expect(zoomStepForSpeed('normal')).toBe(PHASE2_ZOOM_STEP_NORMAL)
+  })
+
+  it('one button click moves the zoom by 0.05 on Slow and 0.1 on Normal', () => {
+    expect(phase2ZoomIn(1, PHASE2_ZOOM_STEP_SLOW)).toBe(1.05)
+    expect(phase2ZoomOut(1, PHASE2_ZOOM_STEP_SLOW)).toBe(0.95)
+    expect(phase2ZoomIn(1, PHASE2_ZOOM_STEP_NORMAL)).toBe(1.1)
+    expect(phase2ZoomOut(1, PHASE2_ZOOM_STEP_NORMAL)).toBe(0.9)
+    // The default (no step given) is Normal, still less than half of v6.
+    expect(phase2ZoomIn(1)).toBe(1.1)
+    expect(phase2ZoomOut(1)).toBe(0.9)
+  })
+
+  it('one wheel notch is one step: 100 deltaY units make exactly 1 step', () => {
+    expect(consumeWheelNotches(100)).toEqual({ steps: 1, rest: 0 })
+    expect(consumeWheelNotches(-100)).toEqual({ steps: -1, rest: 0 })
+    expect(consumeWheelNotches(250)).toEqual({ steps: 2, rest: 50 })
+    expect(consumeWheelNotches(-250)).toEqual({ steps: -2, rest: -50 })
+    // Less than a notch: no step yet, the rest is kept for next time.
+    expect(consumeWheelNotches(99)).toEqual({ steps: 0, rest: 99 })
+    expect(consumeWheelNotches(0)).toEqual({ steps: 0, rest: 0 })
+  })
+
+  it('one wheel notch: v6 jumped 0.75-1.25 (one 0.25 step per event, 3-5 events per notch); v6.1 Slow jumps 0.05', () => {
+    // v6: one notch fires 4 wheel events, each adding 0.25.
+    let v6Zoom = 1
+    for (let i = 0; i < 4; i++) v6Zoom = Math.min(3, Math.round((v6Zoom + 0.25) * 100) / 100)
+    expect(v6Zoom).toBe(2)
+    // v6.1 Slow: one notch (100 deltaY) is exactly one step of 0.05.
+    const { steps } = consumeWheelNotches(100)
+    expect(steps).toBe(1)
+    let v61Zoom = 1
+    for (let i = 0; i < steps; i++) v61Zoom = phase2ZoomIn(v61Zoom, PHASE2_ZOOM_STEP_SLOW)
+    expect(v61Zoom).toBe(1.05)
+    expect(v61Zoom - 1).toBeLessThan(v6Zoom - 1)
+    expect(v61Zoom - 1).toBe(0.05)
+  })
+
+  it('damping glides toward the target instead of jumping: 12% of the gap per frame', () => {
+    // From 1x toward 2x: first frame moves only 0.12, not the whole way.
+    expect(smoothZoomTowards(1, 2)).toBeCloseTo(1.12, 4)
+    expect(smoothZoomTowards(1, 2)).toBeGreaterThan(1)
+    expect(smoothZoomTowards(1, 2)).toBeLessThan(2)
+    // Already at the target: no movement.
+    expect(smoothZoomTowards(1.5, 1.5)).toBe(1.5)
+    // Zooming out glides the same way.
+    expect(smoothZoomTowards(2, 1)).toBeCloseTo(1.88, 4)
+    // Repeated frames get closer and closer, and settle exactly.
+    let z = 1
+    for (let i = 0; i < 100; i++) z = smoothZoomTowards(z, 2)
+    expect(z).toBe(2)
+  })
+
+  it('Slow zoom cannot escape the 0.75x-2x clamps, even after many steps', () => {
+    let z = 1
+    for (let i = 0; i < 50; i++) z = phase2ZoomIn(z, PHASE2_ZOOM_STEP_SLOW)
+    expect(z).toBe(2)
+    for (let i = 0; i < 50; i++) z = phase2ZoomOut(z, PHASE2_ZOOM_STEP_SLOW)
+    expect(z).toBe(0.75)
+  })
+})
+
+describe('v6.1 sections — 1-2-3 steps and the "What am I looking at?" hint', () => {
+  it('every section has exactly 3 short steps, one sentence each', () => {
+    const m = modelFor(['Na', 'Cl'])
+    for (const id of ['bonding', 'shells', 'electrons', 'ionization'] as const) {
+      const steps = sectionSteps(m, id, [
+        { symbol: 'Na', ie1KJPerMol: 495.85 },
+        { symbol: 'Cl', ie1KJPerMol: 1251.19 },
+      ])
+      expect(steps).toHaveLength(3)
+      for (const s of steps) {
+        expect(s.length).toBeGreaterThan(5)
+        expect(s.length).toBeLessThan(90)
+      }
+    }
+  })
+
+  it('NaCl bonding steps tell the story in order: Na gives, Cl takes, + and - pull', () => {
+    const steps = sectionSteps(modelFor(['Na', 'Cl']), 'bonding')
+    expect(steps[0]).toContain('Na gives away 1 electron')
+    expect(steps[1]).toContain('Cl takes it')
+    expect(steps[2]).toContain('pull together')
+  })
+
+  it('NaCl electrons steps say Na loses 1 and Cl gains 1, in plain words', () => {
+    const steps = sectionSteps(modelFor(['Na', 'Cl']), 'electrons')
+    expect(steps[0]).toContain('Na loses 1 electron')
+    expect(steps[1]).toContain('Cl gains 1 electron')
+    expect(steps[2]).toContain('Nothing is lost')
+  })
+
+  it('shells steps point at the green ring and say only it moves', () => {
+    const steps = sectionSteps(modelFor(['Na', 'Cl']), 'shells')
+    expect(steps[0]).toContain('green ring')
+    expect(steps[1]).toContain('Only its electrons move')
+    expect(steps[2]).toContain('stay still')
+  })
+
+  it('ionization steps use the dataset numbers, not invented ones', () => {
+    const steps = sectionSteps(
+      modelFor(['Na', 'Cl']),
+      'ionization',
+      [
+        { symbol: 'Na', ie1KJPerMol: 495.85 },
+        { symbol: 'Cl', ie1KJPerMol: 1251.19 },
+      ],
+    )
+    expect(steps[0]).toContain('amber dot')
+    expect(steps[2]).toContain('Na needs 495.85 kJ/mol')
+    expect(steps[2]).toContain('Cl needs 1251.19 kJ/mol')
+  })
+
+  it('covalent and inert bonds get their own honest steps', () => {
+    const h2o = sectionSteps(modelFor(['H', 'O']), 'bonding')
+    expect(h2o[1]).toContain('share a pair')
+    const inert = sectionSteps(modelFor(['He', 'O']), 'bonding')
+    expect(inert[2]).toContain('no bond forms')
+  })
+
+  it('the hint describes only the sections that are on', () => {
+    const m = modelFor(['Na', 'Cl'])
+    const all = viewHint(allSectionsOn(), m)
+    expect(all).toContain('Watch 1 electron fly from Na to Cl')
+    expect(all).toContain('Green ring = outer shell')
+    expect(all).toContain('Amber dot')
+    const bondingOff = viewHint(toggleSection(allSectionsOn(), 'bonding'), m)
+    expect(bondingOff).not.toContain('Watch 1 electron fly')
+    expect(bondingOff).toContain('Green ring = outer shell')
+    const onlyIonization = viewHint(
+      { bonding: false, shells: false, electrons: false, ionization: true },
+      m,
+    )
+    expect(onlyIonization).toContain('Amber dot')
+    expect(onlyIonization).not.toContain('Green ring')
+    expect(viewHint(noSectionsOn(), m)).toContain('Pick a section')
+  })
+
+  it('v6.1 captions are shorter than v6 but keep the same numbers', () => {
+    const m = modelFor(['Na', 'Cl'])
+    expect(sectionCaption(m, 'shells')).toContain('Only the outer shell takes part')
+    expect(sectionCaption(m, 'electrons')).toContain('Na loses 1')
+    expect(sectionCaption(m, 'electrons')).toContain('Cl gains 1')
+    expect(sectionCaption(m, 'ionization')).toContain('pull the outermost electron off')
   })
 })
