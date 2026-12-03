@@ -28,7 +28,23 @@ import {
   selectAllSections,
   toggleSection,
   viewHint,
+  viewMethodNote,
 } from './phase2Sections.ts'
+import {
+  DEFAULT_VIEW_METHOD,
+  PHASE2_VIEW_METHODS,
+  cloudLayers,
+  cloudSpeckles,
+  isViewMethod,
+  lewisDotCount,
+  lewisDotLabel,
+  lewisDotPositions,
+  orbitalShapes,
+  outerSubshellSummary,
+  outerSubshells,
+  viewMethodLabel,
+  viewMethodLine,
+} from './phase2Views.ts'
 
 function bySymbol(sym: string) {
   return elements.find((e) => e.symbol === sym)!
@@ -486,5 +502,241 @@ describe('v6.1 sections — 1-2-3 steps and the "What am I looking at?" hint', (
     expect(sectionCaption(m, 'electrons')).toContain('Na loses 1')
     expect(sectionCaption(m, 'electrons')).toContain('Cl gains 1')
     expect(sectionCaption(m, 'ionization')).toContain('pull the outermost electron off')
+  })
+})
+
+describe('v6.2 view methods — Bohr, Orbital, Cloud, Lewis Dots', () => {
+  it('four methods exist, and Bohr is the default', () => {
+    expect(PHASE2_VIEW_METHODS).toEqual(['bohr', 'orbital', 'cloud', 'dots'])
+    expect(DEFAULT_VIEW_METHOD).toBe('bohr')
+    expect(isViewMethod('bohr')).toBe(true)
+    expect(isViewMethod('orbital')).toBe(true)
+    expect(isViewMethod('cloud')).toBe(true)
+    expect(isViewMethod('dots')).toBe(true)
+    expect(isViewMethod('banana')).toBe(false)
+    expect(isViewMethod('')).toBe(false)
+    expect(viewMethodLabel('orbital')).toBe('Orbital')
+    expect(viewMethodLabel('cloud')).toBe('Cloud')
+    expect(viewMethodLabel('dots')).toBe('Lewis Dots')
+  })
+
+  it('each method names itself in one short line for the hint', () => {
+    expect(viewMethodLine('bohr')).toContain('View: Bohr')
+    expect(viewMethodLine('orbital')).toContain('s')
+    expect(viewMethodLine('orbital')).toContain('p')
+    expect(viewMethodLine('cloud')).toContain('likely to be')
+    expect(viewMethodLine('cloud')).toContain('not a fixed track')
+    expect(viewMethodLine('dots')).toContain('one outer electron')
+    for (const id of PHASE2_VIEW_METHODS) {
+      expect(viewMethodLine(id).length).toBeLessThan(90)
+    }
+  })
+
+  it('switching the view changes no chemistry numbers', () => {
+    // The model is built once; the view only changes the drawing.
+    const m = modelFor(['Na', 'Cl'])
+    expect(m.electronsLost).toBe(1)
+    expect(m.electronsGained).toBe(1)
+    const moves = electronMoves(m)
+    expect(moves.find((x) => x.symbol === 'Na')?.label).toBe('Na loses 1 e−')
+    expect(moves.find((x) => x.symbol === 'Cl')?.label).toBe('Cl gains 1 e−')
+    // Saying the view name does not touch the model at all.
+    for (const id of PHASE2_VIEW_METHODS) {
+      expect(viewMethodLine(id)).toBeTruthy()
+    }
+    expect(modelFor(['Na', 'Cl']).electronsLost).toBe(1)
+    expect(modelFor(['Na', 'Cl']).electronsGained).toBe(1)
+    const panel = ionizationPanel(
+      analyzeReaction(reactants(['Na', 'Cl'])).perElement.map((row) => ({
+        symbol: row.symbol,
+        name: row.name,
+        ie1KJPerMol: row.ie1KJPerMol,
+      })),
+    )
+    expect(panel.totalKJPerMol).toBe(1747.04)
+  })
+
+  it('section selection is independent of the view method', () => {
+    const m = modelFor(['Na', 'Cl'])
+    // Bonding off hides the bond in every view, and the hint says so.
+    for (const id of PHASE2_VIEW_METHODS) {
+      const hint = viewHint(toggleSection(allSectionsOn(), 'bonding'), m, id)
+      expect(hint).not.toContain('Watch 1 electron fly')
+      expect(hint).toContain('View:')
+      // Ionization is still on, so the amber dot is named in every view.
+      expect(hint).toContain('Amber dot')
+    }
+    const dotsOnlyIonization = viewHint(
+      { bonding: false, shells: false, electrons: false, ionization: true },
+      m,
+      'dots',
+    )
+    expect(dotsOnlyIonization).toContain('Amber dot')
+    expect(dotsOnlyIonization).toContain('View: Lewis Dots')
+    expect(dotsOnlyIonization).not.toContain('Dots = the outer electrons')
+  })
+})
+
+describe('v6.2 orbital — s and p come from the dataset configuration', () => {
+  it('Na is 3s1: one s electron, no p', () => {
+    const na = atomModel(bySymbol('Na'), 1)
+    expect(na.configShort).toBe('[Ne] 3s1')
+    expect(outerSubshells(na.configShort)).toEqual([{ shell: 3, type: 's', electrons: 1 }])
+    expect(orbitalShapes(na.configShort)).toEqual({
+      sElectrons: 1,
+      pElectrons: 0,
+      hasDOrF: false,
+      summary: '3s1',
+    })
+  })
+
+  it('Cl is 3s2 3p5: a full s ball and p dumbbells', () => {
+    const cl = atomModel(bySymbol('Cl'), 1)
+    expect(cl.configShort).toBe('[Ne] 3s2 3p5')
+    expect(outerSubshells(cl.configShort)).toEqual([
+      { shell: 3, type: 's', electrons: 2 },
+      { shell: 3, type: 'p', electrons: 5 },
+    ])
+    expect(orbitalShapes(cl.configShort).sElectrons).toBe(2)
+    expect(orbitalShapes(cl.configShort).pElectrons).toBe(5)
+    expect(orbitalShapes(cl.configShort).summary).toBe('3s2 · 3p5')
+    expect(orbitalShapes(cl.configShort).hasDOrF).toBe(false)
+  })
+
+  it('H is 1s1 and He is 1s2: the first shell has only s', () => {
+    expect(outerSubshellSummary('1s1')).toBe('1s1')
+    expect(orbitalShapes('1s2')).toEqual({ sElectrons: 2, pElectrons: 0, hasDOrF: false, summary: '1s2' })
+  })
+
+  it('Fe 3d6 4s2: only the outer 4s is drawn, and d is reported, not faked', () => {
+    const subs = outerSubshells('[Ar] 3d6 4s2')
+    expect(subs).toEqual([{ shell: 4, type: 's', electrons: 2 }])
+    const shapes = orbitalShapes('[Ar] 3d6 4s2')
+    expect(shapes.sElectrons).toBe(2)
+    expect(shapes.pElectrons).toBe(0)
+    expect(shapes.hasDOrF).toBe(true)
+    expect(shapes.summary).toBe('4s2')
+  })
+
+  it('an empty or unknown configuration draws nothing, honestly', () => {
+    expect(outerSubshells('')).toEqual([])
+    expect(outerSubshellSummary('')).toBe('')
+    expect(orbitalShapes('').sElectrons).toBe(0)
+    expect(orbitalShapes('').pElectrons).toBe(0)
+  })
+})
+
+describe('v6.2 Lewis dots — after-reaction counts, never more than 8', () => {
+  it('Na has 0 dots and Cl has 8 dots after NaCl forms', () => {
+    const m = modelFor(['Na', 'Cl'])
+    const na = m.atoms.find((a) => a.symbol === 'Na')!
+    const cl = m.atoms.find((a) => a.symbol === 'Cl')!
+    expect(lewisDotCount(na, m)).toBe(0)
+    expect(lewisDotCount(cl, m)).toBe(8)
+    expect(lewisDotLabel(na, m)).toContain('Na has 0 dots')
+    expect(lewisDotLabel(na, m)).toContain('gave 1 away')
+    expect(lewisDotLabel(cl, m)).toContain('Cl has 8 dots')
+    expect(lewisDotLabel(cl, m)).toContain('outer shell is full')
+  })
+
+  it('H has 1 dot and O has 6 dots in H2O, sharing a pair', () => {
+    const m = modelFor(['H', 'O'])
+    const h = m.atoms.find((a) => a.symbol === 'H')!
+    const o = m.atoms.find((a) => a.symbol === 'O')!
+    expect(lewisDotCount(h, m)).toBe(1)
+    expect(lewisDotCount(o, m)).toBe(6)
+    expect(lewisDotLabel(o, m)).toContain('O has 6 dots')
+    expect(lewisDotLabel(o, m)).toContain('shared in the middle')
+  })
+
+  it('dot positions: one per side first, then pairs, never more than 8', () => {
+    expect(lewisDotPositions(0)).toHaveLength(0)
+    expect(lewisDotPositions(1)).toHaveLength(1)
+    expect(lewisDotPositions(4)).toHaveLength(4)
+    expect(lewisDotPositions(7)).toHaveLength(7)
+    expect(lewisDotPositions(9)).toHaveLength(8)
+    // All dots sit on the unit circle, each at a different angle.
+    const dots = lewisDotPositions(7)
+    for (const d of dots) {
+      expect(Math.hypot(d.x, d.y)).toBeCloseTo(1, 6)
+    }
+    const angles = dots.map((d) => d.angle)
+    expect(new Set(angles).size).toBe(7)
+    // The first four are unpaired, the rest are paired.
+    expect(dots.slice(0, 4).every((d) => !d.paired)).toBe(true)
+    expect(dots.slice(4).every((d) => d.paired)).toBe(true)
+  })
+
+  it('an inert atom keeps its full 8 dots', () => {
+    const m = modelFor(['He', 'O'])
+    const he = m.atoms.find((a) => a.symbol === 'He')!
+    expect(lewisDotCount(he, m)).toBe(2)
+  })
+})
+
+describe('v6.2 cloud — soft balls, denser near the nucleus, deterministic speckles', () => {
+  it('Na has one cloud ball per shell, denser near the nucleus', () => {
+    const na = atomModel(bySymbol('Na'), 1)
+    const layers = cloudLayers(na)
+    expect(layers).toHaveLength(3)
+    expect(layers.map((l) => l.radius)).toEqual([1.15, 1.9, 2.65])
+    // Opacity falls as the shell gets further out: denser = more likely.
+    expect(layers[0]!.opacity).toBeGreaterThan(layers[1]!.opacity)
+    expect(layers[1]!.opacity).toBeGreaterThan(layers[2]!.opacity)
+    for (const l of layers) {
+      expect(l.opacity).toBeGreaterThan(0)
+      expect(l.opacity).toBeLessThanOrEqual(0.3)
+    }
+  })
+
+  it('speckles are deterministic and stay inside the ball', () => {
+    const a = cloudSpeckles(18)
+    const b = cloudSpeckles(18)
+    expect(a).toEqual(b)
+    expect(a).toHaveLength(18)
+    for (const p of a) {
+      expect(Math.hypot(p.x, p.y, p.z)).toBeLessThanOrEqual(1)
+    }
+    expect(cloudSpeckles(0)).toEqual([])
+  })
+})
+
+describe('v6.2 view notes — one short line per panel, empty for Bohr', () => {
+  it('Bohr needs no note; every other view has one short line per section', () => {
+    for (const id of ['bonding', 'shells', 'electrons', 'ionization'] as const) {
+      expect(viewMethodNote('bohr', id)).toBe('')
+      for (const method of ['orbital', 'cloud', 'dots'] as const) {
+        const note = viewMethodNote(method, id)
+        expect(note.length).toBeGreaterThan(10)
+        expect(note.length).toBeLessThan(90)
+      }
+    }
+  })
+
+  it('the notes say what the picture shows, in plain words', () => {
+    expect(viewMethodNote('orbital', 'shells')).toContain('s orbital')
+    expect(viewMethodNote('orbital', 'shells')).toContain('p orbitals')
+    expect(viewMethodNote('cloud', 'shells')).toContain('Denser blur')
+    expect(viewMethodNote('dots', 'shells')).toContain('outer electrons only')
+    expect(viewMethodNote('dots', 'electrons')).toContain('Watch the dot')
+    expect(viewMethodNote('cloud', 'ionization')).toContain('inside the blur')
+    expect(viewMethodNote('dots', 'ionization')).toContain('pulled off')
+  })
+
+  it('the hint names the view first, then the sections that are on', () => {
+    const m = modelFor(['Na', 'Cl'])
+    const orbital = viewHint(allSectionsOn(), m, 'orbital')
+    expect(orbital.startsWith('View: Orbital')).toBe(true)
+    expect(orbital).toContain('Green ball = s orbital')
+    const cloud = viewHint(allSectionsOn(), m, 'cloud')
+    expect(cloud.startsWith('View: Cloud')).toBe(true)
+    expect(cloud).toContain('Blur = where an electron is likely to be')
+    const dots = viewHint(allSectionsOn(), m, 'dots')
+    expect(dots.startsWith('View: Lewis Dots')).toBe(true)
+    expect(dots).toContain('Dots = the outer electrons')
+    // Default (no method given) is Bohr, and the old tests still hold.
+    const def = viewHint(allSectionsOn(), m)
+    expect(def.startsWith('View: Bohr')).toBe(true)
+    expect(def).toContain('Watch 1 electron fly from Na to Cl')
   })
 })
