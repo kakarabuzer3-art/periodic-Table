@@ -1,11 +1,24 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { RotateCcw, RotateCw, ZoomIn, ZoomOut } from 'lucide-react'
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  ZOOM_STEP,
+  isSideways,
+  nextRotateDeg,
+  rotatableWrapperHeight,
+  zoomIn,
+  zoomOut,
+} from '../../lib/rotateZoom.ts'
+
+// Re-export the pure helpers so existing imports keep working.
+export { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, isSideways, nextRotateDeg, zoomIn, zoomOut }
 
 /**
- * Reaction Lab v4 — shared Rotate / Zoom / Reset controls.
- *
- * Used by the Digital Scale display AND by the periodic-table picker,
- * so both have exactly the same settings, as Abuzer asked.
+ * Reaction Lab v4.1 — shared Rotate / Zoom / Reset controls + a safe
+ * rotating view. Used by the Digital Scale display AND by the
+ * periodic-table picker, so both have exactly the same settings, as
+ * Abuzer asked.
  *
  * What the buttons do (real controls, not decoration):
  * - Rotate: turns the view 0° -> 90° -> 180° -> 270° -> 0°.
@@ -15,30 +28,19 @@ import { RotateCcw, RotateCw, ZoomIn, ZoomOut } from 'lucide-react'
  * Honest limit, written on the screen where these controls are used:
  * rotate and zoom are a *view* transform — they turn and scale what you
  * see, they never change the elements, the amounts, or any number.
- * At 90° / 270° the view is tall, so the page scrolls; Reset is one click.
+ * At 90° / 270° the view is sideways, so its text reads sideways;
+ * Reset is one click, and it is always reachable (see RotatableView).
  */
 
-export const MIN_ZOOM = 0.5
-export const MAX_ZOOM = 2
-export const ZOOM_STEP = 0.25
-
-export function nextRotateDeg(deg: number): number {
-  return (deg + 90) % 360
-}
-
-export function zoomIn(zoom: number): number {
-  return Math.min(MAX_ZOOM, Math.round((zoom + ZOOM_STEP) * 100) / 100)
-}
-
-export function zoomOut(zoom: number): number {
-  return Math.max(MIN_ZOOM, Math.round((zoom - ZOOM_STEP) * 100) / 100)
-}
-
 /**
- * Style for the thing being rotated / zoomed. Zoom uses a width
- * compensation (width = 100% / zoom) so zooming in never pushes the
- * view into a horizontal-scroll trap — the scaled view stays as wide
- * as its container.
+ * Style for the thing being rotated / zoomed — kept for compatibility
+ * only. DO NOT use this on a div in normal flow: a CSS transform does
+ * not change the element's layout box, so at 90° a wide table paints
+ * ~300 px over whatever sits above it (its own Rotate / Reset buttons
+ * in v4 — live test 2026-12-03 found they became unclickable and only
+ * a page reload recovered). Use <RotatableView> instead; it measures
+ * the content and reserves a wrapper exactly as tall as the rotated
+ * picture, so nothing is ever covered.
  */
 export function rotateZoomStyle(rotateDeg: number, zoom: number): CSSProperties {
   return {
@@ -62,7 +64,14 @@ interface Props {
 
 export function RotateZoomControls({ rotateDeg, zoom, onRotate, onZoomIn, onZoomOut, onReset, label }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`${label} rotate and zoom controls`}>
+    // relative + z-10 + solid background: even if a rotated view below
+    // ever painted outside its wrapper, these buttons stay on top and
+    // clickable. (With RotatableView they never need to — belt and braces.)
+    <div
+      className="relative z-10 flex flex-wrap items-center gap-1.5 rounded-lg bg-panel"
+      role="group"
+      aria-label={`${label} rotate and zoom controls`}
+    >
       <span className="text-[0.65rem] font-bold uppercase tracking-wider text-muted">{label}:</span>
       <button
         type="button"
@@ -107,6 +116,89 @@ export function RotateZoomControls({ rotateDeg, zoom, onRotate, onZoomIn, onZoom
         <RotateCcw size={13} aria-hidden="true" />
         <span>Reset view</span>
       </button>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* RotatableView — the v4.1 fix.                                       */
+/*                                                                     */
+/* The wrapper reserves exactly the height the *rotated* picture      */
+/* needs (measured with a ResizeObserver, so window resizes, zoom      */
+/* changes and content changes are all handled). The rotated content  */
+/* is centred inside that wrapper, so it can never paint over the     */
+/* controls above it or the content below it.                          */
+/*                                                                     */
+/* How the numbers work (pure helpers in src/lib/rotateZoom.ts,       */
+/* unit-tested there): the inner element is width 100/zoom %, so its  */
+/* layout width is containerWidth / zoom. At 0°/180° the wrapper is   */
+/* layoutHeight × zoom tall; at 90°/270° it is containerWidth tall.   */
+/* ------------------------------------------------------------------ */
+interface RotatableViewProps {
+  rotateDeg: number
+  zoom: number
+  /** Accessible label for the rotated region. */
+  label: string
+  children: ReactNode
+  className?: string
+}
+
+export function RotatableView({ rotateDeg, zoom, label, children, className }: RotatableViewProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const innerRef = useRef<HTMLDivElement>(null)
+  const [layout, setLayout] = useState<{ width: number; height: number } | null>(null)
+  const [containerWidth, setContainerWidth] = useState(0)
+
+  useEffect(() => {
+    const inner = innerRef.current
+    const wrapper = wrapperRef.current
+    if (!inner || !wrapper) return
+    const measure = () => {
+      // offsetWidth / offsetHeight are the *layout* size, before the
+      // transform — exactly what the geometry helpers need.
+      setLayout({ width: inner.offsetWidth, height: inner.offsetHeight })
+      setContainerWidth(wrapper.clientWidth)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(inner)
+    observer.observe(wrapper)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
+
+  const wrapperHeight =
+    layout && containerWidth > 0
+      ? rotatableWrapperHeight(containerWidth, layout.height, rotateDeg, zoom)
+      : undefined
+
+  return (
+    <div
+      ref={wrapperRef}
+      aria-label={label}
+      style={wrapperHeight !== undefined ? { height: wrapperHeight } : undefined}
+      className={`relative mt-2.5 ${className ?? ''}`}
+    >
+      <div
+        ref={innerRef}
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          width: `${100 / zoom}%`,
+          transform: `translate(-50%, -50%) rotate(${rotateDeg}deg) scale(${zoom})`,
+          transformOrigin: 'center center',
+          transition: 'transform 0.2s ease',
+        }}
+      >
+        {children}
+      </div>
+      {isSideways(rotateDeg) && (
+        <span className="sr-only">This view is turned sideways at {rotateDeg} degrees. Use Reset view to read it normally.</span>
+      )}
     </div>
   )
 }
