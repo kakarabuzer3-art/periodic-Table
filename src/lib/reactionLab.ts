@@ -2,13 +2,14 @@ import { phaseAtTemperature, type SimulatedPhase } from './temperature.ts'
 import type { ReactionAnalysis, ReactantEntry } from './reactionEngine.ts'
 
 /**
- * Reaction Lab v3 — pure logic, no React, no DOM, no Three.js.
+ * Reaction Lab v4 — pure logic, no React, no DOM, no Three.js.
  * Everything here is a pure function of the bundled element dataset,
  * so it is fast, testable, and cannot invent chemistry.
  *
- * What v3 replaces: the v2 helpers only computed heating rows and a
- * view list. v3 adds the animation model that BondCanvas draws, so
- * the animation is driven by the same numbers as the tables.
+ * v3 content is unchanged below (heating helpers + buildAnimation()).
+ * buildAnimation() is KEPT for Phase 2 — the v4 modal simply does not
+ * render it in the main view. The Digital Scale logic lives in
+ * scale.ts and is re-exported here so the modal imports from one place.
  */
 
 /** What the user wants to see first. Default is "all". */
@@ -68,6 +69,29 @@ export function heatingNote(tempK: number, lowestIe1KJPerMol: number | null): st
   }
   return `At ${tempK} K, the heat energy is about ${heat} kJ/mol. That is much less than the easiest first ionization energy here (${lowestIe1KJPerMol} kJ/mol), so heat alone does not pull an electron off. Heat mainly makes atoms move faster and can melt or boil them.`
 }
+
+/* ------------------------------------------------------------------ */
+/* v4 — Digital Scale helpers (implemented in scale.ts).               */
+/* Re-exported here so the modal imports all lab logic from one file. */
+/* ------------------------------------------------------------------ */
+
+export {
+  MASS_UNITS,
+  amountFromGrams,
+  convertAmount,
+  formatAmount,
+  gramsForAmount,
+  molarMassGPerMol,
+  molarMassIsApproximate,
+  molarMassNote,
+  productMass,
+  productMolarMassGPerMol,
+  scaleTotals,
+  type MassUnit,
+  type ProductMassResult,
+  type ScaleRowInput,
+  type ScaleTotals,
+} from './scale.ts'
 
 export function lowestIe1(reactants: readonly ReactantEntry[]): number | null {
   let lowest: number | null = null
