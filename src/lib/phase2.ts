@@ -151,6 +151,10 @@ export interface Phase2Model {
   electronsMoved: number
   /** Shared electron pairs (covalent only). */
   sharedPairs: number
+  /** v6: electrons the donor loses, from the reaction engine. */
+  electronsLost: number
+  /** v6: electrons the acceptor gains, from the reaction engine. */
+  electronsGained: number
 }
 
 /**
@@ -187,6 +191,8 @@ export function buildPhase2Model(
     acceptorSymbol: animation.acceptor?.symbol ?? null,
     electronsMoved: animation.electronsMoved,
     sharedPairs: animation.sharedPairs,
+    electronsLost: analysis.electronDonor?.electronsLost ?? animation.electronsMoved,
+    electronsGained: analysis.electronAcceptor?.electronsGained ?? animation.electronsMoved,
   }
 }
 

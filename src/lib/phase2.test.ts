@@ -9,6 +9,16 @@ import {
   phase2ZoomIn,
   phase2ZoomOut,
 } from './phase2.ts'
+import {
+  allSectionsOn,
+  electronMoves,
+  ionizationPanel,
+  isAllOn,
+  noSectionsOn,
+  sectionCaption,
+  selectAllSections,
+  toggleSection,
+} from './phase2Sections.ts'
 
 function bySymbol(sym: string) {
   return elements.find((e) => e.symbol === sym)!
@@ -179,5 +189,135 @@ describe('buildPhase2Model — bonding kind comes from the reaction engine', () 
       expect(a.protons).toBeGreaterThan(0)
       expect(a.shells.reduce((s, n) => s + n, 0)).toBe(a.electrons)
     }
+  })
+})
+
+describe('v6 sections — deselecting one hides only that section', () => {
+  it('default is All on', () => {
+    const sel = allSectionsOn()
+    expect(sel).toEqual({ bonding: true, shells: true, electrons: true, ionization: true })
+    expect(isAllOn(sel)).toBe(true)
+  })
+
+  it('deselecting bonding hides only bonding; the others stay on', () => {
+    const sel = toggleSection(allSectionsOn(), 'bonding')
+    expect(sel.bonding).toBe(false)
+    expect(sel.shells).toBe(true)
+    expect(sel.electrons).toBe(true)
+    expect(sel.ionization).toBe(true)
+    expect(isAllOn(sel)).toBe(false)
+  })
+
+  it('selecting All turns all four on', () => {
+    const sel = selectAllSections()
+    expect(isAllOn(sel)).toBe(true)
+    expect(sel).toEqual(allSectionsOn())
+  })
+
+  it('turning any one section off after All turns All off', () => {
+    const sel = toggleSection(selectAllSections(), 'electrons')
+    expect(sel.electrons).toBe(false)
+    expect(isAllOn(sel)).toBe(false)
+  })
+
+  it('toggling the same section twice returns to All on', () => {
+    const sel = toggleSection(toggleSection(allSectionsOn(), 'shells'), 'shells')
+    expect(isAllOn(sel)).toBe(true)
+  })
+
+  it('no sections on is the empty state', () => {
+    expect(isAllOn(noSectionsOn())).toBe(false)
+    expect(noSectionsOn()).toEqual({ bonding: false, shells: false, electrons: false, ionization: false })
+  })
+
+  it('every section has a plain-English caption', () => {
+    const m = modelFor(['Na', 'Cl'])
+    for (const id of ['bonding', 'shells', 'electrons', 'ionization'] as const) {
+      expect(sectionCaption(m, id).length).toBeGreaterThan(20)
+    }
+  })
+})
+
+describe('v6 electrons — gain, loss and sharing come from the engine', () => {
+  it('Na loses 1 electron and Cl gains 1 in NaCl', () => {
+    const moves = electronMoves(modelFor(['Na', 'Cl']))
+    const na = moves.find((m) => m.symbol === 'Na')!
+    const cl = moves.find((m) => m.symbol === 'Cl')!
+    expect(na.action).toBe('loses')
+    expect(na.count).toBe(1)
+    expect(na.label).toBe('Na loses 1 e−')
+    expect(cl.action).toBe('gains')
+    expect(cl.count).toBe(1)
+    expect(cl.label).toBe('Cl gains 1 e−')
+  })
+
+  it('H and O share a pair in H2O, nobody loses one', () => {
+    const moves = electronMoves(modelFor(['H', 'O']))
+    for (const m of moves) {
+      expect(m.action).toBe('shares')
+    }
+  })
+
+  it('Fe and Cu give outer electrons to the shared sea', () => {
+    const moves = electronMoves(modelFor(['Fe', 'Cu']))
+    for (const m of moves) {
+      expect(m.action).toBe('sea')
+      expect(m.count).toBeGreaterThan(0)
+    }
+  })
+
+  it('He and O move no electrons', () => {
+    const moves = electronMoves(modelFor(['He', 'O']))
+    for (const m of moves) {
+      expect(m.action).toBe('none')
+      expect(m.count).toBe(0)
+    }
+  })
+
+  it('electrons are conserved in NaCl: lost equals gained', () => {
+    const m = modelFor(['Na', 'Cl'])
+    expect(m.electronsLost).toBe(1)
+    expect(m.electronsGained).toBe(1)
+    expect(m.electronsLost).toBe(m.electronsGained)
+  })
+})
+
+describe('v6 ionization — IE1 values come from the dataset only', () => {
+  function iePanel(symbols: string[]) {
+    const r = reactants(symbols)
+    return ionizationPanel(
+      analyzeReaction(r).perElement.map((row) => ({
+        symbol: row.symbol,
+        name: row.name,
+        ie1KJPerMol: row.ie1KJPerMol,
+      })),
+    )
+  }
+
+  it('Na IE1 is 495.85 and Cl IE1 is 1251.19, total 1747 kJ/mol', () => {
+    const panel = iePanel(['Na', 'Cl'])
+    const na = panel.rows.find((r) => r.symbol === 'Na')!
+    const cl = panel.rows.find((r) => r.symbol === 'Cl')!
+    expect(na.ie1KJPerMol).toBe(495.85)
+    expect(cl.ie1KJPerMol).toBe(1251.19)
+    expect(panel.totalKJPerMol).toBe(1747.04)
+    expect(na.isEasiest).toBe(true)
+    expect(cl.isEasiest).toBe(false)
+  })
+
+  it('heat at 298 K is about 2.5 kJ/mol, far below the easiest IE1', () => {
+    const panel = iePanel(['Na', 'Cl'])
+    expect(panel.heatAt298KJPerMol).toBe(2.5)
+    expect(panel.heatAt298KJPerMol).toBeLessThan(panel.rows.find((r) => r.symbol === 'Na')!.ie1KJPerMol!)
+    expect(panel.comparison).toContain('495.85')
+    expect(panel.comparison).toContain('2.5')
+  })
+
+  it('an element with no IE1 in the dataset is shown as Not known, not invented', () => {
+    const panel = iePanel(['Na', 'Cl'])
+    expect(panel.rows.every((r) => r.ie1KJPerMol !== null || r.symbol !== 'Na')).toBe(true)
+    const empty = ionizationPanel([])
+    expect(empty.totalKJPerMol).toBeNull()
+    expect(empty.comparison).toContain('no ionization energy')
   })
 })
