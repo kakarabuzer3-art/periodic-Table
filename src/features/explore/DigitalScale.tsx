@@ -14,7 +14,7 @@ import {
   type MassUnit,
   type ScaleRowInput,
 } from '../../lib/scale.ts'
-import { RotateZoomControls, nextRotateDeg, rotateZoomStyle, zoomIn, zoomOut } from './RotateZoom.tsx'
+import { RotateZoomControls, RotatableView, isSideways, nextRotateDeg, zoomIn, zoomOut } from './RotateZoom.tsx'
 
 /**
  * Reaction Lab v4 — Digital Scale (tarazo).
@@ -172,7 +172,9 @@ export function DigitalScale({ reactants, isKnown, productFormula, productName }
         </button>
       </div>
 
-      <div style={rotateZoomStyle(rotateDeg, zoom)} className="mt-2">
+      {/* v4.1: RotatableView reserves the rotated height, so a 90° scale
+          can never paint over the controls above it (the v4 bug). */}
+      <RotatableView rotateDeg={rotateDeg} zoom={zoom} label="Digital scale display" className="mt-2">
         {/* Big digital readout */}
         <div className="rounded-xl border border-emerald-500/40 bg-ink p-3 text-center">
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -289,7 +291,25 @@ export function DigitalScale({ reactants, isKnown, productFormula, productName }
           {product.status === 'not-in-ratio' && <span className="text-amber-300">{product.reason}</span>}
           {product.status === 'not-known' && <span className="text-muted">{product.reason}</span>}
         </div>
-      </div>
+      </RotatableView>
+
+      {/* Second Reset, below the view: reachable even if the top controls
+          were ever covered again, and it explains the sideways reading. */}
+      {isSideways(rotateDeg) && (
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-amber-300">
+          <span>The scale is sideways at {rotateDeg}° — the numbers read sideways.</span>
+          <button
+            type="button"
+            onClick={() => {
+              setRotateDeg(0)
+              setZoom(1)
+            }}
+            className="inline-flex min-h-8 items-center rounded-lg border border-line bg-panel-2 px-2.5 text-xs font-semibold text-text hover:border-emerald-400"
+          >
+            Reset view
+          </button>
+        </p>
+      )}
     </div>
   )
 }

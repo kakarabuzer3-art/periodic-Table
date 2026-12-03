@@ -28,7 +28,7 @@ import {
   type LabView,
 } from '../../lib/reactionLab.ts'
 import { DigitalScale } from './DigitalScale.tsx'
-import { RotateZoomControls, nextRotateDeg, rotateZoomStyle, zoomIn, zoomOut } from './RotateZoom.tsx'
+import { RotateZoomControls, RotatableView, isSideways, nextRotateDeg, zoomIn, zoomOut } from './RotateZoom.tsx'
 
 /**
  * Reaction Lab v4 — what changed from v3, and why:
@@ -189,7 +189,9 @@ function TablePicker({
         }}
       />
 
-      <div style={rotateZoomStyle(rotateDeg, zoom)} className="mt-2.5">
+      {/* v4.1: RotatableView reserves the rotated height, so a 90° table
+          can never paint over the controls above it (the v4 bug). */}
+      <RotatableView rotateDeg={rotateDeg} zoom={zoom} label="Periodic table picker" className="mt-2.5">
         {/* Main table: periods 1-7, groups 1-18 */}
         <div
           className="grid gap-1"
@@ -226,7 +228,25 @@ function TablePicker({
         >
           {renderTiles(actinoids, 8)}
         </div>
-      </div>
+      </RotatableView>
+
+      {/* Second Reset, below the view: reachable even if the top controls
+          were ever covered again, and it explains the sideways reading. */}
+      {isSideways(rotateDeg) && (
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-amber-300">
+          <span>The table is sideways at {rotateDeg}° — the symbols read sideways.</span>
+          <button
+            type="button"
+            onClick={() => {
+              setRotateDeg(0)
+              setZoom(1)
+            }}
+            className="inline-flex min-h-8 items-center rounded-lg border border-line bg-panel-2 px-2.5 text-xs font-semibold text-text hover:border-emerald-400"
+          >
+            Reset view
+          </button>
+        </p>
+      )}
 
       <p className="mt-2 text-xs text-muted">
         Tip: on a phone the tiles are small so all 18 columns fit on one screen — tap a tile to add it, then zoom in
@@ -419,7 +439,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
             </div>
             <div>
               <h1 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
-                Reaction Lab — v4
+                Reaction Lab — v4.1
               </h1>
               <p className="mt-0.5 text-xs text-muted">
                 Pick 2 to 10 elements from the table. Weigh them on the digital scale, heat them on the burner, and see
@@ -440,8 +460,13 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
 
       <main className="mx-auto w-full max-w-[1720px] flex-1 px-4 py-5 sm:px-6">
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_29rem]">
-          {/* LEFT: Step 1 — pick elements, in periodic-table shape. */}
-          <div className="min-w-0 space-y-4">
+          {/* LEFT: Step 1 — pick elements, in periodic-table shape.
+              v4.1: sticky on wide screens, so scrolling down to the
+              scale / Phase 2 sections on the right no longer leaves a
+              large empty dark area here — the picker stays in view.
+              max-h + its own scroll is the safety: on a short screen
+              the picker can still be scrolled to its bottom. */}
+          <div className="min-w-0 space-y-4 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto xl:pr-1">
             <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line bg-panel p-3 text-xs">
               <span className="mr-1 inline-flex items-center gap-1 font-bold text-emerald-300">
                 <Sparkles size={13} aria-hidden="true" />
