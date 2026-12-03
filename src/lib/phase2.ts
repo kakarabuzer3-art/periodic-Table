@@ -6,6 +6,12 @@ import { buildAnimation, type AnimationModel, type BondAnimKind } from './reacti
  * Reaction Lab Phase 2 (v5) — full-screen 3D lab, pure logic.
  * No React, no DOM, no Three.js, no invented chemistry.
  *
+ * v6.1 — SLOW ZOOM. The zoom step is now 0.05 (Slow, default) or
+ * 0.1 (Normal) per click/notch instead of the old 0.25, the wheel
+ * applies one step per notch (see consumeWheelNotches), the range
+ * is clamped to 0.75x–2x, and the scene glides to the target zoom
+ * (smoothZoomTowards) instead of jumping. Drag rotate is unchanged.
+ *
  * The one idea, in simple English, shown on the screen:
  *   red dot = proton (+), grey dot = neutron (no charge),
  *   blue dot = electron (−)
@@ -26,9 +32,73 @@ export const BASE_CAMERA_DISTANCE = 10
 /** Grid spacing between two atom centres, in 3D units. */
 export const ATOM_SPACING = 3.6
 
-/** Zoom limits for the 3D view (wheel and Zoom buttons). */
-export const PHASE2_MIN_ZOOM = 0.5
-export const PHASE2_MAX_ZOOM = 3
+/**
+ * Zoom limits for the 3D view (wheel and Zoom buttons).
+ *
+ * v6.1 — SLOW ZOOM. v6 was 0.5x–3x with a 0.25 step, and the wheel
+ * applied that step on EVERY wheel event, so one notch could jump
+ * the zoom by ~0.75–1.25 and one trackpad swipe could hit max zoom.
+ * The range is now tighter (0.75x–2x) so the camera can never fly
+ * inside the atoms or drift so far away that they vanish, and the
+ * step is much smaller (see below).
+ */
+export const PHASE2_MIN_ZOOM = 0.75
+export const PHASE2_MAX_ZOOM = 2
+
+/** How fast the zoom moves. Slow is the default in the toolbar. */
+export type Phase2ZoomSpeed = 'slow' | 'normal'
+
+/** Zoom change per button click / per wheel notch, Normal speed. */
+export const PHASE2_ZOOM_STEP_NORMAL = 0.1
+
+/** Zoom change per button click / per wheel notch, Slow speed.
+    A quarter of the old v6 step (0.25), half of Normal. */
+export const PHASE2_ZOOM_STEP_SLOW = 0.05
+
+/** The old v6 step, kept here so tests can prove v6.1 is slower. */
+export const PHASE2_ZOOM_STEP_V6 = 0.25
+
+/** Wheel deltaY units that make one notch (browsers report ~100
+    per mouse-wheel notch; trackpads report many small deltas). */
+export const PHASE2_WHEEL_NOTCH_DELTA = 100
+
+/**
+ * How much of the gap to the target zoom the camera closes each
+ * frame (damping). 0.12 means the camera glides to the new zoom
+ * instead of jumping straight to it — the same idea as
+ * OrbitControls' dampingFactor. Smaller = slower, smoother glide.
+ */
+export const PHASE2_ZOOM_SMOOTHING = 0.12
+
+/** The zoom step for a speed setting. Slow is smaller than Normal. */
+export function zoomStepForSpeed(speed: Phase2ZoomSpeed): number {
+  return speed === 'slow' ? PHASE2_ZOOM_STEP_SLOW : PHASE2_ZOOM_STEP_NORMAL
+}
+
+/**
+ * How many whole wheel notches are inside an accumulated deltaY,
+ * and what is left over. The shell collects wheel deltaY into an
+ * accumulator and calls this, so one mouse-wheel notch moves the
+ * zoom by exactly one step — not one step per wheel event (v6
+ * applied the step on every event, and one notch fires 3–5 events).
+ */
+export function consumeWheelNotches(accumulatedDeltaY: number): {
+  steps: number
+  rest: number
+} {
+  const steps = Math.trunc(accumulatedDeltaY / PHASE2_WHEEL_NOTCH_DELTA)
+  return { steps, rest: accumulatedDeltaY - steps * PHASE2_WHEEL_NOTCH_DELTA }
+}
+
+/** Move the target zoom toward a new value, smoothly (damping).
+    Pure: given the zoom the camera is at now and the target zoom,
+    return where the camera should be next frame. */
+export function smoothZoomTowards(currentZoom: number, targetZoom: number): number {
+  const next = currentZoom + (targetZoom - currentZoom) * PHASE2_ZOOM_SMOOTHING
+  // Snap when close, so the camera settles instead of creeping forever.
+  if (Math.abs(targetZoom - next) < 0.001) return targetZoom
+  return Math.round(next * 10000) / 10000
+}
 
 export interface AtomModel {
   symbol: string
@@ -196,12 +266,20 @@ export function buildPhase2Model(
   }
 }
 
-/** Zoom in, clamped to the Phase 2 zoom limits. */
-export function phase2ZoomIn(zoom: number): number {
-  return Math.min(PHASE2_MAX_ZOOM, Math.round((zoom + 0.25) * 100) / 100)
+/**
+ * Zoom in, clamped to the Phase 2 zoom limits.
+ * v6.1: the step defaults to Normal (0.1) — less than half the old
+ * v6 step (0.25). Pass PHASE2_ZOOM_STEP_SLOW (0.05) for Slow.
+ * The step is the TARGET zoom; the scene glides to it (damping).
+ */
+export function phase2ZoomIn(zoom: number, step: number = PHASE2_ZOOM_STEP_NORMAL): number {
+  return Math.min(PHASE2_MAX_ZOOM, Math.round((zoom + step) * 100) / 100)
 }
 
-/** Zoom out, clamped to the Phase 2 zoom limits. */
-export function phase2ZoomOut(zoom: number): number {
-  return Math.max(PHASE2_MIN_ZOOM, Math.round((zoom - 0.25) * 100) / 100)
+/**
+ * Zoom out, clamped to the Phase 2 zoom limits.
+ * v6.1: same smaller step as zoom in (see above).
+ */
+export function phase2ZoomOut(zoom: number, step: number = PHASE2_ZOOM_STEP_NORMAL): number {
+  return Math.max(PHASE2_MIN_ZOOM, Math.round((zoom - step) * 100) / 100)
 }

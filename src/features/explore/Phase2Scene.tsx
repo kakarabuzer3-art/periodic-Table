@@ -1,7 +1,7 @@
 import { useMemo, useRef, type MutableRefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { cameraDistance, type AtomModel, type Phase2Model } from '../../lib/phase2.ts'
+import { cameraDistance, smoothZoomTowards, type AtomModel, type Phase2Model } from '../../lib/phase2.ts'
 import type { SectionSelection } from '../../lib/phase2Sections.ts'
 
 /**
@@ -415,6 +415,11 @@ function ElectronMoves({
 /* The scene itself. Drag rotates (the shell owns the angles), the    */
 /* wheel and the buttons zoom (camera distance). Each layer is gated   */
 /* by its section — deselecting a section hides only that layer.       */
+/*                                                                     */
+/* v6.1 — DAMPED ZOOM. `zoom` is the TARGET zoom from the shell. The   */
+/* camera does not jump straight to it: every frame it glides 12%     */
+/* of the way there (smoothZoomTowards), so a wheel notch or a button  */
+/* click feels like a slow glide, not a hard jump.                     */
 /* ------------------------------------------------------------------ */
 function Scene({
   model,
@@ -433,6 +438,9 @@ function Scene({
 }) {
   const groupRef = useRef<THREE.Group | null>(null)
   const baseDistance = cameraDistance(model.layout)
+  // The zoom the camera is actually at right now. Starts at the
+  // target so the first frame is already correct, then glides.
+  const appliedZoomRef = useRef(zoom)
 
   useFrame((state) => {
     const group = groupRef.current
@@ -440,7 +448,8 @@ function Scene({
       group.rotation.x = view.current.rotX
       group.rotation.y = view.current.rotY
     }
-    state.camera.position.z = baseDistance / zoom
+    appliedZoomRef.current = smoothZoomTowards(appliedZoomRef.current, zoom)
+    state.camera.position.z = baseDistance / appliedZoomRef.current
     state.camera.lookAt(0, 0, 0)
   })
 
