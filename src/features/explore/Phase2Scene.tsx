@@ -127,7 +127,7 @@ function ElectronShells({
 
   return (
     <group>
-      {atom.shells.map((count, shell) => {
+      {atom.shells.map((_count, shell) => {
         const radius = 1.15 + shell * 0.75
         const tilt = 0.45 + shell * 0.18
         return (
