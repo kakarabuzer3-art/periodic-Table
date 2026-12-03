@@ -2,10 +2,21 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type PointerEvent
 import { Pause, Play, RefreshCw, RotateCcw, RotateCw, X, ZoomIn, ZoomOut } from 'lucide-react'
 import type { ReactionAnalysis, ReactantEntry } from '../../lib/reactionEngine.ts'
 import { buildPhase2Model, phase2ZoomIn, phase2ZoomOut, type Phase2Model } from '../../lib/phase2.ts'
+import {
+  PHASE2_SECTION_META,
+  allSectionsOn,
+  electronMoves,
+  ionizationPanel,
+  isAllOn,
+  sectionCaption,
+  selectAllSections,
+  toggleSection,
+  type SectionSelection,
+} from '../../lib/phase2Sections.ts'
 import type { Phase2View } from './Phase2Scene.tsx'
 
 /**
- * Reaction Lab Phase 2 (v5) — the full-screen 3D lab.
+ * Reaction Lab Phase 2 (v6) — the full-screen 3D lab, section-wise.
  *
  * This is the "next section" the ONE button in the Phase 2 box opens.
  * Full screen, solid background, its own Close button (always
@@ -20,7 +31,15 @@ import type { Phase2View } from './Phase2Scene.tsx'
  *   red dot   = proton (+)
  *   grey dot  = neutron (no charge)
  *   blue dot  = electron (−)
+ *   amber dot = the outermost electron (ionization layer only)
+ *   green ring = the outer (valence) shell — the one that reacts
  * The legend says exactly that, in plain words, on the screen.
+ *
+ * v6 — SECTION BAR. All, Bonding, Shells, Electrons, Ionization
+ * Energy. Deselecting a section hides ONLY that section's 3D layer
+ * and its panel in the aside. All turns all four on; turning any
+ * one off turns All off. Default is All on, so nothing disappears
+ * for anyone who used v5.
  */
 
 const Phase2Scene = lazy(() =>
@@ -35,9 +54,10 @@ interface Props {
 
 /* ------------------------------------------------------------------ */
 /* 2D fallback — the same atom model, drawn flat, when WebGL is       */
-/* missing. No Three.js, no crash, no blank screen.                    */
+/* missing. No Three.js, no crash, no blank screen. It respects the   */
+/* sections too: no rings when Shells is off.                          */
 /* ------------------------------------------------------------------ */
-function Fallback2D({ model }: { model: Phase2Model }) {
+function Fallback2D({ model, sections }: { model: Phase2Model; sections: SectionSelection }) {
   return (
     <div className="flex h-full w-full items-center justify-center overflow-auto p-4">
       <svg
@@ -51,33 +71,46 @@ function Fallback2D({ model }: { model: Phase2Model }) {
           if (!pos) return null
           const cx = 400 + pos.x * 55
           const cy = 260 - pos.y * 55
+          const outerShell = atom.shells.length - 1
           return (
             <g key={atom.symbol}>
-              {atom.shells.map((_, shell) => (
+              {sections.shells &&
+                atom.shells.map((_, shell) => (
+                  <circle
+                    key={shell}
+                    cx={cx}
+                    cy={cy}
+                    r={52 + shell * 26}
+                    fill="none"
+                    stroke={shell === outerShell ? '#34d399' : '#475569'}
+                    strokeWidth={shell === outerShell ? 2.5 : 1.5}
+                  />
+                ))}
+              {sections.shells &&
+                atom.shells.flatMap((count, shell) =>
+                  Array.from({ length: count }, (_, j) => {
+                    const angle = (j / Math.max(1, count)) * Math.PI * 2 + shell * 0.7
+                    const r = 52 + shell * 26
+                    return (
+                      <circle
+                        key={`${shell}-${j}`}
+                        cx={cx + Math.cos(angle) * r}
+                        cy={cy + Math.sin(angle) * r}
+                        r="6"
+                        fill="#38bdf8"
+                      />
+                    )
+                  }),
+                )}
+              {sections.ionization && (
                 <circle
-                  key={shell}
-                  cx={cx}
+                  cx={cx + (52 + outerShell * 26)}
                   cy={cy}
-                  r={52 + shell * 26}
-                  fill="none"
-                  stroke="#475569"
+                  r="8"
+                  fill="#fbbf24"
+                  stroke="#f59e0b"
                   strokeWidth="1.5"
                 />
-              ))}
-              {atom.shells.flatMap((count, shell) =>
-                Array.from({ length: count }, (_, j) => {
-                  const angle = (j / Math.max(1, count)) * Math.PI * 2 + shell * 0.7
-                  const r = 52 + shell * 26
-                  return (
-                    <circle
-                      key={`${shell}-${j}`}
-                      cx={cx + Math.cos(angle) * r}
-                      cy={cy + Math.sin(angle) * r}
-                      r="6"
-                      fill="#38bdf8"
-                    />
-                  )
-                }),
               )}
               <circle cx={cx} cy={cy} r="30" fill="#1e293b" stroke="#64748b" strokeWidth="1.5" />
               <text x={cx} y={cy - 2} textAnchor="middle" fill="#f8fafc" fontSize="13" fontWeight="bold">
@@ -105,6 +138,8 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
   const [labelsOn, setLabelsOn] = useState(true)
   const [zoom, setZoom] = useState(1)
   const [webglOK, setWebglOK] = useState<boolean | null>(null)
+  // v6: which sections are showing. Default is All on (v5 behaviour).
+  const [sections, setSections] = useState<SectionSelection>(() => allSectionsOn())
   const viewRef = useRef<Phase2View>({ rotX: 0.35, rotY: 0 })
   const dragRef = useRef<{ x: number; y: number } | null>(null)
 
@@ -157,6 +192,18 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
   const onPointerUp = () => {
     dragRef.current = null
   }
+
+  // Section-wise data for the aside panels (pure logic, dataset only).
+  const moves = useMemo(() => electronMoves(model), [model])
+  const ionization = useMemo(
+    () =>
+      ionizationPanel(
+        analysis.perElement.map((r) => ({ symbol: r.symbol, name: r.name, ie1KJPerMol: r.ie1KJPerMol })),
+      ),
+    [analysis],
+  )
+  const allOn = isAllOn(sections)
+  const anyOn = sections.bonding || sections.shells || sections.electrons || sections.ionization
 
   return (
     <div
@@ -302,6 +349,49 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
             )}
           </div>
 
+          {/* v6 — SECTION BAR. All turns all four on; turning any one
+              off turns All off. Deselecting a section hides only
+              that section's 3D layer and its panel below. */}
+          <div className="border-b border-line bg-panel px-4 py-2.5 sm:px-6" role="group" aria-label="Choose which sections to show">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSections(selectAllSections())}
+                aria-pressed={allOn}
+                className={
+                  allOn
+                    ? 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-400 bg-emerald-500/25 px-3 text-xs font-bold text-emerald-200'
+                    : 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold text-text hover:border-emerald-400'
+                }
+              >
+                All — show everything
+              </button>
+              {PHASE2_SECTION_META.map((meta) => {
+                const on = sections[meta.id]
+                return (
+                  <button
+                    key={meta.id}
+                    type="button"
+                    onClick={() => setSections((s) => toggleSection(s, meta.id))}
+                    aria-pressed={on}
+                    className={
+                      on
+                        ? 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-400 bg-emerald-500/25 px-3 text-xs font-bold text-emerald-200'
+                        : 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold text-text hover:border-emerald-400'
+                    }
+                  >
+                    {meta.label}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">
+              {allOn
+                ? 'All sections are on: bonding, shells, electrons and ionization energy.'
+                : 'Only the sections you picked are showing. Turn a section off and it disappears from the picture and from the panels on the right.'}
+            </p>
+          </div>
+
           <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
             {/* 3D view (or the 2D fallback). Drag rotates, wheel zooms. */}
             <div
@@ -320,7 +410,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                     This device cannot show 3D (WebGL is not available), so here is the same picture drawn flat. The
                     numbers below are unchanged.
                   </p>
-                  <Fallback2D model={model} />
+                  <Fallback2D model={model} sections={sections} />
                 </div>
               ) : (
                 <Suspense
@@ -331,7 +421,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                   }
                 >
                   <div key={`${model.atoms.map((a) => a.symbol).join(',')}-${replayKey}`} className="h-full w-full">
-                    <Phase2Scene model={model} view={viewRef} playing={playing} speed={speed} zoom={zoom} />
+                    <Phase2Scene model={model} view={viewRef} playing={playing} speed={speed} zoom={zoom} sections={sections} />
                   </div>
                 </Suspense>
               )}
@@ -346,62 +436,172 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                 <span className="inline-flex items-center gap-1.5">
                   <span className="inline-block h-3 w-3 rounded-full bg-sky-400" aria-hidden="true" /> Electron (−)
                 </span>
+                {sections.shells && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-block h-3 w-3 rounded-full border-2 border-emerald-400" aria-hidden="true" /> Outer shell (valence)
+                  </span>
+                )}
+                {sections.ionization && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-block h-3 w-3 rounded-full bg-amber-400" aria-hidden="true" /> Outermost electron
+                  </span>
+                )}
               </div>
             </div>
 
-            {/* Labels + caption — hidden by the Labels toggle. */}
+            {/* Section-wise panels — hidden by the Labels toggle.
+                Each panel shows only when its section is on. */}
             {labelsOn && (
-              <aside className="w-full shrink-0 overflow-y-auto border-t border-line bg-panel p-4 sm:p-5 lg:w-80 lg:border-l lg:border-t-0">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-muted">What you are looking at</h3>
-                <p className="mt-2 text-sm leading-relaxed text-text">{model.caption}</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">
-                  {model.kind === 'ionic' &&
-                    'One electron flies from the donor to the acceptor. After it moves, the donor is positive (+) and the acceptor is negative (−), and the opposite charges hold them together.'}
-                  {model.kind === 'covalent' &&
-                    'The shared pair of electrons spends time between the two atoms. Nobody fully gives it away — that sharing is the bond.'}
-                  {model.kind === 'metallic' &&
-                    'The outer electrons do not belong to one atom. They drift in a shared sea between all the metal atoms.'}
-                  {model.kind === 'inert' &&
-                    'Nothing moves. A full outer shell does not give away or share electrons here.'}
-                  {(model.kind === 'single' || model.kind === 'multi' || model.kind === 'none') &&
-                    'There is no single bond to show here. The tables in the main lab show the real numbers.'}
-                </p>
-                <div className="mt-3 space-y-2">
-                  {model.atoms.map((atom) => (
-                    <div key={atom.symbol} className="rounded-xl border border-line bg-panel-2 p-3 text-xs">
-                      <p className="flex items-baseline justify-between gap-2">
-                        <span className="font-mono text-base font-extrabold text-text">
-                          {atom.symbol}
-                          {atom.chargeAfter ? <sup className="text-emerald-300">{atom.chargeAfter.replace(atom.symbol, '')}</sup> : null}
-                        </span>
-                        <span className="text-muted">
-                          ×{atom.count} · {atom.name}
-                        </span>
-                      </p>
-                      <p className="mt-1 leading-relaxed text-muted">
-                        {atom.protons} protons · {atom.neutrons} neutrons · {atom.electrons} electrons
-                      </p>
-                      <p className="leading-relaxed text-muted">
-                        Shells: {atom.shells.join(', ')} · {atom.configShort}
-                      </p>
-                      {atom.neutronApproximate && (
-                        <p className="mt-1 leading-relaxed text-amber-300">
-                          Neutron count is approximate — this element has no standard atomic weight.
+              <aside className="w-full shrink-0 space-y-3 overflow-y-auto border-t border-line bg-panel p-4 sm:p-5 lg:w-80 lg:border-l lg:border-t-0">
+                {!anyOn && (
+                  <p className="text-sm leading-relaxed text-muted">
+                    All sections are off. Pick a section above — All, Bonding, Shells, Electrons or Ionization Energy —
+                    to see it here.
+                  </p>
+                )}
+
+                {sections.bonding && (
+                  <section aria-label="Bonding">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Bonding — how they hold together</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-text">{sectionCaption(model, 'bonding')}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">
+                      {model.kind === 'ionic' &&
+                        'One electron flies from the donor to the acceptor. After it moves, the donor is positive (+) and the acceptor is negative (−), and the opposite charges hold them together.'}
+                      {model.kind === 'covalent' &&
+                        'The shared pair of electrons spends time between the two atoms. Nobody fully gives it away — that sharing is the bond.'}
+                      {model.kind === 'metallic' &&
+                        'The outer electrons do not belong to one atom. They drift in a shared sea between all the metal atoms.'}
+                      {model.kind === 'inert' &&
+                        'Nothing moves. A full outer shell does not give away or share electrons here.'}
+                      {(model.kind === 'single' || model.kind === 'multi' || model.kind === 'none') &&
+                        'There is no single bond to show here. The tables in the main lab show the real numbers.'}
+                    </p>
+                  </section>
+                )}
+
+                {sections.shells && (
+                  <section aria-label="Shells">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Shells — only the outer ring reacts</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-text">{sectionCaption(model, 'shells')}</p>
+                    <div className="mt-2 space-y-1.5">
+                      {model.atoms.map((atom) => (
+                        <p key={atom.symbol} className="rounded-lg bg-panel-2 px-2.5 py-2 text-xs leading-relaxed text-muted">
+                          <span className="font-mono font-extrabold text-text">{atom.symbol}</span> — shells{' '}
+                          {atom.shells.join(', ')} · outer shell has {atom.valence} electron{atom.valence === 1 ? '' : 's'}{' '}
+                          · {atom.configShort}
                         </p>
-                      )}
-                      {atom.drawnNucleons < atom.protons + atom.neutrons && (
-                        <p className="mt-1 leading-relaxed text-muted">
-                          The nucleus is drawn small: {atom.drawnNucleons} dots stand for{' '}
-                          {atom.protons + atom.neutrons} particles, in the same red/grey share.
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-muted">
+                      The green ring is the outer shell. The dimmer rings inside are the inner shells — they stay put.
+                    </p>
+                  </section>
+                )}
+
+                {sections.electrons && (
+                  <section aria-label="Electrons">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Electrons — who moves?</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-text">{sectionCaption(model, 'electrons')}</p>
+                    <div className="mt-2 space-y-1.5">
+                      {moves.map((m) => (
+                        <p key={m.symbol} className="rounded-lg bg-panel-2 px-2.5 py-2 text-xs leading-relaxed text-muted">
+                          <span className="font-mono font-extrabold text-text">{m.label}</span>
+                          {m.action === 'loses' && ' — losing is called oxidation.'}
+                          {m.action === 'gains' && ' — gaining is called reduction.'}
+                          {m.action === 'shares' && ' — nobody fully gives it away.'}
+                          {m.action === 'sea' && ' — they drift in the shared sea.'}
                         </p>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-muted">
+                      Electrons are never created or destroyed here: what one atom loses, another gains or shares.
+                    </p>
+                  </section>
+                )}
+
+                {sections.ionization && (
+                  <section aria-label="Ionization Energy">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
+                      Ionization Energy — what it costs to pull an electron off
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-text">{sectionCaption(model, 'ionization')}</p>
+                    <div className="mt-2 space-y-1.5">
+                      {ionization.rows.map((row) => (
+                        <div key={row.symbol} className="rounded-lg bg-panel-2 px-2.5 py-2 text-xs">
+                          <p className="flex items-center justify-between gap-2">
+                            <span className="font-mono font-extrabold text-text">
+                              {row.symbol}
+                              {row.isEasiest ? ' — easiest to remove' : ''}
+                            </span>
+                            <span className="font-mono text-muted">
+                              {row.ie1KJPerMol !== null ? `${row.ie1KJPerMol} kJ/mol` : 'Not known'}
+                            </span>
+                          </p>
+                          {row.ie1KJPerMol !== null && (
+                            <span
+                              className="mt-1.5 block h-2 rounded-full bg-amber-400/80"
+                              style={{ width: `${Math.max(4, Math.min(100, row.ie1KJPerMol / 25))}%` }}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                      ))}
+                      {ionization.rows.length === 0 && (
+                        <p className="text-xs text-muted">No elements picked, so there is nothing to measure.</p>
                       )}
                     </div>
-                  ))}
+                    {ionization.totalKJPerMol !== null && (
+                      <p className="mt-2 text-xs text-muted">
+                        Total for all selected atoms:{' '}
+                        <span className="font-mono text-text">{ionization.totalKJPerMol.toLocaleString('en-US')} kJ/mol</span>
+                      </p>
+                    )}
+                    <p className="mt-2 text-xs leading-relaxed text-muted">{ionization.comparison}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">
+                      The amber dot in the picture is the outermost electron — the one this energy is about.
+                    </p>
+                  </section>
+                )}
+
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted">What you are looking at</h3>
+                  <div className="mt-2 space-y-2">
+                    {model.atoms.map((atom) => (
+                      <div key={atom.symbol} className="rounded-xl border border-line bg-panel-2 p-3 text-xs">
+                        <p className="flex items-baseline justify-between gap-2">
+                          <span className="font-mono text-base font-extrabold text-text">
+                            {atom.symbol}
+                            {atom.chargeAfter ? <sup className="text-emerald-300">{atom.chargeAfter.replace(atom.symbol, '')}</sup> : null}
+                          </span>
+                          <span className="text-muted">
+                            ×{atom.count} · {atom.name}
+                          </span>
+                        </p>
+                        <p className="mt-1 leading-relaxed text-muted">
+                          {atom.protons} protons · {atom.neutrons} neutrons · {atom.electrons} electrons
+                        </p>
+                        <p className="leading-relaxed text-muted">
+                          Shells: {atom.shells.join(', ')} · {atom.configShort}
+                        </p>
+                        {atom.neutronApproximate && (
+                          <p className="mt-1 leading-relaxed text-amber-300">
+                            Neutron count is approximate — this element has no standard atomic weight.
+                          </p>
+                        )}
+                        {atom.drawnNucleons < atom.protons + atom.neutrons && (
+                          <p className="mt-1 leading-relaxed text-muted">
+                            The nucleus is drawn small: {atom.drawnNucleons} dots stand for{' '}
+                            {atom.protons + atom.neutrons} particles, in the same red/grey share.
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-muted">
+                    This is a learning picture, not a real lab. The atoms are drawn much bigger than real life so you can
+                    see them. Real electrons live in probability clouds, not on fixed tracks.
+                  </p>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-muted">
-                  This is a learning picture, not a real lab. The atoms are drawn much bigger than real life so you can
-                  see them.
-                </p>
               </aside>
             )}
           </main>

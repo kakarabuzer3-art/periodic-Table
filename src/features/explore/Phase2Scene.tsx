@@ -2,29 +2,45 @@ import { useMemo, useRef, type MutableRefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { cameraDistance, type AtomModel, type Phase2Model } from '../../lib/phase2.ts'
+import type { SectionSelection } from '../../lib/phase2Sections.ts'
 
 /**
- * Reaction Lab Phase 2 (v5) — the 3D scene.
+ * Reaction Lab Phase 2 (v6) — the 3D scene, section-wise.
  *
  * Only @react-three/fiber + three are used here (both proven present
- * by AtomViewer / AtomCanvas). NO drei: whether drei is installed
- * could not be verified (the GitHub connector denied the package.json
- * read), so rotate/zoom are implemented by hand — drag rotates the
- * whole scene, the wheel and the buttons zoom. All labels are plain
- * HTML in the shell around this canvas, never 3D text.
+ * by AtomViewer / AtomCanvas). NO drei: rotate/zoom are implemented
+ * by hand — drag rotates the whole scene, the wheel and the buttons
+ * zoom. All labels are plain HTML in the shell around this canvas,
+ * never 3D text.
  *
  * What you see, in the same colours everywhere:
  *   red sphere   = proton (+)
  *   grey sphere  = neutron (no charge)
  *   blue sphere  = electron (−)
+ *   amber        = the outermost electron being pulled off
+ *                  (ionization layer only)
  * A nucleus is protons + neutrons in the middle. Each electron shell
  * is a ring, and the blue electrons orbit on their rings. The shell
  * counts come from the dataset (el.shells) — never invented.
  *
+ * v6 — SECTION LAYERS. Every layer is gated by the section bar, so
+ * deselecting a section hides ONLY that layer:
+ *   Bonding    -> BondLink: the bond itself (link, shared glow,
+ *                 sea slab, charges). No moving electrons here.
+ *   Shells     -> ElectronShells: rings + orbiting electrons. The
+ *                 outer (valence) ring is highlighted; inner rings
+ *                 are dimmed. Off: nucleus only.
+ *   Electrons  -> ElectronMoves: the electrons that move between
+ *                 atoms (ionic transfer sphere, covalent shared
+ *                 pair, drifting sea dots).
+ *   Ionization -> IonizationHighlight: one amber outermost electron
+ *                 per atom, pulsing, plus its ring.
+ *
  * Honest drawing limit: a heavy nucleus (more than 40 nucleons)
  * draws 40 representative spheres in the same red/grey ratio, and
  * the label in the shell always shows the exact counts. Light atoms
- * draw every nucleon.
+ * draw every nucleon. Real electrons live in probability clouds,
+ * not on fixed tracks — the lab says so in plain words on screen.
  */
 
 /** Mutable view state, owned by the full-screen shell. */
@@ -38,6 +54,8 @@ export interface Phase2View {
 const PROTON_COLOR = '#ef4444'
 const NEUTRON_COLOR = '#9ca3af'
 const ELECTRON_COLOR = '#38bdf8'
+const VALENCE_COLOR = '#34d399'
+const IONIZATION_COLOR = '#fbbf24'
 
 /* ------------------------------------------------------------------ */
 /* Nucleus — protons + neutrons packed in a small ball.                */
@@ -79,6 +97,11 @@ function Nucleus({ atom }: { atom: AtomModel }) {
 /* Electron shells — one ring per shell, blue electrons orbiting.     */
 /* The angles live in a ref and are advanced in useFrame, never in    */
 /* React state, so orbiting never re-renders anything.                 */
+/*                                                                     */
+/* Research: only the OUTER (valence) shell takes part in a reaction;  */
+/* inner shells stay put. So the outer ring is highlighted emerald     */
+/* and the inner rings are dimmed. When the Shells section is off,     */
+/* the whole component returns null — nucleus only.                    */
 /* ------------------------------------------------------------------ */
 function ElectronShells({
   atom,
@@ -125,16 +148,22 @@ function ElectronShells({
     }
   })
 
+  const outerShell = atom.shells.length - 1
   return (
     <group>
       {atom.shells.map((_count, shell) => {
         const radius = 1.15 + shell * 0.75
         const tilt = 0.45 + shell * 0.18
+        const isValence = shell === outerShell
         return (
           <group key={shell} rotation={[tilt, 0, 0]}>
             <mesh>
-              <torusGeometry args={[radius, 0.015, 8, 72]} />
-              <meshBasicMaterial color="#475569" transparent opacity={0.85} />
+              <torusGeometry args={[radius, isValence ? 0.03 : 0.015, 8, 72]} />
+              <meshBasicMaterial
+                color={isValence ? VALENCE_COLOR : '#475569'}
+                transparent
+                opacity={isValence ? 1 : 0.5}
+              />
             </mesh>
           </group>
         )
@@ -157,31 +186,131 @@ function ElectronShells({
 }
 
 /* ------------------------------------------------------------------ */
-/* One atom in 3D: nucleus + shells, at its grid position.             */
+/* Ionization highlight — one amber outermost electron per atom,       */
+/* pulsing on its outer ring. Shown only when the Ionization Energy    */
+/* section is on. This is the electron that ionization energy is      */
+/* about: the most loosely held one, the first to be pulled off.       */
+/* ------------------------------------------------------------------ */
+function IonizationHighlight({ atom, playing }: { atom: AtomModel; playing: boolean }) {
+  const outerShell = atom.shells.length - 1
+  const radius = 1.15 + outerShell * 0.75
+  const tilt = 0.45 + outerShell * 0.18
+  const pulseRef = useRef<THREE.Group | null>(null)
+
+  useFrame((state) => {
+    if (!playing || !pulseRef.current) return
+    const s = 1 + 0.12 * Math.sin(state.clock.elapsedTime * 2.5)
+    pulseRef.current.scale.set(s, s, s)
+  })
+
+  return (
+    <group rotation={[tilt, 0, 0]}>
+      <group ref={pulseRef}>
+        <mesh>
+          <torusGeometry args={[radius, 0.045, 8, 72]} />
+          <meshBasicMaterial color={IONIZATION_COLOR} transparent opacity={0.55} />
+        </mesh>
+        <mesh position={[radius, 0, 0]}>
+          <sphereGeometry args={[0.16, 10, 8]} />
+          <meshStandardMaterial color={IONIZATION_COLOR} emissive="#f59e0b" emissiveIntensity={1} roughness={0.4} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* One atom in 3D: nucleus always, shells + ionization highlight      */
+/* only when their sections are on.                                    */
 /* ------------------------------------------------------------------ */
 function Atom3D({
   atom,
   position,
   playing,
   speed,
+  showShells,
+  showIonization,
 }: {
   atom: AtomModel
   position: [number, number, number]
   playing: boolean
   speed: number
+  showShells: boolean
+  showIonization: boolean
 }) {
   return (
     <group position={position}>
       <Nucleus atom={atom} />
-      <ElectronShells atom={atom} playing={playing} speed={speed} />
+      {showShells && <ElectronShells atom={atom} playing={playing} speed={speed} />}
+      {showIonization && <IonizationHighlight atom={atom} playing={playing} />}
     </group>
   )
 }
 
 /* ------------------------------------------------------------------ */
-/* Bond effects — drawn from the animation model only.                 */
+/* BondLink — the BONDING layer: the bond itself, no moving            */
+/* electrons. Ionic: a link between donor and acceptor (the charges    */
+/* are named in the aside). Covalent: a glowing shared region in the   */
+/* middle. Metallic: a faint slab holding the metal atoms together.    */
+/* Inert / single / multi / none: nothing — there is no bond to draw. */
 /* ------------------------------------------------------------------ */
-function BondEffects({
+function BondLink({ model }: { model: Phase2Model }) {
+  const donorIndex = model.atoms.findIndex((a) => a.symbol === model.donorSymbol)
+  const acceptorIndex = model.atoms.findIndex((a) => a.symbol === model.acceptorSymbol)
+  const donorPos = donorIndex >= 0 ? model.layout.positions[donorIndex] : null
+  const acceptorPos = acceptorIndex >= 0 ? model.layout.positions[acceptorIndex] : null
+
+  if (model.kind === 'ionic' && donorPos && acceptorPos) {
+    const dx = acceptorPos.x - donorPos.x
+    const dy = acceptorPos.y - donorPos.y
+    const length = Math.sqrt(dx * dx + dy * dy)
+    const midX = (donorPos.x + acceptorPos.x) / 2
+    const midY = (donorPos.y + acceptorPos.y) / 2
+    const angle = Math.atan2(dy, dx) - Math.PI / 2
+    return (
+      <mesh position={[midX, midY, 0.3]} rotation={[0, 0, angle]}>
+        <cylinderGeometry args={[0.05, 0.05, Math.max(0.1, length - 1.6), 8]} />
+        <meshBasicMaterial color={VALENCE_COLOR} transparent opacity={0.7} />
+      </mesh>
+    )
+  }
+
+  if (model.kind === 'covalent' && donorPos && acceptorPos) {
+    const midX = (donorPos.x + acceptorPos.x) / 2
+    const midY = (donorPos.y + acceptorPos.y) / 2
+    return (
+      <mesh position={[midX, midY, 0.3]}>
+        <sphereGeometry args={[0.55, 12, 10]} />
+        <meshBasicMaterial color={VALENCE_COLOR} transparent opacity={0.18} />
+      </mesh>
+    )
+  }
+
+  if (model.kind === 'metallic') {
+    const xs = model.layout.positions.map((p) => p.x)
+    const ys = model.layout.positions.map((p) => p.y)
+    const minX = Math.min(...xs)
+    const maxX = Math.max(...xs)
+    const minY = Math.min(...ys)
+    const maxY = Math.max(...ys)
+    return (
+      <mesh position={[(minX + maxX) / 2, (minY + maxY) / 2, -0.4]}>
+        <boxGeometry args={[Math.max(2, maxX - minX + 2.4), Math.max(2, maxY - minY + 2.4), 0.15]} />
+        <meshBasicMaterial color="#38bdf8" transparent opacity={0.08} />
+      </mesh>
+    )
+  }
+
+  return null
+}
+
+/* ------------------------------------------------------------------ */
+/* ElectronMoves — the ELECTRONS layer: the electrons that move        */
+/* between atoms. Ionic: one electron flies donor -> acceptor on an    */
+/* arc. Covalent: the shared pair pulses in the middle. Metallic:      */
+/* free electrons drift in the sea. Off: nothing moves.                */
+/* ------------------------------------------------------------------ */
+function ElectronMoves({
   model,
   playing,
   speed,
@@ -195,6 +324,7 @@ function BondEffects({
   const transferRef = useRef<THREE.Mesh | null>(null)
   const progress = useRef(0)
   const pairRef = useRef<THREE.Group | null>(null)
+  const seaRef = useRef<THREE.Group | null>(null)
 
   const donorPos = donorIndex >= 0 ? model.layout.positions[donorIndex] : null
   const acceptorPos = acceptorIndex >= 0 ? model.layout.positions[acceptorIndex] : null
@@ -214,6 +344,10 @@ function BondEffects({
     if (model.kind === 'covalent' && pairRef.current) {
       const s = 1 + 0.25 * Math.sin(state.clock.elapsedTime * 3 * speed)
       pairRef.current.scale.set(s, s, s)
+    }
+    if (model.kind === 'metallic' && seaRef.current) {
+      seaRef.current.position.x = Math.sin(state.clock.elapsedTime * 0.8 * speed) * 0.18
+      seaRef.current.position.y = Math.cos(state.clock.elapsedTime * 0.6 * speed) * 0.12
     }
   })
 
@@ -246,8 +380,7 @@ function BondEffects({
   if (model.kind === 'metallic') {
     // Free electrons drift in the space between the metal atoms.
     // Positions are fixed by index (no random numbers at render
-    // time), and useFrame in the parent is not needed: they sit
-    // still when paused, which is the honest "paused" picture.
+    // time); the group drifts slowly when playing.
     const sea: { x: number; y: number }[] = []
     const xs = model.layout.positions.map((p) => p.x)
     const ys = model.layout.positions.map((p) => p.y)
@@ -264,7 +397,7 @@ function BondEffects({
       })
     }
     return (
-      <group>
+      <group ref={seaRef}>
         {sea.map((p, i) => (
           <mesh key={i} position={[p.x, p.y, 0.6]}>
             <sphereGeometry args={[0.1, 8, 8]} />
@@ -280,7 +413,8 @@ function BondEffects({
 
 /* ------------------------------------------------------------------ */
 /* The scene itself. Drag rotates (the shell owns the angles), the    */
-/* wheel and the buttons zoom (camera distance).                       */
+/* wheel and the buttons zoom (camera distance). Each layer is gated   */
+/* by its section — deselecting a section hides only that layer.       */
 /* ------------------------------------------------------------------ */
 function Scene({
   model,
@@ -288,12 +422,14 @@ function Scene({
   playing,
   speed,
   zoom,
+  sections,
 }: {
   model: Phase2Model
   view: MutableRefObject<Phase2View>
   playing: boolean
   speed: number
   zoom: number
+  sections: SectionSelection
 }) {
   const groupRef = useRef<THREE.Group | null>(null)
   const baseDistance = cameraDistance(model.layout)
@@ -320,10 +456,13 @@ function Scene({
             position={[pos.x, pos.y, 0]}
             playing={playing}
             speed={speed}
+            showShells={sections.shells}
+            showIonization={sections.ionization}
           />
         )
       })}
-      <BondEffects model={model} playing={playing} speed={speed} />
+      {sections.bonding && <BondLink model={model} />}
+      {sections.electrons && <ElectronMoves model={model} playing={playing} speed={speed} />}
     </group>
   )
 }
@@ -334,9 +473,10 @@ export interface Phase2SceneProps {
   playing: boolean
   speed: number
   zoom: number
+  sections: SectionSelection
 }
 
-export function Phase2Scene({ model, view, playing, speed, zoom }: Phase2SceneProps) {
+export function Phase2Scene({ model, view, playing, speed, zoom, sections }: Phase2SceneProps) {
   const baseDistance = cameraDistance(model.layout)
   return (
     <Canvas
@@ -349,7 +489,7 @@ export function Phase2Scene({ model, view, playing, speed, zoom }: Phase2ScenePr
       <ambientLight intensity={0.9} />
       <directionalLight position={[4, 6, 8]} intensity={1.2} />
       <directionalLight position={[-5, -3, 4]} intensity={0.4} />
-      <Scene model={model} view={view} playing={playing} speed={speed} zoom={zoom} />
+      <Scene model={model} view={view} playing={playing} speed={speed} zoom={zoom} sections={sections} />
     </Canvas>
   )
 }

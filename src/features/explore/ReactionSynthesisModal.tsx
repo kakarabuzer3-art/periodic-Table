@@ -68,6 +68,12 @@ const Phase2FullScreen = lazy(() =>
  * rings, blue electrons that orbit. Bonding comes from
  * buildAnimation(), the same source as v3.
  *
+ * v6 — PHASE 2, SECTION-WISE. The full-screen lab now has a section
+ * bar (All, Bonding, Shells, Electrons, Ionization Energy). Each
+ * section shows only its own 3D layer + aside panel; All turns all
+ * four on. Nothing else in this modal changed — only this header
+ * (v6) and the comment above.
+ *
  * reactionEngine.ts is UNCHANGED. All numbers come from the bundled
  * dataset only. Simple English everywhere, beginner-first.
  */
@@ -455,7 +461,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
             </div>
             <div>
               <h1 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
-                Reaction Lab — v5
+                Reaction Lab — v6
               </h1>
               <p className="mt-0.5 text-xs text-muted">
                 Pick 2 to 10 elements from the table. Weigh them on the digital scale, heat them on the burner, and see
