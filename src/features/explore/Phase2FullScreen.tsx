@@ -23,8 +23,20 @@ import {
   selectAllSections,
   toggleSection,
   viewHint,
+  viewMethodNote,
   type SectionSelection,
 } from '../../lib/phase2Sections.ts'
+import {
+  DEFAULT_VIEW_METHOD,
+  PHASE2_VIEW_METHOD_META,
+  cloudLayers,
+  cloudSpeckles,
+  lewisDotCount,
+  lewisDotLabel,
+  lewisDotPositions,
+  orbitalShapes,
+  type Phase2ViewMethod,
+} from '../../lib/phase2Views.ts'
 import type { Phase2View } from './Phase2Scene.tsx'
 
 /**
@@ -61,6 +73,15 @@ import type { Phase2View } from './Phase2Scene.tsx'
  * "What happens" list, a "What am I looking at?" hint under the 3D
  * view follows the selected sections, and the section buttons are
  * bigger with their plain meaning under each name.
+ *
+ * v6.2 — VIEW METHODS. A "View" selector in the toolbar (next to
+ * Zoom speed) lets the user see the same atoms four ways: Bohr
+ * (rings and dots, the default), Orbital (s ball + p dumbbells),
+ * Cloud (soft blur + speckles) and Lewis Dots (outer electrons as
+ * dots). Switching the view only changes the drawing — the sections,
+ * the numbers and the slow zoom are unchanged. The hint names the
+ * current view, the legend shows one view-specific chip, and each
+ * aside panel gets at most one short line about the current view.
  */
 
 const Phase2Scene = lazy(() =>
@@ -77,8 +98,21 @@ interface Props {
 /* 2D fallback — the same atom model, drawn flat, when WebGL is       */
 /* missing. No Three.js, no crash, no blank screen. It respects the   */
 /* sections too: no rings when Shells is off.                          */
+/*                                                                     */
+/* v6.2 — it also respects the view method, drawn flat: Bohr = rings  */
+/* + dots; Orbital = a ball for s + dumbbell ellipses for p; Cloud =  */
+/* soft filled balls + speckles; Dots = valence dots around the       */
+/* symbol (after-reaction counts, so Na shows 0 dots and Cl 8).       */
 /* ------------------------------------------------------------------ */
-function Fallback2D({ model, sections }: { model: Phase2Model; sections: SectionSelection }) {
+function Fallback2D({
+  model,
+  sections,
+  viewMethod,
+}: {
+  model: Phase2Model
+  sections: SectionSelection
+  viewMethod: Phase2ViewMethod
+}) {
   return (
     <div className="flex h-full w-full items-center justify-center overflow-auto p-4">
       <svg
@@ -93,39 +127,78 @@ function Fallback2D({ model, sections }: { model: Phase2Model; sections: Section
           const cx = 400 + pos.x * 55
           const cy = 260 - pos.y * 55
           const outerShell = atom.shells.length - 1
+          const outerR = 52 + outerShell * 26
+          const shapes = orbitalShapes(atom.configShort)
           return (
             <g key={atom.symbol}>
-              {sections.shells &&
-                atom.shells.map((_, shell) => (
-                  <circle
-                    key={shell}
-                    cx={cx}
-                    cy={cy}
-                    r={52 + shell * 26}
-                    fill="none"
-                    stroke={shell === outerShell ? '#34d399' : '#475569'}
-                    strokeWidth={shell === outerShell ? 2.5 : 1.5}
-                  />
-                ))}
-              {sections.shells &&
-                atom.shells.flatMap((count, shell) =>
-                  Array.from({ length: count }, (_, j) => {
-                    const angle = (j / Math.max(1, count)) * Math.PI * 2 + shell * 0.7
-                    const r = 52 + shell * 26
-                    return (
-                      <circle
-                        key={`${shell}-${j}`}
-                        cx={cx + Math.cos(angle) * r}
-                        cy={cy + Math.sin(angle) * r}
-                        r="6"
-                        fill="#38bdf8"
-                      />
-                    )
-                  }),
-                )}
+              {sections.shells && viewMethod === 'bohr' && (
+                <>
+                  {atom.shells.map((_, shell) => (
+                    <circle
+                      key={shell}
+                      cx={cx}
+                      cy={cy}
+                      r={52 + shell * 26}
+                      fill="none"
+                      stroke={shell === outerShell ? '#34d399' : '#475569'}
+                      strokeWidth={shell === outerShell ? 2.5 : 1.5}
+                    />
+                  ))}
+                  {atom.shells.flatMap((count, shell) =>
+                    Array.from({ length: count }, (_, j) => {
+                      const angle = (j / Math.max(1, count)) * Math.PI * 2 + shell * 0.7
+                      const r = 52 + shell * 26
+                      return (
+                        <circle
+                          key={`${shell}-${j}`}
+                          cx={cx + Math.cos(angle) * r}
+                          cy={cy + Math.sin(angle) * r}
+                          r="6"
+                          fill="#38bdf8"
+                        />
+                      )
+                    }),
+                  )}
+                </>
+              )}
+              {sections.shells && viewMethod === 'orbital' && (
+                <>
+                  {atom.shells.map((_, shell) =>
+                    shell === outerShell ? null : (
+                      <circle key={shell} cx={cx} cy={cy} r={52 + shell * 26} fill="none" stroke="#475569" strokeWidth="1" opacity="0.5" />
+                    ),
+                  )}
+                  {shapes.sElectrons > 0 && (
+                    <circle cx={cx} cy={cy} r={outerR} fill="#34d399" fillOpacity="0.12" stroke="#34d399" strokeWidth="2" />
+                  )}
+                  {shapes.pElectrons > 0 && (
+                    <>
+                      <ellipse cx={cx} cy={cy} rx={outerR * 0.9} ry={outerR * 0.35} fill="#38bdf8" fillOpacity="0.12" stroke="#38bdf8" strokeWidth="1.5" />
+                      <ellipse cx={cx} cy={cy} rx={outerR * 0.35} ry={outerR * 0.9} fill="#38bdf8" fillOpacity="0.12" stroke="#38bdf8" strokeWidth="1.5" />
+                    </>
+                  )}
+                </>
+              )}
+              {sections.shells && viewMethod === 'cloud' && (
+                <>
+                  {cloudLayers(atom).map((layer) => (
+                    <circle key={layer.shell} cx={cx} cy={cy} r={52 + layer.shell * 26} fill="#38bdf8" fillOpacity={layer.opacity} />
+                  ))}
+                  {cloudSpeckles(14).map((p, j) => (
+                    <circle key={j} cx={cx + p.x * outerR} cy={cy + p.y * outerR} r="3" fill="#7dd3fc" fillOpacity="0.55" />
+                  ))}
+                </>
+              )}
+              {sections.shells && viewMethod === 'dots' && (
+                <>
+                  {lewisDotPositions(lewisDotCount(atom, model)).map((d, j) => (
+                    <circle key={j} cx={cx + d.x * 52} cy={cy + d.y * 52} r="6" fill="#38bdf8" />
+                  ))}
+                </>
+              )}
               {sections.ionization && (
                 <circle
-                  cx={cx + (52 + outerShell * 26)}
+                  cx={cx + (viewMethod === 'dots' ? 52 : outerR)}
                   cy={cy}
                   r="8"
                   fill="#fbbf24"
@@ -161,6 +234,10 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
   // v6.1: zoom speed. Slow is the default — one click or one wheel
   // notch moves the zoom by only 0.05 (Normal: 0.1, old v6: 0.25).
   const [zoomSpeed, setZoomSpeed] = useState<Phase2ZoomSpeed>('slow')
+  // v6.2 — view method. Bohr is the default — rings and dots, the
+  // view since v5 — so nothing changes for anyone who used v6.1.
+  // Switching the view only changes the drawing, never the numbers.
+  const [viewMethod, setViewMethod] = useState<Phase2ViewMethod>(DEFAULT_VIEW_METHOD)
   // v6.1: wheel accumulator. Wheel deltaY is collected here and
   // only one step is applied per ~100 units (one notch), so a
   // trackpad swipe or a notch that fires several events cannot
@@ -272,7 +349,8 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
           </p>
           <p className="mt-0.5 text-xs text-muted">
             Drag the picture to turn it. Scroll or use Zoom to get closer — zoom is Slow by default, so it moves a
-            little at a time. Red = proton (+), grey = neutron, blue = electron (−).
+            little at a time. Red = proton (+), grey = neutron, blue = electron (−). Use View to see the same atoms
+            as rings, orbitals, a blur, or dots.
           </p>
         </div>
         <button
@@ -401,6 +479,24 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                 <option value="normal">Normal</option>
               </select>
             </label>
+            {/* v6.2 — View method. Bohr is the default (rings and
+                dots, the view since v5). Switching the view only
+                changes the drawing — the numbers never change. */}
+            <label className="inline-flex items-center gap-1.5 text-xs text-muted">
+              View
+              <select
+                value={viewMethod}
+                onChange={(e) => setViewMethod(e.target.value as Phase2ViewMethod)}
+                aria-label="How to see the atoms: Bohr rings, orbitals, electron cloud, or Lewis dots"
+                className="min-h-9 rounded-lg border border-line bg-panel-2 px-2 text-xs font-semibold text-text"
+              >
+                {PHASE2_VIEW_METHOD_META.map((meta) => (
+                  <option key={meta.id} value={meta.id}>
+                    {meta.label} — {meta.simple}
+                  </option>
+                ))}
+              </select>
+            </label>
             <button
               type="button"
               onClick={() => setLabelsOn((v) => !v)}
@@ -481,7 +577,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                   never unexplained. */}
               <p className="pointer-events-none absolute left-3 right-3 top-3 z-10 rounded-lg border border-line bg-ink/85 px-2.5 py-2 text-xs leading-relaxed text-text">
                 <span className="font-bold text-emerald-300">What am I looking at? </span>
-                {viewHint(sections, model)}
+                {viewHint(sections, model, viewMethod)}
               </p>
               {webglOK === false ? (
                 <div className="flex h-full flex-col">
@@ -489,7 +585,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                     This device cannot show 3D (WebGL is not available), so here is the same picture drawn flat. The
                     numbers below are unchanged.
                   </p>
-                  <Fallback2D model={model} sections={sections} />
+                  <Fallback2D model={model} sections={sections} viewMethod={viewMethod} />
                 </div>
               ) : (
                 <Suspense
@@ -500,7 +596,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                   }
                 >
                   <div key={`${model.atoms.map((a) => a.symbol).join(',')}-${replayKey}`} className="h-full w-full">
-                    <Phase2Scene model={model} view={viewRef} playing={playing} speed={speed} zoom={zoom} sections={sections} />
+                    <Phase2Scene model={model} view={viewRef} playing={playing} speed={speed} zoom={zoom} sections={sections} viewMethod={viewMethod} />
                   </div>
                 </Suspense>
               )}
@@ -515,9 +611,24 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                 <span className="inline-flex items-center gap-1.5">
                   <span className="inline-block h-3 w-3 rounded-full bg-sky-400" aria-hidden="true" /> Electron (−)
                 </span>
-                {sections.shells && (
+                {sections.shells && viewMethod === 'bohr' && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="inline-block h-3 w-3 rounded-full border-2 border-emerald-400" aria-hidden="true" /> Outer shell (valence)
+                  </span>
+                )}
+                {sections.shells && viewMethod === 'orbital' && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-block h-3 w-3 rounded-full bg-emerald-400" aria-hidden="true" /> Green ball = s orbital, blue dumbbell = p orbital
+                  </span>
+                )}
+                {sections.shells && viewMethod === 'cloud' && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-block h-3 w-3 rounded-full bg-sky-300/60" aria-hidden="true" /> Blur = where an electron is likely to be
+                  </span>
+                )}
+                {sections.shells && viewMethod === 'dots' && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-block h-3 w-3 rounded-full bg-sky-400" aria-hidden="true" /> Dot = one outer electron
                   </span>
                 )}
                 {sections.ionization && (
@@ -548,6 +659,10 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                         <li key={i}>{step}</li>
                       ))}
                     </ol>
+                    {/* v6.2 — one short line about the current view. */}
+                    {viewMethodNote(viewMethod, 'bonding') !== '' && (
+                      <p className="mt-2 text-xs leading-relaxed text-muted">{viewMethodNote(viewMethod, 'bonding')}</p>
+                    )}
                     <p className="mt-2 text-xs leading-relaxed text-muted">{sectionCaption(model, 'bonding')}</p>
                   </section>
                 )}
@@ -561,6 +676,10 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                         <li key={i}>{step}</li>
                       ))}
                     </ol>
+                    {/* v6.2 — one short line about the current view. */}
+                    {viewMethodNote(viewMethod, 'shells') !== '' && (
+                      <p className="mt-2 text-xs leading-relaxed text-muted">{viewMethodNote(viewMethod, 'shells')}</p>
+                    )}
                     <div className="mt-2 space-y-1.5">
                       {model.atoms.map((atom) => (
                         <p key={atom.symbol} className="rounded-lg bg-panel-2 px-2.5 py-2 text-xs leading-relaxed text-muted">
@@ -570,6 +689,21 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                         </p>
                       ))}
                     </div>
+                    {/* v6.2 — Orbital view: the outer s/p counts, from the dataset. */}
+                    {viewMethod === 'orbital' && (
+                      <div className="mt-2 space-y-1.5">
+                        {model.atoms.map((atom) => {
+                          const shapes = orbitalShapes(atom.configShort)
+                          return (
+                            <p key={atom.symbol} className="rounded-lg bg-panel-2 px-2.5 py-2 text-xs leading-relaxed text-muted">
+                              <span className="font-mono font-extrabold text-text">{atom.symbol}</span> — outer shell:{' '}
+                              {shapes.summary !== '' ? shapes.summary : 'no s or p shape'}
+                              {shapes.hasDOrF ? ' · d and f shapes are not drawn in this simple view.' : ''}
+                            </p>
+                          )
+                        })}
+                      </div>
+                    )}
                     <p className="mt-2 text-xs leading-relaxed text-muted">{sectionCaption(model, 'shells')}</p>
                   </section>
                 )}
@@ -583,6 +717,10 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                         <li key={i}>{step}</li>
                       ))}
                     </ol>
+                    {/* v6.2 — one short line about the current view. */}
+                    {viewMethodNote(viewMethod, 'electrons') !== '' && (
+                      <p className="mt-2 text-xs leading-relaxed text-muted">{viewMethodNote(viewMethod, 'electrons')}</p>
+                    )}
                     <div className="mt-2 space-y-1.5">
                       {moves.map((m) => (
                         <p key={m.symbol} className="rounded-lg bg-panel-2 px-2.5 py-2 text-xs leading-relaxed text-muted">
@@ -594,6 +732,16 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                         </p>
                       ))}
                     </div>
+                    {/* v6.2 — Dots view: how many dots each atom shows now. */}
+                    {viewMethod === 'dots' && (
+                      <div className="mt-2 space-y-1.5">
+                        {model.atoms.map((atom) => (
+                          <p key={atom.symbol} className="rounded-lg bg-panel-2 px-2.5 py-2 text-xs leading-relaxed text-muted">
+                            {lewisDotLabel(atom, model)}
+                          </p>
+                        ))}
+                      </div>
+                    )}
                     <p className="mt-2 text-xs leading-relaxed text-muted">{sectionCaption(model, 'electrons')}</p>
                   </section>
                 )}
@@ -614,6 +762,10 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                         <li key={i}>{step}</li>
                       ))}
                     </ol>
+                    {/* v6.2 — one short line about the current view. */}
+                    {viewMethodNote(viewMethod, 'ionization') !== '' && (
+                      <p className="mt-2 text-xs leading-relaxed text-muted">{viewMethodNote(viewMethod, 'ionization')}</p>
+                    )}
                     <p className="mt-2 text-sm leading-relaxed text-text">{sectionCaption(model, 'ionization')}</p>
                     <div className="mt-2 space-y-1.5">
                       {ionization.rows.map((row) => (
@@ -689,7 +841,8 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                   </div>
                   <p className="mt-3 text-xs leading-relaxed text-muted">
                     This is a learning picture, not a real lab. The atoms are drawn much bigger than real life so you can
-                    see them. Real electrons live in probability clouds, not on fixed tracks.
+                    see them. Real electrons live in probability clouds, not on fixed tracks. Use View above to see the
+                    same atoms as rings, orbitals, a blur, or dots — the numbers never change, only the drawing.
                   </p>
                 </div>
               </aside>
