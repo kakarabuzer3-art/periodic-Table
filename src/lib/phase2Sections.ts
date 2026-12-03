@@ -1,4 +1,5 @@
 import type { Phase2Model } from './phase2.ts'
+import { viewMethodLine, type Phase2ViewMethod } from './phase2Views.ts'
 
 /**
  * Reaction Lab Phase 2 (v6) — section-wise views, pure logic.
@@ -25,6 +26,12 @@ import type { Phase2Model } from './phase2.ts'
  * "What am I looking at?" line (viewHint) describes only the
  * sections that are on; button meanings are one short phrase each.
  * No numbers changed — only the words around them.
+ *
+ * v6.2 — VIEW METHODS. viewHint takes an optional view method and
+ * starts with one line naming it (viewMethodLine, from
+ * phase2Views); viewMethodNote gives each panel at most one short
+ * line naming what changes in the current view. The sections, the
+ * numbers and the 1-2-3 steps are the same in every view.
  */
 
 /** One section of the Phase 2 lab. */
@@ -375,9 +382,41 @@ export function sectionSteps(
 /* unexplained and never describes something hidden.                   */
 /* ------------------------------------------------------------------ */
 
-export function viewHint(sel: SectionSelection, model: Phase2Model): string {
+/* ------------------------------------------------------------------ */
+/* v6.2 — one short line per panel naming what changes in the         */
+/* current view method. Bohr ('') needs no note — it is the view the  */
+/* panels were written for. Every line is one short sentence.          */
+/* ------------------------------------------------------------------ */
+
+export function viewMethodNote(method: Phase2ViewMethod, id: Phase2Section): string {
+  if (method === 'bohr') return ''
+  if (id === 'bonding') {
+    if (method === 'orbital') return 'In Orbital view, the bond is where the outer shapes meet.'
+    if (method === 'cloud') return 'In Cloud view, the bond is where the clouds overlap.'
+    return 'In Dots view, the bond is the dot that is given, taken or shared.'
+  }
+  if (id === 'shells') {
+    if (method === 'orbital') return 'The green ball is the s orbital. The blue dumbbells are the p orbitals.'
+    if (method === 'cloud') return 'Each blur is one shell. Denser blur = more likely to find an electron there.'
+    return 'The dots are the outer electrons only. Inner electrons are not drawn.'
+  }
+  if (id === 'electrons') {
+    if (method === 'orbital') return 'The moving electron leaves its orbital and joins the other atom.'
+    if (method === 'cloud') return 'The blur shifts from one atom to the other.'
+    return 'Watch the dot: it leaves one atom and joins the other.'
+  }
+  // ionization
+  if (method === 'orbital') return 'The amber dot sits on the outer orbital.'
+  if (method === 'cloud') return 'The amber dot is the outermost electron inside the blur.'
+  return 'The amber dot is the one that would be pulled off.'
+}
+
+export function viewHint(sel: SectionSelection, model: Phase2Model, method: Phase2ViewMethod = 'bohr'): string {
+  // v6.2: the hint starts with one line naming the current view, so
+  // the picture is never unexplained when the view changes.
+  const viewLine = viewMethodLine(method)
   if (!sel.bonding && !sel.shells && !sel.electrons && !sel.ionization) {
-    return 'Pick a section above to see it here.'
+    return `${viewLine} Pick a section above to see it here.`
   }
   const parts: string[] = []
   if (sel.bonding && model.kind === 'ionic') {
@@ -389,10 +428,15 @@ export function viewHint(sel: SectionSelection, model: Phase2Model): string {
   } else if (sel.bonding) {
     parts.push('No bond forms here.')
   }
-  if (sel.shells) parts.push('Green ring = outer shell. Dim rings = inner shells.')
+  if (sel.shells) {
+    if (method === 'orbital') parts.push('Green ball = s orbital. Blue dumbbells = p orbitals.')
+    else if (method === 'cloud') parts.push('Blur = where an electron is likely to be.')
+    else if (method === 'dots') parts.push('Dots = the outer electrons.')
+    else parts.push('Green ring = outer shell. Dim rings = inner shells.')
+  }
   if (sel.electrons && model.kind === 'ionic') {
     parts.push(`${model.donorSymbol} loses, ${model.acceptorSymbol} gains.`)
   }
   if (sel.ionization) parts.push('Amber dot = the outermost electron.')
-  return parts.join(' ')
+  return `${viewLine} ${parts.join(' ')}`
 }
