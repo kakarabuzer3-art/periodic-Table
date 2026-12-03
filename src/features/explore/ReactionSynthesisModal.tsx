@@ -1,13 +1,10 @@
-import { memo, useCallback, useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
 import {
   ArrowLeft,
   Atom,
   Flame,
   Minus,
-  Pause,
-  Play,
   Plus,
-  RefreshCw,
   RotateCcw,
   ShieldAlert,
   Sparkles,
@@ -31,6 +28,15 @@ import { DigitalScale } from './DigitalScale.tsx'
 import { RotateZoomControls, RotatableView, isSideways, nextRotateDeg, zoomIn, zoomOut } from './RotateZoom.tsx'
 
 /**
+ * Phase 2 (v5) — the full-screen 3D lab is lazy-loaded: Three.js is
+ * fetched ONLY when the user opens Live Testing, so the main lab
+ * stays exactly as fast as v4.1.
+ */
+const Phase2FullScreen = lazy(() =>
+  import('./Phase2FullScreen.tsx').then((m) => ({ default: m.Phase2FullScreen })),
+)
+
+/**
  * Reaction Lab v4 — what changed from v3, and why:
  *
  * 1. DIGITAL SCALE (tarazo) in the Burner / Heating section. See
@@ -38,11 +44,11 @@ import { RotateZoomControls, RotatableView, isSideways, nextRotateDeg, zoomIn, z
  *    mmol, g, kg, mg, lb, oz. Product mass only for the 12 known
  *    reactions, at the recipe ratio — otherwise "Not known".
  * 2. NO 2D ANIMATION in the main view. BondCanvas is NOT rendered
- *    here any more (the file is kept in the repo for Phase 2), and
- *    its Play/Pause/Replay/Speed controls are gone from the main
- *    view. They now sit, disabled, in the Phase 2 box below, where
- *    they will live. The playing/speed/replay/reduced-motion state
- *    is removed too — dead state would fail noUnusedLocals.
+ *    here any more (the file is kept in the repo for Phase 2).
+ *    The playing/speed/replay/reduced-motion state is removed too
+ *    — dead state would fail noUnusedLocals. The animation now
+ *    lives in the full-screen 3D lab (Phase 2, v5), with its own
+ *    working controls inside it.
  * 3. PICKER BACK IN PERIODIC-TABLE SHAPE. 18 columns, group/period
  *    layout from el.position.row/col, lanthanide/actinide rows below.
  *    The v3 blank-picker fix is KEPT: no min-w, no overflow-x-auto,
@@ -52,6 +58,15 @@ import { RotateZoomControls, RotatableView, isSideways, nextRotateDeg, zoomIn, z
  *    uses width compensation instead of a scroll trap.
  * 4. ROTATE / ZOOM on the scale display and on the picker, with the
  *    same settings (shared RotateZoomControls).
+ *
+ * v5 — PHASE 2, FULL-SCREEN 3D LAB. The Phase 2 box below now has
+ * ONE button only (the old Play/Pause, Replay, Speed and "coming in
+ * Phase 2" buttons are gone). That one button opens Phase2FullScreen
+ * — a full-screen 3D lab, lazy-loaded so Three.js is fetched only
+ * when it opens. Every selected element (1 to 10) gets a 3D atom:
+ * nucleus of protons (red) + neutrons (grey), electron shells as
+ * rings, blue electrons that orbit. Bonding comes from
+ * buildAnimation(), the same source as v3.
  *
  * reactionEngine.ts is UNCHANGED. All numbers come from the bundled
  * dataset only. Simple English everywhere, beginner-first.
@@ -350,6 +365,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
   })
   const [activeStage, setActiveStage] = useState<number>(4)
   const [labView, setLabView] = useState<LabView>('all')
+  const [phase2Open, setPhase2Open] = useState(false)
   const headingId = useId()
 
   useEffect(() => {
@@ -439,11 +455,11 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
             </div>
             <div>
               <h1 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
-                Reaction Lab — v4.1
+                Reaction Lab — v5
               </h1>
               <p className="mt-0.5 text-xs text-muted">
                 Pick 2 to 10 elements from the table. Weigh them on the digital scale, heat them on the burner, and see
-                what they make — in simple words.
+                what they make — in simple words. Open Live Testing to see them in 3D, full screen.
               </p>
             </div>
           </div>
@@ -495,9 +511,9 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
             <TablePicker selectedCounts={selectedCounts} onAdd={handleAdd} selectedTotal={reactants.length} />
 
             <p className="text-xs leading-relaxed text-muted">
-              The 2D bonding animation is no longer shown here. Its Play, Replay and Speed controls have moved to the
-              Live Testing box at the bottom of the right-hand panel, where they will work in Phase 2. The bonding
-              numbers below are unchanged — they come from the same reaction engine.
+              The bonding animation now lives in Live Testing (Phase 2) — one button at the bottom of the right-hand
+              panel opens it full screen, in 3D. The bonding numbers below are unchanged — they come from the same
+              reaction engine.
             </p>
           </div>
 
@@ -750,61 +766,41 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
               </div>
             )}
 
-            {/* Phase 2 — the animation controls moved here, disabled until Phase 2 is built. */}
-            <div className="rounded-xl border border-dashed border-line p-3 text-xs text-muted">
-              <p className="font-bold text-text">Live Testing — Phase 2 (not yet built)</p>
+            {/* Phase 2 (v5) — ONE button only. It opens the full-screen
+                3D lab. The old Play/Pause, Replay, Speed and "coming in
+                Phase 2" buttons are gone — the 3D lab has its own
+                working controls inside. */}
+            <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/25 p-3 text-xs text-muted">
+              <p className="font-bold text-text">Live Testing — Phase 2</p>
               <p className="mt-1 leading-relaxed">
-                In the next phase, this button will open live testing reactions. For now it is a placeholder, so this lab stays
-                clean and testable. The 2D bonding animation will live here in Phase 2 — its controls are already in
-                place below, switched off until then.
+                See the atoms in 3D, full screen — protons, neutrons and electrons, with the bond happening in front of
+                you. Drag to turn it, scroll to zoom in.
               </p>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Animation controls, Phase 2 only">
-                <button
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  title="Phase 2 — coming"
-                  className="inline-flex min-h-9 cursor-not-allowed items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-bold opacity-50"
-                >
-                  <Play size={14} aria-hidden="true" />
-                  <span>Play / Pause — Phase 2</span>
-                </button>
-                <button
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  title="Phase 2 — coming"
-                  className="inline-flex min-h-9 cursor-not-allowed items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold opacity-50"
-                >
-                  <RefreshCw size={14} aria-hidden="true" />
-                  <span>Replay — Phase 2</span>
-                </button>
-                <label className="inline-flex items-center gap-1.5 text-xs opacity-50">
-                  Speed
-                  <select
-                    disabled
-                    aria-disabled="true"
-                    aria-label="Animation speed, Phase 2 only"
-                    defaultValue={1}
-                    className="min-h-9 cursor-not-allowed rounded-lg border border-line bg-panel-2 px-2 text-xs font-semibold"
-                  >
-                    <option value={0.5}>0.5× slow</option>
-                    <option value={1}>1× normal</option>
-                    <option value={2}>2× fast</option>
-                  </select>
-                </label>
-                <span className="inline-flex items-center gap-1 text-[0.65rem] text-muted">
-                  <Pause size={12} aria-hidden="true" />
-                  <span>Animation settings live here in Phase 2.</span>
-                </span>
-              </div>
-              <button type="button" disabled aria-disabled="true" className="mt-2 min-h-9 cursor-not-allowed rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold opacity-50">
-                Live Testing — coming in Phase 2
+              <button
+                type="button"
+                onClick={() => setPhase2Open(true)}
+                className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-400 bg-emerald-500/25 px-4 text-sm font-bold text-emerald-200 hover:bg-emerald-500/35"
+              >
+                <Atom size={16} aria-hidden="true" />
+                <span>Open Live Testing — Phase 2 (Full Screen)</span>
               </button>
             </div>
           </aside>
         </div>
       </main>
+
+      {/* Phase 2 full-screen 3D lab — lazy, so Three.js loads only when opened. */}
+      {phase2Open && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[60] grid place-items-center bg-ink text-sm text-muted">
+              Loading the 3D lab…
+            </div>
+          }
+        >
+          <Phase2FullScreen reactants={reactants} analysis={analysis} onClose={() => setPhase2Open(false)} />
+        </Suspense>
+      )}
     </div>
   )
 }
