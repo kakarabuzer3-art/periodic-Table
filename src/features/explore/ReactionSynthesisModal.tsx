@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useId, useMemo, useState } from 'react'
+import { memo, useCallback, useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
 import {
   ArrowLeft,
   Atom,
@@ -21,14 +21,41 @@ import type { ElementRecord } from '../../domain/schema.ts'
 import { analyzeReaction, type ReactantEntry } from '../../lib/reactionEngine.ts'
 import {
   LAB_VIEWS,
-  buildAnimation,
   heatEnergyKJPerMol,
   heatingNote,
   heatingRows,
   lowestIe1,
   type LabView,
 } from '../../lib/reactionLab.ts'
-import { BondCanvas } from './BondCanvas.tsx'
+import { DigitalScale } from './DigitalScale.tsx'
+import { RotateZoomControls, nextRotateDeg, rotateZoomStyle, zoomIn, zoomOut } from './RotateZoom.tsx'
+
+/**
+ * Reaction Lab v4 — what changed from v3, and why:
+ *
+ * 1. DIGITAL SCALE (tarazo) in the Burner / Heating section. See
+ *    DigitalScale.tsx + scale.ts. mass = mol x molar mass, in mol,
+ *    mmol, g, kg, mg, lb, oz. Product mass only for the 12 known
+ *    reactions, at the recipe ratio — otherwise "Not known".
+ * 2. NO 2D ANIMATION in the main view. BondCanvas is NOT rendered
+ *    here any more (the file is kept in the repo for Phase 2), and
+ *    its Play/Pause/Replay/Speed controls are gone from the main
+ *    view. They now sit, disabled, in the Phase 2 box below, where
+ *    they will live. The playing/speed/replay/reduced-motion state
+ *    is removed too — dead state would fail noUnusedLocals.
+ * 3. PICKER BACK IN PERIODIC-TABLE SHAPE. 18 columns, group/period
+ *    layout from el.position.row/col, lanthanide/actinide rows below.
+ *    The v3 blank-picker fix is KEPT: no min-w, no overflow-x-auto,
+ *    no gradient/backdrop-blur, solid bg-panel/bg-ink. The 18
+ *    columns fit without horizontal scroll by responsive scaling
+ *    (tiny tiles on phones, full tiles on desktop) and a zoom that
+ *    uses width compensation instead of a scroll trap.
+ * 4. ROTATE / ZOOM on the scale display and on the picker, with the
+ *    same settings (shared RotateZoomControls).
+ *
+ * reactionEngine.ts is UNCHANGED. All numbers come from the bundled
+ * dataset only. Simple English everywhere, beginner-first.
+ */
 
 interface Props {
   isOpen: boolean
@@ -57,29 +84,30 @@ const BLOCK_STYLE: Record<string, string> = {
 }
 
 /* ------------------------------------------------------------------ */
-/* Picker tile — memoized. The 118 tiles only re-render when their    */
-/* own selected state changes, never when the slider or the animation  */
-/* moves. This, plus the flat ordered grid below, is the fix for the  */
-/* v2 bug: the old 18-column replica used min-w-[680px] inside an     */
-/* overflow-x-auto box, so on narrow screenshots the tiles were       */
-/* painted outside the visible area and the picker looked blank.      */
-/* v3 uses a flat grid in atomic-number order, no min-width, no       */
-/* horizontal scroll trap, solid bg-panel (no gradient / blur).       */
+/* Table-shape picker tile — memoized, and placed by position.         */
+/* The tile itself is small on purpose: on a phone the 18-column      */
+/* table only fits if each tile shows its symbol and number, with     */
+/* the name hidden below `sm`. On desktop the name appears.           */
+/* The tile NEVER decides its own position — the grids below place    */
+/* it with gridRow/gridColumn from el.position, exactly like a        */
+/* printed periodic table.                                            */
 /* ------------------------------------------------------------------ */
 interface TileProps {
   el: ElementRecord
   selectedCount: number
   onAdd: (el: ElementRecord) => void
+  style: CSSProperties
 }
 
-const ElementTile = memo(function ElementTile({ el, selectedCount, onAdd }: TileProps) {
+const TableTile = memo(function TableTile({ el, selectedCount, onAdd, style }: TileProps) {
   return (
     <button
       type="button"
+      style={style}
       onClick={() => onAdd(el)}
       aria-pressed={selectedCount > 0}
       aria-label={`${el.number} ${el.name} (${el.symbol})${selectedCount > 0 ? `, selected ${selectedCount}` : ''}`}
-      className={`relative flex min-h-14 flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-center transition-colors hover:border-emerald-300 ${
+      className={`relative flex min-h-9 flex-col items-center justify-center rounded-md border px-0.5 py-1 text-center transition-colors hover:border-emerald-300 sm:min-h-12 sm:rounded-lg sm:py-1.5 ${
         BLOCK_STYLE[el.block] ?? 'border-line bg-panel-2'
       } ${selectedCount > 0 ? 'ring-2 ring-emerald-400' : ''}`}
     >
@@ -88,80 +116,208 @@ const ElementTile = memo(function ElementTile({ el, selectedCount, onAdd }: Tile
           {selectedCount}
         </span>
       )}
-      <span className="font-mono text-[0.55rem] leading-none text-muted">{el.number}</span>
-      <span className="mt-0.5 text-sm font-extrabold leading-tight text-text">{el.symbol}</span>
-      <span className="w-full truncate text-[0.55rem] leading-tight text-muted">{el.name}</span>
+      <span className="font-mono text-[0.5rem] leading-none text-muted sm:text-[0.55rem]">{el.number}</span>
+      <span className="mt-0.5 text-[0.68rem] font-extrabold leading-tight text-text sm:text-sm">{el.symbol}</span>
+      <span className="hidden w-full truncate text-[0.55rem] leading-tight text-muted sm:block">{el.name}</span>
     </button>
   )
 })
 
 /* ------------------------------------------------------------------ */
-/* Heating panel — owns its own temperature state. Moving the slider   */
-/* re-renders ONLY this panel, never the 118-tile picker or the        */
-/* chamber above it. That was the main v2 slowness: tempK lived at    */
-/* the top of the modal, so every slider tick re-rendered everything. */
+/* Periodic-table-shape picker.                                        */
+/*                                                                     */
+/* Main grid: rows 1-7, cols 1-18, placed from el.position.           */
+/* Then a labelled gap, then the two f-rows below (row 9 lanthanoid,  */
+/* row 10 actinoid, cols 3-17), each with a clear label.               */
+/*                                                                     */
+/* The v3 fix is kept on purpose: NO min-w, NO overflow-x-auto, NO    */
+/* gradient / backdrop-blur, solid bg-panel. The 18 columns fit       */
+/* because the grid is repeat(18, minmax(0, 1fr)) and the tiles       */
+/* shrink on narrow screens — nothing is ever painted off-screen.    */
+/* Zoom uses the same width-compensation trick as the scale, so       */
+/* zooming in never creates a horizontal-scroll trap.                 */
 /* ------------------------------------------------------------------ */
-function HeatingPanel({ reactants }: { reactants: readonly ReactantEntry[] }) {
+function TablePicker({
+  selectedCounts,
+  onAdd,
+  selectedTotal,
+}: {
+  selectedCounts: ReadonlyMap<number, number>
+  onAdd: (el: ElementRecord) => void
+  selectedTotal: number
+}) {
+  const [rotateDeg, setRotateDeg] = useState(0)
+  const [zoom, setZoom] = useState(1)
+
+  const main = useMemo(() => elements.filter((el) => el.position.section === 'main'), [])
+  const lanthanoids = useMemo(() => elements.filter((el) => el.position.section === 'lanthanoid'), [])
+  const actinoids = useMemo(() => elements.filter((el) => el.position.section === 'actinoid'), [])
+
+  const renderTiles = (list: readonly ElementRecord[], rowOffset: number) =>
+    list.map((el) => (
+      <TableTile
+        key={el.number}
+        el={el}
+        selectedCount={selectedCounts.get(el.number) ?? 0}
+        onAdd={onAdd}
+        style={{ gridRow: el.position.row - rowOffset, gridColumn: el.position.col }}
+      />
+    ))
+
+  return (
+    <section aria-label="Step 1 — pick elements" className="rounded-2xl border border-emerald-500/25 bg-panel p-3.5 sm:p-4">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <span>
+          <span className="font-bold text-text">Step 1 — Pick 2 to 10 elements.</span> This is the periodic table
+          itself: rows are periods, columns are groups. Click any tile to add it.
+        </span>
+        <span className="font-mono font-bold text-emerald-300">
+          {selectedTotal} / {MAX_ELEMENTS} Selected
+        </span>
+      </div>
+
+      <RotateZoomControls
+        label="Table view"
+        rotateDeg={rotateDeg}
+        zoom={zoom}
+        onRotate={() => setRotateDeg((d) => nextRotateDeg(d))}
+        onZoomIn={() => setZoom((z) => zoomIn(z))}
+        onZoomOut={() => setZoom((z) => zoomOut(z))}
+        onReset={() => {
+          setRotateDeg(0)
+          setZoom(1)
+        }}
+      />
+
+      <div style={rotateZoomStyle(rotateDeg, zoom)} className="mt-2.5">
+        {/* Main table: periods 1-7, groups 1-18 */}
+        <div
+          className="grid gap-1"
+          style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))' }}
+          role="group"
+          aria-label="Periodic table, main rows"
+        >
+          {renderTiles(main, 0)}
+        </div>
+
+        <p className="mt-2 text-[0.65rem] text-muted">
+          The two rows below sit under the main table, as in a printed periodic table. Rotate and zoom only turn this
+          table — they never change the elements you picked.
+        </p>
+
+        {/* Lanthanides */}
+        <p className="mt-2 text-[0.65rem] font-bold uppercase tracking-wider text-purple-300">Lanthanides (La–Lu)</p>
+        <div
+          className="mt-1 grid gap-1"
+          style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))' }}
+          role="group"
+          aria-label="Lanthanides"
+        >
+          {renderTiles(lanthanoids, 8)}
+        </div>
+
+        {/* Actinides */}
+        <p className="mt-2 text-[0.65rem] font-bold uppercase tracking-wider text-purple-300">Actinides (Ac–Lr)</p>
+        <div
+          className="mt-1 grid gap-1"
+          style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))' }}
+          role="group"
+          aria-label="Actinides"
+        >
+          {renderTiles(actinoids, 8)}
+        </div>
+      </div>
+
+      <p className="mt-2 text-xs text-muted">
+        Tip: on a phone the tiles are small so all 18 columns fit on one screen — tap a tile to add it, then zoom in
+        with the buttons above if you want it bigger.
+      </p>
+    </section>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Heating + Burner panel — owns its own temperature state AND the     */
+/* Digital Scale. Moving the slider re-renders ONLY this panel,       */
+/* never the 118-tile picker or the chamber above it. The scale has   */
+/* its own state too, so weighing never re-renders the picker.        */
+/* ------------------------------------------------------------------ */
+function HeatingPanel({
+  reactants,
+  isKnown,
+  productFormula,
+  productName,
+}: {
+  reactants: readonly ReactantEntry[]
+  isKnown: boolean
+  productFormula: string
+  productName: string
+}) {
   const [tempK, setTempK] = useState(298)
   const rows = useMemo(() => heatingRows(reactants, tempK), [reactants, tempK])
   const note = useMemo(() => heatingNote(tempK, lowestIe1(reactants)), [reactants, tempK])
   return (
-    <div className="rounded-xl border border-line bg-panel p-3">
-      <h3 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-        <Thermometer size={14} className="text-amber-400" aria-hidden="true" />
-        <span>Heating &amp; Temperature</span>
-      </h3>
-      <p className="mt-1 text-xs leading-relaxed text-muted">
-        Move the slider. Heat makes atoms move faster. An element melts when it passes its melting point, and boils when it
-        passes its boiling point.
-      </p>
-      <label htmlFor="lab-temp" className="mt-2 block text-xs font-semibold text-text">
-        Temperature: {tempK} K ({Math.round(tempK - 273.15)} °C) · Heat energy: about {heatEnergyKJPerMol(tempK)} kJ/mol
-      </label>
-      <input
-        id="lab-temp"
-        type="range"
-        min={0}
-        max={6000}
-        step={10}
-        value={tempK}
-        onChange={(e) => setTempK(Number(e.target.value))}
-        className="mt-1 w-full"
-        aria-label="Temperature in kelvin"
-      />
-      <div className="mt-1 flex flex-wrap gap-1.5">
-        {TEMP_PRESETS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setTempK(k)}
-            aria-pressed={tempK === k}
-            className={`min-h-7 rounded-lg border px-2 py-0.5 font-mono text-[0.68rem] font-bold ${
-              tempK === k ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200' : 'border-line bg-panel-2 text-text'
-            }`}
-          >
-            {k} K
-          </button>
-        ))}
+    <div className="space-y-3">
+      <div className="rounded-xl border border-line bg-panel p-3">
+        <h3 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
+          <Thermometer size={14} className="text-amber-400" aria-hidden="true" />
+          <span>Burner — Heating &amp; Temperature</span>
+        </h3>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          Move the slider. Heat makes atoms move faster. An element melts when it passes its melting point, and boils
+          when it passes its boiling point.
+        </p>
+        <label htmlFor="lab-temp" className="mt-2 block text-xs font-semibold text-text">
+          Temperature: {tempK} K ({Math.round(tempK - 273.15)} °C) · Heat energy: about {heatEnergyKJPerMol(tempK)} kJ/mol
+        </label>
+        <input
+          id="lab-temp"
+          type="range"
+          min={0}
+          max={6000}
+          step={10}
+          value={tempK}
+          onChange={(e) => setTempK(Number(e.target.value))}
+          className="mt-1 w-full"
+          aria-label="Temperature in kelvin"
+        />
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {TEMP_PRESETS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setTempK(k)}
+              aria-pressed={tempK === k}
+              className={`min-h-7 rounded-lg border px-2 py-0.5 font-mono text-[0.68rem] font-bold ${
+                tempK === k ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200' : 'border-line bg-panel-2 text-text'
+              }`}
+            >
+              {k} K
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 space-y-1.5">
+          {rows.map((row) => (
+            <div key={row.symbol} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-panel-2 px-2.5 py-2 text-xs">
+              <span className="font-mono font-extrabold text-text">
+                {row.symbol} · {row.name}
+              </span>
+              <span className="text-muted">
+                At {tempK} K: <span className="font-semibold text-text">{row.phase}</span>
+                {row.estimated ? ' (estimated)' : ''}
+              </span>
+              <span className="font-mono text-muted">
+                Melts {row.meltingPointK ?? '—'} K · Boils {row.boilingPointK ?? '—'} K
+              </span>
+            </div>
+          ))}
+          {rows.length === 0 && <p className="text-xs text-muted">Pick 2 or more elements first.</p>}
+        </div>
+        <p className="mt-2 text-xs leading-relaxed text-muted">{note}</p>
       </div>
-      <div className="mt-2 space-y-1.5">
-        {rows.map((row) => (
-          <div key={row.symbol} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-panel-2 px-2.5 py-2 text-xs">
-            <span className="font-mono font-extrabold text-text">
-              {row.symbol} · {row.name}
-            </span>
-            <span className="text-muted">
-              At {tempK} K: <span className="font-semibold text-text">{row.phase}</span>
-              {row.estimated ? ' (estimated)' : ''}
-            </span>
-            <span className="font-mono text-muted">
-              Melts {row.meltingPointK ?? '—'} K · Boils {row.boilingPointK ?? '—'} K
-            </span>
-          </div>
-        ))}
-        {rows.length === 0 && <p className="text-xs text-muted">Pick 2 or more elements first.</p>}
-      </div>
-      <p className="mt-2 text-xs leading-relaxed text-muted">{note}</p>
+
+      {/* Digital Scale lives in the Burner section, under the heating rows. */}
+      <DigitalScale reactants={reactants} isKnown={isKnown} productFormula={productFormula} productName={productName} />
     </div>
   )
 }
@@ -174,15 +330,6 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
   })
   const [activeStage, setActiveStage] = useState<number>(4)
   const [labView, setLabView] = useState<LabView>('all')
-  const [playing, setPlaying] = useState(true)
-  const [speed, setSpeed] = useState(1)
-  const [replayKey, setReplayKey] = useState(0)
-  const [reducedMotion, setReducedMotion] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
   const headingId = useId()
 
   useEffect(() => {
@@ -206,19 +353,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [isOpen, onClose])
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const onChange = (e: MediaQueryListEvent) => {
-      setReducedMotion(e.matches)
-      if (e.matches) setPlaying(false)
-    }
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-
   const analysis = useMemo(() => analyzeReaction(reactants), [reactants])
-  const animation = useMemo(() => buildAnimation(analysis), [analysis])
   const ieSorted = useMemo(
     () =>
       [...analysis.perElement]
@@ -284,10 +419,11 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
             </div>
             <div>
               <h1 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
-                Reaction Lab — v3
+                Reaction Lab — v4
               </h1>
               <p className="mt-0.5 text-xs text-muted">
-                Pick 2 to 10 elements. Watch, in simple words, how they bond, share electrons, and what they make.
+                Pick 2 to 10 elements from the table. Weigh them on the digital scale, heat them on the burner, and see
+                what they make — in simple words.
               </p>
             </div>
           </div>
@@ -304,7 +440,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
 
       <main className="mx-auto w-full max-w-[1720px] flex-1 px-4 py-5 sm:px-6">
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_29rem]">
-          {/* LEFT: Step 1 — pick elements. Flat ordered grid, always visible. */}
+          {/* LEFT: Step 1 — pick elements, in periodic-table shape. */}
           <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line bg-panel p-3 text-xs">
               <span className="mr-1 inline-flex items-center gap-1 font-bold text-emerald-300">
@@ -331,89 +467,13 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
               </button>
             </div>
 
-            <section aria-label="Step 1 — pick elements" className="rounded-2xl border border-emerald-500/25 bg-panel p-3.5 sm:p-4">
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                <span>
-                  <span className="font-bold text-text">Step 1 — Pick 2 to 10 elements.</span> Click any tile to add it. Tiles are in
-                  atomic-number order so they are always visible, on phone and on desktop.
-                </span>
-                <span className="font-mono font-bold text-emerald-300">
-                  {reactants.length} / {MAX_ELEMENTS} Selected
-                </span>
-              </div>
-              <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-10">
-                {elements.map((el) => (
-                  <ElementTile key={el.number} el={el} selectedCount={selectedCounts.get(el.number) ?? 0} onAdd={handleAdd} />
-                ))}
-              </div>
-              <p className="mt-2 text-xs text-muted">
-                Tip: the full 18-column periodic table is on the main screen behind this lab. Here the picker is a simple
-                ordered list, so nothing is ever hidden off-screen.
-              </p>
-            </section>
+            <TablePicker selectedCounts={selectedCounts} onAdd={handleAdd} selectedTotal={reactants.length} />
 
-            {/* LIVE ANIMATION — the v3 core. Canvas 2D, Play/Pause, speed, reduced-motion. */}
-            {show('bonding') && (
-              <section aria-label="Live bonding animation" className="rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-                    <Zap size={14} className="text-amber-400" aria-hidden="true" />
-                    <span>Live animation — watch the electrons</span>
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setPlaying((p) => !p)}
-                      aria-pressed={playing}
-                      disabled={reducedMotion}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-3 text-xs font-bold text-emerald-200 disabled:opacity-50"
-                    >
-                      {playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-                      <span>{playing ? 'Pause' : 'Play'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setReplayKey((k) => k + 1)}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold text-text"
-                    >
-                      <RefreshCw size={14} aria-hidden="true" />
-                      <span>Replay</span>
-                    </button>
-                    <label className="inline-flex items-center gap-1.5 text-xs text-muted">
-                      Speed
-                      <select
-                        value={speed}
-                        onChange={(e) => setSpeed(Number(e.target.value))}
-                        aria-label="Animation speed"
-                        className="min-h-9 rounded-lg border border-line bg-panel-2 px-2 text-xs font-semibold text-text"
-                      >
-                        <option value={0.5}>0.5× slow</option>
-                        <option value={1}>1× normal</option>
-                        <option value={2}>2× fast</option>
-                      </select>
-                    </label>
-                  </div>
-                </div>
-                <div className="mt-3">
-                  <BondCanvas
-                    key={replayKey}
-                    model={animation}
-                    playing={playing}
-                    speed={speed}
-                    reducedMotion={reducedMotion}
-                    label={`Bonding animation: ${animation.caption}`}
-                  />
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-muted">{animation.caption}</p>
-                {reducedMotion && (
-                  <p className="mt-1 text-xs text-muted">Reduced motion is on, so the animation is shown as one still picture.</p>
-                )}
-                <p className="mt-1 text-xs text-muted">
-                  This is a light 2D drawing, not heavy 3D — that is why it is fast. For the full 3D atom, use Atom Viewer on
-                  the main screen.
-                </p>
-              </section>
-            )}
+            <p className="text-xs leading-relaxed text-muted">
+              The 2D bonding animation is no longer shown here. Its Play, Replay and Speed controls have moved to the
+              Live Testing box at the bottom of the right-hand panel, where they will work in Phase 2. The bonding
+              numbers below are unchanged — they come from the same reaction engine.
+            </p>
           </div>
 
           {/* RIGHT: chamber, views, tables, product, stages. */}
@@ -598,7 +658,14 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
               </div>
             )}
 
-            {show('heating') && <HeatingPanel reactants={reactants} />}
+            {show('heating') && (
+              <HeatingPanel
+                reactants={reactants}
+                isKnown={analysis.isKnown}
+                productFormula={analysis.formula}
+                productName={analysis.productName}
+              />
+            )}
 
             {show('product') && (
               <div className="rounded-xl border border-line bg-panel p-3">
@@ -658,12 +725,54 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
               </div>
             )}
 
+            {/* Phase 2 — the animation controls moved here, disabled until Phase 2 is built. */}
             <div className="rounded-xl border border-dashed border-line p-3 text-xs text-muted">
               <p className="font-bold text-text">Live Testing — Phase 2 (not yet built)</p>
               <p className="mt-1 leading-relaxed">
                 In the next phase, this button will open live testing reactions. For now it is a placeholder, so this lab stays
-                clean and testable.
+                clean and testable. The 2D bonding animation will live here in Phase 2 — its controls are already in
+                place below, switched off until then.
               </p>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Animation controls, Phase 2 only">
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  title="Phase 2 — coming"
+                  className="inline-flex min-h-9 cursor-not-allowed items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-bold opacity-50"
+                >
+                  <Play size={14} aria-hidden="true" />
+                  <span>Play / Pause — Phase 2</span>
+                </button>
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  title="Phase 2 — coming"
+                  className="inline-flex min-h-9 cursor-not-allowed items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold opacity-50"
+                >
+                  <RefreshCw size={14} aria-hidden="true" />
+                  <span>Replay — Phase 2</span>
+                </button>
+                <label className="inline-flex items-center gap-1.5 text-xs opacity-50">
+                  Speed
+                  <select
+                    disabled
+                    aria-disabled="true"
+                    aria-label="Animation speed, Phase 2 only"
+                    defaultValue={1}
+                    className="min-h-9 cursor-not-allowed rounded-lg border border-line bg-panel-2 px-2 text-xs font-semibold"
+                  >
+                    <option value={0.5}>0.5× slow</option>
+                    <option value={1}>1× normal</option>
+                    <option value={2}>2× fast</option>
+                  </select>
+                </label>
+                <span className="inline-flex items-center gap-1 text-[0.65rem] text-muted">
+                  <Pause size={12} aria-hidden="true" />
+                  <span>Animation settings live here in Phase 2.</span>
+                </span>
+              </div>
               <button type="button" disabled aria-disabled="true" className="mt-2 min-h-9 cursor-not-allowed rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold opacity-50">
                 Live Testing — coming in Phase 2
               </button>
