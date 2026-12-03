@@ -21,6 +21,32 @@ export interface ReactionStage {
   energyNote: string
 }
 
+export interface ElementEnergyRow {
+  symbol: string
+  name: string
+  count: number
+  valenceElectrons: number
+  phaseAtRoom: string | null
+  meltingPointK: number | null
+  boilingPointK: number | null
+  electronegativity: number | null
+  /** First ionization energy in kJ/mol, or null when the dataset has no value. */
+  ie1KJPerMol: number | null
+  /** Electron affinity in kJ/mol, or null when the dataset has no value. */
+  electronAffinityKJPerMol: number | null
+}
+
+export interface ProductSafety {
+  /** True only when this exact mix is one of the well-known reactions in KNOWN_REACTIONS. */
+  isKnown: boolean
+  /** Plain-English answer to "has this happened in the real world?" */
+  realWorld: string
+  /** Plain-English safety note. Never a how-to for a real experiment. */
+  safety: string
+  /** pH is shown only for a known strong acid/base, and even then only as a warning that it depends on concentration. Otherwise "Unknown". */
+  ph: string
+}
+
 export interface ReactionAnalysis {
   formula: string
   productName: string
@@ -33,6 +59,15 @@ export interface ReactionAnalysis {
   electronAcceptor: { symbol: string; name: string; electronsGained: number; ea: number | null } | null
   electronBehaviorSummary: string
   stages: readonly ReactionStage[]
+  /** True only when this exact mix is one of the well-known reactions in KNOWN_REACTIONS. */
+  isKnown: boolean
+  /** One or two short sentences, in simple English, for a beginner. */
+  simpleSummary: string
+  /** One row per selected element, with the real numbers from the dataset. */
+  perElement: readonly ElementEnergyRow[]
+  productSafety: ProductSafety
+  /** Plain-English reason for the bond type, using the real Δχ number. */
+  bondRule: string
 }
 
 const KNOWN_REACTIONS: Record<string, { formula: string; name: string; phase: 'Solid' | 'Liquid' | 'Gas'; exothermic: boolean; note: string }> = {
@@ -48,6 +83,33 @@ const KNOWN_REACTIONS: Record<string, { formula: string; name: string; phase: 'S
   'H:2,O:4,S:1': { formula: 'H₂SO₄', name: 'Sulfuric Acid', phase: 'Liquid', exothermic: true, note: 'Highly exothermic acid synthesis combining hydrogen, sulfur, and oxygen covalent networks.' },
   'C:6,H:12,O:6': { formula: 'C₆H₁₂O₆', name: 'Glucose (Hexose Sugar)', phase: 'Solid', exothermic: false, note: 'Complex organic carbohydrate ring formed via endothermic photosynthetic carbon fixation.' },
   'C:1,H:1,Na:1,O:3': { formula: 'NaHCO₃', name: 'Sodium Bicarbonate (Baking Soda)', phase: 'Solid', exothermic: true, note: 'Ionic Na⁺ paired with covalently bonded HCO₃⁻ bicarbonate polyatomic anions.' },
+}
+
+/**
+ * Safety and real-world notes ONLY for the well-known reactions above.
+ * Anything not in this map is "Not known / Not verified" — the app never
+ * invents a pH, a toxicity claim, or a real-world use for an unknown mix.
+ */
+const KNOWN_SAFETY: Record<string, ProductSafety> = {
+  'H:2,O:1': { isKnown: true, realWorld: 'Yes — water is made and used every day. It is the most common liquid on Earth.', safety: 'Safe to drink when it is clean water. This screen does not test real water.', ph: 'Unknown — no single pH number is shown here.' },
+  'H:1,O:1': { isKnown: true, realWorld: 'Not one single known product — this mix can mean water or hydroxide, depending on the conditions.', safety: 'Not known — do not try this.', ph: 'Unknown.' },
+  'Cl:1,Na:1': { isKnown: true, realWorld: 'Yes — table salt is made and eaten every day.', safety: 'Safe in normal food amounts. Too much salt is not good for health.', ph: 'Unknown — salt water is not an acid or a base in this lab.' },
+  'C:1,O:2': { isKnown: true, realWorld: 'Yes — breathing out and burning fuel make carbon dioxide every day.', safety: 'In fresh air, in small amounts, it is not poisonous. In a closed room with a lot of it, it can make breathing hard. Get fresh air.', ph: 'Unknown.' },
+  'C:1,O:1': { isKnown: true, realWorld: 'Yes — carbon monoxide is made when fuel burns without enough air.', safety: 'Poisonous gas with no smell. It can kill. Never breathe it. Do not try this.', ph: 'Unknown.' },
+  'H:3,N:1': { isKnown: true, realWorld: 'Yes — ammonia is used in cleaning products and fertiliser.', safety: 'Sharp smell. It can hurt eyes and lungs. Do not mix cleaning products and do not try this at home.', ph: 'Unknown — no single pH number is shown here.' },
+  'C:1,H:4': { isKnown: true, realWorld: 'Yes — methane is natural gas, used for cooking and heating.', safety: 'Flammable gas. It can catch fire and explode. Do not try this.', ph: 'Unknown.' },
+  'Fe:2,O:3': { isKnown: true, realWorld: 'Yes — rust forms on iron left in air and water.', safety: 'Rust is not food and not medicine. Do not eat it.', ph: 'Unknown.' },
+  'H:1,Cl:1': { isKnown: true, realWorld: 'Yes — hydrogen chloride gas is used in industry.', safety: 'Strong acid when it meets water. It can burn skin and lungs. Do not try this.', ph: 'Strong acid — the exact pH depends on how much water it is mixed with, so no single number is shown here.' },
+  'H:2,O:4,S:1': { isKnown: true, realWorld: 'Yes — sulfuric acid is made in factories for industry.', safety: 'Strong acid. It can burn skin badly. Do not try this.', ph: 'Strong acid — the exact pH depends on how much water it is mixed with, so no single number is shown here.' },
+  'C:6,H:12,O:6': { isKnown: true, realWorld: 'Yes — glucose is sugar made by plants and eaten as food.', safety: 'Safe in normal food amounts.', ph: 'Unknown.' },
+  'C:1,H:1,Na:1,O:3': { isKnown: true, realWorld: 'Yes — baking soda is used in cooking.', safety: 'Safe in normal food amounts.', ph: 'Unknown.' },
+}
+
+const UNKNOWN_SAFETY: ProductSafety = {
+  isKnown: false,
+  realWorld: 'Not known — this exact mix is not a well-known reaction in this lab.',
+  safety: 'Not known / Not verified — do not try this.',
+  ph: 'Unknown.',
 }
 
 const SUBSCRIPTS: Record<string, string> = {
@@ -74,12 +136,49 @@ function isMetalCategory(cat: string): boolean {
   )
 }
 
+function energyRow(r: ReactantEntry): ElementEnergyRow {
+  const el = r.element
+  return {
+    symbol: el.symbol,
+    name: el.name,
+    count: r.count,
+    valenceElectrons: el.shells[el.shells.length - 1] ?? 1,
+    phaseAtRoom: el.phase,
+    meltingPointK: el.meltingPointK,
+    boilingPointK: el.boilingPointK,
+    electronegativity: el.electronegativityPauling,
+    ie1KJPerMol: el.ionizationEnergy1?.kJPerMol ?? null,
+    electronAffinityKJPerMol: el.electronAffinityKJPerMol,
+  }
+}
+
+function bondRuleFor(deltaEn: number | null, bondType: BondClassification): string {
+  if (bondType === 'Inert / Noble Gas (Closed Octet)') {
+    return 'A noble gas has a full outer shell, so it does not give away or share electrons here.'
+  }
+  if (bondType === 'Metallic Bond (Delocalized Electron Sea)') {
+    return 'All the atoms here are metals, so their outer electrons are shared by the whole group, like a sea.'
+  }
+  if (deltaEn === null) {
+    return 'No electronegativity difference to measure — at least two of these elements need an electronegativity value.'
+  }
+  if (deltaEn >= 1.7) {
+    return `Δχ = ${deltaEn}, which is 1.7 or more, so one atom pulls so hard that the electron moves across. That is an ionic bond.`
+  }
+  if (deltaEn >= 0.4) {
+    return `Δχ = ${deltaEn}, between 0.4 and 1.7, so the atoms share electrons, but not equally. That is a polar covalent bond.`
+  }
+  return `Δχ = ${deltaEn}, less than 0.4, so the atoms share electrons almost equally. That is a nonpolar covalent bond.`
+}
+
 /**
- * Analyzes any combination of 2 to 20 selected elements and explains:
+ * Analyzes any combination of 2 to 10 selected elements and explains:
  * - Bond type (Ionic, Polar Covalent, Nonpolar Covalent, Metallic, Noble Inert)
  * - Valence electron transfer/sharing & Ionization Energy / Electron Affinity
  * - Reactant phase transitions (Solid/Liquid/Gas -> Product State)
  * - Step-by-step reaction mechanism stages
+ * Numbers come only from the bundled element dataset. Anything not in
+ * KNOWN_REACTIONS is labelled not known, never invented.
  */
 export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAnalysis {
   if (reactants.length === 0) {
@@ -95,6 +194,11 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
       electronAcceptor: null,
       electronBehaviorSummary: 'Click any elements on the left Periodic Table to add them to the Reaction Chamber.',
       stages: [],
+      isKnown: false,
+      simpleSummary: 'Pick 2 or more elements. Then this lab will show, in simple words, what they do together.',
+      perElement: [],
+      productSafety: UNKNOWN_SAFETY,
+      bondRule: 'Pick 2 or more elements first.',
     }
   }
 
@@ -102,6 +206,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
   const sortedBySym = [...reactants].sort((a, b) => a.element.symbol.localeCompare(b.element.symbol))
   const key = sortedBySym.map((r) => `${r.element.symbol}:${r.count}`).join(',')
   const known = KNOWN_REACTIONS[key]
+  const perElement = reactants.map(energyRow)
 
   // Build stoichiometric formula (Hill-like order: C, H, then metals/others)
   const orderedForFormula = [...reactants].sort((a, b) => {
@@ -138,6 +243,11 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
           energyNote: `1st Ionization Energy: ${only.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol`,
         },
       ],
+      isKnown: false,
+      simpleSummary: `This is pure ${only.element.name} on its own. One element alone does not make a bond — add one more element to see what happens.`,
+      perElement,
+      productSafety: UNKNOWN_SAFETY,
+      bondRule: 'One element alone does not make a bond. Add one more element.',
     }
   }
 
@@ -274,9 +384,15 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
           },
         ]
 
+  const productName = known?.name ?? `${reactants.map((r) => r.element.name).join('–')} Compound`
+  const formula = known?.formula ?? rawFormula
+  const simpleSummary = known
+    ? `${formula} is ${productName}. In simple words: ${electronBehaviorSummary}`
+    : `${formula} is a mix of ${reactants.map((r) => r.element.name).join(', ')}. In simple words: ${electronBehaviorSummary} This exact product is not a well-known reaction in this lab, so its name and safety are not verified.`
+
   return {
-    formula: known?.formula ?? rawFormula,
-    productName: known?.name ?? `${reactants.map((r) => r.element.name).join('–')} Compound`,
+    formula,
+    productName,
     productPhase,
     bondType,
     deltaElectronegativity: deltaEn,
@@ -302,5 +418,10 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
           },
     electronBehaviorSummary,
     stages,
+    isKnown: known !== undefined,
+    simpleSummary,
+    perElement,
+    productSafety: known ? (KNOWN_SAFETY[key] ?? UNKNOWN_SAFETY) : UNKNOWN_SAFETY,
+    bondRule: bondRuleFor(deltaEn, bondType),
   }
 }
