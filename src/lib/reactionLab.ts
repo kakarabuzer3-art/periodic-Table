@@ -1,7 +1,17 @@
 import { phaseAtTemperature, type SimulatedPhase } from './temperature.ts'
-import type { ReactantEntry } from './reactionEngine.ts'
+import type { ReactionAnalysis, ReactantEntry } from './reactionEngine.ts'
 
-/** What the user wants to see first in Reaction Lab v2. Default is "all". */
+/**
+ * Reaction Lab v3 — pure logic, no React, no DOM, no Three.js.
+ * Everything here is a pure function of the bundled element dataset,
+ * so it is fast, testable, and cannot invent chemistry.
+ *
+ * What v3 replaces: the v2 helpers only computed heating rows and a
+ * view list. v3 adds the animation model that BondCanvas draws, so
+ * the animation is driven by the same numbers as the tables.
+ */
+
+/** What the user wants to see first. Default is "all". */
 export type LabView = 'all' | 'bonding' | 'electrons' | 'ionization' | 'heating' | 'product'
 
 export const LAB_VIEWS: readonly { id: LabView; label: string; simple: string }[] = [
@@ -38,7 +48,7 @@ export function heatingRows(reactants: readonly ReactantEntry[], tempK: number):
 }
 
 /**
- * Rough heat energy at a temperature, R × T, in kJ/mol.
+ * Rough heat energy at a temperature, R x T, in kJ/mol.
  * At room temperature (298 K) this is about 2.5 kJ/mol — far below most
  * first ionization energies (hundreds to thousands of kJ/mol). That is why
  * heating alone does not usually pull electrons off atoms.
@@ -66,4 +76,126 @@ export function lowestIe1(reactants: readonly ReactantEntry[]): number | null {
     if (ie !== null && (lowest === null || ie < lowest)) lowest = ie
   }
   return lowest
+}
+
+/* ------------------------------------------------------------------ */
+/* Live animation model — the core v3 upgrade.                         */
+/*                                                                     */
+/* The canvas draws exactly this model, nothing else. The model is     */
+/* built from analyzeReaction(), so the animation, the tables, and     */
+/* the simple-words text can never disagree with each other.          */
+/* ------------------------------------------------------------------ */
+
+export type BondAnimKind = 'ionic' | 'covalent' | 'metallic' | 'inert' | 'single' | 'multi' | 'none'
+
+export interface AnimAtom {
+  symbol: string
+  name: string
+  /** Valence (outer-shell) electrons, 1-8. The canvas draws this many dots. */
+  valence: number
+  /** Charge shown after the animation finishes, e.g. "Na+", "Cl-", or "". */
+  chargeAfter: string
+  color: string
+}
+
+export interface AnimationModel {
+  kind: BondAnimKind
+  donor: AnimAtom | null
+  acceptor: AnimAtom | null
+  /** Electrons that move from donor to acceptor (ionic only). */
+  electronsMoved: number
+  /** Shared electron pairs shown in the middle (covalent only). */
+  sharedPairs: number
+  /** One short caption, in simple English, shown under the canvas. */
+  caption: string
+}
+
+const DONOR_COLOR = '#f87171'
+const ACCEPTOR_COLOR = '#34d399'
+
+function animAtom(symbol: string, name: string, valence: number, chargeAfter: string, color: string): AnimAtom {
+  return { symbol, name, valence: Math.max(1, Math.min(8, valence)), chargeAfter, color }
+}
+
+/**
+ * Build the animation from a finished ReactionAnalysis.
+ * Rules (same cut-offs as the engine, Δχ 0.4 / 1.7):
+ * - Ionic: one electron flies donor -> acceptor, charges appear.
+ * - Covalent: one shared pair pulses between the two atoms.
+ * - Metallic: dots drift in a shared sea between metal atoms.
+ * - Inert: nothing moves — a full shell does not react.
+ * - Multi (4+ unknown mix): no single pair to animate, show a still
+ *   "many atoms, no single bond" frame instead of inventing one.
+ */
+export function buildAnimation(analysis: ReactionAnalysis): AnimationModel {
+  const donor = analysis.electronDonor
+  const acceptor = analysis.electronAcceptor
+
+  if (!donor || !acceptor) {
+    return {
+      kind: analysis.perElement.length <= 1 ? 'single' : 'none',
+      donor: null,
+      acceptor: null,
+      electronsMoved: 0,
+      sharedPairs: 0,
+      caption:
+        analysis.perElement.length <= 1
+          ? 'Pick one more element. One atom alone does not make a bond.'
+          : 'Pick 2 or more elements to see a bond animation.',
+    }
+  }
+
+  const donorRow = analysis.perElement.find((r) => r.symbol === donor.symbol)
+  const acceptorRow = analysis.perElement.find((r) => r.symbol === acceptor.symbol)
+  const donorAtom = animAtom(donor.symbol, donor.name, donorRow?.valenceElectrons ?? donor.electronsLost, `${donor.symbol}⁺`, DONOR_COLOR)
+  const acceptorAtom = animAtom(acceptor.symbol, acceptor.name, acceptorRow?.valenceElectrons ?? 7, `${acceptor.symbol}⁻`, ACCEPTOR_COLOR)
+
+  if (analysis.bondType.includes('Inert')) {
+    return {
+      kind: 'inert',
+      donor: donorAtom,
+      acceptor: acceptorAtom,
+      electronsMoved: 0,
+      sharedPairs: 0,
+      caption: 'Nothing moves. A noble gas has a full outer shell, so it does not give away or share electrons here.',
+    }
+  }
+  if (analysis.bondType.includes('Metallic')) {
+    return {
+      kind: 'metallic',
+      donor: donorAtom,
+      acceptor: acceptorAtom,
+      electronsMoved: 0,
+      sharedPairs: 0,
+      caption: 'The outer electrons do not belong to one atom. They drift in a shared sea between all the metal atoms.',
+    }
+  }
+  if (analysis.bondType.includes('Ionic')) {
+    return {
+      kind: 'ionic',
+      donor: donorAtom,
+      acceptor: acceptorAtom,
+      electronsMoved: Math.max(1, donor.electronsLost),
+      sharedPairs: 0,
+      caption: `Watch: ${donor.electronsLost} electron${donor.electronsLost > 1 ? 's' : ''} fly from ${donor.symbol} to ${acceptor.symbol}. ${donor.symbol} becomes ${donor.symbol}⁺, ${acceptor.symbol} becomes ${acceptor.symbol}⁻, and the opposite charges hold them together.`,
+    }
+  }
+  if (analysis.bondType.includes('Covalent')) {
+    return {
+      kind: 'covalent',
+      donor: donorAtom,
+      acceptor: acceptorAtom,
+      electronsMoved: 0,
+      sharedPairs: 1,
+      caption: `Watch: the shared pair of electrons spends time between ${donor.symbol} and ${acceptor.symbol}. Nobody fully gives it away — that sharing is the bond.`,
+    }
+  }
+  return {
+    kind: 'multi',
+    donor: donorAtom,
+    acceptor: acceptorAtom,
+    electronsMoved: 0,
+    sharedPairs: 0,
+    caption: 'This is a mix of many atoms, not one simple bond. The tables below show the real numbers; the animation does not invent a single bond for it.',
+  }
 }
