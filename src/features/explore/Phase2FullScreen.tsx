@@ -1,7 +1,17 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Pause, Play, RefreshCw, RotateCcw, RotateCw, X, ZoomIn, ZoomOut } from 'lucide-react'
 import type { ReactionAnalysis, ReactantEntry } from '../../lib/reactionEngine.ts'
-import { buildPhase2Model, phase2ZoomIn, phase2ZoomOut, type Phase2Model } from '../../lib/phase2.ts'
+import {
+  buildPhase2Model,
+  consumeWheelNotches,
+  PHASE2_MAX_ZOOM,
+  PHASE2_MIN_ZOOM,
+  phase2ZoomIn,
+  phase2ZoomOut,
+  zoomStepForSpeed,
+  type Phase2Model,
+  type Phase2ZoomSpeed,
+} from '../../lib/phase2.ts'
 import {
   PHASE2_SECTION_META,
   allSectionsOn,
@@ -9,8 +19,10 @@ import {
   ionizationPanel,
   isAllOn,
   sectionCaption,
+  sectionSteps,
   selectAllSections,
   toggleSection,
+  viewHint,
   type SectionSelection,
 } from '../../lib/phase2Sections.ts'
 import type { Phase2View } from './Phase2Scene.tsx'
@@ -40,6 +52,15 @@ import type { Phase2View } from './Phase2Scene.tsx'
  * and its panel in the aside. All turns all four on; turning any
  * one off turns All off. Default is All on, so nothing disappears
  * for anyone who used v5.
+ *
+ * v6.1 — SIMPLER + SLOW ZOOM. Zoom is Slow by default: the step is
+ * 0.05 per click/notch (Normal 0.1, old v6 0.25), the wheel applies
+ * one step per notch through an accumulator, the range is clamped
+ * to 0.75x–2x, and the camera glides to the new zoom (see
+ * Phase2Scene). Each section panel starts with a numbered 1-2-3
+ * "What happens" list, a "What am I looking at?" hint under the 3D
+ * view follows the selected sections, and the section buttons are
+ * bigger with their plain meaning under each name.
  */
 
 const Phase2Scene = lazy(() =>
@@ -137,6 +158,14 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
   const [replayKey, setReplayKey] = useState(0)
   const [labelsOn, setLabelsOn] = useState(true)
   const [zoom, setZoom] = useState(1)
+  // v6.1: zoom speed. Slow is the default — one click or one wheel
+  // notch moves the zoom by only 0.05 (Normal: 0.1, old v6: 0.25).
+  const [zoomSpeed, setZoomSpeed] = useState<Phase2ZoomSpeed>('slow')
+  // v6.1: wheel accumulator. Wheel deltaY is collected here and
+  // only one step is applied per ~100 units (one notch), so a
+  // trackpad swipe or a notch that fires several events cannot
+  // jump the zoom by a whole range at once.
+  const wheelAccRef = useRef(0)
   const [webglOK, setWebglOK] = useState<boolean | null>(null)
   // v6: which sections are showing. Default is All on (v5 behaviour).
   const [sections, setSections] = useState<SectionSelection>(() => allSectionsOn())
@@ -193,6 +222,28 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
     dragRef.current = null
   }
 
+  // v6.1 — SLOW WHEEL ZOOM. Collect the wheel delta, then apply
+  // exactly one small step per notch (see consumeWheelNotches).
+  // v6 applied a 0.25 step on EVERY wheel event, so one notch
+  // (3–5 events) jumped the zoom by ~0.75–1.25.
+  const onWheelZoom = (deltaY: number) => {
+    wheelAccRef.current += deltaY
+    // A huge flick cannot queue up a runaway zoom: cap the pile.
+    wheelAccRef.current = Math.max(-300, Math.min(300, wheelAccRef.current))
+    const { steps, rest } = consumeWheelNotches(wheelAccRef.current)
+    wheelAccRef.current = rest
+    if (steps === 0) return
+    const step = zoomStepForSpeed(zoomSpeed)
+    setZoom((z) => {
+      let next = z
+      const n = Math.abs(steps)
+      for (let i = 0; i < n; i++) {
+        next = steps > 0 ? phase2ZoomOut(next, step) : phase2ZoomIn(next, step)
+      }
+      return next
+    })
+  }
+
   // Section-wise data for the aside panels (pure logic, dataset only).
   const moves = useMemo(() => electronMoves(model), [model])
   const ionization = useMemo(
@@ -220,8 +271,8 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
             {model.atoms.length > 0 ? model.formula : 'Pick 1 to 10 elements first'} · {model.productName}
           </p>
           <p className="mt-0.5 text-xs text-muted">
-            Drag the picture to turn it. Scroll or use Zoom to get closer. Red = proton (+), grey = neutron, blue =
-            electron (−).
+            Drag the picture to turn it. Scroll or use Zoom to get closer — zoom is Slow by default, so it moves a
+            little at a time. Red = proton (+), grey = neutron, blue = electron (−).
           </p>
         </div>
         <button
@@ -308,20 +359,20 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
             </button>
             <button
               type="button"
-              onClick={() => setZoom((z) => phase2ZoomOut(z))}
-              disabled={zoom <= 0.5}
+              onClick={() => setZoom((z) => phase2ZoomOut(z, zoomStepForSpeed(zoomSpeed)))}
+              disabled={zoom <= PHASE2_MIN_ZOOM}
               aria-label="Zoom out"
               className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-panel-2 text-text hover:border-emerald-400 disabled:opacity-40"
             >
               <ZoomOut size={14} aria-hidden="true" />
             </button>
-            <span className="min-w-10 text-center font-mono text-xs font-bold text-text" aria-live="polite">
-              {zoom}×
+            <span className="min-w-12 text-center font-mono text-xs font-bold text-text" aria-live="polite">
+              {zoom.toFixed(2).replace(/\.?0+$/, '')}×
             </span>
             <button
               type="button"
-              onClick={() => setZoom((z) => phase2ZoomIn(z))}
-              disabled={zoom >= 3}
+              onClick={() => setZoom((z) => phase2ZoomIn(z, zoomStepForSpeed(zoomSpeed)))}
+              disabled={zoom >= PHASE2_MAX_ZOOM}
               aria-label="Zoom in"
               className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-panel-2 text-text hover:border-emerald-400 disabled:opacity-40"
             >
@@ -336,6 +387,20 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
               <RotateCcw size={13} aria-hidden="true" />
               <span>Reset zoom</span>
             </button>
+            {/* v6.1 — Zoom speed. Slow is the default: one click or
+                one wheel notch moves the zoom by only 0.05. */}
+            <label className="inline-flex items-center gap-1.5 text-xs text-muted">
+              Zoom
+              <select
+                value={zoomSpeed}
+                onChange={(e) => setZoomSpeed(e.target.value as Phase2ZoomSpeed)}
+                aria-label="Zoom speed"
+                className="min-h-9 rounded-lg border border-line bg-panel-2 px-2 text-xs font-semibold text-text"
+              >
+                <option value="slow">Slow</option>
+                <option value="normal">Normal</option>
+              </select>
+            </label>
             <button
               type="button"
               onClick={() => setLabelsOn((v) => !v)}
@@ -353,18 +418,22 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
               off turns All off. Deselecting a section hides only
               that section's 3D layer and its panel below. */}
           <div className="border-b border-line bg-panel px-4 py-2.5 sm:px-6" role="group" aria-label="Choose which sections to show">
-            <div className="flex flex-wrap items-center gap-1.5">
+            {/* v6.1 — bigger buttons (min-h-11, text-sm) with the plain
+                meaning under each name, so a beginner knows what each
+                button shows before pressing it. */}
+            <div className="flex flex-wrap items-stretch gap-1.5">
               <button
                 type="button"
                 onClick={() => setSections(selectAllSections())}
                 aria-pressed={allOn}
                 className={
                   allOn
-                    ? 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-400 bg-emerald-500/25 px-3 text-xs font-bold text-emerald-200'
-                    : 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold text-text hover:border-emerald-400'
+                    ? 'inline-flex min-h-11 flex-col items-start justify-center rounded-lg border border-emerald-400 bg-emerald-500/25 px-3 py-1.5 text-left'
+                    : 'inline-flex min-h-11 flex-col items-start justify-center rounded-lg border border-line bg-panel-2 px-3 py-1.5 text-left hover:border-emerald-400'
                 }
               >
-                All — show everything
+                <span className={allOn ? 'text-sm font-bold leading-tight text-emerald-200' : 'text-sm font-bold leading-tight text-text'}>All</span>
+                <span className="text-[0.65rem] leading-tight text-muted">show everything</span>
               </button>
               {PHASE2_SECTION_META.map((meta) => {
                 const on = sections[meta.id]
@@ -376,11 +445,14 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                     aria-pressed={on}
                     className={
                       on
-                        ? 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-400 bg-emerald-500/25 px-3 text-xs font-bold text-emerald-200'
-                        : 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold text-text hover:border-emerald-400'
+                        ? 'inline-flex min-h-11 flex-col items-start justify-center rounded-lg border border-emerald-400 bg-emerald-500/25 px-3 py-1.5 text-left'
+                        : 'inline-flex min-h-11 flex-col items-start justify-center rounded-lg border border-line bg-panel-2 px-3 py-1.5 text-left hover:border-emerald-400'
                     }
                   >
-                    {meta.label}
+                    <span className={on ? 'text-sm font-bold leading-tight text-emerald-200' : 'text-sm font-bold leading-tight text-text'}>
+                      {meta.label}
+                    </span>
+                    <span className="text-[0.65rem] leading-tight text-muted">{meta.simple}</span>
                   </button>
                 )
               })}
@@ -400,10 +472,17 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
-              onWheel={(e) => setZoom((z) => (e.deltaY > 0 ? phase2ZoomOut(z) : phase2ZoomIn(z)))}
+              onWheel={(e) => onWheelZoom(e.deltaY)}
               role="application"
               aria-label="3D atom view. Drag to rotate, scroll to zoom."
             >
+              {/* v6.1 — "What am I looking at?" One short line that
+                  follows the sections you picked, so the picture is
+                  never unexplained. */}
+              <p className="pointer-events-none absolute left-3 right-3 top-3 z-10 rounded-lg border border-line bg-ink/85 px-2.5 py-2 text-xs leading-relaxed text-text">
+                <span className="font-bold text-emerald-300">What am I looking at? </span>
+                {viewHint(sections, model)}
+              </p>
               {webglOK === false ? (
                 <div className="flex h-full flex-col">
                   <p className="bg-amber-950/40 px-4 py-2 text-xs leading-relaxed text-amber-200">
@@ -463,26 +542,25 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                 {sections.bonding && (
                   <section aria-label="Bonding">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Bonding — how they hold together</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-text">{sectionCaption(model, 'bonding')}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted">
-                      {model.kind === 'ionic' &&
-                        'One electron flies from the donor to the acceptor. After it moves, the donor is positive (+) and the acceptor is negative (−), and the opposite charges hold them together.'}
-                      {model.kind === 'covalent' &&
-                        'The shared pair of electrons spends time between the two atoms. Nobody fully gives it away — that sharing is the bond.'}
-                      {model.kind === 'metallic' &&
-                        'The outer electrons do not belong to one atom. They drift in a shared sea between all the metal atoms.'}
-                      {model.kind === 'inert' &&
-                        'Nothing moves. A full outer shell does not give away or share electrons here.'}
-                      {(model.kind === 'single' || model.kind === 'multi' || model.kind === 'none') &&
-                        'There is no single bond to show here. The tables in the main lab show the real numbers.'}
-                    </p>
+                    {/* v6.1 — "What happens", in 3 short steps. */}
+                    <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-text">
+                      {sectionSteps(model, 'bonding').map((step, i) => (
+                        <li key={i}>{step}</li>
+                      ))}
+                    </ol>
+                    <p className="mt-2 text-xs leading-relaxed text-muted">{sectionCaption(model, 'bonding')}</p>
                   </section>
                 )}
 
                 {sections.shells && (
                   <section aria-label="Shells">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Shells — only the outer ring reacts</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-text">{sectionCaption(model, 'shells')}</p>
+                    {/* v6.1 — "What happens", in 3 short steps. */}
+                    <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-text">
+                      {sectionSteps(model, 'shells').map((step, i) => (
+                        <li key={i}>{step}</li>
+                      ))}
+                    </ol>
                     <div className="mt-2 space-y-1.5">
                       {model.atoms.map((atom) => (
                         <p key={atom.symbol} className="rounded-lg bg-panel-2 px-2.5 py-2 text-xs leading-relaxed text-muted">
@@ -492,16 +570,19 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                         </p>
                       ))}
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-muted">
-                      The green ring is the outer shell. The dimmer rings inside are the inner shells — they stay put.
-                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-muted">{sectionCaption(model, 'shells')}</p>
                   </section>
                 )}
 
                 {sections.electrons && (
                   <section aria-label="Electrons">
                     <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Electrons — who moves?</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-text">{sectionCaption(model, 'electrons')}</p>
+                    {/* v6.1 — "What happens", in 3 short steps. */}
+                    <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-text">
+                      {sectionSteps(model, 'electrons').map((step, i) => (
+                        <li key={i}>{step}</li>
+                      ))}
+                    </ol>
                     <div className="mt-2 space-y-1.5">
                       {moves.map((m) => (
                         <p key={m.symbol} className="rounded-lg bg-panel-2 px-2.5 py-2 text-xs leading-relaxed text-muted">
@@ -513,9 +594,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                         </p>
                       ))}
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-muted">
-                      Electrons are never created or destroyed here: what one atom loses, another gains or shares.
-                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-muted">{sectionCaption(model, 'electrons')}</p>
                   </section>
                 )}
 
@@ -524,6 +603,17 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                     <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
                       Ionization Energy — what it costs to pull an electron off
                     </h3>
+                    {/* v6.1 — "What happens", in 3 short steps. The
+                        numbers come from the dataset rows, never typed. */}
+                    <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-text">
+                      {sectionSteps(
+                        model,
+                        'ionization',
+                        ionization.rows.map((r) => ({ symbol: r.symbol, ie1KJPerMol: r.ie1KJPerMol })),
+                      ).map((step, i) => (
+                        <li key={i}>{step}</li>
+                      ))}
+                    </ol>
                     <p className="mt-2 text-sm leading-relaxed text-text">{sectionCaption(model, 'ionization')}</p>
                     <div className="mt-2 space-y-1.5">
                       {ionization.rows.map((row) => (
