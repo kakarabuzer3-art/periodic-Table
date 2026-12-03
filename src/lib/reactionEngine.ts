@@ -126,7 +126,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
       bondType: 'Single Element (Select 2+ Elements)',
       deltaElectronegativity: 0,
       enthalpyNature: 'Thermoneutral / Alloy',
-      totalIonizationEnergyKjMol: only.element.ionizationEnergy1 ?? 0,
+      totalIonizationEnergyKjMol: only.element.ionizationEnergy1?.kJPerMol ?? 0,
       electronDonor: null,
       electronAcceptor: null,
       electronBehaviorSummary: `${only.element.name} has ${valence} valence electron(s) in its outer shell (${only.element.electronConfigurationShort}). Select at least one more element to react!`,
@@ -135,7 +135,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
           step: 1,
           title: 'Initial Pure Element State',
           description: `${only.element.name} starts in its ${only.element.phase ?? 'Solid'} state with ${valence} valence electron(s).`,
-          energyNote: `1st Ionization Energy: ${only.element.ionizationEnergy1 ?? '—'} kJ/mol`,
+          energyNote: `1st Ionization Energy: ${only.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol`,
         },
       ],
     }
@@ -205,16 +205,16 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
   const electronsGained = Math.max(1, Math.min(4, 8 - acceptorValence))
 
   const totalIE = Math.round(
-    reactants.reduce((sum, r) => sum + (r.element.ionizationEnergy1 ?? 0) * r.count, 0),
+    reactants.reduce((sum, r) => sum + (r.element.ionizationEnergy1?.kJPerMol ?? 0) * r.count, 0),
   )
 
   const electronBehaviorSummary =
     bondType === 'Inert / Noble Gas (Closed Octet)'
-      ? `${nobleGas!.element.name} has a completely filled valence shell (${nobleGas!.element.shells[nobleGas!.element.shells.length - 1]} outer electrons) with very high Ionization Energy (${nobleGas!.element.ionizationEnergy1 ?? '—'} kJ/mol), so it resists losing or sharing electrons under normal conditions.`
+      ? `${nobleGas!.element.name} has a completely filled valence shell (${nobleGas!.element.shells[nobleGas!.element.shells.length - 1]} outer electrons) with very high Ionization Energy (${nobleGas!.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol), so it resists losing or sharing electrons under normal conditions.`
       : bondType === 'Metallic Bond (Delocalized Electron Sea)'
         ? `Metal atoms pool their outer valence electrons into a shared, mobile "electron sea" binding positive metal ions together into a conductive alloy lattice.`
         : bondType === 'Ionic Bond (Electron Transfer)'
-          ? `${lowestEnEntry.element.name} (${lowestEnEntry.element.symbol}) has low Ionization Energy (${lowestEnEntry.element.ionizationEnergy1 ?? '—'} kJ/mol) and donates ${electronsLost} valence electron(s) to ${highestEnEntry.element.name} (${highestEnEntry.element.symbol}), forming oppositely charged ions (${lowestEnEntry.element.symbol}⁺ and ${highestEnEntry.element.symbol}⁻) locked by electrostatic attraction.`
+          ? `${lowestEnEntry.element.name} (${lowestEnEntry.element.symbol}) has low Ionization Energy (${lowestEnEntry.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol) and donates ${electronsLost} valence electron(s) to ${highestEnEntry.element.name} (${highestEnEntry.element.symbol}), forming oppositely charged ions (${lowestEnEntry.element.symbol}⁺ and ${highestEnEntry.element.symbol}⁻) locked by electrostatic attraction.`
           : `${lowestEnEntry.element.symbol} and ${highestEnEntry.element.symbol} share valence electron pairs (${deltaEn !== null ? `Δχ = ${deltaEn}` : 'orbital overlap'}). ${highestEnEntry.element.symbol} pulls the shared electron cloud slightly closer due to higher electronegativity.`
 
   const reactantListText = reactants
@@ -228,7 +228,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
             step: 1,
             title: 'Collision Without Reaction',
             description: `${reactantListText} collide, but ${nobleGas!.element.name}'s full outer octet repels incoming electrons.`,
-            energyNote: `High IE₁ = ${nobleGas!.element.ionizationEnergy1 ?? '—'} kJ/mol prevents electron loss`,
+            energyNote: `High IE₁ = ${nobleGas!.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol prevents electron loss`,
           },
           {
             step: 2,
@@ -248,7 +248,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
             step: 2,
             title: 'Stage 2 · Ionization & Valence Excitation',
             description: `${lowestEnEntry.element.name} (${lowestEnEntry.element.symbol}) absorbs ionization energy to loosen ${electronsLost} outer valence electron(s), while ${highestEnEntry.element.name} (${highestEnEntry.element.symbol}) attracts electrons.`,
-            energyNote: `IE₁(${lowestEnEntry.element.symbol}) = ${lowestEnEntry.element.ionizationEnergy1 ?? '—'} kJ/mol · Total IE = ${totalIE.toLocaleString('en-US')} kJ/mol`,
+            energyNote: `IE₁(${lowestEnEntry.element.symbol}) = ${lowestEnEntry.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol · Total IE = ${totalIE.toLocaleString('en-US')} kJ/mol`,
           },
           {
             step: 3,
@@ -260,8 +260,8 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
                   : 'Stage 3 · Orbital Overlap & Electron Sharing',
             description: electronBehaviorSummary,
             energyNote:
-              highestEnEntry.element.electronAffinity !== null
-                ? `Electron Affinity(${highestEnEntry.element.symbol}) = ${highestEnEntry.element.electronAffinity} kJ/mol released`
+              highestEnEntry.element.electronAffinityKJPerMol !== null
+                ? `Electron Affinity(${highestEnEntry.element.symbol}) = ${highestEnEntry.element.electronAffinityKJPerMol} kJ/mol released`
                 : 'Valence orbitals stabilize into lower-energy molecular states',
           },
           {
@@ -269,7 +269,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
             title: `Stage 4 · Final Product (${known?.formula ?? rawFormula} · ${productPhase})`,
             description: known
               ? known.note
-              : `Atoms settle into ${known?.formula ?? rawFormula} in the ${productPhase} state, stabilizing all outer valence shells.`,
+              : `Atoms settle into ${rawFormula} in the ${productPhase} state, stabilizing all outer valence shells.`,
             energyNote: enthalpyNature,
           },
         ]
@@ -289,7 +289,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
             symbol: lowestEnEntry.element.symbol,
             name: lowestEnEntry.element.name,
             electronsLost,
-            ie1: lowestEnEntry.element.ionizationEnergy1,
+            ie1: lowestEnEntry.element.ionizationEnergy1?.kJPerMol ?? null,
           },
     electronAcceptor:
       bondType === 'Inert / Noble Gas (Closed Octet)'
@@ -298,7 +298,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
             symbol: highestEnEntry.element.symbol,
             name: highestEnEntry.element.name,
             electronsGained,
-            ea: highestEnEntry.element.electronAffinity,
+            ea: highestEnEntry.element.electronAffinityKJPerMol,
           },
     electronBehaviorSummary,
     stages,
