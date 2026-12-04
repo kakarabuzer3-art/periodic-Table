@@ -143,11 +143,28 @@ function buildElementSsgHtml(
 
 /**
  * Generates deployment-safe SEO metadata, 118 SSG element landing pages, robots.txt, and sitemap.xml strictly from a validated
- * HTTPS VITE_SITE_URL. When VITE_SITE_URL is unset or rejected (e.g. preview builds), emits
- * noindex/nofollow + Disallow: / and omits canonical/sitemap to prevent indexing preview URLs.
+ * HTTPS site URL (VITE_SITE_URL, or the production alias on Vercel production builds — see resolveSiteUrl).
+ * When no site URL resolves (e.g. preview builds), emits noindex/nofollow + Disallow: / and omits
+ * canonical/sitemap to prevent indexing preview URLs.
  */
+/**
+ * v7: the production site URL. VITE_SITE_URL wins when it is set to a valid HTTPS
+ * origin. When it is unset (the live Vercel project has no such env var) and this is
+ * a Vercel PRODUCTION build, fall back to the known production alias so robots.txt
+ * (Allow), sitemap.xml and canonical URLs are always emitted on production. Preview
+ * builds still get Disallow: / so preview URLs are never indexed.
+ */
+const PRODUCTION_ALIAS = 'https://periodic-table-eta-lac.vercel.app'
+
+function resolveSiteUrl(): string | null {
+  return (
+    parseProductionSiteUrl(process.env.VITE_SITE_URL) ??
+    (process.env.VERCEL_ENV === 'production' ? PRODUCTION_ALIAS : null)
+  )
+}
+
 function seoSiteUrlPlugin(): Plugin {
-  const siteUrl = parseProductionSiteUrl(process.env.VITE_SITE_URL)
+  const siteUrl = resolveSiteUrl()
   const canonicalUrl = siteUrl ? `${siteUrl}/` : null
   let resolvedOutDir = 'dist'
 

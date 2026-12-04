@@ -27,3 +27,6 @@ e2e/screenshots
 e2e/reports
 e2e/screenshots
 e2e/.results
+
+# AI Studio artefacts (15 MB of screenshots/zips in the repo history; not part of the app)
+.aistudio/
