@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Camera, Maximize2, X } from 'lucide-react'
-import { getElementPhoto, type ElementPhotoSpecimen } from '../../data/elementPhotosData.ts'
+import { Camera, ImageOff, Maximize2, X } from 'lucide-react'
+import { getElementPhoto, photoAltText, type ElementPhotoSpecimen } from '../../data/elementPhotosData.ts'
 import type { ElementRecord } from '../../domain/schema.ts'
 
 interface Props {
@@ -9,12 +9,24 @@ interface Props {
   showCaption?: boolean
 }
 
+/**
+ * v7: builds a 480w/960w srcset for Wikimedia thumbnail URLs so small boxes do not
+ * download the full 960 px file. Upload.wikimedia.org originals have no thumb variant
+ * and keep a single URL.
+ */
+function thumbSrcSet(photoUrl: string): string | undefined {
+  const match = photoUrl.match(/^(https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\/.+\/)960px-(.+)$/)
+  if (!match) return undefined
+  return `${match[1]}480px-${match[2]} 480w, ${photoUrl} 960w`
+}
+
 export function ElementPhotoViewer({ element: e, size = 'normal', showCaption = true }: Props) {
   const photo: ElementPhotoSpecimen = getElementPhoto(e.number, e.symbol, e.name)
   const [failedElementNumber, setFailedElementNumber] = useState<number | null>(null)
   const [isZoomed, setIsZoomed] = useState(false)
 
   const imgError = failedElementNumber === e.number
+  const hasPhoto = photo.kind === 'photo' && photo.photoUrl !== null
 
   const isCompact = size === 'compact'
   const isSpotlight = size === 'spotlight'
@@ -34,43 +46,53 @@ export function ElementPhotoViewer({ element: e, size = 'normal', showCaption = 
       <div
         className={`relative overflow-hidden rounded-xl border border-line/80 bg-ink/90 shadow-md group ${containerHeight} flex items-center justify-center`}
       >
-        {!imgError ? (
+        {hasPhoto && !imgError ? (
           <img
-            src={isCompact ? photo.thumbnailUrl : photo.photoUrl}
-            alt={`Authentic physical macro photograph of ${e.name} (${e.symbol})`}
+            src={photo.photoUrl as string}
+            srcSet={thumbSrcSet(photo.photoUrl as string)}
+            sizes="(max-width: 640px) 90vw, 448px"
+            alt={photoAltText(photo)}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setFailedElementNumber(e.number)}
             className={`h-full w-full transition-transform duration-300 group-hover:scale-105 ${
               isSpotlight ? 'object-cover' : 'object-contain p-1.5'
             }`}
           />
-        ) : (
-          /* Graceful stylized macro photo fallback if offline or CDN blocked */
+        ) : hasPhoto ? (
+          /* Graceful fallback if offline or the image host is blocked */
           <div className="flex h-full w-full flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-panel-2 via-ink to-panel">
             <Camera size={24} className="text-accent/70 mb-1" aria-hidden="true" />
             <span className="font-semibold text-xs text-text">{photo.sampleType}</span>
             <span className="text-[0.65rem] text-muted mt-0.5 max-w-[180px] truncate">{photo.caption}</span>
           </div>
+        ) : (
+          /* v7: honest "no real photo" box — no image, no duplicate, no generated picture. */
+          <div className="flex h-full w-full flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-panel-2 via-ink to-panel">
+            <ImageOff size={24} className="text-muted mb-1" aria-hidden="true" />
+            <span className="font-semibold text-xs text-text">No real photo</span>
+            <span className="text-[0.65rem] text-muted mt-0.5 max-w-[220px] leading-relaxed">{photo.caption}</span>
+          </div>
         )}
 
-        {/* Floating Zoom / Lightbox Trigger */}
-        {!imgError && !isCompact && (
+        {/* Floating Zoom / Lightbox Trigger — v7: also visible on keyboard focus, not only hover. */}
+        {hasPhoto && !imgError && !isCompact && (
           <button
             type="button"
             onClick={() => setIsZoomed(true)}
             aria-label={`Zoom photograph of ${e.name}`}
-            className="absolute bottom-2 right-2 rounded-lg border border-line bg-panel/85 p-1.5 text-text backdrop-blur-md opacity-0 group-hover:opacity-100 hover:border-accent hover:text-accent transition-all shadow-sm"
+            className="absolute bottom-2 right-2 rounded-lg border border-line bg-panel/85 p-1.5 text-text backdrop-blur-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:border-accent hover:text-accent transition-all shadow-sm"
           >
             <Maximize2 size={13} aria-hidden="true" />
           </button>
         )}
 
-        {/* Specimen Type Label Pill */}
+        {/* Honest label pill — v7: "Photo" only for a real photo, "No photo" otherwise. */}
         <div className="absolute top-2 left-2 pointer-events-none">
           <span className="inline-flex items-center gap-1 rounded-md border border-line/70 bg-panel/85 px-1.5 py-0.5 text-[0.65rem] font-bold text-accent shadow-sm backdrop-blur-sm">
-            <Camera size={10} aria-hidden="true" />
-            <span>Photo</span>
+            {hasPhoto ? <Camera size={10} aria-hidden="true" /> : <ImageOff size={10} aria-hidden="true" />}
+            <span>{hasPhoto ? 'Photo' : 'No photo'}</span>
           </span>
         </div>
       </div>
@@ -86,14 +108,29 @@ export function ElementPhotoViewer({ element: e, size = 'normal', showCaption = 
           <p className="mt-0.5 text-[0.7rem] text-muted leading-relaxed line-clamp-2 max-w-md mx-auto">
             {photo.caption}
           </p>
-          <span className="mt-1 block text-[0.62rem] text-muted/70 italic">
-            Credit: {photo.credit}
-          </span>
+          {hasPhoto && (
+            <span className="mt-1 block text-[0.62rem] text-muted/70 italic">
+              Credit: {photo.credit}
+              {photo.sourceUrl && (
+                <>
+                  {' · '}
+                  <a
+                    href={photo.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline hover:text-accent"
+                  >
+                    Wikimedia Commons file page
+                  </a>
+                </>
+              )}
+            </span>
+          )}
         </div>
       )}
 
       {/* Fullscreen Lightbox Modal */}
-      {isZoomed && (
+      {isZoomed && hasPhoto && (
         <div
           role="dialog"
           aria-modal="true"
@@ -120,7 +157,7 @@ export function ElementPhotoViewer({ element: e, size = 'normal', showCaption = 
 
             <div className="flex max-h-[65vh] items-center justify-center overflow-hidden rounded-xl bg-ink/90 p-2">
               <img
-                src={photo.photoUrl}
+                src={photo.photoUrl as string}
                 alt={photo.caption}
                 className="max-h-[60vh] w-auto object-contain rounded-lg shadow-lg"
               />
@@ -130,7 +167,22 @@ export function ElementPhotoViewer({ element: e, size = 'normal', showCaption = 
               <p className="font-semibold">{photo.caption}</p>
               <div className="mt-1 flex items-center justify-between text-[0.7rem] text-muted">
                 <span>Sample Type: {photo.sampleType}</span>
-                <span>{photo.credit}</span>
+                <span>
+                  {photo.credit}
+                  {photo.sourceUrl && (
+                    <>
+                      {' · '}
+                      <a
+                        href={photo.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline hover:text-accent"
+                      >
+                        File page
+                      </a>
+                    </>
+                  )}
+                </span>
               </div>
             </div>
           </div>

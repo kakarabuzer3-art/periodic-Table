@@ -210,7 +210,7 @@ export function ThermalPhaseTransformer({
             }`}
           >
             <Camera size={14} aria-hidden="true" />
-            <span>Real Photo</span>
+            <span>Photo</span>
           </button>
 
           <button

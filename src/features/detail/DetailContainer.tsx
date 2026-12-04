@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObjec
 import { isotopesOf, loadIsotopes } from '../../data/isotopeLoader.ts'
 import { defaultIsotope, type Isotope, type IsotopeFile } from '../../domain/isotopes.ts'
 import type { ElementRecord } from '../../domain/schema.ts'
+import { resolvePanelScrollTop, sectionScrollTop } from '../../lib/panelScroll.ts'
 import type { AtomViewMode, CameraSnapshot } from '../atom/AtomScene.tsx'
 import type { AtomViewState, OrbitalSelection } from '../atom/AtomViewer.tsx'
 import { DetailPanel } from './DetailPanel.tsx'
@@ -28,6 +29,11 @@ interface PanelSharedProps {
   onModeChange: (mode: AtomViewMode) => void
   onOrbitalSelectionChange: (selection: OrbitalSelection | null) => void
   onElectronMotionChange: (enabled: boolean) => void
+  /**
+   * v7: scrolls to a section INSIDE the docked panel's own scroll container.
+   * Only provided for the docked panel; the modal sheet uses the panel's fallback.
+   */
+  onJumpToSection?: (sectionId: string) => void
 }
 
 function defaultMotionEnabled() {
@@ -55,6 +61,11 @@ export function DetailContainer({ element, hoveredElement = null, onSelectElemen
   const [electronMotion, setElectronMotion] = useState(defaultMotionEnabled)
   const cameraSnapshotRef = useRef<CameraSnapshot | null>(null)
 
+  // v7: the docked panel is its own scroll container (see the <aside> below). These own
+  // its scroll position so picking a new element from the table never moves the table.
+  const asideRef = useRef<HTMLElement | null>(null)
+  const [showBackToTop, setShowBackToTop] = useState(false)
+
   const currentElementNumber = element?.number ?? null
   if (prevElementNumber !== currentElementNumber) {
     setPrevElementNumber(currentElementNumber)
@@ -70,6 +81,14 @@ export function DetailContainer({ element, hoveredElement = null, onSelectElemen
 
   useEffect(() => {
     cameraSnapshotRef.current = null
+    // v7: when a new element is picked, KEEP the panel scroll where it stopped — the
+    // new element's properties show from that same scroll position. Only clamp the
+    // position if the new (shorter) content cannot hold it. Never scroll to top here.
+    const aside = asideRef.current
+    if (aside) {
+      const next = resolvePanelScrollTop(aside.scrollTop, aside.scrollHeight - aside.clientHeight)
+      if (next !== aside.scrollTop) aside.scrollTop = next
+    }
   }, [currentElementNumber])
 
   // Keep isotope loading strictly on-demand (triggered only when an element is actually inspected).
@@ -107,6 +126,32 @@ export function DetailContainer({ element, hoveredElement = null, onSelectElemen
     [mode, orbitalSelection, electronMotion],
   )
 
+  // v7: jump-to-section scrolls INSIDE the aside, never the document, so the periodic
+  // table does not move when a section button is pressed.
+  const handleJumpToSection = useCallback((sectionId: string) => {
+    const aside = asideRef.current
+    if (!aside) return
+    const target = aside.querySelector<HTMLElement>(`#${CSS.escape(sectionId)}`)
+    if (!target) return
+    aside.scrollTo({
+      top: sectionScrollTop(
+        aside.getBoundingClientRect().top,
+        target.getBoundingClientRect().top,
+        aside.scrollTop,
+      ),
+      behavior: 'smooth',
+    })
+  }, [])
+
+  const handleAsideScroll = useCallback(() => {
+    const aside = asideRef.current
+    if (aside) setShowBackToTop(aside.scrollTop > 200)
+  }, [])
+
+  const handleBackToTop = useCallback(() => {
+    asideRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
+
   const sharedPanelProps: PanelSharedProps = {
     isotopeFile,
     isotopesFailed,
@@ -118,16 +163,32 @@ export function DetailContainer({ element, hoveredElement = null, onSelectElemen
     onModeChange: setMode,
     onOrbitalSelectionChange: setOrbitalSelection,
     onElectronMotionChange: setElectronMotion,
+    onJumpToSection: handleJumpToSection,
   }
 
   if (docked) {
     return (
       <aside
+        ref={asideRef}
+        onScroll={handleAsideScroll}
         aria-label="Element details"
-        className={`observatory-card self-start rounded-xl border border-line bg-panel ${
-          element ? '' : 'sticky top-4'
-        }`}
+        // v7: the docked panel is its OWN scroll container — sticky beside the table,
+        // capped to the viewport height, with scroll chaining contained. Scrolling the
+        // panel never scrolls the page, so the periodic table stays where it is.
+        className="observatory-card sticky top-4 max-h-[calc(100vh-2rem)] self-start overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel"
       >
+        {/* v7: Back to top lives inside the panel (it only appears once scrolled down). */}
+        <div className="pointer-events-none sticky top-0 z-10 flex h-0 justify-end">
+          {showBackToTop && (
+            <button
+              type="button"
+              onClick={handleBackToTop}
+              className="pointer-events-auto mt-2 mr-2 inline-flex min-h-9 items-center rounded-full border border-line bg-panel/95 px-3 text-xs font-semibold text-text shadow-md hover:border-accent hover:text-accent"
+            >
+              Back to top ↑
+            </button>
+          )}
+        </div>
         {element ? (
           <DetailPanel element={element} onBack={onBack} headingId={headingId} {...sharedPanelProps} />
         ) : (
@@ -182,8 +243,13 @@ function ModalSheet({
         if (ev.target === ev.currentTarget) onBack() // click on the backdrop
       }}
     >
-      <div className="mx-auto mt-6 max-h-[calc(100%-3rem)] w-[min(100%-1.5rem,40rem)] overflow-y-auto rounded-xl border border-line bg-panel">
-        {element && <DetailPanel element={element} onBack={onBack} headingId={headingId} {...panelProps} />}
+      {/* v7: overscroll-contain stops the sheet from scroll-chaining to the page behind it. */}
+      <div className="mx-auto mt-6 max-h-[calc(100%-3rem)] w-[min(100%-1.5rem,40rem)] overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel">
+        {/* No onJumpToSection here: there is no docked aside in sheet mode, so the panel
+            falls back to scrollIntoView (its pre-v7 behaviour inside the modal sheet). */}
+        {element && (
+          <DetailPanel element={element} onBack={onBack} headingId={headingId} {...panelProps} onJumpToSection={undefined} />
+        )}
       </div>
     </dialog>
   )
