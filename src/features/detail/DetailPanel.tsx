@@ -67,6 +67,11 @@ interface Props {
   onModeChange: (mode: AtomViewMode) => void
   onOrbitalSelectionChange: (selection: OrbitalSelection | null) => void
   onElectronMotionChange: (enabled: boolean) => void
+  /**
+   * v7: scrolls to a section INSIDE the detail panel's own scroll container.
+   * When omitted (e.g. the full-screen modal), falls back to document scrollIntoView.
+   */
+  onJumpToSection?: (sectionId: string) => void
 }
 
 export function DetailPanel({
@@ -83,6 +88,7 @@ export function DetailPanel({
   onModeChange,
   onOrbitalSelectionChange,
   onElectronMotionChange,
+  onJumpToSection,
 }: Props) {
   const [isFullScreenOpen, setIsFullScreenOpen] = useState(false)
   const cat = CATEGORIES[e.category]
@@ -180,7 +186,11 @@ export function DetailPanel({
           <button
             key={targetId}
             type="button"
-            onClick={() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            onClick={() =>
+              onJumpToSection
+                ? onJumpToSection(targetId)
+                : document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
             className="inline-flex min-h-9 items-center rounded-full border border-line bg-ink/40 px-2.5 text-xs font-medium text-muted hover:border-accent hover:text-text"
           >
             {label}
