@@ -10,16 +10,13 @@ interface Props {
 }
 
 /**
- * v7: builds a 480w/960w srcset for Wikimedia thumbnail URLs so small boxes do not
- * download the full 960 px file. Upload.wikimedia.org originals have no thumb variant
- * and keep a single URL.
+ * v7.1: NO srcset. The 480px Wikimedia thumb variant returns HTTP 400 for some
+ * files (e.g. Na_(Sodium).jpg: 960px loads fine, 480px is rejected), and the
+ * browser picks the 480w candidate for the ~448px slot — so the image errors
+ * and the viewer falls back to the placeholder. Every photoUrl in
+ * elementPhotosData.ts was HEAD-checked live (97/97 HTTP 200), so the single
+ * verified URL is used here, with loading="lazy" keeping the page light.
  */
-function thumbSrcSet(photoUrl: string): string | undefined {
-  const match = photoUrl.match(/^(https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\/.+\/)960px-(.+)$/)
-  if (!match) return undefined
-  return `${match[1]}480px-${match[2]} 480w, ${photoUrl} 960w`
-}
-
 export function ElementPhotoViewer({ element: e, size = 'normal', showCaption = true }: Props) {
   const photo: ElementPhotoSpecimen = getElementPhoto(e.number, e.symbol, e.name)
   const [failedElementNumber, setFailedElementNumber] = useState<number | null>(null)
@@ -49,8 +46,6 @@ export function ElementPhotoViewer({ element: e, size = 'normal', showCaption = 
         {hasPhoto && !imgError ? (
           <img
             src={photo.photoUrl as string}
-            srcSet={thumbSrcSet(photo.photoUrl as string)}
-            sizes="(max-width: 640px) 90vw, 448px"
             alt={photoAltText(photo)}
             loading="lazy"
             decoding="async"
