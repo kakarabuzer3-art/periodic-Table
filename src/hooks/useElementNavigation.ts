@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { elements, getElementBySlug, getElementBySymbol } from '../data/index.ts'
+import { DEFAULT_PAGE_TITLE, elementPageTitle } from '../lib/seo.ts'
 import { NAV_KEY, elementHash, isNavEntry, parseElementHash } from '../state/navigation.ts'
 
 const fromLocation = (): number | null => {
@@ -83,6 +84,17 @@ export function useElementNavigation({ selected, onChange }: Options) {
   useEffect(() => {
     selectedRef.current = selected
     if (selected !== null) lastShown.current = selected
+  }, [selected])
+
+  // v7: every element view gets its own page title (the SSG pages already have unique
+  // titles for direct loads; this keeps the in-app hash navigation in step too).
+  useEffect(() => {
+    if (selected === null) {
+      document.title = DEFAULT_PAGE_TITLE
+      return
+    }
+    const el = elements[selected - 1]
+    if (el) document.title = elementPageTitle(el)
   }, [selected])
 
   useEffect(() => {
