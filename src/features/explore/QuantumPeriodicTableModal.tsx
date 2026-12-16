@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { ArrowLeft, Check, Coins, Copy, FlaskConical, Globe2, Orbit, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, Check, Coins, Copy, FlaskConical, Flame, Globe2, Orbit, Snowflake, Sparkles, X } from 'lucide-react'
 import { elements } from '../../data/index.ts'
 import { getElementSpecimen } from '../../data/elementSpecimensData.ts'
 import { CATEGORIES } from '../../domain/classification.ts'
@@ -15,10 +15,27 @@ import {
   buildLabJsonPayload,
   buildLabSummaryText,
   computeLabMeasurement,
+  defaultAmountForPhase,
   defaultUnitForPhase,
   presetsForPhase,
+  type LabPhase,
   type LabUnit,
 } from '../../lib/labMeasurement.ts'
+import { kelvinToCelsiusRounded, phaseAtTemperature } from '../../lib/temperature.ts'
+import { TemperatureBar } from '../table/TemperatureBar.tsx'
+
+const PHASE_BADGE: Record<LabPhase, string> = {
+  Solid: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+  Liquid: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+  Gas: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+  Unknown: 'bg-slate-500/20 text-slate-300 border-slate-500/40',
+}
+const PHASE_DOT: Record<LabPhase, string> = {
+  Solid: 'bg-sky-400',
+  Liquid: 'bg-amber-400',
+  Gas: 'bg-rose-400',
+  Unknown: 'bg-slate-500',
+}
 import { ElementPhotoViewer } from '../detail/ElementPhotoViewer.tsx'
 
 interface Props {
@@ -36,6 +53,10 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   const [copyFormat, setCopyFormat] = useState<'json' | 'text'>('json')
   const [copied, setCopied] = useState<boolean>(false)
   const [currencyOverride, setCurrencyOverride] = useState<string>('AUTO')
+  // One heat setting for the whole Quantum Table: tiles, preview and the
+  // Lab Measure section all read the phase at this temperature.
+  const [tempK, setTempK] = useState<number>(298)
+  const [pressureAtm, setPressureAtm] = useState<string>('1')
   const headingId = useId()
   const priceModalHeadingId = useId()
   const amountInputId = useId()
@@ -43,11 +64,28 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   const currency = useLiveCurrencyPricing(currencyOverride)
 
   const openElementModal = (el: ElementRecord) => {
+    const phase = phaseAtTemperature(el, tempK).phase
     setHoveredElement(el)
     setClickedElement(el)
-    setLabUnit(defaultUnitForPhase(el.phase))
-    setLabAmount(el.phase === 'Gas' ? '1' : '10')
+    setLabUnit(defaultUnitForPhase(phase))
+    setLabAmount(String(defaultAmountForPhase(phase)))
     setCopied(false)
+  }
+
+  // Heating/cooling can melt or boil the open element: when its phase
+  // changes, the measurement section switches to that phase's own units
+  // (solid g/kg, liquid mL/L, gas L at temperature + pressure).
+  const handleTempChange = (nextK: number) => {
+    if (clickedElement) {
+      const before = phaseAtTemperature(clickedElement, tempK).phase
+      const after = phaseAtTemperature(clickedElement, nextK).phase
+      if (before !== after) {
+        setLabUnit(defaultUnitForPhase(after))
+        setLabAmount(String(defaultAmountForPhase(after)))
+        setCopied(false)
+      }
+    }
+    setTempK(nextK)
   }
 
   // Lock background body scroll while modal is open (single clean scrollbar)
@@ -155,6 +193,17 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
       </header>
 
       <main className="mx-auto w-full max-w-[1720px] flex-1 px-4 py-6 sm:px-6">
+        {/* Heat: scrub temperature and watch solids melt / liquids boil.
+            The Lab Measure section measures the phase at this temperature. */}
+        <div className="mb-5 rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
+          <TemperatureBar elements={elements} tempK={tempK} onChangeTemp={handleTempChange} />
+          <p className="mt-1.5 text-xs text-muted">
+            Dot on each tile = phase at this heat: <span className="text-sky-300 font-semibold">solid</span> ·{' '}
+            <span className="text-amber-300 font-semibold">liquid</span> ·{' '}
+            <span className="text-rose-300 font-semibold">gas</span>. Click an element, then Lab Measure &amp; Copy
+            measures it in that phase.
+          </p>
+        </div>
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_24rem] items-start gap-5">
           {/* LEFT: 18-Column Quantum Periodic Table with Advanced Coloring & Animations */}
           <div className="min-w-0">
@@ -194,6 +243,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                 style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))' }}
               >
                 {elements.map((el) => {
+                  const tilePhase = phaseAtTemperature(el, tempK).phase
                   const isActive = hoveredElement.number === el.number
                   const isDimmed = hoveredBlock !== null && hoveredBlock !== el.block
                   const blockStyle =
@@ -212,11 +262,16 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                       onMouseEnter={() => setHoveredElement(el)}
                       onFocus={() => setHoveredElement(el)}
                       onClick={() => openElementModal(el)}
+                      aria-label={`${el.name}, ${tilePhase.toLowerCase()} at ${tempK} kelvin`}
                       style={{ gridRow: el.position.row + 1, gridColumn: el.position.col + 1 }}
                       className={`group relative flex flex-col items-center justify-center rounded-lg border p-1 sm:p-1.5 text-center shadow-sm motion-safe:transition-all duration-200 hover:-translate-y-1 hover:scale-110 hover:z-20 ${blockStyle} ${
                         isActive ? 'ring-2 ring-accent border-accent shadow-[0_0_22px_rgba(56,189,248,0.5)] z-10' : ''
                       } ${isDimmed ? 'opacity-35 grayscale-[0.6]' : 'opacity-100'}`}
                     >
+                      <span
+                        className={`absolute top-1 left-1 h-1.5 w-1.5 rounded-full ${PHASE_DOT[tilePhase]}`}
+                        aria-hidden="true"
+                      />
                       {isActive && (
                         <span
                           className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-accent motion-safe:animate-ping"
@@ -287,8 +342,11 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                 <dd className="font-mono font-semibold text-text tabular-nums">{formatMassShort(hoveredElement)} u</dd>
               </div>
               <div>
-                <dt className="text-muted">298 K state</dt>
-                <dd className="font-semibold text-text">{hoveredElement.phase ?? 'Unknown'}</dd>
+                <dt className="text-muted">State at {tempK.toLocaleString('en-US')} K</dt>
+                <dd className="font-semibold text-text">
+                  {phaseAtTemperature(hoveredElement, tempK).phase}
+                  <span className="text-muted font-normal"> (room: {hoveredElement.phase ?? 'Unknown'})</span>
+                </dd>
               </div>
               <div>
                 <dt className="text-muted">Melting point</dt>
@@ -358,13 +416,18 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
       {/* CENTERED ELEMENT MODAL (2 Sections: Market Price & 3D Lab Measure + Copy) */}
       {clickedElement && (() => {
         const parsedAmount = Number.parseFloat(labAmount)
+        const parsedPressure = Number.parseFloat(pressureAtm)
         const measurement = computeLabMeasurement(
           clickedElement,
           Number.isFinite(parsedAmount) ? parsedAmount : 0,
           labUnit,
+          {
+            temperatureK: tempK,
+            pressureAtm: Number.isFinite(parsedPressure) && parsedPressure > 0 ? parsedPressure : 1,
+          },
         )
-        const phasePresets = presetsForPhase(clickedElement.phase)
-        const unitOptions = allowedUnitsForPhase(clickedElement.phase)
+        const phasePresets = presetsForPhase(measurement.phase)
+        const unitOptions = allowedUnitsForPhase(measurement.phase)
         const copyPayload =
           copyFormat === 'json'
             ? buildLabJsonPayload(measurement, clickedSpec?.colors.primary)
@@ -404,15 +467,9 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                         {clickedElement.name} ({clickedElement.symbol})
                       </h2>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 font-mono text-[0.68rem] font-extrabold uppercase tracking-wider border ${
-                          measurement.phase === 'Solid'
-                            ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-                            : measurement.phase === 'Liquid'
-                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                              : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                        }`}
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[0.68rem] font-extrabold uppercase tracking-wider border ${PHASE_BADGE[measurement.phase]}`}
                       >
-                        {measurement.phase}
+                        {measurement.phase} · {tempK.toLocaleString('en-US')} K
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-muted">
@@ -553,15 +610,81 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                   <div className="rounded-xl border border-line/70 bg-ink/50 p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label htmlFor={amountInputId} className="text-xs font-bold text-text">
-                        Measure Reagent for 3D Lab ({measurement.phase})
+                        Measure Reagent for 3D Lab — {measurement.phase} at {tempK.toLocaleString('en-US')} K
+                        ({kelvinToCelsiusRounded(tempK)} °C)
                       </label>
                       <span className="rounded bg-panel border border-line px-2 py-0.5 font-mono text-[0.65rem] text-accent">
-                        {measurement.phase === 'Gas'
-                          ? 'Ideal Gas Law (STP: 22.414 L/mol)'
-                          : measurement.densityValue
-                            ? `ρ = ${measurement.densityValue} ${measurement.densityUnit}`
-                            : 'Molar Stoichiometry'}
+                        {measurement.method}
                       </span>
+                    </div>
+
+                    {/* Heat inside the section too — same setting as the Quantum Table bar.
+                        Crossing melting/boiling switches the whole measurement below. */}
+                    <div className="mt-3 rounded-lg border border-line/60 bg-panel/60 p-2.5">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        {tempK < 200 ? (
+                          <Snowflake size={15} className="text-sky-400" aria-hidden="true" />
+                        ) : (
+                          <Flame size={15} className="text-amber-400" aria-hidden="true" />
+                        )}
+                        <span className="font-bold text-text">Heat</span>
+                        <span className="font-mono font-bold text-accent tabular-nums">
+                          {tempK.toLocaleString('en-US')} K ({kelvinToCelsiusRounded(tempK)} °C)
+                        </span>
+                        <div className="ml-auto flex flex-wrap gap-1.5">
+                          <button type="button" onClick={() => handleTempChange(298)} className="min-h-8 rounded-md border border-line px-2 font-mono text-[0.68rem] font-semibold text-muted hover:border-accent hover:text-accent">
+                            Room 298 K
+                          </button>
+                          {clickedElement.meltingPointK !== null && (
+                            <button type="button" onClick={() => handleTempChange(Math.round(clickedElement.meltingPointK as number))} className="min-h-8 rounded-md border border-line px-2 font-mono text-[0.68rem] font-semibold text-muted hover:border-accent hover:text-accent">
+                              {clickedElement.number === 6 || clickedElement.number === 33 ? 'Sublime' : 'Melt'} {Math.round(clickedElement.meltingPointK)} K
+                            </button>
+                          )}
+                          {clickedElement.boilingPointK !== null && (
+                            <button type="button" onClick={() => handleTempChange(Math.round(clickedElement.boilingPointK as number))} className="min-h-8 rounded-md border border-line px-2 font-mono text-[0.68rem] font-semibold text-muted hover:border-accent hover:text-accent">
+                              Boil {Math.round(clickedElement.boilingPointK)} K
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={6000}
+                        step={1}
+                        value={tempK}
+                        onChange={(ev) => handleTempChange(Number(ev.target.value))}
+                        aria-label={`Heat for ${clickedElement.name} in kelvin`}
+                        aria-valuetext={`${tempK} kelvin, ${measurement.phase}`}
+                        className="mt-1 h-10 w-full cursor-pointer accent-amber-400"
+                      />
+                      {/* Phase timeline: Solid --melt--> Liquid --boil--> Gas */}
+                      <div className="flex items-center gap-1 text-[0.68rem] font-bold" aria-hidden="true">
+                        {(['Solid', 'Liquid', 'Gas'] as const).map((ph, i) => (
+                          <span key={ph} className="flex flex-1 items-center gap-1">
+                            <span className={`flex-1 rounded-md border px-2 py-1 text-center ${measurement.phase === ph ? PHASE_BADGE[ph] : 'border-line/60 text-muted'}`}>
+                              {ph}
+                            </span>
+                            {i < 2 && (
+                              <span className="flex-none font-mono text-[0.6rem] text-muted">
+                                {i === 0
+                                  ? clickedElement.meltingPointK !== null ? `${Math.round(clickedElement.meltingPointK)} K →` : 'melt ? →'
+                                  : clickedElement.boilingPointK !== null ? `${Math.round(clickedElement.boilingPointK)} K →` : 'boil ? →'}
+                              </span>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-muted">
+                        {measurement.measureHow}
+                        {measurement.sublimesNote && measurement.phase === 'Gas'
+                          ? ' Note: this element sublimes — solid turns straight to gas at normal pressure.'
+                          : ''}
+                        {measurement.phaseEstimated ? ' Phase data here is predicted/estimated, not measured.' : ''}
+                        {measurement.phase !== measurement.roomPhase
+                          ? ` At room temperature it is ${measurement.roomPhase.toLowerCase()}.`
+                          : ''}
+                      </p>
                     </div>
 
                     {/* Numeric Input + Unit Selector */}
@@ -614,40 +737,100 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                     </div>
                   </div>
 
-                  {/* 100% Accurate Physical & Stoichiometric Readout */}
+                  {measurement.phase === 'Gas' && (
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/35 bg-ink/50 p-3 text-xs">
+                      <label htmlFor={`${amountInputId}-pressure`} className="font-bold text-text">
+                        Gas pressure
+                      </label>
+                      <input
+                        id={`${amountInputId}-pressure`}
+                        type="number"
+                        min="0.01"
+                        step="any"
+                        value={pressureAtm}
+                        onChange={(ev) => { setPressureAtm(ev.target.value); setCopied(false) }}
+                        className="h-10 w-24 rounded-lg border border-line bg-panel px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none"
+                      />
+                      <span className="font-mono font-bold text-accent">atm</span>
+                      <span className="text-muted">
+                        = {(measurement.pressureAtm * 1.01325).toPrecision(4)} bar · {(measurement.pressureAtm * 101.325).toPrecision(5)} kPa
+                        {measurement.molarVolumeLiters !== null
+                          ? ` · 1 mol = ${measurement.molarVolumeLiters.toPrecision(4)} L here`
+                          : ''}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Phase properties readout — tiles switch with Solid / Liquid / Gas */}
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
-                    <div className="rounded-xl border border-line/70 bg-ink/45 p-2.5">
-                      <span className="block text-[0.62rem] text-muted uppercase">Exact Mass</span>
-                      <span className="font-mono text-sm font-extrabold text-text">
-                        {measurement.massGrams >= 1000
-                          ? `${measurement.massKg.toPrecision(4)} kg`
-                          : `${measurement.massGrams.toPrecision(4)} g`}
-                      </span>
-                    </div>
-                    <div className="rounded-xl border border-line/70 bg-ink/45 p-2.5">
-                      <span className="block text-[0.62rem] text-muted uppercase">Moles (n)</span>
-                      <span className="font-mono text-sm font-extrabold text-accent">
-                        {measurement.moles.toPrecision(4)} mol
-                      </span>
-                    </div>
-                    <div className="rounded-xl border border-line/70 bg-ink/45 p-2.5">
-                      <span className="block text-[0.62rem] text-muted uppercase">
-                        {measurement.phase === 'Gas' ? 'Vol (STP)' : 'Volume'}
-                      </span>
-                      <span className="font-mono text-sm font-extrabold text-text">
-                        {measurement.volumeCm3 !== null
-                          ? measurement.phase === 'Gas' && measurement.volumeLiters !== null
-                            ? `${measurement.volumeLiters.toPrecision(4)} L`
-                            : `${measurement.volumeCm3.toPrecision(4)} mL`
-                          : '—'}
-                      </span>
-                    </div>
-                    <div className="rounded-xl border border-line/70 bg-ink/45 p-2.5">
-                      <span className="block text-[0.62rem] text-muted uppercase">Atoms</span>
-                      <span className="font-mono text-xs font-bold text-text">
-                        {measurement.atomCountLabel}
-                      </span>
-                    </div>
+                    {[
+                      {
+                        label: measurement.phase === 'Solid' ? 'Exact Mass (balance)' : 'Exact Mass',
+                        value: measurement.massKnown
+                          ? measurement.massGrams >= 1000
+                            ? `${measurement.massKg.toPrecision(4)} kg`
+                            : `${measurement.massGrams.toPrecision(4)} g`
+                          : '— unknown',
+                      },
+                      { label: 'Moles (n)', value: `${measurement.moles.toPrecision(4)} mol`, accent: true },
+                      {
+                        label:
+                          measurement.phase === 'Gas'
+                            ? 'Volume (at heat + pressure)'
+                            : measurement.phase === 'Liquid'
+                              ? 'Volume (cylinder)'
+                              : 'Volume (from density)',
+                        value:
+                          measurement.volumeLiters !== null
+                            ? measurement.volumeLiters >= 1 || measurement.phase === 'Gas'
+                              ? `${measurement.volumeLiters.toPrecision(4)} L`
+                              : `${(measurement.volumeCm3 ?? 0).toPrecision(4)} mL`
+                            : '— unknown',
+                      },
+                      { label: 'Atoms', value: measurement.atomCountLabel },
+                      {
+                        label: measurement.phase === 'Gas' ? 'Gas density here' : 'Density ρ',
+                        value:
+                          measurement.phaseDensityGPerL !== null
+                            ? measurement.phase === 'Gas'
+                              ? `${measurement.phaseDensityGPerL.toPrecision(4)} g/L`
+                              : `${(measurement.phaseDensityGPerL / 1000).toPrecision(4)} g/cm³`
+                            : '— unknown',
+                      },
+                      {
+                        label: 'Molar mass',
+                        value: measurement.molarMassGmol !== null ? `${measurement.molarMassGmol} g/mol` : '—',
+                      },
+                      {
+                        label: 'Melting point',
+                        value:
+                          measurement.meltingPointK !== null
+                            ? `${measurement.meltingPointK} K (${kelvinToCelsiusRounded(measurement.meltingPointK)} °C)`
+                            : '— not measured',
+                      },
+                      measurement.phase === 'Gas' && measurement.molarVolumeLiters !== null
+                        ? {
+                            label: '1 mole here',
+                            value: `${measurement.molarVolumeLiters.toPrecision(4)} L`,
+                            accent: true,
+                          }
+                        : {
+                            label: 'Boiling point',
+                            value:
+                              measurement.boilingPointK !== null
+                                ? `${measurement.boilingPointK} K (${kelvinToCelsiusRounded(measurement.boilingPointK)} °C)`
+                                : measurement.sublimesNote
+                                  ? 'sublimes (no normal boiling)'
+                                  : '— not measured',
+                          },
+                    ].map((tile) => (
+                      <div key={tile.label} className="rounded-xl border border-line/70 bg-ink/45 p-2.5">
+                        <span className="block text-[0.62rem] text-muted uppercase">{tile.label}</span>
+                        <span className={`font-mono text-sm font-extrabold ${tile.accent ? 'text-accent' : 'text-text'}`}>
+                          {tile.value}
+                        </span>
+                      </div>
+                    ))}
                   </div>
 
                   {/* Lab Paste Format & Copy Payload Preview */}
