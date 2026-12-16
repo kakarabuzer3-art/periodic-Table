@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Check, Coins, Copy, FlaskConical, Flame, Globe2, Orbit, Snowflake, Sparkles, X } from 'lucide-react'
 import { elements } from '../../data/index.ts'
 import { getElementSpecimen } from '../../data/elementSpecimensData.ts'
@@ -11,10 +11,13 @@ import {
   useLiveCurrencyPricing,
 } from '../../lib/currencyPricing.ts'
 import {
+  LAB_UNIT_LABELS,
   allowedUnitsForPhase,
+  amountForPhaseChange,
   buildLabJsonPayload,
   buildLabSummaryText,
   computeLabMeasurement,
+  convertAmount,
   defaultAmountForPhase,
   defaultUnitForPhase,
   presetsForPhase,
@@ -38,51 +41,143 @@ const PHASE_DOT: Record<LabPhase, string> = {
 }
 import { ElementPhotoViewer } from '../detail/ElementPhotoViewer.tsx'
 
+const PHASE_LETTER: Record<LabPhase, string> = { Solid: 'S', Liquid: 'L', Gas: 'G', Unknown: '?' }
+const BLOCK_STYLE: Record<ElementRecord['block'], string> = {
+  s: 'border-rose-500/40 border-t-2 border-t-rose-400 bg-gradient-to-b from-rose-500/20 via-rose-950/35 to-ink/90 hover:border-rose-300 hover:shadow-[0_0_20px_rgba(244,63,94,0.45)]',
+  p: 'border-emerald-500/40 border-t-2 border-t-emerald-400 bg-gradient-to-b from-emerald-500/20 via-emerald-950/35 to-ink/90 hover:border-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.45)]',
+  d: 'border-sky-500/40 border-t-2 border-t-sky-400 bg-gradient-to-b from-sky-500/20 via-sky-950/35 to-ink/90 hover:border-sky-300 hover:shadow-[0_0_20px_rgba(56,189,248,0.45)]',
+  f: 'border-purple-500/40 border-t-2 border-t-purple-400 bg-gradient-to-b from-purple-500/20 via-purple-950/35 to-ink/90 hover:border-purple-300 hover:shadow-[0_0_20px_rgba(168,85,247,0.45)]',
+}
+
+interface TileProps {
+  el: ElementRecord
+  phase: LabPhase
+  estimated: boolean
+  tempK: number
+  isActive: boolean
+  isDimmed: boolean
+  onHover: (el: ElementRecord) => void
+  onOpen: (el: ElementRecord) => void
+}
+
+const QuantumTile = memo(function QuantumTile({ el, phase, estimated, tempK, isActive, isDimmed, onHover, onOpen }: TileProps) {
+  return (
+    <button
+      type="button"
+      onMouseEnter={() => onHover(el)}
+      onFocus={() => onHover(el)}
+      onClick={() => onOpen(el)}
+      aria-label={`${el.name}, ${phase.toLowerCase()}${estimated ? ' (estimated)' : ''} at ${tempK} kelvin`}
+      style={{ gridRow: el.position.row + 1, gridColumn: el.position.col + 1 }}
+      className={`group relative flex flex-col items-center justify-center rounded-lg border p-1 sm:p-1.5 text-center shadow-sm motion-safe:transition-all duration-200 hover:-translate-y-1 hover:scale-110 hover:z-20 ${BLOCK_STYLE[el.block]} ${
+        isActive ? 'ring-2 ring-accent border-accent shadow-[0_0_22px_rgba(56,189,248,0.5)] z-10' : ''
+      } ${isDimmed ? 'opacity-35 grayscale-[0.6]' : 'opacity-100'}`}
+    >
+      <span
+        className={`absolute top-0.5 left-0.5 grid h-3.5 w-3.5 place-items-center rounded-full text-[0.55rem] font-extrabold text-slate-950 ${PHASE_DOT[phase]}`}
+        aria-hidden="true"
+        title={`${phase}${estimated ? ' (estimated)' : ''}`}
+      >
+        {PHASE_LETTER[phase]}
+      </span>
+      <span className="font-mono text-[0.55rem] text-muted leading-none self-end">{el.number}</span>
+      <span className="mt-0.5 text-xs sm:text-sm font-extrabold text-text group-hover:text-accent leading-tight">
+        {el.symbol}
+      </span>
+      <span className="hidden lg:block w-full truncate text-[0.5rem] text-muted leading-tight">{el.name}</span>
+    </button>
+  )
+})
+
+
 interface Props {
   isOpen: boolean
   onClose: () => void
 }
 
+function urlParams(): URLSearchParams {
+  return new URLSearchParams(window.location.search)
+}
+function elementFromUrl(): ElementRecord | null {
+  const sym = urlParams().get('element')
+  if (!sym) return null
+  return elements.find((e) => e.symbol.toLowerCase() === sym.toLowerCase()) ?? null
+}
+
 export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   const [hoveredBlock, setHoveredBlock] = useState<'s' | 'p' | 'd' | 'f' | null>(null)
-  const [hoveredElement, setHoveredElement] = useState<ElementRecord>(() => elements[78] ?? elements[0]!)
-  const [clickedElement, setClickedElement] = useState<ElementRecord | null>(null)
-  const [modalSection, setModalSection] = useState<'price' | 'lab'>('price')
-  const [labAmount, setLabAmount] = useState<string>('10')
-  const [labUnit, setLabUnit] = useState<LabUnit>('g')
+  const [hoveredElement, setHoveredElement] = useState<ElementRecord>(
+    () => elementFromUrl() ?? elements[78] ?? elements[0]!,
+  )
+  const [clickedElement, setClickedElement] = useState<ElementRecord | null>(() => elementFromUrl())
+  const [modalSection, setModalSection] = useState<'price' | 'lab'>(() =>
+    urlParams().get('section') === 'lab' ? 'lab' : 'price',
+  )
+  const [labAmount, setLabAmount] = useState<string>(() => urlParams().get('amount') ?? '10')
+  const [labUnit, setLabUnit] = useState<LabUnit>(() => (urlParams().get('unit') as LabUnit | null) ?? 'g')
   const [copyFormat, setCopyFormat] = useState<'json' | 'text'>('json')
   const [copied, setCopied] = useState<boolean>(false)
+  const [copyFailed, setCopyFailed] = useState<boolean>(false)
+  const lastTriggerRef = useRef<HTMLElement | null>(null)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   const [currencyOverride, setCurrencyOverride] = useState<string>('AUTO')
   // One heat setting for the whole Quantum Table: tiles, preview and the
   // Lab Measure section all read the phase at this temperature.
-  const [tempK, setTempK] = useState<number>(298)
-  const [pressureAtm, setPressureAtm] = useState<string>('1')
+  const [tempK, setTempK] = useState<number>(() => {
+    const t = Number(urlParams().get('temp'))
+    return Number.isFinite(t) && t >= 0 && t <= 6000 && urlParams().get('temp') ? Math.round(t) : 298
+  })
+  const [pressureAtm, setPressureAtm] = useState<string>(() => urlParams().get('pressure') ?? '1')
   const headingId = useId()
   const priceModalHeadingId = useId()
   const amountInputId = useId()
 
   const currency = useLiveCurrencyPricing(currencyOverride)
 
-  const openElementModal = (el: ElementRecord) => {
-    const phase = phaseAtTemperature(el, tempK).phase
-    setHoveredElement(el)
-    setClickedElement(el)
-    setLabUnit(defaultUnitForPhase(phase))
-    setLabAmount(String(defaultAmountForPhase(phase)))
-    setCopied(false)
-  }
+  const openElementModal = useCallback(
+    (el: ElementRecord) => {
+      lastTriggerRef.current = document.activeElement as HTMLElement | null
+      const phase = phaseAtTemperature(el, tempK).phase
+      setHoveredElement(el)
+      setClickedElement(el)
+      setLabUnit(defaultUnitForPhase(phase))
+      setLabAmount(String(defaultAmountForPhase(phase)))
+      setCopied(false)
+      setCopyFailed(false)
+    },
+    [tempK],
+  )
+  const hoverElement = useCallback((el: ElementRecord) => setHoveredElement(el), [])
+
+  const closeElementModal = useCallback(() => {
+    setClickedElement(null)
+    lastTriggerRef.current?.focus?.()
+  }, [])
 
   // Heating/cooling can melt or boil the open element: when its phase
   // changes, the measurement section switches to that phase's own units
   // (solid g/kg, liquid mL/L, gas L at temperature + pressure).
   const handleTempChange = (nextK: number) => {
     if (clickedElement) {
-      const before = phaseAtTemperature(clickedElement, tempK).phase
-      const after = phaseAtTemperature(clickedElement, nextK).phase
+      const pressure = Number.parseFloat(pressureAtm)
+      const usablePressure = Number.isFinite(pressure) && pressure > 0 ? pressure : 1
+      const before = phaseAtTemperature(clickedElement, tempK, usablePressure).phase
+      const after = phaseAtTemperature(clickedElement, nextK, usablePressure).phase
       if (before !== after) {
-        setLabUnit(defaultUnitForPhase(after))
-        setLabAmount(String(defaultAmountForPhase(after)))
+        // Keep the SAME sample: 10 g solid iron becomes about 1.27 mL liquid
+        // iron, not a fresh 10 mL (78.7 g) default.
+        const currentAmount = Number.parseFloat(labAmount)
+        const current = computeLabMeasurement(
+          clickedElement,
+          Number.isFinite(currentAmount) ? currentAmount : 0,
+          labUnit,
+          { temperatureK: tempK, pressureAtm: usablePressure },
+        )
+        const next = amountForPhaseChange(current, nextK, usablePressure)
+        setLabUnit(next.unit)
+        setLabAmount(String(next.amount))
         setCopied(false)
+        setCopyFailed(false)
       }
     }
     setTempK(nextK)
@@ -105,7 +200,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
       if (ev.key === 'Escape') {
         ev.preventDefault()
         if (clickedElement) {
-          setClickedElement(null)
+          closeElementModal()
         } else {
           onClose()
         }
@@ -113,7 +208,65 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [isOpen, clickedElement, onClose])
+  }, [isOpen, clickedElement, onClose, closeElementModal])
+
+
+  // Focus the element dialog when it opens and keep Tab inside it.
+  useEffect(() => {
+    if (!clickedElement) return
+    const node = dialogRef.current
+    node?.querySelector<HTMLElement>('button, input, select')?.focus()
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Tab' || !node) return
+      const focusables = [...node.querySelectorAll<HTMLElement>('button, input, select, [tabindex]')].filter(
+        (el) => !el.hasAttribute('disabled'),
+      )
+      if (focusables.length === 0) return
+      const first = focusables[0]!
+      const last = focusables[focusables.length - 1]!
+      if (ev.shiftKey && document.activeElement === first) {
+        ev.preventDefault()
+        last.focus()
+      } else if (!ev.shiftKey && document.activeElement === last) {
+        ev.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [clickedElement])
+
+  // Shareable state: ?quantum=1&element=Fe&temp=2000&section=lab&amount=10&unit=g&pressure=1
+  // (initial state above reads it; this effect writes it back as it changes)
+  useEffect(() => {
+    if (!isOpen) return
+    const params = new URLSearchParams(window.location.search)
+    params.set('quantum', '1')
+    params.set('temp', String(tempK))
+    if (clickedElement) {
+      params.set('element', clickedElement.symbol)
+      params.set('section', modalSection)
+      params.set('amount', labAmount)
+      params.set('unit', labUnit)
+      params.set('pressure', pressureAtm)
+    } else {
+      params.delete('element')
+      params.delete('section')
+      params.delete('amount')
+      params.delete('unit')
+      params.delete('pressure')
+    }
+    window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}${window.location.hash}`)
+  }, [isOpen, tempK, clickedElement, modalSection, labAmount, labUnit, pressureAtm])
+
+  const tilePhases = useMemo(() => {
+    const map = new Map<number, { phase: LabPhase; estimated: boolean }>()
+    for (const el of elements) {
+      const reading = phaseAtTemperature(el, tempK)
+      map.set(el.number, { phase: reading.phase, estimated: reading.estimated })
+    }
+    return map
+  }, [tempK])
 
   if (!isOpen) return null
 
@@ -198,10 +351,11 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
         <div className="mb-5 rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
           <TemperatureBar elements={elements} tempK={tempK} onChangeTemp={handleTempChange} />
           <p className="mt-1.5 text-xs text-muted">
-            Dot on each tile = phase at this heat: <span className="text-sky-300 font-semibold">solid</span> ·{' '}
-            <span className="text-amber-300 font-semibold">liquid</span> ·{' '}
-            <span className="text-rose-300 font-semibold">gas</span>. Click an element, then Lab Measure &amp; Copy
-            measures it in that phase.
+            Letter on each tile = phase at this heat: <span className="text-sky-300 font-semibold">S solid</span> ·{' '}
+            <span className="text-amber-300 font-semibold">L liquid</span> ·{' '}
+            <span className="text-rose-300 font-semibold">G gas</span> ·{' '}
+            <span className="text-slate-300 font-semibold">? unknown (no measured data)</span>. Click an element, then
+            Lab Measure &amp; Copy measures it in that phase.
           </p>
         </div>
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_24rem] items-start gap-5">
@@ -243,51 +397,19 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                 style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))' }}
               >
                 {elements.map((el) => {
-                  const tilePhase = phaseAtTemperature(el, tempK).phase
-                  const isActive = hoveredElement.number === el.number
-                  const isDimmed = hoveredBlock !== null && hoveredBlock !== el.block
-                  const blockStyle =
-                    el.block === 's'
-                      ? 'border-rose-500/40 border-t-2 border-t-rose-400 bg-gradient-to-b from-rose-500/20 via-rose-950/35 to-ink/90 hover:border-rose-300 hover:shadow-[0_0_20px_rgba(244,63,94,0.45)]'
-                      : el.block === 'p'
-                        ? 'border-emerald-500/40 border-t-2 border-t-emerald-400 bg-gradient-to-b from-emerald-500/20 via-emerald-950/35 to-ink/90 hover:border-emerald-300 hover:shadow-[0_0_20px_rgba(16,185,129,0.45)]'
-                        : el.block === 'd'
-                          ? 'border-sky-500/40 border-t-2 border-t-sky-400 bg-gradient-to-b from-sky-500/20 via-sky-950/35 to-ink/90 hover:border-sky-300 hover:shadow-[0_0_20px_rgba(56,189,248,0.45)]'
-                          : 'border-purple-500/40 border-t-2 border-t-purple-400 bg-gradient-to-b from-purple-500/20 via-purple-950/35 to-ink/90 hover:border-purple-300 hover:shadow-[0_0_20px_rgba(168,85,247,0.45)]'
-
+                  const reading = tilePhases.get(el.number) ?? { phase: 'Unknown' as LabPhase, estimated: true }
                   return (
-                    <button
+                    <QuantumTile
                       key={el.number}
-                      type="button"
-                      onMouseEnter={() => setHoveredElement(el)}
-                      onFocus={() => setHoveredElement(el)}
-                      onClick={() => openElementModal(el)}
-                      aria-label={`${el.name}, ${tilePhase.toLowerCase()} at ${tempK} kelvin`}
-                      style={{ gridRow: el.position.row + 1, gridColumn: el.position.col + 1 }}
-                      className={`group relative flex flex-col items-center justify-center rounded-lg border p-1 sm:p-1.5 text-center shadow-sm motion-safe:transition-all duration-200 hover:-translate-y-1 hover:scale-110 hover:z-20 ${blockStyle} ${
-                        isActive ? 'ring-2 ring-accent border-accent shadow-[0_0_22px_rgba(56,189,248,0.5)] z-10' : ''
-                      } ${isDimmed ? 'opacity-35 grayscale-[0.6]' : 'opacity-100'}`}
-                    >
-                      <span
-                        className={`absolute top-1 left-1 h-1.5 w-1.5 rounded-full ${PHASE_DOT[tilePhase]}`}
-                        aria-hidden="true"
-                      />
-                      {isActive && (
-                        <span
-                          className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-accent motion-safe:animate-ping"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="font-mono text-[0.55rem] text-muted leading-none self-start">
-                        {el.number}
-                      </span>
-                      <span className="mt-0.5 text-xs sm:text-sm font-extrabold text-text group-hover:text-accent leading-tight">
-                        {el.symbol}
-                      </span>
-                      <span className="hidden lg:block w-full truncate text-[0.5rem] text-muted leading-tight">
-                        {el.name}
-                      </span>
-                    </button>
+                      el={el}
+                      phase={reading.phase}
+                      estimated={reading.estimated}
+                      tempK={tempK}
+                      isActive={hoveredElement.number === el.number}
+                      isDimmed={hoveredBlock !== null && hoveredBlock !== el.block}
+                      onHover={hoverElement}
+                      onOpen={openElementModal}
+                    />
                   )
                 })}
                 <div
@@ -345,13 +467,23 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                 <dt className="text-muted">State at {tempK.toLocaleString('en-US')} K</dt>
                 <dd className="font-semibold text-text">
                   {phaseAtTemperature(hoveredElement, tempK).phase}
-                  <span className="text-muted font-normal"> (room: {hoveredElement.phase ?? 'Unknown'})</span>
+                  {phaseAtTemperature(hoveredElement, tempK).estimated ? ' (estimated)' : ''}
+                  <span className="text-muted font-normal">
+                    {' '}
+                    (room: {phaseAtTemperature(hoveredElement, 298.15).phase})
+                  </span>
                 </dd>
               </div>
               <div>
                 <dt className="text-muted">Melting point</dt>
                 <dd className="font-mono text-text tabular-nums">
                   {hoveredElement.meltingPointK !== null ? `${hoveredElement.meltingPointK} K` : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted">Boiling point</dt>
+                <dd className="font-mono text-text tabular-nums">
+                  {hoveredElement.boilingPointK !== null ? `${hoveredElement.boilingPointK} K` : '—'}
                 </dd>
               </div>
               <div>
@@ -363,6 +495,9 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
             {/* Full HD Real-World Specimen Photo */}
             <div className="mt-3.5">
               <ElementPhotoViewer element={hoveredElement} size="spotlight" showCaption={false} />
+              <p className="mt-1 text-[0.68rem] text-muted">
+                Room-temperature specimen photo — not how it looks at {tempK.toLocaleString('en-US')} K.
+              </p>
             </div>
 
             {/* Live Updated World Price Box (USD + Local IP/Locale Currency) */}
@@ -370,7 +505,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
               <div className="flex items-center justify-between text-xs">
                 <span className="inline-flex items-center gap-1.5 font-bold text-accent">
                   <Coins size={14} aria-hidden="true" />
-                  <span>Live World Market Price (1 kg)</span>
+                  <span>Live World Market Price (1 kg, room-temperature material)</span>
                 </span>
                 <span className="rounded bg-panel border border-line px-1.5 py-0.5 font-mono text-[0.62rem] text-muted">
                   {currency.source === 'live-api' ? 'Live FX' : currency.currencyCode}
@@ -423,10 +558,12 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
           labUnit,
           {
             temperatureK: tempK,
-            pressureAtm: Number.isFinite(parsedPressure) && parsedPressure > 0 ? parsedPressure : 1,
+            // Pass the typed pressure through: invalid values are flagged by
+            // the measurement instead of silently becoming 1 atm.
+            pressureAtm: parsedPressure,
           },
         )
-        const phasePresets = presetsForPhase(measurement.phase)
+        const phasePresets = presetsForPhase(measurement.phase, clickedElement)
         const unitOptions = allowedUnitsForPhase(measurement.phase)
         const copyPayload =
           copyFormat === 'json'
@@ -434,15 +571,18 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
             : buildLabSummaryText(measurement)
 
         const handleCopyForLab = async () => {
+          if (!measurement.valid) return
           try {
-            if (navigator.clipboard?.writeText) {
-              await navigator.clipboard.writeText(copyPayload)
-            }
+            if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable')
+            await navigator.clipboard.writeText(copyPayload)
+            setCopyFailed(false)
+            setCopied(true)
+            window.setTimeout(() => setCopied(false), 2500)
           } catch {
-            // Fallback still sets copied feedback for preview/test environments
+            // Honest failure: never claim copied when the clipboard refused.
+            setCopied(false)
+            setCopyFailed(true)
           }
-          setCopied(true)
-          window.setTimeout(() => setCopied(false), 2500)
         }
 
         return (
@@ -451,11 +591,11 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
             aria-modal="true"
             aria-labelledby={priceModalHeadingId}
             onClick={(ev) => {
-              if (ev.target === ev.currentTarget) setClickedElement(null)
+              if (ev.target === ev.currentTarget) closeElementModal()
             }}
             className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
           >
-            <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-accent/45 bg-panel p-5 sm:p-6 shadow-2xl">
+            <div ref={dialogRef} className="w-full max-w-2xl max-h-[94vh] overflow-y-auto rounded-2xl border border-accent/45 bg-panel p-4 sm:p-5 shadow-2xl">
               <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
                 <div className="flex items-center gap-3">
                   <div className="grid h-12 w-12 flex-none place-items-center rounded-xl border-2 border-accent/60 bg-ink font-mono text-xl font-extrabold text-accent">
@@ -469,7 +609,8 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-mono text-[0.68rem] font-extrabold uppercase tracking-wider border ${PHASE_BADGE[measurement.phase]}`}
                       >
-                        {measurement.phase} · {tempK.toLocaleString('en-US')} K
+                        {measurement.phase}
+                        {measurement.phaseEstimated ? ' (estimated)' : ''} · {tempK.toLocaleString('en-US')} K
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-muted">
@@ -479,7 +620,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setClickedElement(null)}
+                  onClick={closeElementModal}
                   aria-label="Close Element Action Dialog"
                   className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-ink/60 hover:border-accent hover:text-accent"
                 >
@@ -488,8 +629,13 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
               </div>
 
               {/* Element Real-World Specimen Picture & Physical State */}
-              <div className="mt-4">
+              <div className="mt-3">
                 <ElementPhotoViewer element={clickedElement} size="spotlight" showCaption={false} />
+                <p className="mt-1 text-[0.68rem] text-muted">
+                  Room-temperature specimen photo. At {tempK.toLocaleString('en-US')} K this element is{' '}
+                  {measurement.phase.toLowerCase()}
+                  {measurement.phaseEstimated ? ' (estimated)' : ''} — the photo does not change with heat.
+                </p>
               </div>
 
               {/* 2-Section Switcher: Market Price vs Lab Measure & Copy */}
@@ -500,6 +646,8 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
               >
                 <button
                   role="tab"
+                  id={`${amountInputId}-tab-price`}
+                  aria-controls={`${amountInputId}-panel-price`}
                   type="button"
                   aria-selected={modalSection === 'price'}
                   onClick={() => setModalSection('price')}
@@ -514,6 +662,8 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                 </button>
                 <button
                   role="tab"
+                  id={`${amountInputId}-tab-lab`}
+                  aria-controls={`${amountInputId}-panel-lab`}
                   type="button"
                   aria-selected={modalSection === 'lab'}
                   onClick={() => setModalSection('lab')}
@@ -529,7 +679,11 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
               </div>
 
               {modalSection === 'price' ? (
-                <>
+                <div role="tabpanel" id={`${amountInputId}-panel-price`} aria-labelledby={`${amountInputId}-tab-price`}>
+                  <p className="mt-3 text-xs text-muted">
+                    Prices are for room-temperature material per kilogram. At {tempK.toLocaleString('en-US')} K this
+                    element is {measurement.phase.toLowerCase()} — heating it does not change the market price below.
+                  </p>
                   {/* Auto-Detected Location & Live FX Rate Banner */}
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/70 bg-ink/55 px-3.5 py-2.5 text-xs">
                     <div className="flex items-center gap-2">
@@ -603,10 +757,15 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                       <p className="mt-1.5 leading-relaxed">{clickedSpec.priceBenchmark.marketNote}</p>
                     </div>
                   )}
-                </>
+                </div>
               ) : (
                 /* SECTION 2: 3D Lab Measure & Copy */
-                <div className="mt-4 space-y-4">
+                <div
+                  role="tabpanel"
+                  id={`${amountInputId}-panel-lab`}
+                  aria-labelledby={`${amountInputId}-tab-lab`}
+                  className="mt-4 space-y-3"
+                >
                   <div className="rounded-xl border border-line/70 bg-ink/50 p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label htmlFor={amountInputId} className="text-xs font-bold text-text">
@@ -635,41 +794,81 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                           <button type="button" onClick={() => handleTempChange(298)} className="min-h-8 rounded-md border border-line px-2 font-mono text-[0.68rem] font-semibold text-muted hover:border-accent hover:text-accent">
                             Room 298 K
                           </button>
-                          {clickedElement.meltingPointK !== null && (
-                            <button type="button" onClick={() => handleTempChange(Math.round(clickedElement.meltingPointK as number))} className="min-h-8 rounded-md border border-line px-2 font-mono text-[0.68rem] font-semibold text-muted hover:border-accent hover:text-accent">
-                              {clickedElement.number === 6 || clickedElement.number === 33 ? 'Sublime' : 'Melt'} {Math.round(clickedElement.meltingPointK)} K
+                          {measurement.sublimationPointK !== null ? (
+                            <button type="button" onClick={() => handleTempChange(measurement.sublimationPointK as number)} className="min-h-8 rounded-md border border-line px-2 font-mono text-[0.68rem] font-semibold text-muted hover:border-accent hover:text-accent">
+                              Sublime ~{measurement.sublimationPointK.toLocaleString('en-US')} K
                             </button>
-                          )}
-                          {clickedElement.boilingPointK !== null && (
-                            <button type="button" onClick={() => handleTempChange(Math.round(clickedElement.boilingPointK as number))} className="min-h-8 rounded-md border border-line px-2 font-mono text-[0.68rem] font-semibold text-muted hover:border-accent hover:text-accent">
-                              Boil {Math.round(clickedElement.boilingPointK)} K
+                          ) : clickedElement.meltingPointK !== null ? (
+                            <button type="button" onClick={() => handleTempChange(Math.ceil(clickedElement.meltingPointK as number))} className="min-h-8 rounded-md border border-line px-2 font-mono text-[0.68rem] font-semibold text-muted hover:border-accent hover:text-accent">
+                              Melt {Math.round(clickedElement.meltingPointK)} K
+                            </button>
+                          ) : null}
+                          {measurement.boilingPointAtPressureK !== null && measurement.sublimationPointK === null && (
+                            <button type="button" onClick={() => handleTempChange(Math.ceil(measurement.boilingPointAtPressureK as number))} className="min-h-8 rounded-md border border-line px-2 font-mono text-[0.68rem] font-semibold text-muted hover:border-accent hover:text-accent">
+                              Boil {measurement.boilingEstimated ? '~' : ''}
+                              {Math.round(measurement.boilingPointAtPressureK)} K
                             </button>
                           )}
                         </div>
                       </div>
-                      <input
-                        type="range"
-                        min={0}
-                        max={6000}
-                        step={1}
-                        value={tempK}
-                        onChange={(ev) => handleTempChange(Number(ev.target.value))}
-                        aria-label={`Heat for ${clickedElement.name} in kelvin`}
-                        aria-valuetext={`${tempK} kelvin, ${measurement.phase}`}
-                        className="mt-1 h-10 w-full cursor-pointer accent-amber-400"
-                      />
+                      <div className="mt-1 flex items-center gap-2">
+                        <input
+                          type="range"
+                          min={0}
+                          max={10000}
+                          step={1}
+                          value={Math.round((10000 * Math.log(tempK + 1)) / Math.log(6001))}
+                          onChange={(ev) =>
+                            handleTempChange(
+                              Math.min(6000, Math.max(0, Math.round(Math.exp((Number(ev.target.value) / 10000) * Math.log(6001)) - 1))),
+                            )
+                          }
+                          aria-label={`Heat for ${clickedElement.name} in kelvin (log scale, fine at low temperatures)`}
+                          aria-valuetext={`${tempK} kelvin, ${measurement.phase}`}
+                          className="h-10 w-full cursor-pointer accent-amber-400"
+                        />
+                        <label className="flex flex-none items-center gap-1 font-mono text-xs font-bold text-text">
+                          <input
+                            type="number"
+                            min={0}
+                            max={6000}
+                            step={1}
+                            value={tempK}
+                            aria-label="Exact temperature in kelvin"
+                            onChange={(ev) => {
+                              const v = Number(ev.target.value)
+                              if (Number.isFinite(v)) handleTempChange(Math.min(6000, Math.max(0, Math.round(v))))
+                            }}
+                            className="h-9 w-20 rounded-lg border border-line bg-panel px-2 text-right font-mono text-sm font-bold focus:border-accent focus:outline-none"
+                          />
+                          K
+                        </label>
+                      </div>
                       {/* Phase timeline: Solid --melt--> Liquid --boil--> Gas */}
-                      <div className="flex items-center gap-1 text-[0.68rem] font-bold" aria-hidden="true">
-                        {(['Solid', 'Liquid', 'Gas'] as const).map((ph, i) => (
+                      <div
+                        className="flex items-center gap-1 text-[0.68rem] font-bold"
+                        role="img"
+                        aria-label={`Phase timeline: currently ${measurement.phase} at ${tempK} kelvin`}
+                      >
+                        {(measurement.sublimationPointK !== null
+                          ? (['Solid', 'Gas'] as const)
+                          : (['Solid', 'Liquid', 'Gas', 'Unknown'] as const)
+                        ).map((ph, i, arr) => (
                           <span key={ph} className="flex flex-1 items-center gap-1">
                             <span className={`flex-1 rounded-md border px-2 py-1 text-center ${measurement.phase === ph ? PHASE_BADGE[ph] : 'border-line/60 text-muted'}`}>
                               {ph}
                             </span>
-                            {i < 2 && (
+                            {i < arr.length - 1 && ph !== 'Gas' && (
                               <span className="flex-none font-mono text-[0.6rem] text-muted">
-                                {i === 0
-                                  ? clickedElement.meltingPointK !== null ? `${Math.round(clickedElement.meltingPointK)} K →` : 'melt ? →'
-                                  : clickedElement.boilingPointK !== null ? `${Math.round(clickedElement.boilingPointK)} K →` : 'boil ? →'}
+                                {measurement.sublimationPointK !== null
+                                  ? `sublimes ~${measurement.sublimationPointK.toLocaleString('en-US')} K →`
+                                  : ph === 'Solid'
+                                    ? clickedElement.meltingPointK !== null
+                                      ? `${Math.round(clickedElement.meltingPointK)} K →`
+                                      : 'melt ? →'
+                                    : measurement.boilingPointAtPressureK !== null
+                                      ? `${measurement.boilingEstimated ? '~' : ''}${Math.round(measurement.boilingPointAtPressureK)} K →`
+                                      : 'boil ? →'}
                               </span>
                             )}
                           </span>
@@ -684,7 +883,18 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                         {measurement.phase !== measurement.roomPhase
                           ? ` At room temperature it is ${measurement.roomPhase.toLowerCase()}.`
                           : ''}
+                        {measurement.boilingEstimated
+                          ? ' Boiling point at this pressure is a Trouton-rule estimate, not measured data.'
+                          : ''}
+                        {tempK >= 4000
+                          ? ' At this heat real matter can dissociate and ionise — treat the gas numbers as an ideal model.'
+                          : ''}
                       </p>
+                      {measurement.hazardNote && (
+                        <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-200">
+                          {measurement.hazardNote}
+                        </p>
+                      )}
                     </div>
 
                     {/* Numeric Input + Unit Selector */}
@@ -698,25 +908,39 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                         onChange={(ev) => {
                           setLabAmount(ev.target.value)
                           setCopied(false)
+                          setCopyFailed(false)
                         }}
+                        aria-invalid={!measurement.valid}
                         className="h-10 w-full rounded-lg border border-line bg-panel px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none"
                       />
                       <select
                         aria-label="Measurement unit"
                         value={labUnit}
                         onChange={(ev) => {
-                          setLabUnit(ev.target.value as LabUnit)
+                          const nextUnit = ev.target.value as LabUnit
+                          const converted = convertAmount(measurement, nextUnit)
+                          if (converted !== null && Number.isFinite(converted)) {
+                            setLabAmount(String(Number(converted.toPrecision(6))))
+                          }
+                          setLabUnit(nextUnit)
                           setCopied(false)
+                          setCopyFailed(false)
                         }}
                         className="h-10 rounded-lg border border-line bg-panel px-3 font-mono text-sm font-bold text-accent focus:border-accent focus:outline-none"
                       >
                         {unitOptions.map((u) => (
                           <option key={u} value={u}>
-                            {u}
+                            {LAB_UNIT_LABELS[u]}
                           </option>
                         ))}
                       </select>
                     </div>
+
+                    {measurement.validationError && (
+                      <p role="alert" className="mt-2 text-xs font-bold text-rose-300">
+                        {measurement.validationError} Copy is blocked until this is fixed.
+                      </p>
+                    )}
 
                     {/* Quick Presets tailored to Solid, Liquid, or Gas */}
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -737,18 +961,20 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                     </div>
                   </div>
 
-                  {measurement.phase === 'Gas' && (
+                  {(
                     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/35 bg-ink/50 p-3 text-xs">
                       <label htmlFor={`${amountInputId}-pressure`} className="font-bold text-text">
-                        Gas pressure
+                        Pressure (boiling point + gas volume)
                       </label>
                       <input
                         id={`${amountInputId}-pressure`}
                         type="number"
-                        min="0.01"
+                        min="0.001"
+                        max="100"
                         step="any"
                         value={pressureAtm}
-                        onChange={(ev) => { setPressureAtm(ev.target.value); setCopied(false) }}
+                        aria-invalid={!measurement.pressureValid}
+                        onChange={(ev) => { setPressureAtm(ev.target.value); setCopied(false); setCopyFailed(false) }}
                         className="h-10 w-24 rounded-lg border border-line bg-panel px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none"
                       />
                       <span className="font-mono font-bold text-accent">atm</span>
@@ -757,6 +983,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                         {measurement.molarVolumeLiters !== null
                           ? ` · 1 mol = ${measurement.molarVolumeLiters.toPrecision(4)} L here`
                           : ''}
+                        {measurement.pressureAtm > 10 ? ' · High pressure — estimate only, real equipment rating matters.' : ''}
                       </span>
                     </div>
                   )}
@@ -765,14 +992,14 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
                     {[
                       {
-                        label: measurement.phase === 'Solid' ? 'Exact Mass (balance)' : 'Exact Mass',
+                        label: measurement.densityApprox ? 'Approx. Mass (density approx.)' : measurement.phase === 'Solid' ? 'Mass (balance)' : 'Mass',
                         value: measurement.massKnown
                           ? measurement.massGrams >= 1000
                             ? `${measurement.massKg.toPrecision(4)} kg`
                             : `${measurement.massGrams.toPrecision(4)} g`
                           : '— unknown',
                       },
-                      { label: 'Moles (n)', value: `${measurement.moles.toPrecision(4)} mol`, accent: true },
+                      { label: measurement.atomsPerParticle > 1 ? `Moles of ${measurement.particleFormula}` : 'Moles (n)', value: `${measurement.molesParticles.toPrecision(4)} mol`, accent: true },
                       {
                         label:
                           measurement.phase === 'Gas'
@@ -798,11 +1025,11 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                             : '— unknown',
                       },
                       {
-                        label: 'Molar mass',
-                        value: measurement.molarMassGmol !== null ? `${measurement.molarMassGmol} g/mol` : '—',
+                        label: measurement.atomsPerParticle > 1 ? `Molar mass (${measurement.particleFormula})` : 'Molar mass',
+                        value: `${measurement.particleMolarMass.toPrecision(6)} g/mol`,
                       },
                       {
-                        label: 'Melting point',
+                        label: measurement.sublimationPointK !== null ? 'Triple point (high pressure)' : 'Melting point',
                         value:
                           measurement.meltingPointK !== null
                             ? `${measurement.meltingPointK} K (${kelvinToCelsiusRounded(measurement.meltingPointK)} °C)`
@@ -815,12 +1042,12 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                             accent: true,
                           }
                         : {
-                            label: 'Boiling point',
+                            label: measurement.boilingEstimated ? 'Boiling point here (est.)' : 'Boiling point',
                             value:
-                              measurement.boilingPointK !== null
-                                ? `${measurement.boilingPointK} K (${kelvinToCelsiusRounded(measurement.boilingPointK)} °C)`
+                              measurement.boilingPointAtPressureK !== null && measurement.sublimationPointK === null
+                                ? `${measurement.boilingEstimated ? '~' : ''}${Math.round(measurement.boilingPointAtPressureK)} K (${kelvinToCelsiusRounded(measurement.boilingPointAtPressureK)} °C)`
                                 : measurement.sublimesNote
-                                  ? 'sublimes (no normal boiling)'
+                                  ? `sublimes ~${measurement.sublimationPointK?.toLocaleString('en-US')} K`
                                   : '— not measured',
                           },
                     ].map((tile) => (
@@ -866,12 +1093,18 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                     <button
                       type="button"
                       onClick={handleCopyForLab}
-                      className="mt-3 inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-extrabold text-slate-950 shadow-md hover:brightness-110 transition"
+                      disabled={!measurement.valid}
+                      className="mt-3 inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-extrabold text-slate-950 shadow-md hover:brightness-110 transition disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {copied ? (
                         <>
                           <Check size={17} aria-hidden="true" />
                           <span>Copied for 3D Lab! Ready to Paste</span>
+                        </>
+                      ) : copyFailed ? (
+                        <>
+                          <Copy size={17} aria-hidden="true" />
+                          <span>Copy failed — select the payload text above and copy it manually</span>
                         </>
                       ) : (
                         <>

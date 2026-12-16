@@ -419,11 +419,9 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
     return m
   }, [reactants])
 
-  if (!isOpen) return null
-
-  const show = (view: LabView): boolean => labView === 'all' || labView === view
-
-  const addElement = (el: ElementRecord) => {
+  // Hook must run on every render, so it lives above the early return.
+  // Only stable setState functions are used, hence no dependencies.
+  const handleAdd = useCallback((el: ElementRecord) => {
     setReactants((prev) => {
       const existing = prev.find((r) => r.element.number === el.number)
       if (existing) {
@@ -433,8 +431,11 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
       return [...prev, { element: el, count: 1 }]
     })
     setActiveStage(4)
-  }
-  const handleAdd = useCallback(addElement, [])
+  }, [])
+
+  if (!isOpen) return null
+
+  const show = (view: LabView): boolean => labView === 'all' || labView === view
 
   const updateCount = (z: number, delta: number) => {
     setReactants((prev) =>
