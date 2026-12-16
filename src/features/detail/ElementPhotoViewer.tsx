@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { Camera, ImageOff, Maximize2, X } from 'lucide-react'
 import { getElementPhoto, photoAltText, type ElementPhotoSpecimen } from '../../data/elementPhotosData.ts'
 import type { ElementRecord } from '../../domain/schema.ts'
@@ -17,7 +17,7 @@ interface Props {
  * elementPhotosData.ts was HEAD-checked live (97/97 HTTP 200), so the single
  * verified URL is used here, with loading="lazy" keeping the page light.
  */
-export function ElementPhotoViewer({ element: e, size = 'normal', showCaption = true }: Props) {
+export const ElementPhotoViewer = memo(function ElementPhotoViewer({ element: e, size = 'normal', showCaption = true }: Props) {
   const photo: ElementPhotoSpecimen = getElementPhoto(e.number, e.symbol, e.name)
   const [failedElementNumber, setFailedElementNumber] = useState<number | null>(null)
   const [isZoomed, setIsZoomed] = useState(false)
@@ -185,4 +185,4 @@ export function ElementPhotoViewer({ element: e, size = 'normal', showCaption = 
       )}
     </div>
   )
-}
+})
