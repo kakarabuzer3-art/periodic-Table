@@ -16,58 +16,95 @@ export const TEMP_PRESETS: readonly { k: number; label: string; context: string 
   { k: 6000, label: '6,000 K', context: 'Solar surface' },
 ]
 
+/**
+ * Sublimation points at 1 atm for the two elements whose dataset
+ * "melting point" is a high-pressure triple point, not a 1 atm melt:
+ * arsenic sublimes rapidly at 887 K (triple point 1,090 K, ~36 atm);
+ * graphite sublimes at about 3,900 K (triple point far above 1 atm).
+ * Values are approximate and labelled as such in the UI.
+ */
+export const SUBLIMATION_POINT_K: Readonly<Record<number, number>> = {
+  6: 3900, // Carbon (graphite), approx.
+  33: 887, // Arsenic
+}
+
 export interface SimulatedPhaseReading {
   phase: SimulatedPhase
-  /** True when the element's underlying melting/boiling/phase data is predicted or estimated (e.g. Fr, At, Z >= 100). */
+  /** True when the underlying melting/boiling/phase data is predicted or estimated. */
   estimated: boolean
-  /** True for elements like Carbon and Arsenic that sublime around atmospheric pressure without a normal boiling point. */
+  /** True for Carbon/Arsenic: solid turns straight to gas at 1 atm. */
   sublimesNote: boolean
+  /** Sublimation point at 1 atm for C/As, else null. */
+  sublimationPointK: number | null
+  /** Boiling point adjusted to the selected pressure (Trouton estimate), else the 1 atm value. */
+  boilingPointAtPressureK: number | null
+  /** True when boilingPointAtPressureK is a pressure estimate, not measured data. */
+  boilingEstimated: boolean
+}
+
+const GAS_CONSTANT_J = 8.314462618
+
+/**
+ * Estimate the boiling point at another pressure with Clausius–Clapeyron and
+ * Trouton's rule (ΔHvap ≈ 88 J/mol·K × Tb). This is an estimate for teaching,
+ * not measured data; it ignores the critical point, so very high pressures
+ * are flagged estimated and the UI warns instead of pretending precision.
+ */
+export function boilingPointAtPressure(boilingPointK: number, pressureAtm: number): number {
+  if (!(pressureAtm > 0) || Math.abs(pressureAtm - 1) < 1e-9) return boilingPointK
+  const deltaHvap = 88 * boilingPointK
+  const invT = 1 / boilingPointK - (GAS_CONSTANT_J * Math.log(pressureAtm)) / deltaHvap
+  if (!(invT > 0)) return boilingPointK
+  return 1 / invT
 }
 
 /**
- * Computes physical state at an arbitrary temperature `tempK` (kelvin) at ~1 atm.
- * At room temperature (~298 K), falls back cleanly to the element's baseline phase record when consistent;
- * away from room temperature, compares `tempK` strictly against `meltingPointK` and `boilingPointK` without inventing missing boundaries.
+ * Physical state at a temperature and pressure.
+ * - One continuous rule at every temperature (no room-temperature fallback,
+ *   which made francium flip Liquid→Solid→Liquid around 298 K).
+ * - Carbon/arsenic sublime at their 1 atm sublimation point.
+ * - Boiling point moves with pressure (Trouton estimate, labelled).
+ * - Missing melting/boiling data stays honestly Unknown at every
+ *   temperature instead of "Solid at room, Unknown 1 K later".
  */
-export function phaseAtTemperature(el: ElementRecord, tempK: number): SimulatedPhaseReading {
-  const isRoomTemp = Math.abs(tempK - 298) < 0.5
-  if (isRoomTemp) {
-    return {
-      phase: el.phase ?? 'Unknown',
-      estimated: isUnmeasured(el, 'phase'),
-      sublimesNote: el.number === 6 || el.number === 33,
-    }
-  }
-
+export function phaseAtTemperature(
+  el: ElementRecord,
+  tempK: number,
+  pressureAtm = 1,
+): SimulatedPhaseReading {
   const estimated =
     el.propertiesTheoretical ||
+    isUnmeasured(el, 'phase') ||
     isUnmeasured(el, 'meltingPoint') ||
     isUnmeasured(el, 'boilingPoint')
-
+  const sublimationPointK = SUBLIMATION_POINT_K[el.number] ?? null
   const mp = el.meltingPointK
   const bp = el.boilingPointK
+  const bpAtP = bp !== null ? boilingPointAtPressure(bp, pressureAtm) : null
+  const base = {
+    estimated,
+    sublimesNote: sublimationPointK !== null,
+    sublimationPointK,
+    boilingPointAtPressureK: bpAtP,
+    boilingEstimated: bp !== null && Math.abs(pressureAtP(pressureAtm) - 1) > 1e-9,
+  }
 
-  if (mp !== null && tempK < mp) {
-    return { phase: 'Solid', estimated, sublimesNote: false }
+  if (sublimationPointK !== null && pressureAtm <= 1.5) {
+    return { ...base, phase: tempK >= sublimationPointK ? 'Gas' : 'Solid' }
   }
-  if (bp !== null && tempK >= bp) {
-    return { phase: 'Gas', estimated, sublimesNote: false }
+  if (mp !== null && tempK < mp) return { ...base, phase: 'Solid' }
+  if (bpAtP !== null && tempK >= bpAtP) return { ...base, phase: 'Gas' }
+  if (mp !== null && bpAtP !== null && tempK >= mp && tempK < bpAtP) {
+    return { ...base, phase: 'Liquid' }
   }
-  if (mp !== null && bp !== null && tempK >= mp && tempK < bp) {
-    return { phase: 'Liquid', estimated, sublimesNote: false }
-  }
-  // Elements with melting/triple-point temperature but missing boiling point (e.g., C, As, Fm..Lr)
-  if (mp !== null && bp === null && tempK >= mp) {
-    if (el.number === 6 || el.number === 33) {
-      return { phase: 'Gas', estimated, sublimesNote: true }
-    }
-    return { phase: 'Unknown', estimated: true, sublimesNote: false }
-  }
-  // Elements with boiling point only (e.g., Og estimated bp=350 K, mp=null)
-  if (mp === null && bp !== null && tempK >= bp) {
-    return { phase: 'Gas', estimated, sublimesNote: false }
-  }
-  return { phase: 'Unknown', estimated, sublimesNote: false }
+  // Melting point known, boiling unknown (Fm–Lr): above melting is Unknown.
+  // Boiling known, melting unknown (Og): below boiling is Unknown.
+  // Neither known (Db–Rg): Unknown everywhere, honestly.
+  return { ...base, phase: 'Unknown', estimated: true }
+}
+
+function pressureAtP(p: number): number {
+  return Number.isFinite(p) && p > 0 ? p : 1
 }
 
 export function kelvinToCelsiusRounded(k: number): number {

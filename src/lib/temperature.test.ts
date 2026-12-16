@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getElementBySymbol } from '../data/index.ts'
-import { phaseAtTemperature } from './temperature.ts'
+import { boilingPointAtPressure, phaseAtTemperature } from './temperature.ts'
 
 const E = (sym: string) => getElementBySymbol(sym)!
 
@@ -36,5 +36,34 @@ describe('phaseAtTemperature', () => {
     const db = phaseAtTemperature(E('Db'), 1000)
     expect(db.phase).toBe('Unknown')
     expect(db.estimated).toBe(true)
+  })
+})
+
+describe('phaseAtTemperature — audit fixes', () => {
+  it('arsenic and carbon sublime at their 1 atm sublimation points, not the triple point', () => {
+    expect(phaseAtTemperature(E('As'), 900).phase).toBe('Gas')
+    expect(phaseAtTemperature(E('As'), 800).phase).toBe('Solid')
+    expect(phaseAtTemperature(E('C'), 4000).phase).toBe('Gas')
+    expect(phaseAtTemperature(E('C'), 3000).phase).toBe('Solid')
+  })
+
+  it('francium no longer flips Liquid-Solid-Liquid around room temperature', () => {
+    const phases = [297, 298, 299].map((t) => phaseAtTemperature(E('Fr'), t).phase)
+    expect(new Set(phases).size).toBe(1)
+    expect(phaseAtTemperature(E('Fr'), 298).estimated).toBe(true)
+  })
+
+  it('superheavy element with no data is Unknown at room temperature too', () => {
+    expect(phaseAtTemperature(E('Db'), 298).phase).toBe('Unknown')
+  })
+
+  it('boiling point rises with pressure (Trouton estimate)', () => {
+    expect(boilingPointAtPressure(373.15, 1)).toBe(373.15)
+    expect(boilingPointAtPressure(373.15, 2)).toBeGreaterThan(390)
+    expect(boilingPointAtPressure(373.15, 0.5)).toBeLessThan(360)
+    // Water-like check via mercury bp 629.77 K: at 10 atm it is still liquid at 700 K.
+    expect(phaseAtTemperature(E('Hg'), 700, 1).phase).toBe('Gas')
+    expect(phaseAtTemperature(E('Hg'), 700, 10).phase).toBe('Liquid')
+    expect(phaseAtTemperature(E('Hg'), 700, 10).boilingEstimated).toBe(true)
   })
 })
