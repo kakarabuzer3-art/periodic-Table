@@ -38,7 +38,9 @@ function AtomMark() {
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => loadJson(THEME_STORAGE_KEY, isThemeMode, 'dark'))
   const [isFormulasOpen, setIsFormulasOpen] = useState(false)
-  const [isQuantumTableOpen, setIsQuantumTableOpen] = useState(false)
+  const [isQuantumTableOpen, setIsQuantumTableOpen] = useState(
+    () => new URLSearchParams(window.location.search).get('quantum') === '1',
+  )
   const [isReactionLabOpen, setIsReactionLabOpen] = useState(false)
 
   useEffect(() => {
@@ -182,7 +184,13 @@ export default function App() {
         {isQuantumTableOpen && (
           <QuantumPeriodicTableModal
             isOpen={isQuantumTableOpen}
-            onClose={() => setIsQuantumTableOpen(false)}
+            onClose={() => {
+              setIsQuantumTableOpen(false)
+              const params = new URLSearchParams(window.location.search)
+              for (const k of ['quantum', 'element', 'temp', 'section', 'amount', 'unit', 'pressure']) params.delete(k)
+              const qs = params.toString()
+              window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`)
+            }}
           />
         )}
         {isReactionLabOpen && (
