@@ -26,6 +26,7 @@ import {
 } from '../../lib/labMeasurement.ts'
 import { kelvinToCelsiusRounded, phaseAtTemperature } from '../../lib/temperature.ts'
 import { TemperatureBar } from '../table/TemperatureBar.tsx'
+import { HeatDimmer } from '../table/HeatDimmer.tsx'
 
 const PHASE_BADGE: Record<LabPhase, string> = {
   Solid: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
@@ -53,21 +54,20 @@ interface TileProps {
   el: ElementRecord
   phase: LabPhase
   estimated: boolean
-  tempK: number
   isActive: boolean
   isDimmed: boolean
   onHover: (el: ElementRecord) => void
   onOpen: (el: ElementRecord) => void
 }
 
-const QuantumTile = memo(function QuantumTile({ el, phase, estimated, tempK, isActive, isDimmed, onHover, onOpen }: TileProps) {
+const QuantumTile = memo(function QuantumTile({ el, phase, estimated, isActive, isDimmed, onHover, onOpen }: TileProps) {
   return (
     <button
       type="button"
       onMouseEnter={() => onHover(el)}
       onFocus={() => onHover(el)}
       onClick={() => onOpen(el)}
-      aria-label={`${el.name}, ${phase.toLowerCase()}${estimated ? ' (estimated)' : ''} at ${tempK} kelvin`}
+      aria-label={`${el.name}, ${phase.toLowerCase()}${estimated ? ' (estimated)' : ''} at the selected heat`}
       style={{ gridRow: el.position.row + 1, gridColumn: el.position.col + 1 }}
       className={`group relative flex flex-col items-center justify-center rounded-lg border p-1 sm:p-1.5 text-center shadow-sm motion-safe:transition-all duration-200 hover:-translate-y-1 hover:scale-110 hover:z-20 ${BLOCK_STYLE[el.block]} ${
         isActive ? 'ring-2 ring-accent border-accent shadow-[0_0_22px_rgba(56,189,248,0.5)] z-10' : ''
@@ -240,6 +240,8 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   // (initial state above reads it; this effect writes it back as it changes)
   useEffect(() => {
     if (!isOpen) return
+    // Debounced: rewriting the URL on every drag tick made the dimmer lag.
+    const timer = window.setTimeout(() => {
     const params = new URLSearchParams(window.location.search)
     params.set('quantum', '1')
     params.set('temp', String(tempK))
@@ -257,6 +259,8 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
       params.delete('pressure')
     }
     window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}${window.location.hash}`)
+    }, 400)
+    return () => window.clearTimeout(timer)
   }, [isOpen, tempK, clickedElement, modalSection, labAmount, labUnit, pressureAtm])
 
   const tilePhases = useMemo(() => {
@@ -268,8 +272,15 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
     return map
   }, [tempK])
 
+  const phaseCounts = useMemo(() => {
+    const out = { Solid: 0, Liquid: 0, Gas: 0, Unknown: 0 }
+    for (const reading of tilePhases.values()) out[reading.phase]++
+    return out
+  }, [tilePhases])
+
   if (!isOpen) return null
 
+  const hoveredReading = phaseAtTemperature(hoveredElement, tempK)
   const hoveredSpec = getElementSpecimen(hoveredElement.number)
   const hoveredCat = CATEGORIES[hoveredElement.category]
   const hoveredUsd = hoveredSpec?.priceBenchmark.usdPerKg
@@ -349,7 +360,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
         {/* Heat: scrub temperature and watch solids melt / liquids boil.
             The Lab Measure section measures the phase at this temperature. */}
         <div className="mb-5 rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
-          <TemperatureBar elements={elements} tempK={tempK} onChangeTemp={handleTempChange} />
+          <TemperatureBar elements={elements} tempK={tempK} onChangeTemp={handleTempChange} phaseCounts={phaseCounts} />
           <p className="mt-1.5 text-xs text-muted">
             Letter on each tile = phase at this heat: <span className="text-sky-300 font-semibold">S solid</span> ·{' '}
             <span className="text-amber-300 font-semibold">L liquid</span> ·{' '}
@@ -404,7 +415,6 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                       el={el}
                       phase={reading.phase}
                       estimated={reading.estimated}
-                      tempK={tempK}
                       isActive={hoveredElement.number === el.number}
                       isDimmed={hoveredBlock !== null && hoveredBlock !== el.block}
                       onHover={hoverElement}
@@ -466,8 +476,8 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
               <div>
                 <dt className="text-muted">State at {tempK.toLocaleString('en-US')} K</dt>
                 <dd className="font-semibold text-text">
-                  {phaseAtTemperature(hoveredElement, tempK).phase}
-                  {phaseAtTemperature(hoveredElement, tempK).estimated ? ' (estimated)' : ''}
+                  {hoveredReading.phase}
+                  {hoveredReading.estimated ? ' (estimated)' : ''}
                   <span className="text-muted font-normal">
                     {' '}
                     (room: {phaseAtTemperature(hoveredElement, 298.15).phase})
@@ -786,7 +796,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                         ) : (
                           <Flame size={15} className="text-amber-400" aria-hidden="true" />
                         )}
-                        <span className="font-bold text-text">Heat</span>
+                        <span className="font-bold text-text">Heat Dimmer</span>
                         <span className="font-mono font-bold text-accent tabular-nums">
                           {tempK.toLocaleString('en-US')} K ({kelvinToCelsiusRounded(tempK)} °C)
                         </span>
@@ -811,39 +821,27 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                           )}
                         </div>
                       </div>
-                      <div className="mt-1 flex items-center gap-2">
-                        <input
-                          type="range"
-                          min={0}
-                          max={10000}
-                          step={1}
-                          value={Math.round((10000 * Math.log(tempK + 1)) / Math.log(6001))}
-                          onChange={(ev) =>
-                            handleTempChange(
-                              Math.min(6000, Math.max(0, Math.round(Math.exp((Number(ev.target.value) / 10000) * Math.log(6001)) - 1))),
-                            )
-                          }
-                          aria-label={`Heat for ${clickedElement.name} in kelvin (log scale, fine at low temperatures)`}
-                          aria-valuetext={`${tempK} kelvin, ${measurement.phase}`}
-                          className="h-10 w-full cursor-pointer accent-amber-400"
-                        />
-                        <label className="flex flex-none items-center gap-1 font-mono text-xs font-bold text-text">
-                          <input
-                            type="number"
-                            min={0}
-                            max={6000}
-                            step={1}
-                            value={tempK}
-                            aria-label="Exact temperature in kelvin"
-                            onChange={(ev) => {
-                              const v = Number(ev.target.value)
-                              if (Number.isFinite(v)) handleTempChange(Math.min(6000, Math.max(0, Math.round(v))))
-                            }}
-                            className="h-9 w-20 rounded-lg border border-line bg-panel px-2 text-right font-mono text-sm font-bold focus:border-accent focus:outline-none"
-                          />
-                          K
-                        </label>
-                      </div>
+                      <HeatDimmer
+                        tempK={tempK}
+                        onChangeTemp={handleTempChange}
+                        label={`Heat dimmer for ${clickedElement.name} in kelvin`}
+                        snapPoints={[
+                          298,
+                          ...(measurement.sublimationPointK !== null
+                            ? [measurement.sublimationPointK]
+                            : [
+                                ...(clickedElement.meltingPointK !== null ? [clickedElement.meltingPointK] : []),
+                                ...(measurement.boilingPointAtPressureK !== null
+                                  ? [measurement.boilingPointAtPressureK]
+                                  : []),
+                              ]),
+                        ]}
+                        showFineButtons
+                      />
+                      <p className="mt-1 text-[0.68rem] text-muted">
+                        Drag fast or slow — the dimmer snaps to the real melt/boil point. Type exact kelvin and press
+                        Enter, or use −100…+100 for fine setting.
+                      </p>
                       {/* Phase timeline: Solid --melt--> Liquid --boil--> Gas */}
                       <div
                         className="flex items-center gap-1 text-[0.68rem] font-bold"
