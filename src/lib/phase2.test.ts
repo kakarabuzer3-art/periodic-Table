@@ -391,9 +391,9 @@ describe('v6.1 zoom — slower than v6, one step per notch, damped', () => {
     expect(steps).toBe(1)
     let v61Zoom = 1
     for (let i = 0; i < steps; i++) v61Zoom = phase2ZoomIn(v61Zoom, PHASE2_ZOOM_STEP_SLOW)
-    expect(v61Zoom).toBe(1.05)
+    expect(v61Zoom).toBeCloseTo(1.05, 10)
     expect(v61Zoom - 1).toBeLessThan(v6Zoom - 1)
-    expect(v61Zoom - 1).toBe(0.05)
+    expect(v61Zoom - 1).toBeCloseTo(0.05, 10)
   })
 
   it('damping glides toward the target instead of jumping: 12% of the gap per frame', () => {

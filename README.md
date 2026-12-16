@@ -2,7 +2,7 @@
 
 One standalone periodic table. React 19, Vite 8, TypeScript (strict), Tailwind CSS v4, Zod, Three.js and React Three Fiber v9. No account, no backend, no paid API: everything runs locally from bundled scientific datasets.
 
-**Status: Phases 1–4 are complete (data provenance, Periodic Table UI, interactive 3D atom viewer, and production engineering/release audit).** The product remains a focused periodic table only: no quiz/practice pages, no calculator, no favorites system, no comparison tool, and no unrelated chemistry-lab routes.
+**Status: v7.2.0.** Phases 1–4 are complete (data provenance, Periodic Table UI, interactive 3D atom viewer, production engineering/release audit), and the app has since grown a Reaction Lab, an Everyday Chemistry & Reactions Lab, and a Quantum Periodic Table with heat-driven phases and a Lab Measure & Copy section (below).
 
 ## Runtime & Cross-Platform Setup
 
@@ -24,6 +24,9 @@ One standalone periodic table. React 19, Vite 8, TypeScript (strict), Tailwind C
 | Lazy-loaded & split bundle architecture: initial load ships only `index`, `vendor-react`, `vendor-zod`, `elements-data`, and `App` (0 B of 3D or isotope data); opening an element lazy-loads `isotopes`, `AtomCanvas`, `vendor-r3f`, and `vendor-three` in parallel; Orbital geometry (`OrbitalViewer3D`) loads only on switching to Orbital Model; graceful accessible 2D schematic fallback when WebGL 2 is unavailable | Implemented & verified |
 | Scientific confidence labels: Critically evaluated, Compiled from a secondary source, Predicted, Estimated, Unverified, Unknown, and Derived by this app | Implemented & verified |
 | CIAAW 2024 atomic weights (70 standard, 14 intervals, 34 bracketed mass numbers), 3,557 isotopes, glossary definitions, and prominent CIAAW/IUPAC attribution | Implemented & verified |
+| Quantum Periodic Table: 0–6,000 K log-scale heat bar, per-tile phase letter (S/L/G/?), specimen photos, market pricing | Implemented & verified |
+| Lab Measure & Copy: phase-aware measurement at the selected heat and pressure — solid by balance (mg/g/kg/tonne), liquid by cylinder (mL/L), gas by volume at temperature + pressure (ideal gas, diatomic particles such as O₂ handled), same sample mass kept across melting/boiling, safety notes, shareable URL state, JSON/text payload (schema v3) for the Chemistry Lab drop | Implemented & verified |
+| Reaction Lab and Everyday Chemistry & Reactions Lab with 3D bonding views | Implemented & verified |
 
 ## Commands
 

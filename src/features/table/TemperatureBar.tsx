@@ -32,7 +32,12 @@ export function TemperatureBar({ elements, tempK, onChangeTemp, rightSlot }: Pro
   }, [elements, tempK])
 
   const tempC = kelvinToCelsiusRounded(tempK)
-  const isDefault = Math.abs(tempK - 298) < 0.5
+  // Log-scale slider: a linear 0-6000 K slider gives radon (liquid only
+  // 202-211 K) a 1-2 px liquid band. Log spacing makes low temperatures
+  // fine and high temperatures still reachable; the number box is exact.
+  const sliderPos = Math.round((10000 * Math.log(tempK + 1)) / Math.log(MAX_TEMP_K + 1))
+  const tempFromSlider = (pos: number) =>
+    Math.min(MAX_TEMP_K, Math.max(MIN_TEMP_K, Math.round(Math.exp((pos / 10000) * Math.log(MAX_TEMP_K + 1)) - 1)))
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/60 pt-2.5">
@@ -47,26 +52,39 @@ export function TemperatureBar({ elements, tempK, onChangeTemp, rightSlot }: Pro
         <label htmlFor={sliderId} className="text-xs font-semibold uppercase tracking-wider text-muted">
           Simulate temperature
         </label>
-        <span className="rounded border border-line bg-ink/60 px-2 py-0.5 font-mono text-xs font-semibold text-text tabular-nums">
-          {tempK.toLocaleString('en-US')} K ({tempC >= 0 ? `+${tempC.toLocaleString('en-US')}` : tempC.toLocaleString('en-US')} &deg;C)
+        <span className="inline-flex items-center gap-1 rounded border border-line bg-ink/60 px-2 py-0.5 font-mono text-xs font-semibold text-text tabular-nums">
+          <input
+            type="number"
+            min={MIN_TEMP_K}
+            max={MAX_TEMP_K}
+            step={1}
+            value={tempK}
+            aria-label="Temperature in kelvin"
+            onChange={(e) => {
+              const v = Number(e.target.value)
+              if (Number.isFinite(v)) onChangeTemp(Math.min(MAX_TEMP_K, Math.max(MIN_TEMP_K, Math.round(v))))
+            }}
+            className="w-16 bg-transparent text-right font-mono text-xs font-bold focus:outline-none"
+          />
+          K ({tempC >= 0 ? `+${tempC.toLocaleString('en-US')}` : tempC.toLocaleString('en-US')} &deg;C)
         </span>
       </div>
 
       <input
         id={sliderId}
         type="range"
-        min={MIN_TEMP_K}
-        max={MAX_TEMP_K}
-        step={10}
-        value={tempK}
-        onChange={(e) => onChangeTemp(Number(e.target.value))}
+        min={0}
+        max={10000}
+        step={1}
+        value={sliderPos}
+        onChange={(e) => onChangeTemp(tempFromSlider(Number(e.target.value)))}
         aria-valuetext={`${tempK} kelvin (${tempC} degrees Celsius)`}
         className="h-10 w-full max-w-[14rem] cursor-pointer accent-sky-400 sm:w-52"
       />
 
       <div role="group" aria-label="Temperature presets" className="flex flex-wrap gap-1.5">
         {TEMP_PRESETS.map((preset) => {
-          const active = Math.abs(tempK - preset.k) < 15
+          const active = tempK === preset.k
           return (
             <button
               key={preset.k}
@@ -86,7 +104,7 @@ export function TemperatureBar({ elements, tempK, onChangeTemp, rightSlot }: Pro
         })}
       </div>
 
-      {!isDefault && (
+      {(
         <p className="text-xs text-muted tabular-nums">
           At {tempK.toLocaleString('en-US')} K: <strong className="text-text">{counts.Solid}</strong> solid &middot;{' '}
           <strong className="text-text">{counts.Liquid}</strong> liquid &middot;{' '}

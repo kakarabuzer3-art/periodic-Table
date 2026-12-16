@@ -155,6 +155,22 @@ export function buildAnimation(analysis: ReactionAnalysis): AnimationModel {
   const donor = analysis.electronDonor
   const acceptor = analysis.electronAcceptor
 
+  // Inert first: the engine correctly sets donor/acceptor to null for a
+  // noble gas (no electron is given or taken), so checking null first
+  // would return 'none' and this branch could never run. Atoms are built
+  // from perElement with no charge — no ions form.
+  if (analysis.bondType.includes('Inert')) {
+    const [first, second] = analysis.perElement
+    return {
+      kind: 'inert',
+      donor: first ? animAtom(first.symbol, first.name, first.valenceElectrons, '', DONOR_COLOR) : null,
+      acceptor: second ? animAtom(second.symbol, second.name, second.valenceElectrons, '', ACCEPTOR_COLOR) : null,
+      electronsMoved: 0,
+      sharedPairs: 0,
+      caption: 'Nothing moves. A noble gas has a full outer shell, so it does not give away or share electrons here.',
+    }
+  }
+
   if (!donor || !acceptor) {
     return {
       kind: analysis.perElement.length <= 1 ? 'single' : 'none',
@@ -174,16 +190,6 @@ export function buildAnimation(analysis: ReactionAnalysis): AnimationModel {
   const donorAtom = animAtom(donor.symbol, donor.name, donorRow?.valenceElectrons ?? donor.electronsLost, `${donor.symbol}⁺`, DONOR_COLOR)
   const acceptorAtom = animAtom(acceptor.symbol, acceptor.name, acceptorRow?.valenceElectrons ?? 7, `${acceptor.symbol}⁻`, ACCEPTOR_COLOR)
 
-  if (analysis.bondType.includes('Inert')) {
-    return {
-      kind: 'inert',
-      donor: donorAtom,
-      acceptor: acceptorAtom,
-      electronsMoved: 0,
-      sharedPairs: 0,
-      caption: 'Nothing moves. A noble gas has a full outer shell, so it does not give away or share electrons here.',
-    }
-  }
   if (analysis.bondType.includes('Metallic')) {
     return {
       kind: 'metallic',
