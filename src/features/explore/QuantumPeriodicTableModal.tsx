@@ -284,7 +284,9 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
       role="dialog"
       aria-modal="true"
       aria-labelledby={headingId}
-      className="fixed inset-0 z-50 flex flex-col bg-ink/96 text-text backdrop-blur-2xl overflow-y-auto"
+      className={`fixed inset-0 z-50 flex flex-col bg-ink/96 text-text backdrop-blur-2xl ${
+        clickedElement ? 'overflow-hidden' : 'overflow-y-auto'
+      }`}
     >
       {/* Top Bar */}
       <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-panel/95 px-4 py-3 sm:px-6 backdrop-blur-md">
@@ -574,9 +576,9 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
             onClick={(ev) => {
               if (ev.target === ev.currentTarget) closeElementModal()
             }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md overscroll-contain"
           >
-            <div ref={dialogRef} className="w-full max-w-2xl max-h-[94vh] overflow-y-auto rounded-2xl border border-accent/45 bg-panel p-4 sm:p-5 shadow-2xl">
+            <div ref={dialogRef} className="w-full max-w-2xl max-h-[94vh] overflow-y-auto overscroll-contain rounded-2xl border border-accent/45 bg-panel p-4 sm:p-5 shadow-2xl">
               <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
                 <div className="flex items-center gap-3">
                   <div className="grid h-12 w-12 flex-none place-items-center rounded-xl border-2 border-accent/60 bg-ink font-mono text-xl font-extrabold text-accent">
@@ -988,7 +990,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                       },
                       { label: 'Atoms', value: measurement.atomCountLabel },
                       {
-                        label: measurement.phase === 'Gas' ? 'Gas density here' : 'Density ρ',
+                        label: measurement.phase === 'Gas' ? 'Gas density here' : 'Density',
                         value:
                           measurement.phaseDensityGPerL !== null
                             ? measurement.phase === 'Gas'
