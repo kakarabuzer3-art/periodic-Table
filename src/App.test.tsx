@@ -163,6 +163,9 @@ describe('periodic table view', () => {
     for (const heading of ['Identity', 'Atomic structure', 'Isotopes', 'Physical properties', 'Chemical properties', 'Safety and handling']) {
       expect(within(full).getByRole('heading', { name: heading })).toBeInTheDocument()
     }
+    // Jump buttons must point at real section ids inside the full view.
+    expect(full.querySelector('#fs-sec-isotopes')).not.toBeNull()
+    expect(full.querySelector('#fs-sec-identity')).not.toBeNull()
     await user.click(within(full).getByRole('button', { name: /Close Full View for Iron/i }))
     expect(screen.queryByLabelText(/Full-Screen Observatory for Iron/i)).not.toBeInTheDocument()
     expect(details().getByText('2, 8, 14, 2')).toBeInTheDocument()
