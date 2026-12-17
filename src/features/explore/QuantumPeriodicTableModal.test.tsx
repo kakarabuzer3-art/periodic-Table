@@ -99,7 +99,7 @@ describe('Heat Dimmer setting', () => {
 
     const specimen = screen.getByRole('button', { name: /Drag Iron specimen/i })
     expect(specimen).toHaveAttribute('draggable', 'true')
-    expect(screen.getByText(/Drag me and drop in the tray/i)).toBeInTheDocument()
+    expect(screen.getByText(/Drag me into the tray/i)).toBeInTheDocument()
 
     // Real drag data path: dragStart writes the specimen payload, drop reads it.
     const store = new Map<string, string>()
