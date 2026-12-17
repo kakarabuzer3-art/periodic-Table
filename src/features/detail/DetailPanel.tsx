@@ -188,14 +188,14 @@ export function DetailPanel({
 
       <div role="group" aria-label="Jump to section" className="mt-4 flex flex-wrap gap-1.5 border-y border-line/60 py-2">
         {([
-          ['sec-atom-top', '3D Atom'],
-          ['${idPrefix}sec-identity', 'Identity'],
-          ['${idPrefix}sec-structure', 'Structure'],
-          ['${idPrefix}sec-isotopes', 'Isotopes'],
-          ['${idPrefix}sec-physical', 'Physical'],
-          ['${idPrefix}sec-chemical', 'Chemical'],
-          ['${idPrefix}sec-specimen', 'Real-World & Ores'],
-          ['${idPrefix}sec-sources', 'Sources'],
+          [`${idPrefix}sec-atom-top`, '3D Atom'],
+          [`${idPrefix}sec-identity`, 'Identity'],
+          [`${idPrefix}sec-structure`, 'Structure'],
+          [`${idPrefix}sec-isotopes`, 'Isotopes'],
+          [`${idPrefix}sec-physical`, 'Physical'],
+          [`${idPrefix}sec-chemical`, 'Chemical'],
+          [`${idPrefix}sec-specimen`, 'Real-World & Ores'],
+          [`${idPrefix}sec-sources`, 'Sources'],
         ] as const).map(([targetId, label]) => (
           <button
             key={targetId}
