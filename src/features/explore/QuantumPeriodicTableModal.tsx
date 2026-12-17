@@ -131,7 +131,15 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   const [isDraggingSpecimen, setIsDraggingSpecimen] = useState(false)
   const [trayHot, setTrayHot] = useState(false)
   const [trayItems, setTrayItems] = useState<
-    Array<{ id: number; symbol: string; name: string; phase: string; amountLabel: string; massLabel: string }>
+    Array<{
+      id: number
+      symbol: string
+      name: string
+      phase: string
+      amountLabel: string
+      massLabel: string
+      color?: string
+    }>
   >([])
   const headingId = useId()
   const priceModalHeadingId = useId()
@@ -1053,8 +1061,9 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                   </div>
 
                   {/* Draggable specimen — measured element as equipment.
-                      Select amount above, then drag this object and drop it
-                      in the tray (later: into Chemistry Lab equipment). */}
+                      Advanced visual: element colour system + phase art
+                      (solid crystal / liquid vial / gas bubbles) so the user
+                      sees WHAT the element looks like before dragging it. */}
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div
                       role="button"
@@ -1088,42 +1097,129 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                               massLabel: measurement.massKnown
                                 ? `${measurement.densityApprox ? '~' : ''}${measurement.massGrams.toPrecision(4)} g`
                                 : 'mass unknown',
+                              color: clickedSpec?.colors.primary,
                             },
                           ])
                         }
                       }}
-                      className={`flex items-center gap-3 rounded-2xl border-2 p-3 select-none transition ${
+                      className={`group relative overflow-hidden rounded-2xl border-2 p-3 select-none transition duration-200 ${
                         measurement.valid
-                          ? 'cursor-grab border-accent/60 bg-accent/10 hover:border-accent active:cursor-grabbing'
-                          : 'cursor-not-allowed border-line/60 bg-ink/40 opacity-60'
+                          ? 'cursor-grab hover:-translate-y-0.5 active:cursor-grabbing'
+                          : 'cursor-not-allowed opacity-60'
                       } ${isDraggingSpecimen ? 'scale-[0.98] opacity-60' : ''}`}
+                      style={{
+                        borderColor: clickedSpec?.colors.primary ?? 'var(--color-accent)',
+                        background: `linear-gradient(135deg, ${clickedSpec?.colors.shadow ?? '#0f172a'}55, var(--color-ink) 55%, ${clickedSpec?.colors.primary ?? '#22d3ee'}33)`,
+                        boxShadow: `0 10px 32px -12px ${clickedSpec?.colors.glow ?? 'rgba(34,211,238,0.5)'}, inset 0 1px 0 rgba(255,255,255,0.14)`,
+                      }}
                     >
-                      <GripVertical size={20} className="flex-none text-accent" aria-hidden="true" />
+                      {/* shine sweep */}
                       <div
-                        className="grid h-14 w-14 flex-none place-items-center rounded-xl border-2 font-mono shadow-lg"
-                        style={{
-                          borderColor: clickedSpec?.colors.primary ?? 'var(--color-accent)',
-                          background: 'var(--color-ink)',
-                        }}
-                      >
-                        <span className="text-[0.6rem] leading-none text-muted">{clickedElement.number}</span>
-                        <span className="text-xl font-extrabold leading-none text-text">{clickedElement.symbol}</span>
-                      </div>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-extrabold text-text">
-                          {clickedElement.name} · {measurement.phase}
-                        </p>
-                        <p className="font-mono text-base font-extrabold tabular-nums text-accent">
-                          {labAmount} {LAB_UNIT_LABELS[labUnit]}
-                          {measurement.massKnown && labUnit !== 'g' && labUnit !== 'kg'
-                            ? ` · ${measurement.densityApprox ? '~' : ''}${measurement.massGrams.toPrecision(4)} g`
-                            : ''}
-                        </p>
-                        <p className="text-[0.68rem] font-semibold text-muted">
-                          {measurement.valid
-                            ? 'Drag me and drop in the tray →'
-                            : 'Fix the amount above, then drag'}
-                        </p>
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 rotate-12 bg-white/10 blur-md transition-transform duration-700 group-hover:translate-x-[320%]"
+                      />
+                      <div className="relative flex items-center gap-3">
+                        {/* Phase art chamber */}
+                        <div
+                          aria-hidden="true"
+                          className="relative grid h-20 w-16 flex-none place-items-center overflow-hidden rounded-xl border border-white/25 bg-black/45"
+                          style={{ boxShadow: `inset 0 0 24px ${clickedSpec?.colors.glow ?? 'transparent'}` }}
+                        >
+                          {measurement.phase === 'Solid' && (
+                            <>
+                              <div
+                                className="absolute h-11 w-11 rotate-45 rounded-[0.65rem] border border-white/50"
+                                style={{
+                                  background: `linear-gradient(135deg, ${clickedSpec?.colors.specular ?? '#fff'} 0%, ${clickedSpec?.colors.secondary ?? '#94a3b8'} 28%, ${clickedSpec?.colors.primary ?? '#64748b'} 62%, ${clickedSpec?.colors.shadow ?? '#334155'} 100%)`,
+                                  boxShadow: `0 8px 18px -6px ${clickedSpec?.colors.glow ?? 'transparent'}`,
+                                }}
+                              />
+                              <div className="absolute h-11 w-px rotate-45 bg-white/50" />
+                              <div className="absolute h-px w-11 rotate-45 bg-black/25" />
+                            </>
+                          )}
+                          {measurement.phase === 'Liquid' && (
+                            <div className="relative h-14 w-9 overflow-hidden rounded-b-2xl rounded-t-md border-2 border-white/45 bg-white/5">
+                              <div
+                                className="absolute inset-x-0 bottom-0 h-[68%]"
+                                style={{
+                                  background: `linear-gradient(180deg, ${clickedSpec?.colors.secondary ?? '#7dd3fc'}, ${clickedSpec?.colors.primary ?? '#0284c7'} 55%, ${clickedSpec?.colors.shadow ?? '#075985'})`,
+                                }}
+                              />
+                              <div className="absolute inset-x-0 bottom-[62%] h-2 rounded-[100%] bg-white/45" />
+                              <div className="absolute left-1 top-1 h-10 w-1 rounded-full bg-white/35" />
+                            </div>
+                          )}
+                          {measurement.phase === 'Gas' && (
+                            <>
+                              {[
+                                { left: '18%', size: 14, delay: '0s' },
+                                { left: '44%', size: 20, delay: '0.35s' },
+                                { left: '66%', size: 11, delay: '0.7s' },
+                                { left: '34%', size: 8, delay: '1.05s' },
+                              ].map((b, i) => (
+                                <span
+                                  key={i}
+                                  className="absolute bottom-2 animate-bounce rounded-full border border-white/60"
+                                  style={{
+                                    left: b.left,
+                                    width: b.size,
+                                    height: b.size,
+                                    animationDelay: b.delay,
+                                    background: `radial-gradient(circle at 32% 30%, rgba(255,255,255,0.95), ${clickedSpec?.colors.secondary ?? '#bae6fd'}88 45%, ${clickedSpec?.colors.primary ?? '#38bdf8'}55)`,
+                                  }}
+                                />
+                              ))}
+                            </>
+                          )}
+                          {measurement.phase === 'Unknown' && (
+                            <span className="font-mono text-3xl font-extrabold text-muted">?</span>
+                          )}
+                          <span className="absolute bottom-1 rounded-full bg-black/65 px-1.5 py-px font-mono text-[0.58rem] font-extrabold uppercase tracking-wider text-white">
+                            {measurement.phase}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="flex items-baseline gap-1.5 truncate text-sm font-extrabold text-text">
+                            <span
+                              className="font-mono text-lg leading-none"
+                              style={{ color: clickedSpec?.colors.secondary ?? 'var(--color-accent)' }}
+                            >
+                              {clickedElement.symbol}
+                            </span>
+                            {clickedElement.name}
+                            <span className="font-mono text-[0.65rem] font-bold text-muted">
+                              Z={clickedElement.number}
+                            </span>
+                          </p>
+                          <p className="mt-0.5 font-mono text-xl font-extrabold leading-tight tabular-nums text-text">
+                            {labAmount} {LAB_UNIT_LABELS[labUnit]}
+                            {measurement.massKnown && labUnit !== 'g' && labUnit !== 'kg' && (
+                              <span className="ml-1.5 text-xs font-bold text-muted">
+                                = {measurement.densityApprox ? '~' : ''}
+                                {measurement.massGrams.toPrecision(4)} g
+                              </span>
+                            )}
+                          </p>
+                          {/* Colour system: swatches + hex, so colour is clear */}
+                          <p className="mt-1 flex items-center gap-1 font-mono text-[0.6rem] font-bold uppercase text-muted">
+                            {[clickedSpec?.colors.primary, clickedSpec?.colors.secondary, clickedSpec?.colors.shadow]
+                              .filter(Boolean)
+                              .map((c) => (
+                                <span
+                                  key={c}
+                                  className="inline-block h-3 w-3 rounded-full border border-white/40"
+                                  style={{ background: c }}
+                                />
+                              ))}
+                            <span className="ml-0.5 normal-case">{clickedSpec?.colors.primary ?? ''}</span>
+                          </p>
+                          <p className="mt-1 flex items-center gap-1 text-[0.68rem] font-bold text-accent">
+                            <GripVertical size={13} aria-hidden="true" />
+                            {measurement.valid ? 'Drag me into the tray →' : 'Fix the amount above, then drag'}
+                          </p>
+                        </div>
                       </div>
                     </div>
 
@@ -1151,6 +1247,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                             selectedAmount?: number
                             selectedUnit?: string
                             massGrams?: number | null
+                            colorHex?: string | null
                           }
                           setTrayItems((items) => [
                             ...items,
@@ -1164,30 +1261,53 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                                 typeof data.massGrams === 'number'
                                   ? `${data.massGrams.toPrecision(4)} g`
                                   : 'mass unknown',
+                              color: data.colorHex ?? undefined,
                             },
                           ])
                         } catch {
                           // Not our specimen data: ignore the drop.
                         }
                       }}
-                      className={`rounded-2xl border-2 border-dashed p-3 transition ${
-                        trayHot ? 'border-accent bg-accent/15' : 'border-line/70 bg-ink/40'
+                      className={`relative overflow-hidden rounded-2xl border-2 border-dashed p-3 transition duration-200 ${
+                        trayHot
+                          ? 'scale-[1.01] border-accent bg-accent/15 shadow-[0_0_32px_-8px_var(--color-accent)]'
+                          : 'border-line/70 bg-gradient-to-b from-panel/80 to-ink/70'
                       }`}
                     >
-                      <p className="text-xs font-extrabold text-text">Lab drop tray</p>
+                      {/* bench rim */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-3 top-1.5 h-1 rounded-full bg-white/10"
+                      />
+                      <p className="flex items-center gap-1.5 text-xs font-extrabold text-text">
+                        <FlaskConical size={14} className="text-accent" aria-hidden="true" />
+                        Lab drop tray
+                        {trayItems.length > 0 && (
+                          <span className="rounded-full bg-accent px-1.5 py-px font-mono text-[0.62rem] font-extrabold text-slate-950">
+                            {trayItems.length}
+                          </span>
+                        )}
+                      </p>
                       {trayItems.length === 0 ? (
-                        <p className="mt-1 text-[0.68rem] leading-relaxed text-muted">
-                          Drop the specimen here to test. In Chemistry Lab this same drop will place the element
-                          into equipment. Touch / keyboard: focus the specimen and press Enter.
+                        <p className="mt-1.5 text-[0.68rem] leading-relaxed text-muted">
+                          {trayHot
+                            ? 'Release to drop the specimen here.'
+                            : 'Drop the specimen here to test. In Chemistry Lab this same drop will place the element into equipment. Touch / keyboard: focus the specimen and press Enter.'}
                         </p>
                       ) : (
                         <ul className="mt-2 flex flex-wrap gap-1.5">
                           {trayItems.map((item) => (
                             <li
                               key={item.id}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-accent/50 bg-panel px-2.5 py-1 text-xs font-bold text-text"
+                              className="inline-flex items-center gap-1.5 rounded-full border bg-panel px-2.5 py-1 text-xs font-bold text-text shadow"
+                              style={{ borderColor: item.color ?? 'var(--color-accent)' }}
                             >
-                              <span className="font-mono text-accent">{item.symbol}</span>
+                              <span
+                                className="grid h-5 w-5 place-items-center rounded-md font-mono text-[0.62rem] font-extrabold text-white"
+                                style={{ background: item.color ?? 'var(--color-accent)' }}
+                              >
+                                {item.symbol}
+                              </span>
                               {item.amountLabel} · {item.phase} · {item.massLabel}
                               <button
                                 type="button"
@@ -1203,7 +1323,6 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                       )}
                     </div>
                   </div>
-
                 </div>
               )}
             </div>
