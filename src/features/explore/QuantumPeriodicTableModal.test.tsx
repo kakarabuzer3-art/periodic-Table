@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { QuantumPeriodicTableModal } from './QuantumPeriodicTableModal.tsx'
@@ -88,5 +88,41 @@ describe('Heat Dimmer setting', () => {
     await user.click(screen.getByRole('button', { name: /Temperature plus 10 kelvin/i }))
     // 208 K is inside radon's narrow liquid band 202-211 K.
     expect(screen.getByText(/Liquid at 208 K/i)).toBeInTheDocument()
+  })
+
+  it('measured element is a draggable specimen that drops into the tray', async () => {
+    const user = userEvent.setup()
+    render(<QuantumPeriodicTableModal isOpen onClose={() => {}} />)
+
+    await user.click(screen.getByRole('button', { name: /Iron, solid/i }))
+    await user.click(screen.getByRole('tab', { name: /Lab Measure/i }))
+
+    const specimen = screen.getByRole('button', { name: /Drag Iron specimen/i })
+    expect(specimen).toHaveAttribute('draggable', 'true')
+    expect(screen.getByText(/Drag me and drop in the tray/i)).toBeInTheDocument()
+
+    // Real drag data path: dragStart writes the specimen payload, drop reads it.
+    const store = new Map<string, string>()
+    const dataTransfer = {
+      effectAllowed: '',
+      dropEffect: '',
+      types: ['application/x-periodic-element+json'],
+      setData: (type: string, value: string) => store.set(type, value),
+      getData: (type: string) => store.get(type) ?? '',
+    }
+    fireEvent.dragStart(specimen, { dataTransfer })
+    const payload = JSON.parse(store.get('application/x-periodic-element+json') ?? '{}') as {
+      symbol?: string
+      selectedAmount?: number
+      selectedUnit?: string
+    }
+    expect(payload.symbol).toBe('Fe')
+    expect(payload.selectedUnit).toBe('g')
+
+    const tray = screen.getByLabelText('Lab drop tray')
+    fireEvent.dragOver(tray, { dataTransfer })
+    fireEvent.drop(tray, { dataTransfer })
+    expect(within(tray).getByText(/Solid/)).toBeInTheDocument()
+    expect(within(tray).getByRole('button', { name: /Remove Iron from tray/i })).toBeInTheDocument()
   })
 })

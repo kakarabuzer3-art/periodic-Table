@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Coins, FlaskConical, Flame, Globe2, Orbit, Snowflake, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, Coins, FlaskConical, Flame, Globe2, GripVertical, Orbit, Snowflake, Sparkles, X } from 'lucide-react'
 import { elements } from '../../data/index.ts'
 import { getElementSpecimen } from '../../data/elementSpecimensData.ts'
 import { CATEGORIES } from '../../domain/classification.ts'
@@ -13,6 +13,8 @@ import {
 import {
   LAB_UNIT_LABELS,
   allowedUnitsForPhase,
+  buildLabJsonPayload,
+  buildLabSummaryText,
   amountForPhaseChange,
   computeLabMeasurement,
   convertAmount,
@@ -123,6 +125,14 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
     return Number.isFinite(t) && t >= 0 && t <= 6000 && urlParams().get('temp') ? Math.round(t) : 298
   })
   const [pressureAtm, setPressureAtm] = useState<string>(() => urlParams().get('pressure') ?? '1')
+  // Drag-and-drop specimen: the measured element becomes a draggable object,
+  // like lab equipment. The tray below is the test drop target; Chemistry Lab
+  // will read the same drag data when this section lives inside the Lab.
+  const [isDraggingSpecimen, setIsDraggingSpecimen] = useState(false)
+  const [trayHot, setTrayHot] = useState(false)
+  const [trayItems, setTrayItems] = useState<
+    Array<{ id: number; symbol: string; name: string; phase: string; amountLabel: string; massLabel: string }>
+  >([])
   const headingId = useId()
   const priceModalHeadingId = useId()
   const amountInputId = useId()
@@ -1040,6 +1050,158 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                         </span>
                       </div>
                     ))}
+                  </div>
+
+                  {/* Draggable specimen — measured element as equipment.
+                      Select amount above, then drag this object and drop it
+                      in the tray (later: into Chemistry Lab equipment). */}
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div
+                      role="button"
+                      tabIndex={measurement.valid ? 0 : -1}
+                      aria-label={`Drag ${clickedElement.name} specimen, ${labAmount} ${LAB_UNIT_LABELS[labUnit]}, ${measurement.phase}. Press Enter to put it in the tray.`}
+                      draggable={measurement.valid}
+                      onDragStart={(ev) => {
+                        ev.dataTransfer.effectAllowed = 'copy'
+                        ev.dataTransfer.setData(
+                          'application/x-periodic-element+json',
+                          buildLabJsonPayload(measurement, clickedSpec?.colors.primary),
+                        )
+                        ev.dataTransfer.setData('text/plain', buildLabSummaryText(measurement))
+                        setIsDraggingSpecimen(true)
+                      }}
+                      onDragEnd={() => {
+                        setIsDraggingSpecimen(false)
+                        setTrayHot(false)
+                      }}
+                      onKeyDown={(ev) => {
+                        if ((ev.key === 'Enter' || ev.key === ' ') && measurement.valid) {
+                          ev.preventDefault()
+                          setTrayItems((items) => [
+                            ...items,
+                            {
+                              id: Date.now() + items.length,
+                              symbol: clickedElement.symbol,
+                              name: clickedElement.name,
+                              phase: measurement.phase,
+                              amountLabel: `${labAmount} ${LAB_UNIT_LABELS[labUnit]}`,
+                              massLabel: measurement.massKnown
+                                ? `${measurement.densityApprox ? '~' : ''}${measurement.massGrams.toPrecision(4)} g`
+                                : 'mass unknown',
+                            },
+                          ])
+                        }
+                      }}
+                      className={`flex items-center gap-3 rounded-2xl border-2 p-3 select-none transition ${
+                        measurement.valid
+                          ? 'cursor-grab border-accent/60 bg-accent/10 hover:border-accent active:cursor-grabbing'
+                          : 'cursor-not-allowed border-line/60 bg-ink/40 opacity-60'
+                      } ${isDraggingSpecimen ? 'scale-[0.98] opacity-60' : ''}`}
+                    >
+                      <GripVertical size={20} className="flex-none text-accent" aria-hidden="true" />
+                      <div
+                        className="grid h-14 w-14 flex-none place-items-center rounded-xl border-2 font-mono shadow-lg"
+                        style={{
+                          borderColor: clickedSpec?.colors.primary ?? 'var(--color-accent)',
+                          background: 'var(--color-ink)',
+                        }}
+                      >
+                        <span className="text-[0.6rem] leading-none text-muted">{clickedElement.number}</span>
+                        <span className="text-xl font-extrabold leading-none text-text">{clickedElement.symbol}</span>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-extrabold text-text">
+                          {clickedElement.name} · {measurement.phase}
+                        </p>
+                        <p className="font-mono text-base font-extrabold tabular-nums text-accent">
+                          {labAmount} {LAB_UNIT_LABELS[labUnit]}
+                          {measurement.massKnown && labUnit !== 'g' && labUnit !== 'kg'
+                            ? ` · ${measurement.densityApprox ? '~' : ''}${measurement.massGrams.toPrecision(4)} g`
+                            : ''}
+                        </p>
+                        <p className="text-[0.68rem] font-semibold text-muted">
+                          {measurement.valid
+                            ? 'Drag me and drop in the tray →'
+                            : 'Fix the amount above, then drag'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div
+                      aria-label="Lab drop tray"
+                      onDragOver={(ev) => {
+                        if (ev.dataTransfer.types.includes('application/x-periodic-element+json')) {
+                          ev.preventDefault()
+                          ev.dataTransfer.dropEffect = 'copy'
+                          setTrayHot(true)
+                        }
+                      }}
+                      onDragLeave={() => setTrayHot(false)}
+                      onDrop={(ev) => {
+                        ev.preventDefault()
+                        setTrayHot(false)
+                        setIsDraggingSpecimen(false)
+                        const raw = ev.dataTransfer.getData('application/x-periodic-element+json')
+                        if (!raw) return
+                        try {
+                          const data = JSON.parse(raw) as {
+                            element?: string
+                            symbol?: string
+                            state?: string
+                            selectedAmount?: number
+                            selectedUnit?: string
+                            massGrams?: number | null
+                          }
+                          setTrayItems((items) => [
+                            ...items,
+                            {
+                              id: Date.now() + items.length,
+                              symbol: data.symbol ?? '?',
+                              name: data.element ?? 'Element',
+                              phase: data.state ? data.state[0]!.toUpperCase() + data.state.slice(1) : '',
+                              amountLabel: `${data.selectedAmount ?? ''} ${data.selectedUnit ?? ''}`.trim(),
+                              massLabel:
+                                typeof data.massGrams === 'number'
+                                  ? `${data.massGrams.toPrecision(4)} g`
+                                  : 'mass unknown',
+                            },
+                          ])
+                        } catch {
+                          // Not our specimen data: ignore the drop.
+                        }
+                      }}
+                      className={`rounded-2xl border-2 border-dashed p-3 transition ${
+                        trayHot ? 'border-accent bg-accent/15' : 'border-line/70 bg-ink/40'
+                      }`}
+                    >
+                      <p className="text-xs font-extrabold text-text">Lab drop tray</p>
+                      {trayItems.length === 0 ? (
+                        <p className="mt-1 text-[0.68rem] leading-relaxed text-muted">
+                          Drop the specimen here to test. In Chemistry Lab this same drop will place the element
+                          into equipment. Touch / keyboard: focus the specimen and press Enter.
+                        </p>
+                      ) : (
+                        <ul className="mt-2 flex flex-wrap gap-1.5">
+                          {trayItems.map((item) => (
+                            <li
+                              key={item.id}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-accent/50 bg-panel px-2.5 py-1 text-xs font-bold text-text"
+                            >
+                              <span className="font-mono text-accent">{item.symbol}</span>
+                              {item.amountLabel} · {item.phase} · {item.massLabel}
+                              <button
+                                type="button"
+                                aria-label={`Remove ${item.name} from tray`}
+                                onClick={() => setTrayItems((items) => items.filter((i) => i.id !== item.id))}
+                                className="ml-0.5 text-muted hover:text-text"
+                              >
+                                <X size={13} aria-hidden="true" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   </div>
 
                 </div>
