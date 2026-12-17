@@ -40,6 +40,10 @@ describe('Quantum Table Lab Measure (audit fixes)', () => {
     // The 3D Lab Paste Payload section was removed at Abuzer's direction.
     expect(screen.queryByText(/Paste Payload/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Copy Element/i })).not.toBeInTheDocument()
+    // One scroll only: Quantum page behind the element modal must be locked.
+    const outer = document.querySelector('[aria-labelledby]') as HTMLElement
+    expect(outer.className).toContain('overflow-hidden')
+    expect(outer.className).not.toContain('overflow-y-auto')
     // Radon is radioactive: the safety note must be visible.
     expect(screen.getAllByText(/Safety: Radon is radioactive/i).length).toBeGreaterThan(0)
   })
