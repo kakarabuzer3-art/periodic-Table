@@ -72,6 +72,12 @@ interface Props {
    * When omitted (e.g. the full-screen modal), falls back to document scrollIntoView.
    */
   onJumpToSection?: (sectionId: string) => void
+  /**
+   * 'fullscreen' renders the SAME detail sections inside View Full Detail
+   * (no duplicate summary system), without the panel buttons/header/atom
+   * that the full-screen hero already provides.
+   */
+  variant?: 'panel' | 'fullscreen'
 }
 
 export function DetailPanel({
@@ -89,8 +95,10 @@ export function DetailPanel({
   onOrbitalSelectionChange,
   onElectronMotionChange,
   onJumpToSection,
+  variant = 'panel',
 }: Props) {
   const [isFullScreenOpen, setIsFullScreenOpen] = useState(false)
+  const idPrefix = variant === 'fullscreen' ? 'fs-' : ''
   const cat = CATEGORIES[e.category]
   const mass = e.atomicMass
   const ie1 = e.ionizationEnergy1
@@ -98,6 +106,7 @@ export function DetailPanel({
 
   return (
     <article data-cat={e.category} aria-labelledby={headingId} className="p-3.5 sm:p-4">
+      {variant === 'panel' && (
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -117,6 +126,8 @@ export function DetailPanel({
           <span>View Full Detail</span>
         </button>
       </div>
+      )}
+      {variant === 'panel' && (
       <header className="flex items-start gap-3">
         <div
           className="grid h-14 w-14 flex-none place-items-center rounded-lg border-t-4 text-2xl font-bold sm:h-16 sm:w-16 sm:text-3xl"
@@ -133,7 +144,9 @@ export function DetailPanel({
           </p>
         </div>
       </header>
+      )}
 
+      {variant === 'panel' && (
       <div id="sec-atom-top">
         {!isFullScreenOpen ? (
           <AtomViewer
@@ -155,6 +168,7 @@ export function DetailPanel({
           </div>
         )}
       </div>
+      )}
 
       <ConfidenceSummary el={e} />
 
@@ -175,13 +189,13 @@ export function DetailPanel({
       <div role="group" aria-label="Jump to section" className="mt-4 flex flex-wrap gap-1.5 border-y border-line/60 py-2">
         {([
           ['sec-atom-top', '3D Atom'],
-          ['sec-identity', 'Identity'],
-          ['sec-structure', 'Structure'],
-          ['sec-isotopes', 'Isotopes'],
-          ['sec-physical', 'Physical'],
-          ['sec-chemical', 'Chemical'],
-          ['sec-specimen', 'Real-World & Ores'],
-          ['sec-sources', 'Sources'],
+          ['${idPrefix}sec-identity', 'Identity'],
+          ['${idPrefix}sec-structure', 'Structure'],
+          ['${idPrefix}sec-isotopes', 'Isotopes'],
+          ['${idPrefix}sec-physical', 'Physical'],
+          ['${idPrefix}sec-chemical', 'Chemical'],
+          ['${idPrefix}sec-specimen', 'Real-World & Ores'],
+          ['${idPrefix}sec-sources', 'Sources'],
         ] as const).map(([targetId, label]) => (
           <button
             key={targetId}
@@ -198,7 +212,7 @@ export function DetailPanel({
         ))}
       </div>
 
-      <Section id="sec-identity" title="Identity">
+      <Section id={`${idPrefix}sec-identity`} title="Identity">
         <Row label={<Term id="atomic-number">Atomic number</Term>}>{e.number}</Row>
         <Row label="Symbol">{e.symbol}</Row>
         <Row label={mass.kind === 'massNumber' ? <Term id="mass-number">Mass number</Term> : <Term id="atomic-weight">Atomic weight</Term>}>
@@ -233,7 +247,7 @@ export function DetailPanel({
         <Row label={<Term id="block">Block</Term>}>{e.block}-block</Row>
       </Section>
 
-      <Section id="sec-structure" title="Atomic structure">
+      <Section id={`${idPrefix}sec-structure`} title="Atomic structure">
         <Row label={<Term id="proton">Protons</Term>}>{e.number}</Row>
         <Row label={<Term id="electron">Electrons (neutral)</Term>}>{e.number}</Row>
         <Row label={<Term id="neutron">Neutrons</Term>}>{formatNeutrons(e)}</Row>
@@ -245,7 +259,7 @@ export function DetailPanel({
         </Row>
       </Section>
 
-      <Section id="sec-isotopes" title="Isotopes" prose>
+      <Section id={`${idPrefix}sec-isotopes`} title="Isotopes" prose>
         <IsotopeExplorer
           element={e}
           file={isotopeFile}
@@ -256,7 +270,7 @@ export function DetailPanel({
         />
       </Section>
 
-      <Section id="sec-physical" title="Physical properties">
+      <Section id={`${idPrefix}sec-physical`} title="Physical properties">
         <Row label="State at 298 K, 1 atm">
           {e.phase ?? <Missing el={e} />}
           {e.phase && <Marker el={e} prop="phase" />}
@@ -285,7 +299,7 @@ export function DetailPanel({
         <Row label="Electrical conductivity"><span className="italic text-muted">Not in dataset yet</span></Row>
       </Section>
 
-      <Section id="sec-chemical" title="Chemical properties">
+      <Section id={`${idPrefix}sec-chemical`} title="Chemical properties">
         <Row label={<Term id="electronegativity">Electronegativity</Term>}>
           <Num el={e} prop="electronegativity" value={e.electronegativityPauling}>{e.electronegativityPauling} (Pauling)</Num>
         </Row>
@@ -319,7 +333,7 @@ export function DetailPanel({
 
       <IonizationLadder element={e} />
 
-      <RealWorldVault element={e} />
+      <RealWorldVault element={e} idPrefix={idPrefix} />
 
       <Section title="Scientific background">
         <Row label="Discovery">{describeDiscovery(e)}</Row>
@@ -365,7 +379,7 @@ export function DetailPanel({
         )}
       </Section>
 
-      <details id="sec-sources" className="mt-5 scroll-mt-4 rounded-lg border border-line p-3 text-xs leading-relaxed">
+      <details id={`${idPrefix}sec-sources`} className="mt-5 scroll-mt-4 rounded-lg border border-line p-3 text-xs leading-relaxed">
         <summary className="cursor-pointer text-sm font-semibold">Sources and reuse terms for {e.name}</summary>
         <p className="mt-2 text-muted">
           Each property shows <strong>how far to trust it</strong> (confidence) and, separately, <strong>what the source allows</strong> (reuse terms).
@@ -408,6 +422,24 @@ export function DetailPanel({
           onModeChange={onModeChange}
           onOrbitalSelectionChange={onOrbitalSelectionChange}
           onElectronMotionChange={onElectronMotionChange}
+          detailContent={
+            <DetailPanel
+              element={e}
+              onBack={() => setIsFullScreenOpen(false)}
+              headingId={`${headingId}-fs`}
+              isotopeFile={isotopeFile}
+              isotopesFailed={isotopesFailed}
+              isotopeList={isotopeList}
+              selectedIsotope={selectedIsotope}
+              onSelectIsotope={onSelectIsotope}
+              atomViewState={atomViewState}
+              cameraSnapshotRef={cameraSnapshotRef}
+              onModeChange={onModeChange}
+              onOrbitalSelectionChange={onOrbitalSelectionChange}
+              onElectronMotionChange={onElectronMotionChange}
+              variant="fullscreen"
+            />
+          }
         />
       )}
     </article>
