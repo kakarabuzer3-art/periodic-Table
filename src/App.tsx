@@ -1,14 +1,22 @@
 import { FlaskConical, Moon, Sun } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { datasetMeta } from './data/index.ts'
 import { ConfidenceLegend } from './features/detail/Confidence.tsx'
 import { ExploreScreen } from './features/explore/ExploreScreen.tsx'
 import { QuantumLaunchButton } from './features/explore/QuantumLaunchButton.tsx'
-import { QuantumPeriodicTableModal } from './features/explore/QuantumPeriodicTableModal.tsx'
-import { ReactionSynthesisModal } from './features/explore/ReactionSynthesisModal.tsx'
 import { GlossaryProvider } from './features/learn/GlossaryProvider.tsx'
 import { loadJson, saveJson } from './lib/storage.ts'
-import { FormulasObservatoryModal } from './features/formulas/FormulasObservatoryModal.tsx'
+
+// Heavy modals load only when opened, not in the first bundle.
+const QuantumPeriodicTableModal = lazy(() =>
+  import('./features/explore/QuantumPeriodicTableModal.tsx').then((m) => ({ default: m.QuantumPeriodicTableModal })),
+)
+const ReactionSynthesisModal = lazy(() =>
+  import('./features/explore/ReactionSynthesisModal.tsx').then((m) => ({ default: m.ReactionSynthesisModal })),
+)
+const FormulasObservatoryModal = lazy(() =>
+  import('./features/formulas/FormulasObservatoryModal.tsx').then((m) => ({ default: m.FormulasObservatoryModal })),
+)
 
 type ThemeMode = 'dark' | 'light'
 
@@ -176,28 +184,33 @@ export default function App() {
         </footer>
 
         {isFormulasOpen && (
-          <FormulasObservatoryModal
-            isOpen={isFormulasOpen}
-            onClose={() => setIsFormulasOpen(false)}
-          />
+          <Suspense fallback={null}>
+            <FormulasObservatoryModal isOpen={isFormulasOpen} onClose={() => setIsFormulasOpen(false)} />
+          </Suspense>
         )}
         {isQuantumTableOpen && (
-          <QuantumPeriodicTableModal
-            isOpen={isQuantumTableOpen}
-            onClose={() => {
-              setIsQuantumTableOpen(false)
-              const params = new URLSearchParams(window.location.search)
-              for (const k of ['quantum', 'element', 'temp', 'section', 'amount', 'unit', 'pressure']) params.delete(k)
-              const qs = params.toString()
-              window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`)
-            }}
-          />
+          <Suspense fallback={null}>
+            <QuantumPeriodicTableModal
+              isOpen={isQuantumTableOpen}
+              onClose={() => {
+                setIsQuantumTableOpen(false)
+                const params = new URLSearchParams(window.location.search)
+                for (const k of ['quantum', 'element', 'temp', 'section', 'amount', 'unit', 'pressure'])
+                  params.delete(k)
+                const qs = params.toString()
+                window.history.replaceState(
+                  null,
+                  '',
+                  `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`,
+                )
+              }}
+            />
+          </Suspense>
         )}
         {isReactionLabOpen && (
-          <ReactionSynthesisModal
-            isOpen={isReactionLabOpen}
-            onClose={() => setIsReactionLabOpen(false)}
-          />
+          <Suspense fallback={null}>
+            <ReactionSynthesisModal isOpen={isReactionLabOpen} onClose={() => setIsReactionLabOpen(false)} />
+          </Suspense>
         )}
       </div>
     </GlossaryProvider>
