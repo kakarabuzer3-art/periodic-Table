@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Check, Coins, Copy, FlaskConical, Flame, Globe2, Orbit, Snowflake, Sparkles, X } from 'lucide-react'
+import { ArrowLeft, Coins, FlaskConical, Flame, Globe2, Orbit, Snowflake, Sparkles, X } from 'lucide-react'
 import { elements } from '../../data/index.ts'
 import { getElementSpecimen } from '../../data/elementSpecimensData.ts'
 import { CATEGORIES } from '../../domain/classification.ts'
@@ -14,8 +14,6 @@ import {
   LAB_UNIT_LABELS,
   allowedUnitsForPhase,
   amountForPhaseChange,
-  buildLabJsonPayload,
-  buildLabSummaryText,
   computeLabMeasurement,
   convertAmount,
   defaultAmountForPhase,
@@ -115,9 +113,6 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   )
   const [labAmount, setLabAmount] = useState<string>(() => urlParams().get('amount') ?? '10')
   const [labUnit, setLabUnit] = useState<LabUnit>(() => (urlParams().get('unit') as LabUnit | null) ?? 'g')
-  const [copyFormat, setCopyFormat] = useState<'json' | 'text'>('json')
-  const [copied, setCopied] = useState<boolean>(false)
-  const [copyFailed, setCopyFailed] = useState<boolean>(false)
   const lastTriggerRef = useRef<HTMLElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const [currencyOverride, setCurrencyOverride] = useState<string>('AUTO')
@@ -142,8 +137,6 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
       setClickedElement(el)
       setLabUnit(defaultUnitForPhase(phase))
       setLabAmount(String(defaultAmountForPhase(phase)))
-      setCopied(false)
-      setCopyFailed(false)
     },
     [tempK],
   )
@@ -176,8 +169,6 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
         const next = amountForPhaseChange(current, nextK, usablePressure)
         setLabUnit(next.unit)
         setLabAmount(String(next.amount))
-        setCopied(false)
-        setCopyFailed(false)
       }
     }
     setTempK(nextK)
@@ -366,7 +357,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
             <span className="text-amber-300 font-semibold">L liquid</span> ·{' '}
             <span className="text-rose-300 font-semibold">G gas</span> ·{' '}
             <span className="text-slate-300 font-semibold">? unknown (no measured data)</span>. Click an element, then
-            Lab Measure &amp; Copy measures it in that phase.
+            Lab Measure measures it in that phase.
           </p>
         </div>
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_24rem] items-start gap-5">
@@ -558,7 +549,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
         </div>
       </main>
 
-      {/* CENTERED ELEMENT MODAL (2 Sections: Market Price & 3D Lab Measure + Copy) */}
+      {/* CENTERED ELEMENT MODAL (2 Sections: Market Price & Lab Measure) */}
       {clickedElement && (() => {
         const parsedAmount = Number.parseFloat(labAmount)
         const parsedPressure = Number.parseFloat(pressureAtm)
@@ -575,26 +566,6 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
         )
         const phasePresets = presetsForPhase(measurement.phase, clickedElement)
         const unitOptions = allowedUnitsForPhase(measurement.phase)
-        const copyPayload =
-          copyFormat === 'json'
-            ? buildLabJsonPayload(measurement, clickedSpec?.colors.primary)
-            : buildLabSummaryText(measurement)
-
-        const handleCopyForLab = async () => {
-          if (!measurement.valid) return
-          try {
-            if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable')
-            await navigator.clipboard.writeText(copyPayload)
-            setCopyFailed(false)
-            setCopied(true)
-            window.setTimeout(() => setCopied(false), 2500)
-          } catch {
-            // Honest failure: never claim copied when the clipboard refused.
-            setCopied(false)
-            setCopyFailed(true)
-          }
-        }
-
         return (
           <div
             role="dialog"
@@ -640,7 +611,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
 
               {/* Element Real-World Specimen Picture & Physical State */}
               <div className="mt-3">
-                <ElementPhotoViewer element={clickedElement} size="spotlight" showCaption={false} />
+                <ElementPhotoViewer element={clickedElement} size="normal" showCaption={false} />
                 <p className="mt-1 text-[0.68rem] text-muted">
                   Room-temperature specimen photo. At {tempK.toLocaleString('en-US')} K this element is{' '}
                   {measurement.phase.toLowerCase()}
@@ -648,7 +619,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                 </p>
               </div>
 
-              {/* 2-Section Switcher: Market Price vs Lab Measure & Copy */}
+              {/* 2-Section Switcher: Market Price vs Lab Measure */}
               <div
                 role="tablist"
                 aria-label="Element modal sections"
@@ -684,7 +655,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                   }`}
                 >
                   <FlaskConical size={14} aria-hidden="true" />
-                  <span>Lab Measure &amp; Copy</span>
+                  <span>Lab Measure</span>
                 </button>
               </div>
 
@@ -769,7 +740,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                   )}
                 </div>
               ) : (
-                /* SECTION 2: 3D Lab Measure & Copy */
+                /* SECTION 2: Lab Measure */
                 <div
                   role="tabpanel"
                   id={`${amountInputId}-panel-lab`}
@@ -779,7 +750,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                   <div className="rounded-xl border border-line/70 bg-ink/50 p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label htmlFor={amountInputId} className="text-xs font-bold text-text">
-                        Measure Reagent for 3D Lab — {measurement.phase} at {tempK.toLocaleString('en-US')} K
+                        Measure element — {measurement.phase} at {tempK.toLocaleString('en-US')} K
                         ({kelvinToCelsiusRounded(tempK)} °C)
                       </label>
                       <span className="rounded bg-panel border border-line px-2 py-0.5 font-mono text-[0.65rem] text-accent">
@@ -905,8 +876,6 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                         value={labAmount}
                         onChange={(ev) => {
                           setLabAmount(ev.target.value)
-                          setCopied(false)
-                          setCopyFailed(false)
                         }}
                         aria-invalid={!measurement.valid}
                         className="h-10 w-full rounded-lg border border-line bg-panel px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none"
@@ -921,8 +890,6 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                             setLabAmount(String(Number(converted.toPrecision(6))))
                           }
                           setLabUnit(nextUnit)
-                          setCopied(false)
-                          setCopyFailed(false)
                         }}
                         className="h-10 rounded-lg border border-line bg-panel px-3 font-mono text-sm font-bold text-accent focus:border-accent focus:outline-none"
                       >
@@ -936,7 +903,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
 
                     {measurement.validationError && (
                       <p role="alert" className="mt-2 text-xs font-bold text-rose-300">
-                        {measurement.validationError} Copy is blocked until this is fixed.
+                        {measurement.validationError}
                       </p>
                     )}
 
@@ -946,12 +913,15 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                         <button
                           key={p.label}
                           type="button"
+                          aria-pressed={labUnit === p.unit && Number.parseFloat(labAmount) === p.amount}
                           onClick={() => {
                             setLabAmount(String(p.amount))
-                            setLabUnit(p.unit)
-                            setCopied(false)
-                          }}
-                          className="min-h-8 rounded-md border border-line/70 bg-panel/70 px-2.5 py-1 font-mono text-xs font-semibold text-muted hover:border-accent hover:text-accent transition-colors"
+                            setLabUnit(p.unit)                          }}
+                          className={`min-h-8 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
+                            labUnit === p.unit && Number.parseFloat(labAmount) === p.amount
+                              ? 'border-accent bg-accent/15 text-accent'
+                              : 'border-line/70 bg-panel/70 text-muted hover:border-accent hover:text-accent'
+                          }`}
                         >
                           {p.label}
                         </button>
@@ -960,7 +930,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                   </div>
 
                   {(
-                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-500/35 bg-ink/50 p-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line/70 bg-ink/50 p-3 text-xs">
                       <label htmlFor={`${amountInputId}-pressure`} className="font-bold text-text">
                         Pressure (boiling point + gas volume)
                       </label>
@@ -972,12 +942,12 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                         step="any"
                         value={pressureAtm}
                         aria-invalid={!measurement.pressureValid}
-                        onChange={(ev) => { setPressureAtm(ev.target.value); setCopied(false); setCopyFailed(false) }}
+                        onChange={(ev) => setPressureAtm(ev.target.value)}
                         className="h-10 w-24 rounded-lg border border-line bg-panel px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none"
                       />
                       <span className="font-mono font-bold text-accent">atm</span>
                       <span className="text-muted">
-                        = {(measurement.pressureAtm * 1.01325).toPrecision(4)} bar · {(measurement.pressureAtm * 101.325).toPrecision(5)} kPa
+                        = {(measurement.pressureAtm * 1.01325).toPrecision(4)} bar · {(measurement.pressureAtm * 101.325).toPrecision(4)} kPa
                         {measurement.molarVolumeLiters !== null
                           ? ` · 1 mol = ${measurement.molarVolumeLiters.toPrecision(4)} L here`
                           : ''}
@@ -990,11 +960,13 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
                     {[
                       {
-                        label: measurement.densityApprox ? 'Approx. Mass (density approx.)' : measurement.phase === 'Solid' ? 'Mass (balance)' : 'Mass',
+                        label: measurement.densityApprox ? 'Mass (approx.)' : measurement.phase === 'Solid' ? 'Mass (balance)' : 'Mass',
                         value: measurement.massKnown
-                          ? measurement.massGrams >= 1000
-                            ? `${measurement.massKg.toPrecision(4)} kg`
-                            : `${measurement.massGrams.toPrecision(4)} g`
+                          ? `${measurement.densityApprox ? '~' : ''}${
+                              measurement.massGrams >= 1000
+                                ? `${measurement.massKg.toPrecision(measurement.densityApprox ? 3 : 4)} kg`
+                                : `${measurement.massGrams.toPrecision(measurement.densityApprox ? 3 : 4)} g`
+                            }`
                           : '— unknown',
                       },
                       { label: measurement.atomsPerParticle > 1 ? `Moles of ${measurement.particleFormula}` : 'Moles (n)', value: `${measurement.molesParticles.toPrecision(4)} mol`, accent: true },
@@ -1007,9 +979,11 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                               : 'Volume (from density)',
                         value:
                           measurement.volumeLiters !== null
-                            ? measurement.volumeLiters >= 1 || measurement.phase === 'Gas'
-                              ? `${measurement.volumeLiters.toPrecision(4)} L`
-                              : `${(measurement.volumeCm3 ?? 0).toPrecision(4)} mL`
+                            ? `${measurement.densityApprox ? '~' : ''}${
+                                measurement.volumeLiters >= 1 || measurement.phase === 'Gas'
+                                  ? `${measurement.volumeLiters.toPrecision(measurement.densityApprox ? 3 : 4)} L`
+                                  : `${(measurement.volumeCm3 ?? 0).toPrecision(measurement.densityApprox ? 3 : 4)} mL`
+                              }`
                             : '— unknown',
                       },
                       { label: 'Atoms', value: measurement.atomCountLabel },
@@ -1050,68 +1024,22 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                           },
                     ].map((tile) => (
                       <div key={tile.label} className="rounded-xl border border-line/70 bg-ink/45 p-2.5">
-                        <span className="block text-[0.62rem] text-muted uppercase">{tile.label}</span>
-                        <span className={`font-mono text-sm font-extrabold ${tile.accent ? 'text-accent' : 'text-text'}`}>
-                          {tile.value}
+                        <span className="block text-[0.68rem] font-semibold tracking-wide text-muted">{tile.label}</span>
+                        <span
+                          className={`whitespace-nowrap font-mono text-[0.83rem] font-extrabold tabular-nums ${tile.accent ? 'text-accent' : 'text-text'}`}
+                        >
+                          {tile.value.includes(' × 10^') ? (
+                            <>
+                              {tile.value.split(' × 10^')[0]} × 10<sup>{tile.value.split(' × 10^')[1]}</sup>
+                            </>
+                          ) : (
+                            tile.value
+                          )}
                         </span>
                       </div>
                     ))}
                   </div>
 
-                  {/* Lab Paste Format & Copy Payload Preview */}
-                  <div className="rounded-xl border border-line/70 bg-ink/60 p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line/50">
-                      <span className="text-xs font-bold text-text">3D Lab Paste Payload</span>
-                      <div className="flex rounded-lg border border-line bg-panel p-0.5 gap-1 text-xs">
-                        <button
-                          type="button"
-                          onClick={() => setCopyFormat('json')}
-                          className={`rounded px-2 py-0.5 font-mono text-[0.68rem] font-bold ${
-                            copyFormat === 'json' ? 'bg-accent text-slate-950' : 'text-muted hover:text-text'
-                          }`}
-                        >
-                          Lab JSON
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setCopyFormat('text')}
-                          className={`rounded px-2 py-0.5 font-mono text-[0.68rem] font-bold ${
-                            copyFormat === 'text' ? 'bg-accent text-slate-950' : 'text-muted hover:text-text'
-                          }`}
-                        >
-                          Summary Text
-                        </button>
-                      </div>
-                    </div>
-
-                    <pre className="mt-2 max-h-32 overflow-y-auto rounded-lg bg-black/50 p-2.5 font-mono text-[0.68rem] text-sky-200 leading-relaxed whitespace-pre-wrap">
-                      {copyPayload}
-                    </pre>
-
-                    <button
-                      type="button"
-                      onClick={handleCopyForLab}
-                      disabled={!measurement.valid}
-                      className="mt-3 inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-extrabold text-slate-950 shadow-md hover:brightness-110 transition disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      {copied ? (
-                        <>
-                          <Check size={17} aria-hidden="true" />
-                          <span>Copied for 3D Lab! Ready to Paste</span>
-                        </>
-                      ) : copyFailed ? (
-                        <>
-                          <Copy size={17} aria-hidden="true" />
-                          <span>Copy failed — select the payload text above and copy it manually</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={17} aria-hidden="true" />
-                          <span>Copy Element &amp; Measurement for 3D Lab</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
                 </div>
               )}
             </div>

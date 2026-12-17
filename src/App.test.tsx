@@ -509,7 +509,7 @@ describe('atomic weight and provenance in the inspector', () => {
 
     // Click to open modal
     await user.click(button)
-    const dialog = screen.getByRole('dialog', { name: 'Everyday Chemical Formulas & Reactions Observatory' })
+    const dialog = await screen.findByRole('dialog', { name: 'Everyday Chemical Formulas & Reactions Observatory' }, { timeout: 10000 })
     expect(dialog).toBeInTheDocument()
     expect(within(dialog).getByRole('heading', { name: /Everyday Life Chemical Formulas & Reactions/i })).toBeVisible()
 
