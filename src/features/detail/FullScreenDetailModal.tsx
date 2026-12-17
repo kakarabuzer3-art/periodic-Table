@@ -1,9 +1,8 @@
-import { useEffect, useId, useMemo, useState, type RefObject } from 'react'
+import { useEffect, useId, useState, type ReactNode, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import {
   ArrowLeft,
   Atom,
-  BookOpen,
-  Flame,
   Maximize2,
   Sparkles,
   X,
@@ -11,12 +10,9 @@ import {
 import type { ElementRecord } from '../../domain/schema.ts'
 import type { Isotope, IsotopeFile } from '../../domain/isotopes.ts'
 import { CATEGORIES } from '../../domain/classification.ts'
-import { getElementSpecimen } from '../../data/elementSpecimensData.ts'
-import { formatDensity, formatInterval, formatMassShort, formatUncertainty } from '../../lib/format.ts'
+import { formatMassShort } from '../../lib/format.ts'
 import { AtomViewer, type AtomViewState, type OrbitalSelection } from '../atom/AtomViewer.tsx'
 import type { AtomViewMode, CameraSnapshot } from '../atom/AtomScene.tsx'
-import { IonizationLadder } from './IonizationLadder.tsx'
-import { ThermalPhaseTransformer } from './ThermalPhaseTransformer.tsx'
 
 interface Props {
   element: ElementRecord
@@ -30,6 +26,8 @@ interface Props {
   onModeChange: (mode: AtomViewMode) => void
   onOrbitalSelectionChange: (selection: OrbitalSelection | null) => void
   onElectronMotionChange: (enabled: boolean) => void
+  /** The SAME detail sections as the side panel (DetailPanel fullscreen variant). */
+  detailContent?: ReactNode
 }
 
 export function FullScreenDetailModal({
@@ -44,12 +42,12 @@ export function FullScreenDetailModal({
   onModeChange,
   onOrbitalSelectionChange,
   onElectronMotionChange,
+  detailContent,
 }: Props) {
   const [is3DFullscreen, setIs3DFullscreen] = useState(false)
   const headingId = useId()
 
   const cat = CATEGORIES[e.category]
-  const specimen = useMemo(() => getElementSpecimen(e.number), [e.number])
 
   // Lock background body scroll while Full-Screen Modal is open (prevents double scrollbar)
   useEffect(() => {
@@ -84,20 +82,13 @@ export function FullScreenDetailModal({
   if (!isOpen) return null
 
   // Highly accessible readable typography (locked to Extra Large for maximum study comfort)
-  const fontClass = 'text-lg sm:text-xl leading-relaxed'
   const titleClass = 'text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight'
-  const sectionHeadingClass = 'text-2xl sm:text-3xl font-bold'
 
-  // Kelvin to Celsius helper
-  const kelvinToCelsius = (k: number | null) => {
-    if (k === null) return null
-    return (k - 273.15).toFixed(1)
-  }
-
-  // 1 kg volume in cm3
-  const volumeCm3 = e.density?.unit === 'g/cm3' && e.density.value > 0 ? (1000 / e.density.value).toFixed(1) : null
-
-  return (
+  // Portal to <body>: this modal is rendered inside the sticky detail aside,
+  // whose stacking context let the selected table tile (highlight ring,
+  // z-index 3) paint OVER the full-screen view. At body level nothing from
+  // the table can cover it.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -186,7 +177,7 @@ export function FullScreenDetailModal({
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <div data-text-scale="xlarge" className="w-full">
         {/* Hero 3D Stage Section with Generous Vertical Height and Fullscreen Theater Launcher */}
-        <section aria-label="3D Quantum Theater" className="mb-8 rounded-2xl border border-line bg-panel p-4 shadow-xl sm:p-6">
+        <section id="fs-sec-atom-top" aria-label="3D Quantum Theater" className="mb-8 rounded-2xl border border-line bg-panel p-4 shadow-xl sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
             <div className="flex items-center gap-2">
               <Atom size={22} className="text-accent" aria-hidden="true" />
@@ -235,33 +226,11 @@ export function FullScreenDetailModal({
           </div>
         </section>
 
-        {/* Content Flow Container: Basic Fundamentals & Everyday Chemistry */}
-        <div className={`space-y-8 ${fontClass}`}>
-          {/* BLOCK 1: Basic / Plain Words & Real-World Form */}
-          <BasicFundamentalsSection
-            e={e}
-            specimen={specimen}
-            volumeCm3={volumeCm3}
-            sectionHeadingClass={sectionHeadingClass}
-            fontClass={fontClass}
-          />
-
-          {/* BLOCK 2: Intermediate Everyday Chemistry */}
-          <IntermediateChemistrySection
-            e={e}
-            cat={cat}
-            sectionHeadingClass={sectionHeadingClass}
-            fontClass={fontClass}
-            kelvinToCelsius={kelvinToCelsius}
-          />
-
-          {/* BLOCK 3: Advanced Quantum & Nuclear Science */}
-          <AdvancedQuantumSection
-            e={e}
-            sectionHeadingClass={sectionHeadingClass}
-            fontClass={fontClass}
-          />
-        </div>
+        {/* Same detail system as the side panel: every section, same order.
+            No separate summary blocks with less detail. */}
+        <section aria-label={`Full detail for ${e.name}`} className="rounded-2xl border border-line bg-panel shadow-xl">
+          {detailContent}
+        </section>
         </div>
       </main>
 
@@ -355,196 +324,7 @@ export function FullScreenDetailModal({
         </button>
       </footer>
     </div>
-  )
-}
-
-function BasicFundamentalsSection({
-  e,
-  specimen,
-  volumeCm3: _volumeCm3,
-  sectionHeadingClass,
-  fontClass,
-}: {
-  e: ElementRecord
-  specimen: ReturnType<typeof getElementSpecimen>
-  volumeCm3: string | null
-  sectionHeadingClass: string
-  fontClass: string
-}) {
-  return (
-    <section aria-labelledby="heading-fundamentals" className={`rounded-2xl border border-line bg-panel p-6 shadow-sm ${fontClass}`}>
-      <div className="flex items-center gap-2 border-b border-line pb-3">
-        <BookOpen size={22} className="text-accent" aria-hidden="true" />
-        <h3 id="heading-fundamentals" className={sectionHeadingClass}>
-          1. Everyday Practical Essentials
-        </h3>
-      </div>
-
-      <div className="mt-4 grid gap-6 lg:grid-cols-2">
-        {/* Simple Plain-English Explanation */}
-        <div className="rounded-xl border border-line bg-ink/40 p-4">
-          <h4 className="font-bold text-accent">What is this element in plain words?</h4>
-          <p className="mt-2 text-text/90">
-            {e.uses
-              ? e.uses
-              : `${e.name} is a chemical element with symbol ${e.symbol} and atomic number ${e.number}. It is fundamental to modern industry and natural planetary chemistry.`}
-          </p>
-
-          <h4 className="mt-4 font-bold text-accent">Where is it found in nature?</h4>
-          <p className="mt-2 text-text/90">
-            {e.occurrence
-              ? e.occurrence
-              : 'Dispersed across the planetary crust and geological formations.'}
-          </p>
-        </div>
-
-        {/* Real-World Natural Specimen, Photo & Thermal Transformation Engine */}
-        {specimen && (
-          <div className="w-full">
-            <ThermalPhaseTransformer element={e} specimen={specimen} size="large" showOresAndEconomics={true} />
-          </div>
-        )}
-      </div>
-    </section>
-  )
-}
-
-function IntermediateChemistrySection({
-  e,
-  cat,
-  sectionHeadingClass,
-  fontClass,
-  kelvinToCelsius,
-}: {
-  e: ElementRecord
-  cat: { label: string }
-  sectionHeadingClass: string
-  fontClass: string
-  kelvinToCelsius: (k: number | null) => string | null
-}) {
-  return (
-    <section aria-labelledby="heading-chemistry" className={`rounded-2xl border border-line bg-panel p-6 shadow-sm ${fontClass}`}>
-      <div className="flex items-center justify-between border-b border-line pb-3">
-        <div className="flex items-center gap-2">
-          <Flame size={22} className="text-accent" aria-hidden="true" />
-          <h3 id="heading-chemistry" className={sectionHeadingClass}>
-            2. Physical State &amp; Intermediate Chemistry
-          </h3>
-        </div>
-        <span className="text-xs font-semibold text-muted uppercase">Family: {cat.label}</span>
-      </div>
-
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-line bg-ink/40 p-4">
-          <span className="block text-xs font-semibold uppercase text-muted">Room State (298 K)</span>
-          <span className="mt-1 block font-bold text-text text-xl">{e.phase ?? 'Unknown'}</span>
-          <span className="text-xs text-muted">Solid, liquid, or gas at 1 atmosphere</span>
-        </div>
-
-        <div className="rounded-xl border border-line bg-ink/40 p-4">
-          <span className="block text-xs font-semibold uppercase text-muted">Melting Point</span>
-          <span className="mt-1 block font-mono font-bold text-text text-xl">
-            {e.meltingPointK !== null ? `${e.meltingPointK} K` : 'Unmeasured'}
-          </span>
-          <span className="text-xs text-muted">
-            {e.meltingPointK !== null ? `~${kelvinToCelsius(e.meltingPointK)} °C` : 'High decay / synthetic'}
-          </span>
-        </div>
-
-        <div className="rounded-xl border border-line bg-ink/40 p-4">
-          <span className="block text-xs font-semibold uppercase text-muted">Boiling Point</span>
-          <span className="mt-1 block font-mono font-bold text-text text-xl">
-            {e.boilingPointK !== null ? `${e.boilingPointK} K` : 'Unmeasured'}
-          </span>
-          <span className="text-xs text-muted">
-            {e.boilingPointK !== null ? `~${kelvinToCelsius(e.boilingPointK)} °C` : 'High decay / synthetic'}
-          </span>
-        </div>
-
-        <div className="rounded-xl border border-line bg-ink/40 p-4">
-          <span className="block text-xs font-semibold uppercase text-muted">Density</span>
-          <span className="mt-1 block font-mono font-bold text-text text-xl">
-            {e.density ? formatDensity(e.density) : 'Unmeasured'}
-          </span>
-          <span className="text-xs text-muted">Mass per unit volume</span>
-        </div>
-      </div>
-
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-line bg-ink/40 p-4">
-          <span className="block text-xs font-semibold uppercase text-muted">Common Oxidation States</span>
-          <span className="mt-1 block font-mono font-bold text-text text-lg">
-            {e.oxidationStates.common.length > 0
-              ? e.oxidationStates.common.map((s) => (s > 0 ? `+${s}` : s)).join(', ')
-              : 'None standard'}
-          </span>
-          <span className="text-xs text-muted">How many electrons it loses or gains in bonds</span>
-        </div>
-
-        <div className="rounded-xl border border-line bg-ink/40 p-4">
-          <span className="block text-xs font-semibold uppercase text-muted">Paulings Electronegativity</span>
-          <span className="mt-1 block font-mono font-bold text-text text-lg">
-            {e.electronegativityPauling !== null ? `${e.electronegativityPauling}` : 'Unmeasured'}
-          </span>
-          <span className="text-xs text-muted">Chemical tendency to attract bonding electrons</span>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function AdvancedQuantumSection({
-  e,
-  sectionHeadingClass,
-  fontClass,
-}: {
-  e: ElementRecord
-  sectionHeadingClass: string
-  fontClass: string
-}) {
-  return (
-    <section aria-labelledby="heading-quantum" className={`rounded-2xl border border-line bg-panel p-6 shadow-sm ${fontClass}`}>
-      <div className="flex items-center gap-2 border-b border-line pb-3">
-        <Sparkles size={22} className="text-accent" aria-hidden="true" />
-        <h3 id="heading-quantum" className={sectionHeadingClass}>
-          3. Quantum Mechanics &amp; Ionization Cliff
-        </h3>
-      </div>
-
-      <div className="mt-4 grid gap-6 lg:grid-cols-2">
-        {/* Electron Shells & Orbitals */}
-        <div className="rounded-xl border border-line bg-ink/40 p-4">
-          <h4 className="font-bold text-accent">Electron Configuration</h4>
-          <div className="mt-2 rounded-lg border border-line bg-panel/80 p-3 font-mono text-base font-bold text-text">
-            {e.electronConfiguration}
-          </div>
-          <div className="mt-2 text-xs text-muted">
-            <span>Shorthand: </span>
-            <span className="font-mono font-semibold text-text">{e.electronConfigurationShort}</span>
-          </div>
-          <div className="mt-1 text-xs text-muted">
-            <span>Shell distribution (K, L, M, N...): </span>
-            <span className="font-mono font-semibold text-text">{e.shells.join(', ')}</span>
-          </div>
-
-          <h4 className="mt-4 font-bold text-accent">CIAAW 2024 Atomic Mass</h4>
-          <div className="mt-1 font-mono font-bold text-text text-lg">
-            {e.atomicMass.kind === 'standard' ? (
-              <span>{e.atomicMass.value} u &plusmn; {formatUncertainty(e.atomicMass.uncertainty)}</span>
-            ) : e.atomicMass.kind === 'interval' ? (
-              <span>{formatInterval(e.atomicMass)} u (Conventional: {e.atomicMass.value} u)</span>
-            ) : (
-              <span>[{e.atomicMass.value}] mass number</span>
-            )}
-          </div>
-          <span className="text-xs text-muted">&copy; CIAAW 2024 &middot; IUPAC Verified</span>
-        </div>
-
-        {/* NIST Ionization Energy Ladder */}
-        <div className="rounded-xl border border-line bg-ink/40 p-4">
-          <IonizationLadder element={e} />
-        </div>
-      </div>
-    </section>
+    ,
+    document.body,
   )
 }

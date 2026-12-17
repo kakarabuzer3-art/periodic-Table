@@ -8,9 +8,10 @@ import { ThermalPhaseTransformer } from './ThermalPhaseTransformer.tsx'
 
 interface Props {
   element: ElementRecord
+  idPrefix?: string
 }
 
-export function RealWorldVault({ element: e }: Props) {
+export function RealWorldVault({ element: e, idPrefix = '' }: Props) {
   const currency = useLiveCurrencyPricing()
   const specimen: ElementSpecimen = useMemo(() => {
     return (
@@ -69,7 +70,7 @@ export function RealWorldVault({ element: e }: Props) {
 
   return (
     <section
-      id="sec-specimen"
+      id={`${idPrefix}sec-specimen`}
       aria-labelledby={headingId}
       className="mt-6 rounded-xl border border-line bg-panel p-4 shadow-sm"
     >

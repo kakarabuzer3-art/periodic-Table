@@ -154,6 +154,17 @@ describe('periodic table view', () => {
     expect(details().getByText('Select an element')).toBeInTheDocument()
     await user.click(tile('Iron'))
     expect(details().getByRole('heading', { name: 'Iron' })).toBeInTheDocument()
+
+    // View Full Detail: same detail sections as the side panel, portaled to
+    // body so the selected tile highlight cannot paint over it.
+    await user.click(screen.getByRole('button', { name: /View Full Detail for Iron/i }))
+    const full = (await screen.findByLabelText(/Full-Screen Observatory for Iron/i)) as HTMLElement
+    expect(full.parentElement).toBe(document.body)
+    for (const heading of ['Identity', 'Atomic structure', 'Isotopes', 'Physical properties', 'Chemical properties', 'Safety and handling']) {
+      expect(within(full).getByRole('heading', { name: heading })).toBeInTheDocument()
+    }
+    await user.click(within(full).getByRole('button', { name: /Close Full View for Iron/i }))
+    expect(screen.queryByLabelText(/Full-Screen Observatory for Iron/i)).not.toBeInTheDocument()
     expect(details().getByText('2, 8, 14, 2')).toBeInTheDocument()
     expect(details().getByText('[Ar] 3d6 4s2')).toBeInTheDocument()
     expect(details().queryByText(/Limited data/)).not.toBeInTheDocument()
