@@ -50,6 +50,32 @@ function Num({ el, prop, value, children }: { el: ElementRecord; prop: PropertyK
   )
 }
 
+
+/** Abundance as mg/kg plus a beginner-readable percent / ppm. */
+function formatAbundance(mgPerKg: number): string {
+  const pct = mgPerKg / 10000
+  const pctLabel = pct >= 0.01 ? ` (${pct.toPrecision(3)}%)` : ` (${mgPerKg.toPrecision(3)} ppm)`
+  return `${mgPerKg.toLocaleString('en-US')} mg/kg${pctLabel}`
+}
+
+/** Render chemical formulas in prose with subscript numbers: KClO3 -> KClO\u2083 style. */
+function ChemText({ text }: { text: string }) {
+  const parts = text.split(/(\b[A-Z][a-z]?(?:\d+)?(?:[A-Z][a-z]?\d*)+\b)/g)
+  return (
+    <>
+      {parts.map((part, i) =>
+        /^[A-Z][a-z]?(?:\d+)?(?:[A-Z][a-z]?\d*)+$/.test(part) && /\d/.test(part) ? (
+          <span key={i} className="font-mono text-[0.92em]">
+            {part.split(/(\d+)/g).map((seg, j) => (/^\d+$/.test(seg) ? <sub key={j}>{seg}</sub> : seg))}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}
+
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${Math.abs(n)}` : '0')
 
 interface Props {
@@ -343,16 +369,16 @@ export function DetailPanel({
           {e.namedBy && <Marker el={e} prop="namedBy" />}
         </Row>
         <Row label="In Earth&rsquo;s crust">
-          {e.abundanceCrustMgPerKg !== null ? `${e.abundanceCrustMgPerKg} mg/kg` : <Missing el={e} />}
+          {e.abundanceCrustMgPerKg !== null ? formatAbundance(e.abundanceCrustMgPerKg) : <Missing el={e} />}
         </Row>
         <Row label="In seawater">
-          {e.abundanceSeaMgPerL !== null ? `${e.abundanceSeaMgPerL} mg/L` : <Missing el={e} />}
+          {e.abundanceSeaMgPerL !== null ? formatAbundance(e.abundanceSeaMgPerL) : <Missing el={e} />}
         </Row>
       </Section>
 
       <Section title="Where it is found and what it is used for" prose>
-        {e.occurrence && <p className="py-1 text-sm leading-relaxed"><strong className="font-semibold">Found: </strong>{e.occurrence}</p>}
-        {e.uses && <p className="py-1 text-sm leading-relaxed"><strong className="font-semibold">Uses: </strong>{e.uses}</p>}
+        {e.occurrence && <p className="py-1 text-sm leading-relaxed"><strong className="font-semibold">Found: </strong><ChemText text={e.occurrence} /></p>}
+        {e.uses && <p className="py-1 text-sm leading-relaxed"><strong className="font-semibold">Uses: </strong><ChemText text={e.uses} /></p>}
         {!e.occurrence && !e.uses && <p className="py-1 text-sm italic text-muted">No source text available for this element.</p>}
         <p className="mt-1 text-xs text-muted">
           Compiled from a secondary source that does not state its own references. Read each use carefully: it may refer to the pure
