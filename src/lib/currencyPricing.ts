@@ -117,7 +117,7 @@ function readCachedFx(): CachedFx | null {
 }
 
 /**
- * React hook that automatically detects the visitor's IP/locale currency and fetches
+ * React hook that detects the visitor's locale currency (timezone/language only, no IP lookup) and fetches
  * live global USD exchange rates (falling back gracefully to baseline rates when offline).
  */
 export function useLiveCurrencyPricing(overrideCurrency?: string) {
@@ -155,27 +155,12 @@ export function useLiveCurrencyPricing(overrideCurrency?: string) {
       let nextCurrency = initialLocale.code
       let nextCountry = initialLocale.country
 
-      try {
-        const ipRes = await fetch('https://ipapi.co/json/', { signal: controller.signal })
-        if (ipRes.ok) {
-          const ipData = (await ipRes.json()) as { currency?: string; country_name?: string }
-          if (ipData.currency && typeof ipData.currency === 'string') {
-            nextCurrency = ipData.currency.toUpperCase()
-          }
-          if (ipData.country_name && typeof ipData.country_name === 'string') {
-            nextCountry = ipData.country_name
-          }
-        }
-      } catch {
-        // Keep locale-inferred currency when IP lookup is blocked
-      }
-
       let nextRates = { ...BASELINE_USD_RATES }
       let nextSource: 'live-api' | 'baseline' = 'baseline'
       let nextUpdated = 'Baseline Market Reference'
 
       try {
-        const fxRes = await fetch('https://open.er-api.com/v6/latest/USD', { signal: controller.signal })
+        const fxRes = await fetch('https://open.er-api.com/v6/latest/USD', { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
         if (fxRes.ok) {
           const fxData = (await fxRes.json()) as {
             rates?: Record<string, number>
