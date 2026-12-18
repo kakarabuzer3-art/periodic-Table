@@ -60,11 +60,11 @@ function formatAbundance(mgPerKg: number): string {
 
 /** Render chemical formulas in prose with subscript numbers: KClO3 -> KClO\u2083 style. */
 function ChemText({ text }: { text: string }) {
-  const parts = text.split(/(\b[A-Z][a-z]?(?:\d+)?(?:[A-Z][a-z]?\d*)+\b)/g)
+  const parts = text.split(/(\b[A-Z][a-z]?(?:\d+)(?:[A-Z][a-z]?\d*)*\b|\b[A-Z][a-z]?(?:[A-Z][a-z]?\d+)+\b)/g)
   return (
     <>
       {parts.map((part, i) =>
-        /^[A-Z][a-z]?(?:\d+)?(?:[A-Z][a-z]?\d*)+$/.test(part) && /\d/.test(part) ? (
+        /^[A-Z][a-z]?(?:\d+)(?:[A-Z][a-z]?\d*)*$|^[A-Z][a-z]?(?:[A-Z][a-z]?\d+)+$/.test(part) && /\d/.test(part) ? (
           <span key={i} className="font-mono text-[0.92em]">
             {part.split(/(\d+)/g).map((seg, j) => (/^\d+$/.test(seg) ? <sub key={j}>{seg}</sub> : seg))}
           </span>
