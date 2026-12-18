@@ -497,3 +497,8 @@ dialog.sheet::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(4
 .panel-scroll::-webkit-scrollbar { width: 6px; }
 .panel-scroll::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-accent) 65%, transparent); border-radius: 999px; }
 .panel-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* Modal entrance (was dead classes with no definition). */
+@keyframes hatch-fade-in { from { opacity: 0 } to { opacity: 1 } }
+.animate-in { animation-name: hatch-fade-in; animation-timing-function: ease-out; animation-fill-mode: both; }
+.fade-in { --tw-enter-opacity: 0; }
