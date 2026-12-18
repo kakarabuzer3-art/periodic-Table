@@ -167,7 +167,7 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; display: 
 .tile-z { position: absolute; top: 0.16rem; left: 0.24rem; font: 600 clamp(0.46rem, 15cqw, 0.6rem)/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-muted); }
 .tile-sym { font-weight: 800; line-height: 1.05; font-size: clamp(0.88rem, 33cqw, 1.5rem); letter-spacing: -0.02em; margin-top: 0.18rem; }
 .tile-name, .tile-mass { display: none; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.15; }
-.tile-name { font-size: clamp(0.44rem, 14cqw, 0.58rem); font-weight: 500; opacity: 0.92; }
+.tile-name { font-size: clamp(0.4rem, 11.5cqw, 0.54rem); font-weight: 500; opacity: 0.92; letter-spacing: -0.02em; }
 .tile-mass { font: 500 clamp(0.4rem, 12cqw, 0.52rem)/1.15 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-muted); }
 @container (min-width: 2.35rem) {
   .tile-name, .tile-mass { display: block; }
@@ -491,3 +491,9 @@ dialog.sheet::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(4
   background: linear-gradient(90deg, transparent 0 70%, #6ee7b7 70% 100%);
   background-size: 40px 40px;
 }
+
+/* Detail panel: one clear, thin scrollbar so it never reads as a second page scroll. */
+.panel-scroll { scrollbar-width: thin; scrollbar-color: var(--color-accent) transparent; }
+.panel-scroll::-webkit-scrollbar { width: 6px; }
+.panel-scroll::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-accent) 65%, transparent); border-radius: 999px; }
+.panel-scroll::-webkit-scrollbar-track { background: transparent; }
