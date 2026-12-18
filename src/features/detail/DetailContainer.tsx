@@ -175,7 +175,7 @@ export function DetailContainer({ element, hoveredElement = null, onSelectElemen
         // v7: the docked panel is its OWN scroll container — sticky beside the table,
         // capped to the viewport height, with scroll chaining contained. Scrolling the
         // panel never scrolls the page, so the periodic table stays where it is.
-        className="observatory-card sticky top-4 max-h-[calc(100vh-2rem)] self-start overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel"
+        className="observatory-card panel-scroll sticky top-4 max-h-[calc(100vh-2rem)] self-start overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel"
       >
         {/* v7: Back to top lives inside the panel (it only appears once scrolled down). */}
         <div className="pointer-events-none sticky top-0 z-10 flex h-0 justify-end">

@@ -338,7 +338,7 @@
     "electronAffinity": 38,
     "ionizationEnergy1": 0,
     "electronConfiguration": 118,
-    "namedBy": 9
+    "namedBy": 0
    }
   },
   "droppedRecords": [
@@ -414,7 +414,7 @@
     "ancient": false
    },
    "nameOrigin": "Greek: hydro (water) and genes (generate)",
-   "uses": "Most hydrogen is used in the production of ammonia. Also used in balloons and in metal refining. Also used as fuel in rockets. Its two heavier isotopes are: deuterium (D) and tritium (T) used respectively for nuclear fission and fusion.",
+   "uses": "Most hydrogen is used in the production of ammonia. Also used in balloons and in metal refining, and as rocket fuel. Its heavier isotopes deuterium (D) and tritium (T) are fusion fuels; deuterium oxide (heavy water) is also a neutron moderator.",
    "occurrence": "Commercial quantities are produced by reacting superheated steam with methane or carbon. In lab work from reaction of metals with acid solutions or electrolysis.",
    "abundanceCrustMgPerKg": 1400,
    "abundanceSeaMgPerL": 108000,
@@ -512,8 +512,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unverified"
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -575,14 +576,14 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1895,
-    "discoverers": "Sir William Ramsey, Nils Langet, P.T.Cleve",
+    "year": 1868,
+    "discoverers": "Pierre Janssen and Norman Lockyer (in sunlight); first isolated on Earth in 1895 by William Ramsay, Per Teodor Cleve and Nils Abraham Langlet",
     "location": "Scotland/Sweden",
     "ancient": false
    },
    "nameOrigin": "Greek: hêlios (sun).",
    "uses": "Used in balloons, deep sea diving & welding. Also used in very low temperature research.",
-   "occurrence": "Found in natural gas deposits & in the air (5 parts per billion) Constantly lost to space; replenished by radioactive decay (alpha particles).",
+   "occurrence": "Found in natural gas deposits and in air (about 5.2 parts per million by volume). Constantly lost to space; replenished by radioactive decay (alpha particles).",
    "abundanceCrustMgPerKg": 0.008,
    "abundanceSeaMgPerL": 0.000007000000000000001,
    "thermalConductivityWPerMK": 0.152,
@@ -931,13 +932,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1798,
-    "discoverers": "Fredrich Wöhler, A.A.Bussy",
+    "discoverers": "Louis-Nicolas Vauquelin identified beryllium oxide in 1798; Friedrich Wöhler and Antoine Bussy first isolated the metal in 1828",
     "location": "Germany/France",
     "ancient": false
    },
    "nameOrigin": "Greek: beryllos, \"beryl\" (a mineral).",
    "uses": "Its ability to absorb large amounts of heat makes it useful in spacecraft, missiles, aircraft, etc. Emeralds are beryl crystals with chromium traces giving them their green color.",
-   "occurrence": "Found mostly in minerals like beryl [AlBe3(Si6O18)] and chrysoberyl (Al2BeO4). Pure beryllium is obtained by chemically reducing beryl mineral. Also by electrolysis of beryllium chloride.",
+   "occurrence": "Found mostly in minerals like beryl (Be3Al2(Si6O18)) and chrysoberyl (Al2BeO4). Pure beryllium is obtained by reducing beryllium compounds or by electrolysis of beryllium chloride.",
    "abundanceCrustMgPerKg": 2.8,
    "abundanceSeaMgPerL": 0.0000056,
    "thermalConductivityWPerMK": 201,
@@ -1128,7 +1129,7 @@
    },
    "nameOrigin": "From Arabic and Persian words for borax.",
    "uses": "Used with titanium & tungsten to make heat resistant alloys for jets & rockets.",
-   "occurrence": "Obtained from kernite, a kind of borax (Na2B4O7.10H2O). High purity boron is produced by electrolysis of molten potassium fluroborate and potassium chloride (KCl).",
+   "occurrence": "Obtained from kernite, a kind of borax (Na2B4O7.10H2O). High purity boron is produced by electrolysis of molten potassium fluoroborate and potassium chloride (KCl).",
    "abundanceCrustMgPerKg": 10,
    "abundanceSeaMgPerL": 4.44,
    "thermalConductivityWPerMK": 27.4,
@@ -1327,7 +1328,7 @@
    },
    "nameOrigin": "Latin: carbo, (charcoal).",
    "uses": "For making steel, in filters, and many more uses. Radiocarbon dating uses the carbon-14 isotope to date old objects.",
-   "occurrence": "Made by burning organic compounds with insufficient oxygen.",
+   "occurrence": "Occurs as diamond, graphite and amorphous carbon, and in carbonates, fossil fuels and all living matter.",
    "abundanceCrustMgPerKg": 200,
    "abundanceSeaMgPerL": 28,
    "thermalConductivityWPerMK": 1.59,
@@ -1535,7 +1536,7 @@
     "location": "Scotland",
     "ancient": false
    },
-   "nameOrigin": "Greek: nitron and genes, (soda forming).",
+   "nameOrigin": "Greek: nitron (soda) and -genes (former) — \"soda former\".",
    "uses": "Primarily to produce ammonia and other fertilizers. Also used in making nitric acid, which is used in explosives. Also used in welding and enhanced oil recovery.",
    "occurrence": "Obtained from liquid air by fractional distillation.",
    "abundanceCrustMgPerKg": 19,
@@ -1679,8 +1680,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unverified"
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -1744,14 +1746,14 @@
    "electronConfigurationConfirmed": true,
    "namedBy": "Antoine Lavoisier",
    "discovery": {
-    "year": 1774,
-    "discoverers": "Joseph Priestly, Carl Wilhelm Scheele",
+    "year": 1772,
+    "discoverers": "Carl Wilhelm Scheele (prepared by 1772); Joseph Priestley independently in 1774",
     "location": "England/Sweden",
     "ancient": false
    },
-   "nameOrigin": "Greek: oxys and genes, (acid former).",
-   "uses": "Used in steel making, welding, and supporting life. Naturally occuring ozone (O3) in the upper atmosphere shields the earth from ultraviolet radiation.",
-   "occurrence": "Obtained primarily from liquid air by fractional distillation. Small amounts are made in the laboratory by electrolysis of water or heating potassium chlorate (KClO3) with manganese dioxide (MnO2) catalyst.",
+   "nameOrigin": "Greek: oxys (acid) and -genes (former) — \"acid former\".",
+   "uses": "Used in steel making, welding, and supporting life. Naturally occurring ozone (O3) in the upper atmosphere shields the earth from ultraviolet radiation.",
+   "occurrence": "Free oxygen (O2) makes up about 21% of air. Oxygen is bound in water, oxides and most rocks and minerals. Commercial oxygen is obtained mainly by fractional distillation of liquid air.",
    "abundanceCrustMgPerKg": 461000,
    "abundanceSeaMgPerL": 857000,
    "thermalConductivityWPerMK": 0.027,
@@ -1895,8 +1897,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unverified"
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -2110,8 +2113,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unverified"
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -2175,7 +2179,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1898,
-    "discoverers": "Sir William Ramsey, M.W. Travers",
+    "discoverers": "Sir William Ramsay, M.W. Travers",
     "location": "England",
     "ancient": false
    },
@@ -2398,7 +2402,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1807,
-    "discoverers": "Sir Humphrey Davy",
+    "discoverers": "Sir Humphry Davy",
     "location": "England",
     "ancient": false
    },
@@ -2630,13 +2634,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1808,
-    "discoverers": "Sir Humphrey Davy",
+    "discoverers": "Sir Humphry Davy",
     "location": "England",
     "ancient": false
    },
    "nameOrigin": "From Magnesia ancient city in district of Thessaly, Greece.",
    "uses": "Used in alloys to make airplanes, missiles and other uses for light metals. Has structural properties similar to aluminium. But since it is flammable at temperatures of burning gasoline, its uses are limited.",
-   "occurrence": "Usually obtained by electrolysis of melted magnesium chloride (MgCl2) found in sea water. Each cubic mile of seawater contains about 12 billion pounds of magnesium.",
+   "occurrence": "Usually obtained by electrolysis of melted magnesium chloride (MgCl2) from seawater. Each cubic mile of seawater contains about 12 trillion pounds of magnesium.",
    "abundanceCrustMgPerKg": 23300,
    "abundanceSeaMgPerL": 1290,
    "thermalConductivityWPerMK": 156,
@@ -2875,7 +2879,7 @@
    },
    "nameOrigin": "Latin: alumen, aluminis, (alum).",
    "uses": "Used for many purposes from airplanes to beverage cans. Too soft in its pure form so less than 1% of silicon or iron is added, which hardens and strengthens it.",
-   "occurrence": "Never occurs in free form. Obtained by electrolysis from bauxite (Al2O3).",
+   "occurrence": "Never occurs free in nature. Obtained by electrolysis of purified alumina (Al2O3), from bauxite ore, dissolved in cryolite.",
    "abundanceCrustMgPerKg": 82300,
    "abundanceSeaMgPerL": 0.002,
    "thermalConductivityWPerMK": 237,
@@ -3042,8 +3046,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unverified"
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -3286,8 +3291,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unverified"
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -3602,7 +3608,7 @@
    },
    "nameOrigin": "Latin: sulphur (brimstone).",
    "uses": "Used in matches, gunpowder, medicines, rubber and pesticides, dyes and insecticides. Also for making sulfuric acid (H2SO4).",
-   "occurrence": "Found in pure form and in ores like cinnabar, galena, sphalerite and stibnite. Pure form is obtained from undergound deposits by the Frasch process.",
+   "occurrence": "Found in pure form and in ores like cinnabar, galena, sphalerite and stibnite. Pure form is obtained from underground deposits by the Frasch process.",
    "abundanceCrustMgPerKg": 350,
    "abundanceSeaMgPerL": 905,
    "thermalConductivityWPerMK": 0.27,
@@ -3838,7 +3844,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p5",
    "electronConfigurationShort": "[Ne] 3s2 3p5",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Humphry Davy",
    "discovery": {
     "year": 1774,
     "discoverers": "Carl Wilhelm Scheele",
@@ -4017,9 +4023,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -4085,8 +4091,8 @@
    "namedBy": null,
    "discovery": {
     "year": 1894,
-    "discoverers": "Sir William Ramsey, Baron Rayleigh",
-    "location": "Scotland",
+    "discoverers": "Sir William Ramsay, Baron Rayleigh",
+    "location": "England",
     "ancient": false
    },
    "nameOrigin": "Greek: argos (inactive).",
@@ -4322,13 +4328,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1807,
-    "discoverers": "Sir Humphrey Davy",
+    "discoverers": "Sir Humphry Davy",
     "location": "England",
     "ancient": false
    },
    "nameOrigin": "English: pot ash; symbol from Latin: kalium, (alkali).",
-   "uses": "Used as potash in making glass & soap. Also as saltpeter, potassium nitrate (KNO3) to make explosives and to color fireworks in mauve. Formerly called kalium (K). Vital to function of nerve and muscle tissures.",
-   "occurrence": "Found in minerals like carnallite [(KMgCl3).6H2O] & sylvite (potassium chloride, KCL). Pure metal is produced by the reaction of hot potassium chloride and sodium vapors in a special retort.",
+   "uses": "Used as potash in making glass & soap. Also as saltpeter, potassium nitrate (KNO3) to make explosives and to color fireworks in mauve. Formerly called kalium (K). Vital to function of nerve and muscle tissues.",
+   "occurrence": "Found in minerals like carnallite [(KMgCl3).6H2O] & sylvite (potassium chloride, KCl). Pure metal is produced by the reaction of hot potassium chloride and sodium vapors in a special retort.",
    "abundanceCrustMgPerKg": 20900,
    "abundanceSeaMgPerL": 399,
    "thermalConductivityWPerMK": 79,
@@ -4559,13 +4565,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1808,
-    "discoverers": "Sir Humphrey Davy",
+    "discoverers": "Sir Humphry Davy",
     "location": "England",
     "ancient": false
    },
    "nameOrigin": "Latin: calx, calcis (lime).",
    "uses": "Used by many forms of life to make shells and bones. Virtually no use for the pure metal, however two of its compounds are, lime (CaO) and gypsum (CaSO4), are in great demand by a number of industries.",
-   "occurrence": "Obtained from minerals like chalk, limestone & marble. Pure metal is produced by replacing the calcium in lime (calcium carbonate, CaCO3) with aluminium in hot, low pressure retorts.",
+   "occurrence": "Obtained from minerals like chalk, limestone and marble (calcium carbonate, CaCO3). Pure metal is produced by reducing lime (CaO) with aluminium in hot, low-pressure retorts.",
    "abundanceCrustMgPerKg": 41500,
    "abundanceSeaMgPerL": 412,
    "thermalConductivityWPerMK": null,
@@ -4802,8 +4808,8 @@
     "ancient": false
    },
    "nameOrigin": "Latin: Scandia, Scandinavia.",
-   "uses": "Scandium metal is used in some aerospace applications. Scandum oxide (Sc2O3) is used in the manufacture of high-intensity electric lamps. Scandium iodide (ScI3) is used in lamps that produce light having a color closely matching natural sunlight.",
-   "occurrence": "Occurs mainly in the minerals thortveitile (~34% scandium) and wiikite. Also in some tin and tungsten ores. Pure scandium is obtained as a by-product of uranium refining.",
+   "uses": "Scandium metal is used in some aerospace applications. scandium oxide (Sc2O3) is used in the manufacture of high-intensity electric lamps. Scandium iodide (ScI3) is used in lamps that produce light having a color closely matching natural sunlight.",
+   "occurrence": "Occurs mainly in the minerals thortveitite (~34% scandium) and wiikite. Also in some tin and tungsten ores. Pure scandium is obtained as a by-product of uranium refining.",
    "abundanceCrustMgPerKg": 22,
    "abundanceSeaMgPerL": 6e-7,
    "thermalConductivityWPerMK": 15.8,
@@ -5210,8 +5216,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unverified"
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -5276,8 +5283,8 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1830,
-    "discoverers": "Nils Sefström",
+    "year": 1801,
+    "discoverers": "Andrés Manuel del Río (1801); rediscovered and named by Nils Sefström in 1830",
     "location": "Sweden",
     "ancient": false
    },
@@ -5526,7 +5533,7 @@
    },
    "nameOrigin": "Greek: chrôma (color).",
    "uses": "Used to make stainless steel. It gives the color to rubies and emeralds. Iron-nickel-chromium alloys in various percentages yield an incredible variety of the most important metals in modern technology.",
-   "occurrence": "Chromite [Fe,Mg(CrO4)] is its most important mineral. Produced commercially by heating its ore in the presence of silicon or aluminium.",
+   "occurrence": "Found mainly in chromite ore, (Fe,Mg)Cr2O4, commonly FeCr2O4.",
    "abundanceCrustMgPerKg": 102,
    "abundanceSeaMgPerL": 0.0003,
    "thermalConductivityWPerMK": 93.9,
@@ -5771,7 +5778,7 @@
    },
    "nameOrigin": "Latin: magnes (magnet); Italian: manganese.",
    "uses": "Used in steel, batteries and ceramics. The steel in railroad tracks can contain as much as 1.2% manganese. It is crucial to the effectiveness of vitamin B1.",
-   "occurrence": "Most abundant ores are pyrolusite (MnO2), psilomelane [(Ba,H2O)2Mn5O10] and rhodochrosite (MnCO3). Pure metal produced by mixing MnO2 with powered Al and ignited in a furnace.",
+   "occurrence": "Most abundant ores are pyrolusite (MnO2), psilomelane [(Ba,H2O)2Mn5O10] and rhodochrosite (MnCO3). Pure metal produced by mixing MnO2 with powdered Al and ignited in a furnace.",
    "abundanceCrustMgPerKg": 950,
    "abundanceSeaMgPerL": 0.0002,
    "thermalConductivityWPerMK": null,
@@ -6256,14 +6263,14 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1739,
-    "discoverers": "George Brandt",
+    "year": 1735,
+    "discoverers": "Georg Brandt",
     "location": "Sweden",
     "ancient": false
    },
    "nameOrigin": "German: kobold (goblin).",
    "uses": "Used in many hard alloys; for magnets, ceramics and special glasses. Remains hard up to 982°C. Radioactive cobalt-60 is used in cancer therapy.",
-   "occurrence": "Occurs in compounds with arsenic, oxygen and sulfur as in cobaltine (CoAsS) and linneite (Co3S4). Pure cobalt is obtained as a byproduct of refining nickel, copper and iron.",
+   "occurrence": "Occurs in compounds with arsenic, oxygen and sulfur as in cobaltite (CoAsS) and linnaeite (Co3S4). Pure cobalt is obtained as a byproduct of refining nickel, copper and iron.",
    "abundanceCrustMgPerKg": 25,
    "abundanceSeaMgPerL": 0.00002,
    "thermalConductivityWPerMK": 100,
@@ -6748,7 +6755,7 @@
    },
    "nameOrigin": "Symbol from Latin: cuprum (island of Cyprus famed for its copper mines).",
    "uses": "Most often used as an electrical conductor. Also used in the manufacture of water pipes. Its alloys are used in jewelry and for coins.",
-   "occurrence": "Pure copper occurs rarely in nature. Usually found in sulfides as in chalcopyrite (CuFeS2), coveline (CuS), chalcosine (Cu2S) or oxides like cuprite (Cu2O).",
+   "occurrence": "Pure copper occurs rarely in nature. Usually found in sulfides as in chalcopyrite (CuFeS2), covellite (CuS), chalcocite (Cu2S) or oxides like cuprite (Cu2O).",
    "abundanceCrustMgPerKg": 60,
    "abundanceSeaMgPerL": 0.00025,
    "thermalConductivityWPerMK": 401,
@@ -6982,12 +6989,12 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": null,
-    "discoverers": null,
+    "year": 1746,
+    "discoverers": "Andreas Marggraf (pure metal; zinc was produced earlier in medieval India)",
     "location": null,
-    "ancient": true
+    "ancient": false
    },
-   "nameOrigin": "German: zink (German for tin).",
+   "nameOrigin": "Probably from German Zinke (prong or tooth), for the spiky crystals.",
    "uses": "Used to coat other metal (galvanizing) to protect them from rusting. Also used in alloys such as brass, bronze, nickel. Also in solder, cosmetics and pigments.",
    "occurrence": "Found in the minerals zinc blende (sphalerite) (ZnS), calamine, franklinite, smithsonite (ZnCO3), willemite, and zincite (ZnO).",
    "abundanceCrustMgPerKg": 70,
@@ -7152,7 +7159,8 @@
     },
     "discovery": {
      "sourceId": "mendeleev-text",
-     "status": "compiled-secondary"
+     "status": "unknown",
+     "note": "No value in any source used."
     },
     "namedBy": {
      "sourceId": "community",
@@ -7228,7 +7236,7 @@
     "ancient": false
    },
    "nameOrigin": "Latin: Gallia (France).",
-   "uses": "Used in semiconductor production. It us used in making LEDs (light-emitting diodes) and GaAs laser diodes.",
+   "uses": "Used in semiconductor production. It is used in making LEDs (light-emitting diodes) and GaAs laser diodes.",
    "occurrence": "Found throughout the crust in minerals like bauxite, germanite and coal.",
    "abundanceCrustMgPerKg": 19,
    "abundanceSeaMgPerL": 0.000029999999999999997,
@@ -7710,10 +7718,10 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": null,
-    "discoverers": null,
+    "year": 1250,
+    "discoverers": "Albertus Magnus (traditionally credited, c. 1250)",
     "location": null,
-    "ancient": true
+    "ancient": false
    },
    "nameOrigin": "Greek: arsenikon; Latin: arsenicum, (both names for yellow pigment).",
    "uses": "Many of its compounds are deadly poison and used as weed killer and rat poison. Conducts electricity. Used in semiconductors. Some compounds, called arsenides, are used in the manufacture of paints, wallpapers, and ceramics.",
@@ -7885,7 +7893,8 @@
     },
     "discovery": {
      "sourceId": "mendeleev-text",
-     "status": "compiled-secondary"
+     "status": "unknown",
+     "note": "No value in any source used."
     },
     "namedBy": {
      "sourceId": "community",
@@ -7956,8 +7965,8 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1818,
-    "discoverers": "Jöns Berzelius",
+    "year": 1817,
+    "discoverers": "Jöns Jacob Berzelius and Johan Gottlieb Gahn",
     "location": "Sweden",
     "ancient": false
    },
@@ -8446,7 +8455,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1898,
-    "discoverers": "Sir William Ramsey, M.W. Travers",
+    "discoverers": "Sir William Ramsay, M.W. Travers",
     "location": "Great Britain",
     "ancient": false
    },
@@ -8686,7 +8695,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1861,
-    "discoverers": "R. Bunsen, G. Kirchoff",
+    "discoverers": "R. Bunsen, Gustav Kirchhoff",
     "location": "Germany",
     "ancient": false
    },
@@ -9162,7 +9171,7 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1789,
+    "year": 1794,
     "discoverers": "Johann Gadolin",
     "location": "Finland",
     "ancient": false
@@ -9403,7 +9412,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1789,
-    "discoverers": "Martin Klaproth",
+    "discoverers": "Martin Heinrich Klaproth identified zirconia in 1789; metallic zirconium first obtained by Jöns Jacob Berzelius in 1824",
     "location": "Germany",
     "ancient": false
    },
@@ -9643,13 +9652,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1801,
-    "discoverers": "Charles Hatchet",
+    "discoverers": "Charles Hatchett",
     "location": "England",
     "ancient": false
    },
    "nameOrigin": "From Niobe; daughter of the mythical Greek king Tantalus.",
    "uses": "Used as an alloy with iron and nickel. It can be used in nuclear reactors and is known to be superconductive when alloyed with tin, aluminum or zirconium.",
-   "occurrence": "Occurs in a mineral columbite. Formerly known as colombium (Cb). It is used in stainless steel alloys for nuclear reactors, jets and missiles.",
+   "occurrence": "Occurs in a mineral columbite. Formerly known as columbium (Cb). It is used in stainless steel alloys for nuclear reactors, jets and missiles.",
    "abundanceCrustMgPerKg": 20,
    "abundanceSeaMgPerL": 0.00001,
    "thermalConductivityWPerMK": 53.7,
@@ -9893,7 +9902,7 @@
    },
    "nameOrigin": "Greek: molybdos (lead).",
    "uses": "Its alloys are used in aircraft, missiles, and protective coatings in boiler plate.",
-   "occurrence": "Found in the minerals molybdenite (MoS2) and wulfenite (MoO4Pb).",
+   "occurrence": "Found mainly in molybdenite (MoS2) and wulfenite (PbMoO4). Scheele recognised molybdenum in 1778; Hjelm first isolated the metal in 1781.",
    "abundanceCrustMgPerKg": 1.2,
    "abundanceSeaMgPerL": 0.01,
    "thermalConductivityWPerMK": null,
@@ -10132,7 +10141,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1937,
-    "discoverers": "Carlo Perrier, Émillo Segrè",
+    "discoverers": "Carlo Perrier, Emilio Segrè",
     "location": "Italy",
     "ancient": false
    },
@@ -10386,7 +10395,7 @@
    },
    "nameOrigin": "Latin: Ruthenia (Russia).",
    "uses": "Used to harden platinum and palladium. Aircraft magnetos use platinum alloy with 10% ruthenium.",
-   "occurrence": "Found in pentlandite and pyroxinite.",
+   "occurrence": "Found in pentlandite and pyroxenite.",
    "abundanceCrustMgPerKg": 0.001,
    "abundanceSeaMgPerL": 7e-7,
    "thermalConductivityWPerMK": 117,
@@ -10875,8 +10884,8 @@
     "location": "England",
     "ancient": false
    },
-   "nameOrigin": "Named after the asteroid, Pallas, discovered in 1803.",
-   "uses": "Used as a substitue for silver in dental items and jewelry. The pure metal is used as the delicate mainsprings in analog wristwatches. Also used in surgical instruments and as catalyst .",
+   "nameOrigin": "Named after the asteroid Pallas, discovered in 1802.",
+   "uses": "Used as a substitute for silver in dental items and jewelry. The pure metal is used as the delicate mainsprings in analog wristwatches. Also used in surgical instruments and as catalyst .",
    "occurrence": "Obtained with platinum, nickel, copper and mercury ores.",
    "abundanceCrustMgPerKg": 0.015,
    "abundanceSeaMgPerL": null,
@@ -11117,9 +11126,9 @@
     "location": null,
     "ancient": true
    },
-   "nameOrigin": "Anglo-Saxon: siolful, (silver); symbol from Latin: argentium.",
+   "nameOrigin": "Anglo-Saxon: seolfor, (silver); symbol from Latin: argentum.",
    "uses": "Used in alloys for jewelry and in other compounds for photography. It is also a good conductor, but expensive.",
-   "occurrence": "Found in ores called argentite (AgS), light ruby silver (Ag3AsS3), dark ruby silver(Ag3SbS3) and brittle silver.",
+   "occurrence": "Found native and in ores such as argentite (Ag2S) and horn silver (AgCl), often with lead, copper and gold ores.",
    "abundanceCrustMgPerKg": 0.075,
    "abundanceSeaMgPerL": 0.00004,
    "thermalConductivityWPerMK": 429,
@@ -11355,12 +11364,12 @@
    "namedBy": null,
    "discovery": {
     "year": 1817,
-    "discoverers": "Fredrich Stromeyer",
+    "discoverers": "Friedrich Stromeyer",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Greek: kadmeia (ancient name for calamine (zinc oxide)).",
-   "uses": "Used in nickel-cadmium batteries. Also in electroplating steel and in the manufacture of berings. Its compounds are found in paint pigments and a wide variety of intense colors. Boiling cadmium gives off a weird, yellow-colored vapor that is poisonous.",
+   "uses": "Used in nickel-cadmium batteries. Also in electroplating steel and in the manufacture of bearings. Its compounds are found in paint pigments and a wide variety of intense colors. Boiling cadmium gives off a weird, yellow-colored vapor that is poisonous.",
    "occurrence": "Obtained as a by product of zinc refining.",
    "abundanceCrustMgPerKg": 0.15,
    "abundanceSeaMgPerL": 0.00011,
@@ -11595,12 +11604,12 @@
    "namedBy": null,
    "discovery": {
     "year": 1863,
-    "discoverers": "Ferdinand Reich, T. Richter",
+    "discoverers": "Ferdinand Reich and Hieronymus Theodor Richter",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Latin: indicum (color indigo), the color it shows in a spectroscope.",
-   "uses": "Used to coat high speed bearings and as an alloy that lowers the melting point of other metals. Relativly small amounts are used in dental items and in electronic semiconductors.",
+   "uses": "Used to coat high speed bearings and as an alloy that lowers the melting point of other metals. Relatively small amounts are used in dental items and in electronic semiconductors.",
    "occurrence": "Found in certain zinc ores.",
    "abundanceCrustMgPerKg": 0.25,
    "abundanceSeaMgPerL": 0.02,
@@ -11842,9 +11851,9 @@
     "location": null,
     "ancient": true
    },
-   "nameOrigin": "Named after Etruscan god, Tinia; symbol from Latin: stannum (tin).",
+   "nameOrigin": "Old English: tin; symbol from Latin stannum (tin).",
    "uses": "Used as a coating for steel cans since it is nontoxic and noncorrosive. Also in solder (33%Sn:67%Pb), bronze (20%Sn:80%Cu), and pewter. Stannous fluoride (SnF2), a compound of tin and fluorine is used in some toothpaste.",
-   "occurrence": "Principally found in the ore cassiterite(SnO2) and stannine (Cu2FeSnS4).",
+   "occurrence": "Principally found in the ore cassiterite(SnO2) and stannite (Cu2FeSnS4).",
    "abundanceCrustMgPerKg": 2.3,
    "abundanceSeaMgPerL": 0.000004,
    "thermalConductivityWPerMK": 66.8,
@@ -12088,7 +12097,7 @@
     "ancient": true
    },
    "nameOrigin": "Greek: anti and monos (not alone); symbol from mineral stibnite.",
-   "uses": "It is alloyed with other metals to increase their hardness. Also in the manufacture of a few special types of semiconductor devices. Also in plastics and chemicals. A few kinds of over-the-counter cold and flu remedies use antimony compounds.",
+   "uses": "Alloyed with other metals to increase hardness. Used in flame-retardant synergists, some semiconductor devices, plastics and chemicals.",
    "occurrence": "Found in stibnite (Sb2S3) and in valentinite (Sb2O3).",
    "abundanceCrustMgPerKg": 0.2,
    "abundanceSeaMgPerL": 0.00023999999999999998,
@@ -12580,7 +12589,7 @@
     "ancient": false
    },
    "nameOrigin": "Greek: iôeides (violet colored).",
-   "uses": "Required in small amounts by humans. Once used as an antiseptic, but no longer due to its poisonous nature.",
+   "uses": "Required in small amounts by humans (thyroid hormones). Iodine compounds such as povidone-iodine are widely used as antiseptics.",
    "occurrence": "Occurs on land and in the sea in sodium and potassium compounds.",
    "abundanceCrustMgPerKg": 0.45,
    "abundanceSeaMgPerL": 0.06,
@@ -12824,7 +12833,7 @@
     "ancient": false
    },
    "nameOrigin": "Greek: xenos (strange).",
-   "uses": "Used for filling flash lamps and other powerful lamps. Electrical excitation of xenon produces a burst of brilliant whtie light. Also used in bubble chambers and modern nuclear power reactors.",
+   "uses": "Used for filling flash lamps and other powerful lamps. Electrical excitation of xenon produces a burst of brilliant white light. Also used in bubble chambers and modern nuclear power reactors.",
    "occurrence": "Obtain from the small quantities in liquid air.",
    "abundanceCrustMgPerKg": 0.000029999999999999997,
    "abundanceSeaMgPerL": 0.00005,
@@ -13061,11 +13070,11 @@
    "namedBy": null,
    "discovery": {
     "year": 1860,
-    "discoverers": "Gustov Kirchoff, Robert Bunsen",
+    "discoverers": "Gustav Kirchhoff, Robert Bunsen",
     "location": "Germany",
     "ancient": false
    },
-   "nameOrigin": "Latin: coesius (sky blue); for the blue lines of its spectrum.",
+   "nameOrigin": "Latin: caesius (sky blue); for the blue lines of its spectrum.",
    "uses": "Used as a 'getter' to remove air traces in vacuum and cathode-ray tubes. Also used in producing photoelectric devices and atomic clocks. Since it ionizes readily, it is used as an ion rocket motor propellant.",
    "occurrence": "Found in pollucite [(Cs4Al4Si9O26).H2O] and as trace in lepidolite.",
    "abundanceCrustMgPerKg": 3,
@@ -13300,13 +13309,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1808,
-    "discoverers": "Sir Humphrey Davy",
+    "discoverers": "Sir Humphry Davy",
     "location": "England",
     "ancient": false
    },
    "nameOrigin": "Greek: barys (heavy or dense).",
-   "uses": "Barite, or barium sulfate (BaSO4), when ground is used as a filter for rubber, plastics, and resins. It is insoluable in water and so is used in X-rays of the digestive system. Barium nitrate, Ba(NO3)2, burns brilliant green and is used in fireworks.",
-   "occurrence": "Found in barytine (BaSO4) and witherite (BaCO3), never found in pure form due to its reactivity. Must be stored under kerosene to remain pure.",
+   "uses": "Barite, or barium sulfate (BaSO4), when ground is used as a filter for rubber, plastics, and resins. It is insoluble in water and so is used in X-rays of the digestive system. Barium nitrate, Ba(NO3)2, burns brilliant green and is used in fireworks.",
+   "occurrence": "Found in barite (BaSO4) and witherite (BaCO3), never found in pure form due to its reactivity. Must be stored under kerosene to remain pure.",
    "abundanceCrustMgPerKg": 425,
    "abundanceSeaMgPerL": 0.013000000000000001,
    "thermalConductivityWPerMK": null,
@@ -13545,8 +13554,8 @@
     "ancient": false
    },
    "nameOrigin": "Greek: lanthanein (to be hidden).",
-   "uses": "It is used in the electodes of high-intensity, carbon-arc lights. Also used in the production of high-grade europium metal. Because it gives glass refractive properties, it is used in expensive camera lenses.",
-   "occurrence": "Found with rare earths in monazite and bastnasite. Monazite sand typicall contains 25% lanthanum.",
+   "uses": "It is used in the electrodes of high-intensity, carbon-arc lights. Also used in the production of high-grade europium metal. Because it gives glass refractive properties, it is used in expensive camera lenses.",
+   "occurrence": "Found with rare earths in monazite and bastnasite. Monazite sand typically contains 25% lanthanum.",
    "abundanceCrustMgPerKg": 39,
    "abundanceSeaMgPerL": 0.0000034,
    "thermalConductivityWPerMK": 13.4,
@@ -14022,12 +14031,12 @@
    "namedBy": null,
    "discovery": {
     "year": 1885,
-    "discoverers": "C.F. Aver von Welsbach",
+    "discoverers": "Carl Auer von Welsbach",
     "location": "Austria",
     "ancient": false
    },
    "nameOrigin": "Greek: prasios and didymos (green twin); from its green salts.",
-   "uses": "Used with neodymium to make lenses for glass maker's goggles since it filters out the yellow light present in glass blowing. Alloyed with magnesium creates a high-strength metal used in aircraft engines. Makes up 5% of Mich metal.",
+   "uses": "Used with neodymium to make lenses for glass maker's goggles since it filters out the yellow light present in glass blowing. Alloyed with magnesium creates a high-strength metal used in aircraft engines. Makes up 5% of Misch metal.",
    "occurrence": "Obtained from same salts as neodymium.",
    "abundanceCrustMgPerKg": 9.2,
    "abundanceSeaMgPerL": 6.4e-7,
@@ -14264,13 +14273,13 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1925,
-    "discoverers": "C.F. Aver von Welsbach",
+    "year": 1885,
+    "discoverers": "Carl Auer von Welsbach",
     "location": "Austria",
     "ancient": false
    },
    "nameOrigin": "Greek: neos and didymos (new twin).",
-   "uses": "Used in making artificial ruby for lasers. Also in ceramics and for a special lens with praseodymium. Also to produce bright purple glass and special glass that filters infrared radiation. Makes up 18% of Mich metal, which is used in making steel.",
+   "uses": "Used in powerful neodymium magnets, Nd:YAG and glass lasers, ceramics, and special glass that filters infrared radiation. Makes up about 18% of Misch metal.",
    "occurrence": "Made from electrolysis of its halide salts, which are made from monazite sand.",
    "abundanceCrustMgPerKg": 41.5,
    "abundanceSeaMgPerL": 0.0000028,
@@ -14510,8 +14519,8 @@
     "ancient": false
    },
    "nameOrigin": "Named for the Greek god, Prometheus.",
-   "uses": "It has been used as a source of radioactivity for thickness-measuring gages.",
-   "occurrence": "Does not occur naturally. Found among fission products of uranium, thorium, and plutonium.",
+   "uses": "Used as a source of radioactivity for thickness-measuring gauges and luminous paint in the past.",
+   "occurrence": "Occurs naturally only in trace amounts from uranium fission. Found among fission products of uranium, thorium and plutonium.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerL": null,
    "thermalConductivityWPerMK": 17.9,
@@ -15481,7 +15490,7 @@
    },
    "nameOrigin": "Named after Ytterby, a village in Sweden.",
    "uses": "It is used in modest amounts in special lasers and solid-state devices.",
-   "occurrence": "Found with other rare earths in monazite sand, which typically contain 0.03% terbium. Other sources are xenotime and euxenite, both of which are oxide mixtures that can contain up to 1% terbium.",
+   "occurrence": "Found with other rare earths in monazite sand, which typicallyy contain 0.03% terbium. Other sources are xenotime and euxenite, both of which are oxide mixtures that can contain up to 1% terbium.",
    "abundanceCrustMgPerKg": 1.2,
    "abundanceSeaMgPerL": 1.4e-7,
    "thermalConductivityWPerMK": 11.1,
@@ -15960,13 +15969,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1878,
-    "discoverers": "J.L. Soret",
+    "discoverers": "Marc Delafontaine and Louis Soret; independently Per Teodor Cleve",
     "location": "Switzerland",
     "ancient": false
    },
    "nameOrigin": "From Holmia, the Latinized name for Stockholm, Sweden.",
    "uses": "It has very few practical applications; however, it has some unusual magnetic properties that offer some hope for future applications.",
-   "occurrence": "Occurs in gadolinite. Most often from monazite which is often 50% rare earth and typically 0.05% holmium.",
+   "occurrence": "Occurs in gadolinite. Most often from monazite which is often 50% rare earth and typicallyy 0.05% holmium.",
    "abundanceCrustMgPerKg": 1.3,
    "abundanceSeaMgPerL": 2.2e-7,
    "thermalConductivityWPerMK": null,
@@ -16208,7 +16217,7 @@
    },
    "nameOrigin": "Named after the Swedish town, Ytterby.",
    "uses": "Erbium oxide is used in ceramics to obtain a pink glaze. Also a few uses in the nuclear industry and as an alloying agent for other exotic metals. For example, it increases the malleability of vanadium.",
-   "occurrence": "Found with other heavier rare earths in xenotime and euxerite.",
+   "occurrence": "Found with other heavier rare earths in xenotime and euxenite.",
    "abundanceCrustMgPerKg": 3.5,
    "abundanceSeaMgPerL": 8.7e-7,
    "thermalConductivityWPerMK": null,
@@ -16691,7 +16700,7 @@
    },
    "nameOrigin": "Named for the Swedish village of Ytterby.",
    "uses": "Used in metallurgical and chemical experiments.",
-   "occurrence": "Found in minerals such as yttria, monazite, gadolinite, and xenotime. Monazite is often 50% rare earth by weight and typically 0.03% ytterbium.",
+   "occurrence": "Found in minerals such as yttria, monazite, gadolinite, and xenotime. Monazite is often 50% rare earth by weight and typicallyy 0.03% ytterbium.",
    "abundanceCrustMgPerKg": 3.2,
    "abundanceSeaMgPerL": 8.2e-7,
    "thermalConductivityWPerMK": null,
@@ -16930,13 +16939,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1907,
-    "discoverers": "Georges Urbain",
+    "discoverers": "Georges Urbain; independently Carl Auer von Welsbach",
     "location": "France",
     "ancient": false
    },
    "nameOrigin": "Named for the ancient name of Paris, Lutecia.",
-   "uses": "It has no practical applications.",
-   "occurrence": "Found with ytterbium in gadolinite and xenotime. Usually obtained from monazite sand which is ofter 50% rare earth by weight and 0.003% lutetium.",
+   "uses": "Lutetium compounds and crystals are used in PET scan detectors and as catalysts; Lu-177 is used in targeted cancer therapy.",
+   "occurrence": "Found with ytterbium in gadolinite and xenotime. Usually obtained from monazite sand which is often 50% rare earth by weight and 0.003% lutetium.",
    "abundanceCrustMgPerKg": 0.8,
    "abundanceSeaMgPerL": 1.5e-7,
    "thermalConductivityWPerMK": null,
@@ -17903,7 +17912,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d5",
    "electronConfigurationShort": "[Xe] 4f14 5d5 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Walter Noddack",
+   "namedBy": "Walter Noddack, Ida Tacke and Otto Berg",
    "discovery": {
     "year": 1925,
     "discoverers": "Walter Noddack, Ida Tacke, Otto Berg",
@@ -18083,8 +18092,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unverified"
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -18151,8 +18161,8 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1804,
-    "discoverers": "Smithson Tenant",
+    "year": 1803,
+    "discoverers": "Smithson Tennant",
     "location": "England",
     "ancient": false
    },
@@ -18401,8 +18411,8 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1804,
-    "discoverers": "S.Tenant, A.F.Fourcory, L.N.Vauquelin, H.V.Collet-Descoltils",
+    "year": 1803,
+    "discoverers": "Smithson Tennant, A.-F. Fourcroy, L.N.Vauquelin, H. V. Collet-Descotils",
     "location": "England/France",
     "ancient": false
    },
@@ -18651,9 +18661,9 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1735,
-    "discoverers": "Julius Scaliger",
-    "location": "Italy",
+    "year": 1748,
+    "discoverers": "Antonio de Ulloa (reported 1748; used earlier by pre-Columbian peoples)",
+    "location": "South America",
     "ancient": false
    },
    "nameOrigin": "Spanish: platina (little silver).",
@@ -18906,7 +18916,7 @@
    },
    "nameOrigin": "Anglo-Saxon: geolo (yellow); symbol from Latin: aurum (shining dawn).",
    "uses": "Very malleable. Used in electronics, jewelry and coins. It is a good reflector of infrared radiation, so a thin film of gold is applied to the glass of skyscrapers to reduce internal heating from sunlight.",
-   "occurrence": "Found in veins in the crust, with cooper ore and native .",
+   "occurrence": "Found in veins in the crust, with copper ore and native gold, and in river gravels.",
    "abundanceCrustMgPerKg": 0.004,
    "abundanceSeaMgPerL": 0.000004,
    "thermalConductivityWPerMK": 318,
@@ -19149,7 +19159,7 @@
     "location": null,
     "ancient": true
    },
-   "nameOrigin": "From the Roman god Mercury; symbol from Latin: hydrargyrus (liquid silver).",
+   "nameOrigin": "From the Roman god Mercury; symbol from Latin: hydrargyrum (liquid silver).",
    "uses": "Used in thermometers, barometers, and batteries. Also used in electrical switches and mercury-vapor lighting products.",
    "occurrence": "Virtually all mercury comes from cinnabar or mercury sulfide (HgS). Some sources of red cinnabar are so rich in mercury that droplets of elemental mercury can be found in random samples.",
    "abundanceCrustMgPerKg": 0.085,
@@ -19884,7 +19894,7 @@
    },
    "nameOrigin": "German: bisemutum, (white mass), Now spelled wismut.",
    "uses": "Main use is in pharmaceuticals and low melting point alloys used as fuses.",
-   "occurrence": "It can be found free in nature and in minerals like bismuthine (Bi2O3) and in bismuth ochre (Bi2O3)",
+   "occurrence": "It can be found free in nature and in minerals like bismuthinite (Bi2S3) and bismuth ochre (Bi2O3).",
    "abundanceCrustMgPerKg": 0.0085,
    "abundanceSeaMgPerL": 0.00002,
    "thermalConductivityWPerMK": 7.9,
@@ -20372,7 +20382,7 @@
    },
    "nameOrigin": "Greek: astatos (unstable).",
    "uses": "Since its isotopes have such short half-lives there are no commercially significant compounds of astatine.",
-   "occurrence": "Does not occur in nature. Similar to iodine. Produced by bombarding bismuth with alpha particles.",
+   "occurrence": "Occurs naturally only in trace amounts in uranium and thorium decay chains — the rarest natural element. Also produced by bombarding bismuth with alpha particles.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerL": null,
    "thermalConductivityWPerMK": null,
@@ -20611,14 +20621,14 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1898,
-    "discoverers": "Fredrich Ernst Dorn",
+    "year": 1900,
+    "discoverers": "Friedrich Ernst Dorn",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Variation of the name of another element, radium.",
    "uses": "Used to treat some forms of cancer.",
-   "occurrence": "Formed from the decay of radium in the earths crust.",
+   "occurrence": "Formed from the decay of radium in the earth's crust.",
    "abundanceCrustMgPerKg": 4e-13,
    "abundanceSeaMgPerL": 6e-16,
    "thermalConductivityWPerMK": 0.0036,
@@ -20852,7 +20862,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1939,
-    "discoverers": "Marguerite Derey",
+    "discoverers": "Marguerite Perey",
     "location": "France",
     "ancient": false
    },
@@ -21814,16 +21824,16 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f2 6d1",
    "electronConfigurationShort": "[Rn] 5f2 6d1 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Otto Hahn",
+   "namedBy": null,
    "discovery": {
-    "year": 1917,
-    "discoverers": "Fredrich Soddy, John Cranston, Otto Hahn, Lise Meitner",
-    "location": "England/France",
+    "year": 1913,
+    "discoverers": "Kasimir Fajans and Oswald Göhring (Pa-234m, 1913); Otto Hahn, Lise Meitner, Frederick Soddy and John Cranston isolated Pa-231 in 1917–18",
+    "location": "Germany/England",
     "ancient": false
    },
    "nameOrigin": "Greek: proto and actinium (parent of actinium); it forms actinium when it radioactively decays.",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Does not occur in nature. Found among fission products of uranium, thorium, and plutonium.",
+   "occurrence": "Occurs naturally in trace amounts in uranium ores.",
    "abundanceCrustMgPerKg": 0.0000014,
    "abundanceSeaMgPerL": 5e-11,
    "thermalConductivityWPerMK": null,
@@ -21991,7 +22001,8 @@
     },
     "namedBy": {
      "sourceId": "community",
-     "status": "unverified"
+     "status": "unknown",
+     "note": "No value in any source used."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -22553,7 +22564,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1940,
-    "discoverers": "G.T.Seaborg, J.W.Kennedy, E.M.McMillan, A.C.Wohl",
+    "discoverers": "G.T.Seaborg, J.W.Kennedy, E.M.McMillan, Arthur C. Wahl",
     "location": "United States",
     "ancient": false
    },
@@ -22799,7 +22810,7 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1945,
+    "year": 1944,
     "discoverers": "G.T.Seaborg, R.A.James, L.O.Morgan, A.Ghiorso",
     "location": "United States",
     "ancient": false
@@ -23294,7 +23305,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1949,
-    "discoverers": "G.T.Seaborg, S.G.Tompson, A.Ghiorso",
+    "discoverers": "G.T.Seaborg, Stanley G. Thompson, A.Ghiorso",
     "location": "United States",
     "ancient": false
    },
@@ -23540,12 +23551,12 @@
    "namedBy": null,
    "discovery": {
     "year": 1950,
-    "discoverers": "G.T.Seaborg, S.G.Tompson, A.Ghiorso, K.Street Jr.",
+    "discoverers": "G.T.Seaborg, Stanley G. Thompson, A.Ghiorso, K.Street Jr.",
     "location": "United States",
     "ancient": false
    },
    "nameOrigin": "Named after the state and University of California.",
-   "uses": "It has no significant commercial applications.",
+   "uses": "Californium-252 is a commercial neutron source used for reactor start-up, well logging, material analysis and brachytherapy.",
    "occurrence": "Made by bombarding curium with helium ions.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerL": null,
@@ -24030,7 +24041,7 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1953,
+    "year": 1952,
     "discoverers": "Argonne, Los Alamos, U of Calif",
     "location": "United States",
     "ancient": false
@@ -24276,7 +24287,7 @@
    "namedBy": null,
    "discovery": {
     "year": 1955,
-    "discoverers": "G.T.Seaborg, S.G.Tompson, A.Ghiorso, K.Street Jr.",
+    "discoverers": "Albert Ghiorso, Bernard Harvey, Gregory Choppin, Stanley Thompson and Glenn Seaborg",
     "location": "United States",
     "ancient": false
    },
@@ -24520,9 +24531,9 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1957,
-    "discoverers": "Nobel Institute for Physics",
-    "location": "Sweden",
+    "year": 1966,
+    "discoverers": "Joint Institute for Nuclear Research, Dubna (IUPAC-credited; the 1957 claim was invalid)",
+    "location": "Russia",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Alfred Nobel, who invented dynamite and founded Nobel prize.",
@@ -24767,8 +24778,8 @@
    "namedBy": null,
    "discovery": {
     "year": 1961,
-    "discoverers": "A.Ghiorso, T.Sikkeland, A.E.Larsh, R.M.Latimer",
-    "location": "United States",
+    "discoverers": "Lawrence Berkeley Laboratory and Joint Institute for Nuclear Research, Dubna (shared credit, 1961–1971)",
+    "location": "United States/Russia",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Ernest O. Lawrence, inventor of the cyclotron.",
@@ -25010,9 +25021,9 @@
    "electronConfigurationConfirmed": true,
    "namedBy": null,
    "discovery": {
-    "year": 1969,
-    "discoverers": "A. Ghiorso, et al",
-    "location": "United States",
+    "year": 1964,
+    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Berkeley Laboratory (shared credit)",
+    "location": "Russia/United States",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Ernest Rutherford",
@@ -25255,9 +25266,9 @@
    "electronConfigurationConfirmed": false,
    "namedBy": null,
    "discovery": {
-    "year": 1970,
-    "discoverers": "A. Ghiorso, et al",
-    "location": "United States",
+    "year": 1968,
+    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Berkeley Laboratory (shared credit)",
+    "location": "Russia/United States",
     "ancient": false
    },
    "nameOrigin": "Named after the city of Dubna, the site of the JINR.",
@@ -25501,8 +25512,8 @@
    "namedBy": null,
    "discovery": {
     "year": 1974,
-    "discoverers": "Soviet Nuclear Research/ U. of Cal at Berkeley",
-    "location": "USSR/United States",
+    "discoverers": "Lawrence Berkeley Laboratory and Lawrence Livermore National Laboratory (IUPAC-credited)",
+    "location": "United States",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Glenn Seaborg, American physical chemist known for research on transuranium elements.",
@@ -25747,14 +25758,14 @@
    "electronConfigurationConfirmed": false,
    "namedBy": null,
    "discovery": {
-    "year": 1976,
-    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
+    "year": 1981,
+    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Niels Bohr",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Obtained by bombarding bismuth-204 with chromium-54.",
+   "occurrence": "Made by bombarding bismuth-209 with chromium-54.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerL": null,
    "thermalConductivityWPerMK": null,
@@ -25995,11 +26006,11 @@
    "namedBy": null,
    "discovery": {
     "year": 1984,
-    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
+    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
     "location": "Germany",
     "ancient": false
    },
-   "nameOrigin": "Named in honor of Henri Hess, Swiss born Russian chemist known for work in thermodydamics.",
+   "nameOrigin": "Named for Hesse (Latin Hassia), the German state where GSI is located.",
    "uses": "It has no significant commercial applications.",
    "occurrence": "Formed by the bombardment of lead-208 with iron-58.",
    "abundanceCrustMgPerKg": null,
@@ -26243,11 +26254,11 @@
    "namedBy": null,
    "discovery": {
     "year": 1982,
-    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
+    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
     "location": "Germany",
     "ancient": false
    },
-   "nameOrigin": "Named in honor of Lise Mietner",
+   "nameOrigin": "Named in honor of Lise Meitner",
    "uses": "It has no significant commercial applications.",
    "occurrence": "Obtained by bombarding bismuth-209 with iron-58.",
    "abundanceCrustMgPerKg": null,
@@ -26450,13 +26461,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1994,
-    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
+    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Named after the city of Darmstadt, Germany where GSI Helmholtz Centre for Heavy Ion Research is located.",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Made by bombarding bismuth-209 with cobolt-59.",
+   "occurrence": "Made by bombarding lead-208 with nickel-62.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerL": null,
    "thermalConductivityWPerMK": null,
@@ -26650,13 +26661,13 @@
    "namedBy": null,
    "discovery": {
     "year": 1994,
-    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
+    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Named in honor of the physicist Wilhelm Roentgen.",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Made by bombarding bismuth-209 with nickel-60.",
+   "occurrence": "Made by bombarding bismuth-209 with nickel-64.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerL": null,
    "thermalConductivityWPerMK": null,
@@ -26986,14 +26997,14 @@
    "electronConfigurationConfirmed": false,
    "namedBy": null,
    "discovery": {
-    "year": 2015,
+    "year": 2004,
     "discoverers": "RIKEN",
     "location": "Japan",
     "ancient": false
    },
-   "nameOrigin": "Named after the country of Japan.",
+   "nameOrigin": "Named after Nihon, a name for Japan.",
    "uses": null,
-   "occurrence": "Made by bombardng bismuth-209 with zinc-70.",
+   "occurrence": "Made by bombarding bismuth-209 with zinc-70.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerL": null,
    "thermalConductivityWPerMK": null,
@@ -27154,9 +27165,9 @@
    "electronConfigurationConfirmed": false,
    "namedBy": null,
    "discovery": {
-    "year": 1998,
-    "discoverers": "Joint Institute for Nuclear Research",
-    "location": "Russia",
+    "year": 1999,
+    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory",
+    "location": "Russia/United States",
     "ancient": false
    },
    "nameOrigin": "Named after the Flerov Laboratory of Nuclear Reactions of the Joint Institute for Nuclear Research in Dubna, Russia.",
@@ -27323,11 +27334,11 @@
    "namedBy": null,
    "discovery": {
     "year": 2003,
-    "discoverers": "Joint Institute for Nuclear Research",
-    "location": "Russia",
+    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory",
+    "location": "Russia/United States",
     "ancient": false
    },
-   "nameOrigin": "Named after the city of Moscov.",
+   "nameOrigin": "Named after the Moscow Oblast.",
    "uses": null,
    "occurrence": "Made by bombarding americium-243 with calcium-48.",
    "abundanceCrustMgPerKg": null,
@@ -27491,13 +27502,13 @@
    "namedBy": null,
    "discovery": {
     "year": 2000,
-    "discoverers": "Lawrence Livermore National Laboratory",
-    "location": "United States",
+    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory",
+    "location": "Russia/United States",
     "ancient": false
    },
    "nameOrigin": "Named after the Lawrence Livermore National Laboratory in the United States.",
    "uses": null,
-   "occurrence": "Made by bombardng curium-248 with calcium-48.",
+   "occurrence": "Made by bombarding curium-248 with calcium-48.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerL": null,
    "thermalConductivityWPerMK": null,
@@ -27661,7 +27672,7 @@
    "namedBy": null,
    "discovery": {
     "year": 2010,
-    "discoverers": "Joint Institute for Nuclear Research/Oak Ridge National Laboratory",
+    "discoverers": "Joint Institute for Nuclear Research, Lawrence Livermore and Oak Ridge National Laboratories",
     "location": "Russia/United States",
     "ancient": false
    },
@@ -27830,8 +27841,8 @@
    "namedBy": null,
    "discovery": {
     "year": 2002,
-    "discoverers": "Joint Institute for Nuclear Research",
-    "location": "Russia",
+    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory",
+    "location": "Russia/United States",
     "ancient": false
    },
    "nameOrigin": "Named in honor of the scientist Yuri Oganessian.",

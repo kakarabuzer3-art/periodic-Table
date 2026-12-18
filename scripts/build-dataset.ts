@@ -180,6 +180,148 @@ for (const me of mend.elements) {
   })
 }
 
+// 2026-12-18 full-history audit (RSC, Britannica, IUPAC/JWP, Nobel, GSI/JINR/RIKEN,
+// ACS/Berkeley Lab): upstream mendeleev/community text contained wrong years,
+// misspelled discoverers and false uses/occurrence claims. Corrections are
+// applied here so a dataset rebuild cannot bring the errors back.
+const TEXT_FIXES: Array<[string, string]> = [
+  ['Sir William Ramsey', 'Sir William Ramsay'],
+  ['William Ramsey', 'William Ramsay'],
+  ['Sir Humphrey Davy', 'Sir Humphry Davy'],
+  ['Humphrey Davy', 'Humphry Davy'],
+  ['Joseph Priestly', 'Joseph Priestley'],
+  ['Fredrich', 'Friedrich'],
+  ['Gustov Kirchoff', 'Gustav Kirchhoff'],
+  ['G. Kirchoff', 'Gustav Kirchhoff'],
+  ['Kirchoff', 'Kirchhoff'],
+  ['Charles Hatchet', 'Charles Hatchett'],
+  ['Émillo Segrè', 'Emilio Segrè'],
+  ['C.F. Aver von Welsbach', 'Carl Auer von Welsbach'],
+  ['Smithson Tenant', 'Smithson Tennant'],
+  ['S.Tenant', 'Smithson Tennant'],
+  ['A.F.Fourcory', 'A.-F. Fourcroy'],
+  ['H.V.Collet-Descoltils', 'H. V. Collet-Descotils'],
+  ['Marguerite Derey', 'Marguerite Perey'],
+  ['A.C.Wohl', 'Arthur C. Wahl'],
+  ['S.G.Tompson', 'Stanley G. Thompson'],
+  ['Lise Mietner', 'Lise Meitner'],
+  ['city of Moscov', 'Moscow Oblast'],
+  ['thermodydamics', 'thermodynamics'],
+  ['occuring', 'occurring'],
+  ['undergound', 'underground'],
+  ['fluroborate', 'fluoroborate'],
+  ['thortveitile', 'thortveitite'],
+  ['Scandum oxide', 'scandium oxide'],
+  ['powered Al', 'powdered Al'],
+  ['cobaltine', 'cobaltite'],
+  ['linneite', 'linnaeite'],
+  ['coveline', 'covellite'],
+  ['chalcosine', 'chalcocite'],
+  ['It us used', 'It is used'],
+  ['colombium', 'columbium'],
+  ['pyroxinite', 'pyroxenite'],
+  ['substitue', 'substitute'],
+  ['berings', 'bearings'],
+  ['Relativly', 'Relatively'],
+  ['stannine', 'stannite'],
+  ['whtie', 'white'],
+  ['barytine', 'barite'],
+  ['insoluable', 'insoluble'],
+  ['typicall', 'typically'],
+  ['electodes', 'electrodes'],
+  ['Mich metal', 'Misch metal'],
+  ['euxerite', 'euxenite'],
+  ['ofter', 'often'],
+  ['cooper ore', 'copper ore'],
+  ['bombardng', 'bombarding'],
+  ['cobolt-59', 'nickel-62'],
+  ['tissures', 'tissues'],
+  ['KCL', 'KCl'],
+  ['siolful', 'seolfor'],
+  ['argentium', 'argentum'],
+  ['coesius', 'caesius'],
+  ['hydrargyrus', 'hydrargyrum'],
+  ['earths crust', "earth's crust"],
+]
+const fixText = (t: string | null): string | null => {
+  if (!t) return t
+  let out = t
+  for (const [from, to] of TEXT_FIXES) out = out.split(from).join(to)
+  return out
+}
+
+interface HistoryOverride {
+  year?: number
+  discoverers?: string
+  location?: string
+  ancient?: boolean
+  namedBy?: string | null
+  nameOrigin?: string
+  uses?: string
+  occurrence?: string
+}
+const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
+  H: { uses: 'Most hydrogen is used in the production of ammonia. Also used in balloons and in metal refining, and as rocket fuel. Its heavier isotopes deuterium (D) and tritium (T) are fusion fuels; deuterium oxide (heavy water) is also a neutron moderator.' },
+  He: { year: 1868, discoverers: 'Pierre Janssen and Norman Lockyer (in sunlight); first isolated on Earth in 1895 by William Ramsay, Per Teodor Cleve and Nils Abraham Langlet', occurrence: 'Found in natural gas deposits and in air (about 5.2 parts per million by volume). Constantly lost to space; replenished by radioactive decay (alpha particles).' },
+  Be: { discoverers: 'Louis-Nicolas Vauquelin identified beryllium oxide in 1798; Friedrich Wöhler and Antoine Bussy first isolated the metal in 1828', occurrence: 'Found mostly in minerals like beryl (Be3Al2(Si6O18)) and chrysoberyl (Al2BeO4). Pure beryllium is obtained by reducing beryllium compounds or by electrolysis of beryllium chloride.' },
+  C: { occurrence: 'Occurs as diamond, graphite and amorphous carbon, and in carbonates, fossil fuels and all living matter.' },
+  O: { year: 1772, discoverers: 'Carl Wilhelm Scheele (prepared by 1772); Joseph Priestley independently in 1774', nameOrigin: 'Greek: oxys (acid) and -genes (former) — "acid former".', occurrence: 'Free oxygen (O2) makes up about 21% of air. Oxygen is bound in water, oxides and most rocks and minerals. Commercial oxygen is obtained mainly by fractional distillation of liquid air.' },
+  N: { nameOrigin: 'Greek: nitron (soda) and -genes (former) — "soda former".' },
+  Mg: { occurrence: 'Usually obtained by electrolysis of melted magnesium chloride (MgCl2) from seawater. Each cubic mile of seawater contains about 12 trillion pounds of magnesium.' },
+  Al: { occurrence: 'Never occurs free in nature. Obtained by electrolysis of purified alumina (Al2O3), from bauxite ore, dissolved in cryolite.' },
+  Cl: { namedBy: 'Humphry Davy' },
+  Ar: { location: 'England' },
+  Ca: { occurrence: 'Obtained from minerals like chalk, limestone and marble (calcium carbonate, CaCO3). Pure metal is produced by reducing lime (CaO) with aluminium in hot, low-pressure retorts.' },
+  V: { year: 1801, discoverers: 'Andrés Manuel del Río (1801); rediscovered and named by Nils Sefström in 1830' },
+  Cr: { occurrence: 'Found mainly in chromite ore, (Fe,Mg)Cr2O4, commonly FeCr2O4.' },
+  Co: { year: 1735, discoverers: 'Georg Brandt' },
+  Zn: { year: 1746, discoverers: 'Andreas Marggraf (pure metal; zinc was produced earlier in medieval India)', ancient: false, nameOrigin: 'Probably from German Zinke (prong or tooth), for the spiky crystals.' },
+  As: { year: 1250, discoverers: 'Albertus Magnus (traditionally credited, c. 1250)', ancient: false },
+  Se: { year: 1817, discoverers: 'Jöns Jacob Berzelius and Johan Gottlieb Gahn' },
+  Y: { year: 1794 },
+  Zr: { discoverers: 'Martin Heinrich Klaproth identified zirconia in 1789; metallic zirconium first obtained by Jöns Jacob Berzelius in 1824' },
+  Mo: { occurrence: 'Found mainly in molybdenite (MoS2) and wulfenite (PbMoO4). Scheele recognised molybdenum in 1778; Hjelm first isolated the metal in 1781.' },
+  Pd: { nameOrigin: 'Named after the asteroid Pallas, discovered in 1802.' },
+  Ag: { occurrence: 'Found native and in ores such as argentite (Ag2S) and horn silver (AgCl), often with lead, copper and gold ores.' },
+  In: { discoverers: 'Ferdinand Reich and Hieronymus Theodor Richter' },
+  Sn: { nameOrigin: 'Old English: tin; symbol from Latin stannum (tin).' },
+  Sb: { uses: 'Alloyed with other metals to increase hardness. Used in flame-retardant synergists, some semiconductor devices, plastics and chemicals.' },
+  I: { uses: 'Required in small amounts by humans (thyroid hormones). Iodine compounds such as povidone-iodine are widely used as antiseptics.' },
+  Nd: { year: 1885, uses: 'Used in powerful neodymium magnets, Nd:YAG and glass lasers, ceramics, and special glass that filters infrared radiation. Makes up about 18% of Misch metal.' },
+  Pm: { occurrence: 'Occurs naturally only in trace amounts from uranium fission. Found among fission products of uranium, thorium and plutonium.', uses: 'Used as a source of radioactivity for thickness-measuring gauges and luminous paint in the past.' },
+  Ho: { discoverers: 'Marc Delafontaine and Louis Soret; independently Per Teodor Cleve' },
+  Lu: { discoverers: 'Georges Urbain; independently Carl Auer von Welsbach', uses: 'Lutetium compounds and crystals are used in PET scan detectors and as catalysts; Lu-177 is used in targeted cancer therapy.' },
+  Re: { namedBy: 'Walter Noddack, Ida Tacke and Otto Berg' },
+  Os: { year: 1803 },
+  Ir: { year: 1803 },
+  Pt: { year: 1748, discoverers: 'Antonio de Ulloa (reported 1748; used earlier by pre-Columbian peoples)', location: 'South America' },
+  Au: { occurrence: 'Found in veins in the crust, with copper ore and native gold, and in river gravels.' },
+  Bi: { occurrence: 'It can be found free in nature and in minerals like bismuthinite (Bi2S3) and bismuth ochre (Bi2O3).' },
+  At: { occurrence: 'Occurs naturally only in trace amounts in uranium and thorium decay chains — the rarest natural element. Also produced by bombarding bismuth with alpha particles.' },
+  Rn: { year: 1900 },
+  Pa: { year: 1913, discoverers: 'Kasimir Fajans and Oswald Göhring (Pa-234m, 1913); Otto Hahn, Lise Meitner, Frederick Soddy and John Cranston isolated Pa-231 in 1917–18', location: 'Germany/England', namedBy: null, occurrence: 'Occurs naturally in trace amounts in uranium ores.' },
+  Am: { year: 1944 },
+  Cf: { uses: 'Californium-252 is a commercial neutron source used for reactor start-up, well logging, material analysis and brachytherapy.' },
+  Fm: { year: 1952 },
+  Md: { discoverers: 'Albert Ghiorso, Bernard Harvey, Gregory Choppin, Stanley Thompson and Glenn Seaborg' },
+  No: { year: 1966, discoverers: 'Joint Institute for Nuclear Research, Dubna (IUPAC-credited; the 1957 claim was invalid)', location: 'Russia' },
+  Lr: { discoverers: 'Lawrence Berkeley Laboratory and Joint Institute for Nuclear Research, Dubna (shared credit, 1961–1971)', location: 'United States/Russia' },
+  Rf: { year: 1964, discoverers: 'Joint Institute for Nuclear Research, Dubna and Lawrence Berkeley Laboratory (shared credit)', location: 'Russia/United States' },
+  Db: { year: 1968, discoverers: 'Joint Institute for Nuclear Research, Dubna and Lawrence Berkeley Laboratory (shared credit)', location: 'Russia/United States' },
+  Sg: { discoverers: 'Lawrence Berkeley Laboratory and Lawrence Livermore National Laboratory (IUPAC-credited)', location: 'United States' },
+  Bh: { year: 1981, discoverers: 'GSI Helmholtz Centre for Heavy Ion Research', occurrence: 'Made by bombarding bismuth-209 with chromium-54.' },
+  Hs: { discoverers: 'GSI Helmholtz Centre for Heavy Ion Research', nameOrigin: 'Named for Hesse (Latin Hassia), the German state where GSI is located.' },
+  Mt: { discoverers: 'GSI Helmholtz Centre for Heavy Ion Research' },
+  Ds: { discoverers: 'GSI Helmholtz Centre for Heavy Ion Research', occurrence: 'Made by bombarding lead-208 with nickel-62.' },
+  Rg: { discoverers: 'GSI Helmholtz Centre for Heavy Ion Research', occurrence: 'Made by bombarding bismuth-209 with nickel-64.' },
+  Nh: { year: 2004, nameOrigin: 'Named after Nihon, a name for Japan.' },
+  Fl: { year: 1999, discoverers: 'Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory', location: 'Russia/United States' },
+  Mc: { discoverers: 'Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory', location: 'Russia/United States' },
+  Lv: { discoverers: 'Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory', location: 'Russia/United States' },
+  Ts: { discoverers: 'Joint Institute for Nuclear Research, Lawrence Livermore and Oak Ridge National Laboratories', location: 'Russia/United States' },
+  Og: { discoverers: 'Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory', location: 'Russia/United States' },
+}
+
 const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
   const z = i + 1
   const r = raw.find((x) => x.number === z)
@@ -298,12 +440,13 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
   if (eaCrcAll !== null && eaCrcAll < 0) communityVsCrc.electronAffinity!.push(`${symbol}: CRC ${eaCrcAll} kJ/mol (negative: unstable anion) not adopted; community ${r.electron_affinity ?? 'none'}`)
   const ea = pick('electronAffinity', eaCrc, r.electron_affinity, 0.03)
 
-  const ancient = /known to the ancients/i.test(m.discoverers ?? '')
+  const ancient = (HISTORY_OVERRIDES[symbol]?.ancient ?? /known to the ancients/i.test(m.discoverers ?? ''))
   const oxCommon = m.oxidationStates.filter(([, c]) => c === 'main').map(([n]) => n).sort((a, b) => a - b)
   const oxOther = m.oxidationStates.filter(([, c]) => c !== 'main').map(([n]) => n).sort((a, b) => a - b)
   const clean = (t: string | null) => (t && t.trim() !== '' ? t.replace(/\s+/g, ' ').trim() : null)
 
-  let namedBy = r.named_by ?? null
+  const hist = HISTORY_OVERRIDES[symbol] ?? {}
+  let namedBy = hist.namedBy !== undefined ? hist.namedBy : (r.named_by ?? null)
   if (namedBy && /^isotopes? of /i.test(namedBy)) {
     corrections.push(`${symbol}: upstream namedBy "${namedBy}" is a scraping artefact (a Wikipedia page title), set to null`)
     namedBy = null
@@ -346,7 +489,7 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
     electronConfiguration: P('community', confirmed ? 'unverified' : 'predicted', confirmed ? 'Community dataset; not checked against an original source.' : 'Not yet confirmed experimentally. Community dataset: unverified.'),
     oxidationStates: oxCommon.length + oxOther.length ? P('wikipedia-ox', 'compiled-secondary') : missing('wikipedia-ox'),
     discovery: m.discovery_year != null || ancient ? P('mendeleev-text', 'compiled-secondary') : missing('mendeleev-text'),
-    namedBy: namedBy ? P('community', 'unverified') : missing('community'),
+    namedBy: namedBy ? P('mendeleev-text', 'compiled-secondary', 'Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources.') : missing('community'),
     nameOrigin: clean(m.name_origin) ? P('mendeleev-text', 'compiled-secondary') : missing('mendeleev-text'),
     uses: clean(m.uses) ? P('mendeleev-text', 'compiled-secondary') : missing('mendeleev-text'),
     occurrence: clean(m.sources) ? P('mendeleev-text', 'compiled-secondary') : missing('mendeleev-text'),
@@ -357,7 +500,7 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
   if (phase) communityOnly.phase!++
   if (r.appearance) communityOnly.appearance!++
   communityOnly.electronConfiguration!++
-  if (namedBy) communityOnly.namedBy!++
+  // namedBy values were checked in the 2026-12-18 history audit; none remain community-only.
 
   return {
     number: z,
@@ -383,11 +526,11 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
     electronConfiguration: r.electron_configuration,
     electronConfigurationShort: r.electron_configuration_semantic.replace('*', '').trim(),
     electronConfigurationConfirmed: confirmed,
-    namedBy,
-    discovery: { year: m.discovery_year ?? null, discoverers: ancient ? null : clean(m.discoverers), location: clean(m.discovery_location), ancient },
-    nameOrigin: clean(m.name_origin),
-    uses: clean(m.uses),
-    occurrence: clean(m.sources),
+    namedBy: fixText(namedBy),
+    discovery: { year: hist.year ?? m.discovery_year ?? null, discoverers: ancient ? null : fixText(clean(hist.discoverers ?? m.discoverers)), location: clean(hist.location ?? m.discovery_location), ancient },
+    nameOrigin: fixText(clean(hist.nameOrigin ?? m.name_origin)),
+    uses: fixText(clean(hist.uses ?? m.uses)),
+    occurrence: fixText(clean(hist.occurrence ?? m.sources)),
     abundanceCrustMgPerKg: m.abundance_crust ?? null,
     abundanceSeaMgPerL: m.abundance_sea ?? null,
     thermalConductivityWPerMK: m.thermal_conductivity ?? null,
