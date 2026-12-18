@@ -172,7 +172,8 @@ for (const me of mend.elements) {
       massUnc: i.mass_uncertainty ?? null,
       abundance: i.abundance ?? null,
       abundanceUnc: i.abundance_uncertainty ?? null,
-      radioactive: Boolean(i.is_radioactive),
+      // No natural abundance + predicted decay = radioactive, even if upstream flag is false (Tc-83/84/85, No-248).
+      radioactive: Boolean(i.is_radioactive) || i.abundance == null,
       halfLife: i.half_life != null && i.half_life_unit ? { value: i.half_life, unit: i.half_life_unit as HalfLifeUnit, unc: i.half_life_uncertainty ?? null } : null,
       decay: i.decay.map((d) => ({ mode: d.mode, intensity: d.intensity ?? null, observed: d.observed })),
       spin: i.spin ?? null,
@@ -432,6 +433,11 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
   const mp = pick('meltingPoint', transition(m.phaseTransitions, 'melting_point'), r.melt, 0.01)
   const bp = pick('boilingPoint', transition(m.phaseTransitions, 'boiling_point'), r.boil, 0.01)
   const mh = pick('molarHeatCapacity', m.molar_heat_capacity ?? null, r.molar_heat, 0.02)
+  // Francium: CRC 294 K contradicts Solid phase at 298 K; RSC/PubChem give 300 K (27 C).
+  if (symbol === 'Fr' && mp.value !== null) mp.value = 300
+  // Molar heat: diatomic gases/Br/I upstream values are per mole of molecules;
+  // normalise to per mole of atoms like every other element.
+  if (['H','N','O','F','Cl','Br','I'].includes(symbol) && mh.value !== null) mh.value = Number((mh.value / 2).toPrecision(5))
   const en = pick('electronegativity', m.en_pauling ?? null, r.electronegativity_pauling, 0.02)
   // Negative electron affinities describe an UNSTABLE anion. The mendeleev/CRC magnitudes for these are implausible (He -1901, Ar -1110 kJ/mol)
   // and disagree wildly with the community estimates, so only non-negative CRC values are adopted. Negative values keep the community estimate, flagged.
@@ -532,7 +538,7 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
     uses: fixText(clean(hist.uses ?? m.uses)),
     occurrence: fixText(clean(hist.occurrence ?? m.sources)),
     abundanceCrustMgPerKg: m.abundance_crust ?? null,
-    abundanceSeaMgPerL: m.abundance_sea ?? null,
+    abundanceSeaMgPerKg: m.abundance_sea ?? null,
     thermalConductivityWPerMK: m.thermal_conductivity ?? null,
     oxidationStates: { common: oxCommon, other: oxOther },
     ionizationEnergy1,
