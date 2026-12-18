@@ -353,9 +353,6 @@
    "Ts: upstream \"unknown, probably metalloid\" vs this app \"halogen\""
   ],
   "corrections": [
-   "V: upstream namedBy \"Isotopes of vanadium\" is a scraping artefact (a Wikipedia page title), set to null",
-   "Cd: upstream namedBy \"Isotopes of cadmium\" is a scraping artefact (a Wikipedia page title), set to null",
-   "Pm: upstream namedBy \"Isotopes of promethium\" is a scraping artefact (a Wikipedia page title), set to null",
    "Mt: mass number 276 (mendeleev, older evaluation) replaced by 278 (CIAAW, NUBASE2020)",
    "Rg: mass number 281 (mendeleev, older evaluation) replaced by 282 (CIAAW, NUBASE2020)"
   ],
@@ -574,16 +571,16 @@
    "electronConfiguration": "1s2",
    "electronConfigurationShort": "1s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Edward Frankland and Norman Lockyer",
    "discovery": {
-    "year": 1868,
-    "discoverers": "Pierre Janssen and Norman Lockyer (in sunlight); first isolated on Earth in 1895 by William Ramsay, Per Teodor Cleve and Nils Abraham Langlet",
+    "year": 1895,
+    "discoverers": "Sir William Ramsay, Nils Langet, P.T.Cleve",
     "location": "Scotland/Sweden",
     "ancient": false
    },
    "nameOrigin": "Greek: hêlios (sun).",
    "uses": "Used in balloons, deep sea diving & welding. Also used in very low temperature research.",
-   "occurrence": "Found in natural gas deposits and in air (about 5.2 parts per million by volume). Constantly lost to space; replenished by radioactive decay (alpha particles).",
+   "occurrence": "Found in natural gas deposits & in the air (5 parts per billion) Constantly lost to space; replenished by radioactive decay (alpha particles).",
    "abundanceCrustMgPerKg": 0.008,
    "abundanceSeaMgPerKg": 0.000007000000000000001,
    "thermalConductivityWPerMK": 0.152,
@@ -685,9 +682,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -749,7 +746,7 @@
    "electronConfiguration": "1s2 2s1",
    "electronConfigurationShort": "[He] 2s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Johan August Arfwedson",
    "discovery": {
     "year": 1817,
     "discoverers": "Johann Arfwedson",
@@ -866,9 +863,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -1120,7 +1117,7 @@
    "electronConfiguration": "1s2 2s2 2p1",
    "electronConfigurationShort": "[He] 2s2 2p1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Humphry Davy",
    "discovery": {
     "year": 1808,
     "discoverers": "Sir H. Davy, J.L. Gay-Lussac, L.J. Thénard",
@@ -1255,9 +1252,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -2176,7 +2173,7 @@
    "electronConfiguration": "1s2 2s2 2p6",
    "electronConfigurationShort": "[He] 2s2 2p6",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "William Ramsay and Morris Travers",
    "discovery": {
     "year": 1898,
     "discoverers": "Sir William Ramsay, M.W. Travers",
@@ -2335,9 +2332,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -2399,7 +2396,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s1",
    "electronConfigurationShort": "[Ne] 3s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Humphry Davy",
    "discovery": {
     "year": 1807,
     "discoverers": "Sir Humphry Davy",
@@ -2566,9 +2563,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -2631,7 +2628,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2",
    "electronConfigurationShort": "[Ne] 3s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Humphry Davy",
    "discovery": {
     "year": 1808,
     "discoverers": "Sir Humphry Davy",
@@ -2640,7 +2637,7 @@
    },
    "nameOrigin": "From Magnesia ancient city in district of Thessaly, Greece.",
    "uses": "Used in alloys to make airplanes, missiles and other uses for light metals. Has structural properties similar to aluminium. But since it is flammable at temperatures of burning gasoline, its uses are limited.",
-   "occurrence": "Usually obtained by electrolysis of melted magnesium chloride (MgCl2) from seawater. Each cubic mile of seawater contains about 12 trillion pounds of magnesium.",
+   "occurrence": "Usually obtained by electrolysis of melted magnesium chloride (MgCl2) found in sea water. Each cubic mile of seawater contains about 12 billion pounds of magnesium.",
    "abundanceCrustMgPerKg": 23300,
    "abundanceSeaMgPerKg": 1290,
    "thermalConductivityWPerMK": 156,
@@ -2806,9 +2803,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -4088,11 +4085,11 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6",
    "electronConfigurationShort": "[Ne] 3s2 3p6",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Lord Rayleigh and William Ramsay",
    "discovery": {
     "year": 1894,
     "discoverers": "Sir William Ramsay, Baron Rayleigh",
-    "location": "England",
+    "location": "Scotland",
     "ancient": false
    },
    "nameOrigin": "Greek: argos (inactive).",
@@ -4260,9 +4257,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -4325,7 +4322,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s1",
    "electronConfigurationShort": "[Ar] 4s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Humphry Davy",
    "discovery": {
     "year": 1807,
     "discoverers": "Sir Humphry Davy",
@@ -4497,9 +4494,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -4562,7 +4559,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2",
    "electronConfigurationShort": "[Ar] 4s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Humphry Davy",
    "discovery": {
     "year": 1808,
     "discoverers": "Sir Humphry Davy",
@@ -4571,7 +4568,7 @@
    },
    "nameOrigin": "Latin: calx, calcis (lime).",
    "uses": "Used by many forms of life to make shells and bones. Virtually no use for the pure metal, however two of its compounds are, lime (CaO) and gypsum (CaSO4), are in great demand by a number of industries.",
-   "occurrence": "Obtained from minerals like chalk, limestone and marble (calcium carbonate, CaCO3). Pure metal is produced by reducing lime (CaO) with aluminium in hot, low-pressure retorts.",
+   "occurrence": "Obtained from minerals like chalk, limestone & marble. Pure metal is produced by replacing the calcium in lime (calcium carbonate, CaCO3) with aluminium in hot, low pressure retorts.",
    "abundanceCrustMgPerKg": 41500,
    "abundanceSeaMgPerKg": 412,
    "thermalConductivityWPerMK": null,
@@ -4735,9 +4732,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -4800,7 +4797,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d1",
    "electronConfigurationShort": "[Ar] 3d1 4s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Lars Fredrik Nilson",
    "discovery": {
     "year": 1879,
     "discoverers": "Lars Nilson",
@@ -4974,9 +4971,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -5281,10 +5278,10 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d3",
    "electronConfigurationShort": "[Ar] 3d3 4s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Nils Gabriel Sefström",
    "discovery": {
-    "year": 1801,
-    "discoverers": "Andrés Manuel del Río (1801); rediscovered and named by Nils Sefström in 1830",
+    "year": 1830,
+    "discoverers": "Nils Sefström",
     "location": "Sweden",
     "ancient": false
    },
@@ -5459,9 +5456,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -5524,7 +5521,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s1 3d5",
    "electronConfigurationShort": "[Ar] 3d5 4s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Louis Nicolas Vauquelin",
    "discovery": {
     "year": 1797,
     "discoverers": "Louis Vauquelin",
@@ -5533,7 +5530,7 @@
    },
    "nameOrigin": "Greek: chrôma (color).",
    "uses": "Used to make stainless steel. It gives the color to rubies and emeralds. Iron-nickel-chromium alloys in various percentages yield an incredible variety of the most important metals in modern technology.",
-   "occurrence": "Found mainly in chromite ore, (Fe,Mg)Cr2O4, commonly FeCr2O4.",
+   "occurrence": "Chromite [Fe,Mg(CrO4)] is its most important mineral. Produced commercially by heating its ore in the presence of silicon or aluminium.",
    "abundanceCrustMgPerKg": 102,
    "abundanceSeaMgPerKg": 0.0003,
    "thermalConductivityWPerMK": 93.9,
@@ -5704,9 +5701,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -6504,7 +6501,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d8",
    "electronConfigurationShort": "[Ar] 3d8 4s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Axel Fredrik Cronstedt",
    "discovery": {
     "year": 1751,
     "discoverers": "Axel Cronstedt",
@@ -6681,9 +6678,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -6987,14 +6984,14 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10",
    "electronConfigurationShort": "[Ar] 3d10 4s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Paracelsus",
    "discovery": {
-    "year": 1746,
-    "discoverers": "Andreas Marggraf (pure metal; zinc was produced earlier in medieval India)",
+    "year": null,
+    "discoverers": null,
     "location": null,
-    "ancient": false
+    "ancient": true
    },
-   "nameOrigin": "Probably from German Zinke (prong or tooth), for the spiky crystals.",
+   "nameOrigin": "German: zink (German for tin).",
    "uses": "Used to coat other metal (galvanizing) to protect them from rusting. Also used in alloys such as brass, bronze, nickel. Also in solder, cosmetics and pigments.",
    "occurrence": "Found in the minerals zinc blende (sphalerite) (ZnS), calamine, franklinite, smithsonite (ZnCO3), willemite, and zincite (ZnO).",
    "abundanceCrustMgPerKg": 70,
@@ -7159,13 +7156,12 @@
     },
     "discovery": {
      "sourceId": "mendeleev-text",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -7228,7 +7224,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p1",
    "electronConfigurationShort": "[Ar] 3d10 4s2 4p1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Paul Émile Lecoq de Boisbaudran",
    "discovery": {
     "year": 1875,
     "discoverers": "Paul Émile Lecoq de Boisbaudran",
@@ -7407,9 +7403,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -7472,7 +7468,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p2",
    "electronConfigurationShort": "[Ar] 3d10 4s2 4p2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Clemens Winkler",
    "discovery": {
     "year": 1886,
     "discoverers": "Clemens Winkler",
@@ -7651,9 +7647,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -7963,10 +7959,10 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p4",
    "electronConfigurationShort": "[Ar] 3d10 4s2 4p4",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Jöns Jacob Berzelius",
    "discovery": {
-    "year": 1817,
-    "discoverers": "Jöns Jacob Berzelius and Johan Gottlieb Gahn",
+    "year": 1818,
+    "discoverers": "Jöns Berzelius",
     "location": "Sweden",
     "ancient": false
    },
@@ -8142,9 +8138,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -8208,7 +8204,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p5",
    "electronConfigurationShort": "[Ar] 3d10 4s2 4p5",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Joseph Anglada (adopted by Antoine Jérôme Balard)",
    "discovery": {
     "year": 1826,
     "discoverers": "Antoine J. Balard",
@@ -8387,9 +8383,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -8452,7 +8448,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6",
    "electronConfigurationShort": "[Ar] 3d10 4s2 4p6",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "William Ramsay and Morris Travers",
    "discovery": {
     "year": 1898,
     "discoverers": "Sir William Ramsay, M.W. Travers",
@@ -8626,9 +8622,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -8692,7 +8688,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1",
    "electronConfigurationShort": "[Kr] 5s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Robert Bunsen and Gustav Kirchhoff",
    "discovery": {
     "year": 1861,
     "discoverers": "R. Bunsen, Gustav Kirchhoff",
@@ -8864,9 +8860,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -8930,7 +8926,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2",
    "electronConfigurationShort": "[Kr] 5s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Humphry Davy",
    "discovery": {
     "year": 1790,
     "discoverers": "A. Crawford",
@@ -9103,9 +9099,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -9409,10 +9405,10 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d2",
    "electronConfigurationShort": "[Kr] 4d2 5s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Martin Heinrich Klaproth",
    "discovery": {
     "year": 1789,
-    "discoverers": "Martin Heinrich Klaproth identified zirconia in 1789; metallic zirconium first obtained by Jöns Jacob Berzelius in 1824",
+    "discoverers": "Martin Klaproth",
     "location": "Germany",
     "ancient": false
    },
@@ -9583,9 +9579,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -9649,7 +9645,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1 4d4",
    "electronConfigurationShort": "[Kr] 4d4 5s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Heinrich Rose",
    "discovery": {
     "year": 1801,
     "discoverers": "Charles Hatchett",
@@ -9827,9 +9823,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -9893,7 +9889,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1 4d5",
    "electronConfigurationShort": "[Kr] 4d5 5s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Carl Wilhelm Scheele",
    "discovery": {
     "year": 1778,
     "discoverers": "Carl Wilhelm Scheele",
@@ -9902,7 +9898,7 @@
    },
    "nameOrigin": "Greek: molybdos (lead).",
    "uses": "Its alloys are used in aircraft, missiles, and protective coatings in boiler plate.",
-   "occurrence": "Found mainly in molybdenite (MoS2) and wulfenite (PbMoO4). Scheele recognised molybdenum in 1778; Hjelm first isolated the metal in 1781.",
+   "occurrence": "Found in the minerals molybdenite (MoS2) and wulfenite (MoO4Pb).",
    "abundanceCrustMgPerKg": 1.2,
    "abundanceSeaMgPerKg": 0.01,
    "thermalConductivityWPerMK": null,
@@ -10073,9 +10069,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -10138,7 +10134,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d5",
    "electronConfigurationShort": "[Kr] 4d5 5s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Carlo Perrier and Emilio Segrè",
    "discovery": {
     "year": 1937,
     "discoverers": "Carlo Perrier, Emilio Segrè",
@@ -10318,9 +10314,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -10386,7 +10382,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1 4d7",
    "electronConfigurationShort": "[Kr] 4d7 5s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Karl Ernst Claus",
    "discovery": {
     "year": 1844,
     "discoverers": "Karl Klaus",
@@ -10566,9 +10562,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -10632,7 +10628,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1 4d8",
    "electronConfigurationShort": "[Kr] 4d8 5s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "William Hyde Wollaston",
    "discovery": {
     "year": 1803,
     "discoverers": "William Wollaston",
@@ -10811,9 +10807,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -10877,14 +10873,14 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 4d10",
    "electronConfigurationShort": "[Kr] 4d10",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "William Hyde Wollaston",
    "discovery": {
     "year": 1803,
     "discoverers": "William Wollaston",
     "location": "England",
     "ancient": false
    },
-   "nameOrigin": "Named after the asteroid Pallas, discovered in 1802.",
+   "nameOrigin": "Named after the asteroid, Pallas, discovered in 1803.",
    "uses": "Used as a substitute for silver in dental items and jewelry. The pure metal is used as the delicate mainsprings in analog wristwatches. Also used in surgical instruments and as catalyst .",
    "occurrence": "Obtained with platinum, nickel, copper and mercury ores.",
    "abundanceCrustMgPerKg": 0.015,
@@ -11052,9 +11048,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -11361,7 +11357,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10",
    "electronConfigurationShort": "[Kr] 4d10 5s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Friedrich Stromeyer",
    "discovery": {
     "year": 1817,
     "discoverers": "Friedrich Stromeyer",
@@ -11535,9 +11531,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -11601,10 +11597,10 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p1",
    "electronConfigurationShort": "[Kr] 4d10 5s2 5p1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Ferdinand Reich and Hieronymus Theodor Richter",
    "discovery": {
     "year": 1863,
-    "discoverers": "Ferdinand Reich and Hieronymus Theodor Richter",
+    "discoverers": "Ferdinand Reich, T. Richter",
     "location": "Germany",
     "ancient": false
    },
@@ -11778,9 +11774,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -12334,7 +12330,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p4",
    "electronConfigurationShort": "[Kr] 4d10 5s2 5p4",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Martin Heinrich Klaproth",
    "discovery": {
     "year": 1782,
     "discoverers": "Franz Müller von Reichenstein",
@@ -12514,9 +12510,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -12581,7 +12577,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p5",
    "electronConfigurationShort": "[Kr] 4d10 5s2 5p5",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Joseph Louis Gay-Lussac",
    "discovery": {
     "year": 1811,
     "discoverers": "Bernard Courtois",
@@ -12589,7 +12585,7 @@
     "ancient": false
    },
    "nameOrigin": "Greek: iôeides (violet colored).",
-   "uses": "Required in small amounts by humans (thyroid hormones). Iodine compounds such as povidone-iodine are widely used as antiseptics.",
+   "uses": "Required in small amounts by humans. Once used as an antiseptic, but no longer due to its poisonous nature.",
    "occurrence": "Occurs on land and in the sea in sodium and potassium compounds.",
    "abundanceCrustMgPerKg": 0.45,
    "abundanceSeaMgPerKg": 0.06,
@@ -12759,9 +12755,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -12825,7 +12821,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6",
    "electronConfigurationShort": "[Kr] 4d10 5s2 5p6",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "William Ramsay and Morris Travers",
    "discovery": {
     "year": 1898,
     "discoverers": "Sir William Ramsay; M. W. Travers",
@@ -13000,9 +12996,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -13067,7 +13063,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s1",
    "electronConfigurationShort": "[Xe] 6s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Robert Bunsen and Gustav Kirchhoff",
    "discovery": {
     "year": 1860,
     "discoverers": "Gustav Kirchhoff, Robert Bunsen",
@@ -13239,9 +13235,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -13306,7 +13302,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2",
    "electronConfigurationShort": "[Xe] 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Humphry Davy",
    "discovery": {
     "year": 1808,
     "discoverers": "Sir Humphry Davy",
@@ -13479,9 +13475,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -13546,7 +13542,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 5d1",
    "electronConfigurationShort": "[Xe] 5d1 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Carl Gustaf Mosander",
    "discovery": {
     "year": 1839,
     "discoverers": "Carl Mosander",
@@ -13720,9 +13716,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -13787,7 +13783,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 5d1 4f1",
    "electronConfigurationShort": "[Xe] 4f1 5d1 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Jöns Jacob Berzelius and Wilhelm Hisinger",
    "discovery": {
     "year": 1803,
     "discoverers": "W. von Hisinger, J. Berzelius, M. Klaproth",
@@ -13961,9 +13957,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -14028,7 +14024,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f3",
    "electronConfigurationShort": "[Xe] 4f3 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Carl Auer von Welsbach",
    "discovery": {
     "year": 1885,
     "discoverers": "Carl Auer von Welsbach",
@@ -14204,9 +14200,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -14271,15 +14267,15 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f4",
    "electronConfigurationShort": "[Xe] 4f4 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Carl Auer von Welsbach",
    "discovery": {
-    "year": 1885,
+    "year": 1925,
     "discoverers": "Carl Auer von Welsbach",
     "location": "Austria",
     "ancient": false
    },
    "nameOrigin": "Greek: neos and didymos (new twin).",
-   "uses": "Used in powerful neodymium magnets, Nd:YAG and glass lasers, ceramics, and special glass that filters infrared radiation. Makes up about 18% of Misch metal.",
+   "uses": "Used in making artificial ruby for lasers. Also in ceramics and for a special lens with praseodymium. Also to produce bright purple glass and special glass that filters infrared radiation. Makes up 18% of Misch metal, which is used in making steel.",
    "occurrence": "Made from electrolysis of its halide salts, which are made from monazite sand.",
    "abundanceCrustMgPerKg": 41.5,
    "abundanceSeaMgPerKg": 0.0000028,
@@ -14445,9 +14441,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -14511,7 +14507,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f5",
    "electronConfigurationShort": "[Xe] 4f5 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Grace Mary Coryell",
    "discovery": {
     "year": 1945,
     "discoverers": "J.A. Marinsky, L.E. Glendenin, C.D. Coryell",
@@ -14519,8 +14515,8 @@
     "ancient": false
    },
    "nameOrigin": "Named for the Greek god, Prometheus.",
-   "uses": "Used as a source of radioactivity for thickness-measuring gauges and luminous paint in the past.",
-   "occurrence": "Occurs naturally only in trace amounts from uranium fission. Found among fission products of uranium, thorium and plutonium.",
+   "uses": "It has been used as a source of radioactivity for thickness-measuring gages.",
+   "occurrence": "Does not occur naturally. Found among fission products of uranium, thorium, and plutonium.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": 17.9,
@@ -14686,9 +14682,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -14755,7 +14751,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f6",
    "electronConfigurationShort": "[Xe] 4f6 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Paul Émile Lecoq de Boisbaudran",
    "discovery": {
     "year": 1879,
     "discoverers": "Paul Émile Lecoq de Boisbaudran",
@@ -14930,9 +14926,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -14997,7 +14993,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f7",
    "electronConfigurationShort": "[Xe] 4f7 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Eugène-Anatole Demarçay",
    "discovery": {
     "year": 1901,
     "discoverers": "Eugène Demarçay",
@@ -15172,9 +15168,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -15239,7 +15235,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f7 5d1",
    "electronConfigurationShort": "[Xe] 4f7 5d1 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Paul Émile Lecoq de Boisbaudran",
    "discovery": {
     "year": 1880,
     "discoverers": "Jean de Marignac",
@@ -15414,9 +15410,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -15481,7 +15477,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f9",
    "electronConfigurationShort": "[Xe] 4f9 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Carl Gustaf Mosander",
    "discovery": {
     "year": 1843,
     "discoverers": "Carl Mosander",
@@ -15657,9 +15653,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -15724,7 +15720,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f10",
    "electronConfigurationShort": "[Xe] 4f10 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Paul Émile Lecoq de Boisbaudran",
    "discovery": {
     "year": 1886,
     "discoverers": "Paul Émile Lecoq de Boisbaudran",
@@ -15899,9 +15895,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -15966,10 +15962,10 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f11",
    "electronConfigurationShort": "[Xe] 4f11 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Per Teodor Cleve",
    "discovery": {
     "year": 1878,
-    "discoverers": "Marc Delafontaine and Louis Soret; independently Per Teodor Cleve",
+    "discoverers": "J.L. Soret",
     "location": "Switzerland",
     "ancient": false
    },
@@ -16141,9 +16137,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -16208,7 +16204,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f12",
    "electronConfigurationShort": "[Xe] 4f12 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Carl Gustaf Mosander",
    "discovery": {
     "year": 1843,
     "discoverers": "Carl Mosander",
@@ -16383,9 +16379,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -16450,7 +16446,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f13",
    "electronConfigurationShort": "[Xe] 4f13 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Per Teodor Cleve",
    "discovery": {
     "year": 1879,
     "discoverers": "Per Theodor Cleve",
@@ -16624,9 +16620,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -16691,7 +16687,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14",
    "electronConfigurationShort": "[Xe] 4f14 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Jean Charles Galissard de Marignac",
    "discovery": {
     "year": 1878,
     "discoverers": "Jean de Marignac",
@@ -16868,9 +16864,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -16936,15 +16932,15 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d1",
    "electronConfigurationShort": "[Xe] 4f14 5d1 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Georges Urbain",
    "discovery": {
     "year": 1907,
-    "discoverers": "Georges Urbain; independently Carl Auer von Welsbach",
+    "discoverers": "Georges Urbain",
     "location": "France",
     "ancient": false
    },
    "nameOrigin": "Named for the ancient name of Paris, Lutecia.",
-   "uses": "Lutetium compounds and crystals are used in PET scan detectors and as catalysts; Lu-177 is used in targeted cancer therapy.",
+   "uses": "It has no practical applications.",
    "occurrence": "Found with ytterbium in gadolinite and xenotime. Usually obtained from monazite sand which is often 50% rare earth by weight and 0.003% lutetium.",
    "abundanceCrustMgPerKg": 0.8,
    "abundanceSeaMgPerKg": 1.5e-7,
@@ -17110,9 +17106,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -17177,7 +17173,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d2",
    "electronConfigurationShort": "[Xe] 4f14 5d2 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Dirk Coster and George de Hevesy",
    "discovery": {
     "year": 1923,
     "discoverers": "Dirk Coster, Georg von Hevesy",
@@ -17353,9 +17349,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -17420,7 +17416,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d3",
    "electronConfigurationShort": "[Xe] 4f14 5d3 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Anders Gustaf Ekeberg",
    "discovery": {
     "year": 1802,
     "discoverers": "Anders Ekeberg",
@@ -17598,9 +17594,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -18159,9 +18155,9 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d6",
    "electronConfigurationShort": "[Xe] 4f14 5d6 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Smithson Tennant",
    "discovery": {
-    "year": 1803,
+    "year": 1804,
     "discoverers": "Smithson Tennant",
     "location": "England",
     "ancient": false
@@ -18341,9 +18337,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -18409,9 +18405,9 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d7",
    "electronConfigurationShort": "[Xe] 4f14 5d7 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Smithson Tennant",
    "discovery": {
-    "year": 1803,
+    "year": 1804,
     "discoverers": "Smithson Tennant, A.-F. Fourcroy, L.N.Vauquelin, H. V. Collet-Descotils",
     "location": "England/France",
     "ancient": false
@@ -18591,9 +18587,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -19394,7 +19390,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p1",
    "electronConfigurationShort": "[Xe] 4f14 5d10 6s2 6p1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "William Crookes",
    "discovery": {
     "year": 1861,
     "discoverers": "Sir William Crookes",
@@ -19571,9 +19567,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -20131,7 +20127,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p4",
    "electronConfigurationShort": "[Xe] 4f14 5d10 6s2 6p4",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Marie Skłodowska-Curie and Pierre Curie",
    "discovery": {
     "year": 1898,
     "discoverers": "Pierre and Marie Curie",
@@ -20306,9 +20302,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -20373,7 +20369,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p5",
    "electronConfigurationShort": "[Xe] 4f14 5d10 6s2 6p5",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Dale R. Corson, Kenneth Ross MacKenzie and Emilio Segrè",
    "discovery": {
     "year": 1940,
     "discoverers": "D.R.Corson, K.R.MacKenzie, E.Segré",
@@ -20382,7 +20378,7 @@
    },
    "nameOrigin": "Greek: astatos (unstable).",
    "uses": "Since its isotopes have such short half-lives there are no commercially significant compounds of astatine.",
-   "occurrence": "Occurs naturally only in trace amounts in uranium and thorium decay chains — the rarest natural element. Also produced by bombarding bismuth with alpha particles.",
+   "occurrence": "Does not occur in nature. Similar to iodine. Produced by bombarding bismuth with alpha particles.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
@@ -20551,9 +20547,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -20619,9 +20615,9 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6",
    "electronConfigurationShort": "[Xe] 4f14 5d10 6s2 6p6",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Curt Schmidt",
    "discovery": {
-    "year": 1900,
+    "year": 1898,
     "discoverers": "Friedrich Ernst Dorn",
     "location": "Germany",
     "ancient": false
@@ -20792,9 +20788,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -20859,7 +20855,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s1",
    "electronConfigurationShort": "[Rn] 7s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Marguerite Perey",
    "discovery": {
     "year": 1939,
     "discoverers": "Marguerite Perey",
@@ -21033,9 +21029,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -21102,7 +21098,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2",
    "electronConfigurationShort": "[Rn] 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Marie Skłodowska-Curie and Pierre Curie",
    "discovery": {
     "year": 1898,
     "discoverers": "Pierre and Marie Curie",
@@ -21273,9 +21269,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -21340,7 +21336,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 6d1",
    "electronConfigurationShort": "[Rn] 6d1 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "André-Louis Debierne",
    "discovery": {
     "year": 1899,
     "discoverers": "André Debierne",
@@ -21511,9 +21507,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -21580,7 +21576,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 6d2",
    "electronConfigurationShort": "[Rn] 6d2 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Jöns Jacob Berzelius",
    "discovery": {
     "year": 1828,
     "discoverers": "Jöns Berzelius",
@@ -21756,9 +21752,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -21824,7 +21820,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f2 6d1",
    "electronConfigurationShort": "[Rn] 5f2 6d1 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Otto Hahn and Lise Meitner",
    "discovery": {
     "year": 1913,
     "discoverers": "Kasimir Fajans and Oswald Göhring (Pa-234m, 1913); Otto Hahn, Lise Meitner, Frederick Soddy and John Cranston isolated Pa-231 in 1917–18",
@@ -22000,9 +21996,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -22068,7 +22064,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f3 6d1",
    "electronConfigurationShort": "[Rn] 5f3 6d1 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Martin Heinrich Klaproth",
    "discovery": {
     "year": 1789,
     "discoverers": "Martin Klaproth",
@@ -22247,9 +22243,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -22314,7 +22310,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f4 6d1",
    "electronConfigurationShort": "[Rn] 5f4 6d1 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Edwin McMillan and Philip Abelson",
    "discovery": {
     "year": 1940,
     "discoverers": "E.M. McMillan, P.H. Abelson",
@@ -22492,9 +22488,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -22561,7 +22557,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f6",
    "electronConfigurationShort": "[Rn] 5f6 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Glenn Seaborg, Joseph Kennedy, Edwin McMillan and Arthur Wahl",
    "discovery": {
     "year": 1940,
     "discoverers": "G.T.Seaborg, J.W.Kennedy, E.M.McMillan, Arthur C. Wahl",
@@ -22739,9 +22735,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -22808,9 +22804,9 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f7",
    "electronConfigurationShort": "[Rn] 5f7 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Glenn Seaborg, Ralph James, Leon Morgan and Albert Ghiorso",
    "discovery": {
-    "year": 1944,
+    "year": 1945,
     "discoverers": "G.T.Seaborg, R.A.James, L.O.Morgan, A.Ghiorso",
     "location": "United States",
     "ancient": false
@@ -22987,9 +22983,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -23056,7 +23052,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f7 6d1",
    "electronConfigurationShort": "[Rn] 5f7 6d1 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Glenn Seaborg, Ralph James and Albert Ghiorso",
    "discovery": {
     "year": 1944,
     "discoverers": "G.T.Seaborg, R.A.James, A.Ghiorso",
@@ -23233,9 +23229,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -23302,7 +23298,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f9",
    "electronConfigurationShort": "[Rn] 5f9 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Stanley Thompson, Albert Ghiorso and Glenn Seaborg",
    "discovery": {
     "year": 1949,
     "discoverers": "G.T.Seaborg, Stanley G. Thompson, A.Ghiorso",
@@ -23479,9 +23475,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -23548,7 +23544,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f10",
    "electronConfigurationShort": "[Rn] 5f10 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Stanley Thompson, Kenneth Street Jr., Albert Ghiorso and Glenn Seaborg",
    "discovery": {
     "year": 1950,
     "discoverers": "G.T.Seaborg, Stanley G. Thompson, A.Ghiorso, K.Street Jr.",
@@ -23556,7 +23552,7 @@
     "ancient": false
    },
    "nameOrigin": "Named after the state and University of California.",
-   "uses": "Californium-252 is a commercial neutron source used for reactor start-up, well logging, material analysis and brachytherapy.",
+   "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding curium with helium ions.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerKg": null,
@@ -23725,9 +23721,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -23794,7 +23790,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f11",
    "electronConfigurationShort": "[Rn] 5f11 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Berkeley–Argonne–Los Alamos discoverers",
    "discovery": {
     "year": 1952,
     "discoverers": "Argonne, Los Alamos, U of Calif",
@@ -23970,9 +23966,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -24039,9 +24035,9 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f12",
    "electronConfigurationShort": "[Rn] 5f12 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Berkeley–Argonne–Los Alamos discoverers",
    "discovery": {
-    "year": 1952,
+    "year": 1953,
     "discoverers": "Argonne, Los Alamos, U of Calif",
     "location": "United States",
     "ancient": false
@@ -24215,9 +24211,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -24284,10 +24280,10 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f13",
    "electronConfigurationShort": "[Rn] 5f13 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Albert Ghiorso, Bernard Harvey, Gregory Choppin, Stanley Thompson and Glenn Seaborg",
    "discovery": {
     "year": 1955,
-    "discoverers": "Albert Ghiorso, Bernard Harvey, Gregory Choppin, Stanley Thompson and Glenn Seaborg",
+    "discoverers": "G.T.Seaborg, Stanley G. Thompson, A.Ghiorso, K.Street Jr.",
     "location": "United States",
     "ancient": false
    },
@@ -24460,9 +24456,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -24529,11 +24525,11 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14",
    "electronConfigurationShort": "[Rn] 5f14 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Nobel Institute team, Stockholm",
    "discovery": {
-    "year": 1966,
-    "discoverers": "Joint Institute for Nuclear Research, Dubna (IUPAC-credited; the 1957 claim was invalid)",
-    "location": "Russia",
+    "year": 1957,
+    "discoverers": "Nobel Institute for Physics",
+    "location": "Sweden",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Alfred Nobel, who invented dynamite and founded Nobel prize.",
@@ -24705,9 +24701,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -24775,11 +24771,11 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 7p1",
    "electronConfigurationShort": "[Rn] 5f14 7s2 7p1",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Albert Ghiorso, Torbjørn Sikkeland, Almon Larsh and Robert Latimer",
    "discovery": {
     "year": 1961,
-    "discoverers": "Lawrence Berkeley Laboratory and Joint Institute for Nuclear Research, Dubna (shared credit, 1961–1971)",
-    "location": "United States/Russia",
+    "discoverers": "A.Ghiorso, T.Sikkeland, A.E.Larsh, R.M.Latimer",
+    "location": "United States",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Ernest O. Lawrence, inventor of the cyclotron.",
@@ -24950,9 +24946,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -25019,11 +25015,11 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d2",
    "electronConfigurationShort": "[Rn] 5f14 6d2 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Lawrence Berkeley Laboratory team",
    "discovery": {
-    "year": 1964,
-    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Berkeley Laboratory (shared credit)",
-    "location": "Russia/United States",
+    "year": 1969,
+    "discoverers": "A. Ghiorso, et al",
+    "location": "United States",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Ernest Rutherford",
@@ -25195,9 +25191,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -25264,11 +25260,11 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d3",
    "electronConfigurationShort": "[Rn] 5f14 6d3 7s2",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "IUPAC",
    "discovery": {
-    "year": 1968,
-    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Berkeley Laboratory (shared credit)",
-    "location": "Russia/United States",
+    "year": 1970,
+    "discoverers": "A. Ghiorso, et al",
+    "location": "United States",
     "ancient": false
    },
    "nameOrigin": "Named after the city of Dubna, the site of the JINR.",
@@ -25440,9 +25436,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -25509,11 +25505,11 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d4",
    "electronConfigurationShort": "[Rn] 5f14 6d4 7s2",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "Lawrence Berkeley Laboratory team",
    "discovery": {
     "year": 1974,
-    "discoverers": "Lawrence Berkeley Laboratory and Lawrence Livermore National Laboratory (IUPAC-credited)",
-    "location": "United States",
+    "discoverers": "Soviet Nuclear Research/ U. of Cal at Berkeley",
+    "location": "USSR/United States",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Glenn Seaborg, American physical chemist known for research on transuranium elements.",
@@ -25687,9 +25683,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -25756,16 +25752,16 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d5",
    "electronConfigurationShort": "[Rn] 5f14 6d5 7s2",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "GSI discoverers (IUPAC final form)",
    "discovery": {
-    "year": 1981,
-    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
+    "year": 1976,
+    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Niels Bohr",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Made by bombarding bismuth-209 with chromium-54.",
+   "occurrence": "Obtained by bombarding bismuth-204 with chromium-54.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
@@ -25934,9 +25930,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -26003,14 +25999,14 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d6",
    "electronConfigurationShort": "[Rn] 5f14 6d6 7s2",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "GSI discoverers",
    "discovery": {
     "year": 1984,
-    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
+    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
     "location": "Germany",
     "ancient": false
    },
-   "nameOrigin": "Named for Hesse (Latin Hassia), the German state where GSI is located.",
+   "nameOrigin": "Named in honor of Henri Hess, Swiss born Russian chemist known for work in thermodynamics.",
    "uses": "It has no significant commercial applications.",
    "occurrence": "Formed by the bombardment of lead-208 with iron-58.",
    "abundanceCrustMgPerKg": null,
@@ -26181,9 +26177,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -26251,10 +26247,10 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d7",
    "electronConfigurationShort": "[Rn] 5f14 6d7 7s2",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "GSI discoverers",
    "discovery": {
     "year": 1982,
-    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
+    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
     "location": "Germany",
     "ancient": false
    },
@@ -26388,9 +26384,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -26458,16 +26454,16 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d8",
    "electronConfigurationShort": "[Rn] 5f14 6d9 7s1",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "GSI discoverers (Sigurd Hofmann team)",
    "discovery": {
     "year": 1994,
-    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
+    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Named after the city of Darmstadt, Germany where GSI Helmholtz Centre for Heavy Ion Research is located.",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Made by bombarding lead-208 with nickel-62.",
+   "occurrence": "Made by bombarding bismuth-209 with nickel-62.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
@@ -26588,9 +26584,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -26658,16 +26654,16 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d9",
    "electronConfigurationShort": "[Rn] 5f14 6d10 7s1",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "GSI discoverers",
    "discovery": {
     "year": 1994,
-    "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
+    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Named in honor of the physicist Wilhelm Roentgen.",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Made by bombarding bismuth-209 with nickel-64.",
+   "occurrence": "Made by bombarding bismuth-209 with nickel-60.",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
@@ -26757,9 +26753,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -26827,7 +26823,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d10",
    "electronConfigurationShort": "[Rn] 5f14 6d10 7s2",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "GSI discoverers",
    "discovery": {
     "year": 1996,
     "discoverers": "GSI Helmholtz Centre for Heavy Ion Research",
@@ -26925,9 +26921,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -26995,14 +26991,14 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d10 7p1",
    "electronConfigurationShort": "[Rn] 5f14 6d10 7s2 7p1",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "RIKEN discoverers (Kosuke Morita team)",
    "discovery": {
-    "year": 2004,
+    "year": 2015,
     "discoverers": "RIKEN",
     "location": "Japan",
     "ancient": false
    },
-   "nameOrigin": "Named after Nihon, a name for Japan.",
+   "nameOrigin": "Named after the country of Japan.",
    "uses": null,
    "occurrence": "Made by bombarding bismuth-209 with zinc-70.",
    "abundanceCrustMgPerKg": null,
@@ -27092,9 +27088,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -27163,11 +27159,11 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d10 7p2",
    "electronConfigurationShort": "[Rn] 5f14 6d10 7s2 7p2",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "JINR Dubna–Lawrence Livermore discoverers",
    "discovery": {
-    "year": 1999,
-    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory",
-    "location": "Russia/United States",
+    "year": 1998,
+    "discoverers": "Joint Institute for Nuclear Research",
+    "location": "Russia",
     "ancient": false
    },
    "nameOrigin": "Named after the Flerov Laboratory of Nuclear Reactions of the Joint Institute for Nuclear Research in Dubna, Russia.",
@@ -27260,9 +27256,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -27331,11 +27327,11 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d10 7p3",
    "electronConfigurationShort": "[Rn] 5f14 6d10 7s2 7p3",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "JINR Dubna, Oak Ridge, Vanderbilt and Lawrence Livermore discoverers",
    "discovery": {
     "year": 2003,
-    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory",
-    "location": "Russia/United States",
+    "discoverers": "Joint Institute for Nuclear Research",
+    "location": "Russia",
     "ancient": false
    },
    "nameOrigin": "Named after the Moscow Oblast.",
@@ -27428,9 +27424,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -27499,11 +27495,11 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d10 7p4",
    "electronConfigurationShort": "[Rn] 5f14 6d10 7s2 7p4",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "JINR Dubna–Lawrence Livermore discoverers",
    "discovery": {
     "year": 2000,
-    "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory",
-    "location": "Russia/United States",
+    "discoverers": "Lawrence Livermore National Laboratory",
+    "location": "United States",
     "ancient": false
    },
    "nameOrigin": "Named after the Lawrence Livermore National Laboratory in the United States.",
@@ -27598,9 +27594,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -27669,10 +27665,10 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d10 7p5",
    "electronConfigurationShort": "[Rn] 5f14 6d10 7s2 7p5",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "JINR Dubna, Oak Ridge, Vanderbilt and Lawrence Livermore discoverers",
    "discovery": {
     "year": 2010,
-    "discoverers": "Joint Institute for Nuclear Research, Lawrence Livermore and Oak Ridge National Laboratories",
+    "discoverers": "Joint Institute for Nuclear Research/Oak Ridge National Laboratory",
     "location": "Russia/United States",
     "ancient": false
    },
@@ -27767,9 +27763,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -27838,7 +27834,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f14 6d10 7p6",
    "electronConfigurationShort": "[Rn] 5f14 6d10 7s2 7p6",
    "electronConfigurationConfirmed": false,
-   "namedBy": null,
+   "namedBy": "JINR Dubna–Lawrence Livermore discoverers",
    "discovery": {
     "year": 2002,
     "discoverers": "Joint Institute for Nuclear Research, Dubna and Lawrence Livermore National Laboratory",
@@ -27939,9 +27935,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",

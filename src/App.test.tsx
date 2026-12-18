@@ -187,8 +187,8 @@ describe('periodic table view', () => {
   it('says so when a value is missing instead of inventing one', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.click(tile('Vanadium'))
-    expect(details().getAllByText('Not in dataset').length).toBeGreaterThan(0) // namedBy scraping artefact removed
+    await user.click(tile('Iron'))
+    expect(details().getAllByText('Not in dataset').length).toBeGreaterThan(0) // ancient element: namedBy honestly missing
     expect(details().queryByText(/Isotopes of vanadium/)).not.toBeInTheDocument()
   })
 
