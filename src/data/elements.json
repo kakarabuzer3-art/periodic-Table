@@ -1302,7 +1302,7 @@
     "upper": 12.0116
    },
    "phase": "Solid",
-   "appearance": null,
+   "appearance": "Black (graphite) to colourless (diamond)",
    "density": {
     "value": 2.2,
     "unit": "g/cm3"
@@ -1409,9 +1409,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -1727,7 +1727,7 @@
     "upper": 15.99977
    },
    "phase": "Gas",
-   "appearance": null,
+   "appearance": "Colourless gas; pale blue liquid",
    "density": {
     "value": 1.308,
     "unit": "g/L"
@@ -1842,9 +1842,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -1943,7 +1943,7 @@
     "uncertainty": 5e-9
    },
    "phase": "Gas",
-   "appearance": null,
+   "appearance": "Pale yellow gas",
    "density": {
     "value": 1.553,
     "unit": "g/L"
@@ -2058,9 +2058,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -4543,7 +4543,7 @@
     "uncertainty": 0.004
    },
    "phase": "Solid",
-   "appearance": null,
+   "appearance": "Silvery-white metal",
    "density": {
     "value": 1.54,
     "unit": "g/cm3"
@@ -4680,9 +4680,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -7215,7 +7215,7 @@
     "unit": "g/cm3"
    },
    "meltingPointK": 302.91,
-   "boilingPointK": 2502,
+   "boilingPointK": 2477,
    "molarHeatJPerMolK": 26.03,
    "electronegativityPauling": 1.81,
    "electronAffinityKJPerMol": 41.5,
@@ -8189,7 +8189,7 @@
     "upper": 79.907
    },
    "phase": "Liquid",
-   "appearance": null,
+   "appearance": "Red-brown liquid",
    "density": {
     "value": 3.1028,
     "unit": "g/cm3"
@@ -8332,9 +8332,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -8910,7 +8910,7 @@
     "uncertainty": 0.01
    },
    "phase": "Solid",
-   "appearance": null,
+   "appearance": "Silvery-white metal",
    "density": {
     "value": 2.64,
     "unit": "g/cm3"
@@ -9048,9 +9048,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -10126,7 +10126,7 @@
    "meltingPointK": 2430,
    "boilingPointK": 4535,
    "molarHeatJPerMolK": 24.27,
-   "electronegativityPauling": 2.1,
+   "electronegativityPauling": 1.9,
    "electronAffinityKJPerMol": 53.1,
    "shells": [
     2,
@@ -11587,7 +11587,7 @@
     "unit": "g/cm3"
    },
    "meltingPointK": 429.75,
-   "boilingPointK": 2300,
+   "boilingPointK": 2345,
    "molarHeatJPerMolK": 26.74,
    "electronegativityPauling": 1.78,
    "electronAffinityKJPerMol": 28.9,
@@ -11830,7 +11830,7 @@
     "unit": "g/cm3"
    },
    "meltingPointK": 505.08,
-   "boilingPointK": 2859,
+   "boilingPointK": 2875,
    "molarHeatJPerMolK": 26.99,
    "electronegativityPauling": 1.96,
    "electronAffinityKJPerMol": 107.3,
@@ -12314,7 +12314,7 @@
     "uncertainty": 0.03
    },
    "phase": "Solid",
-   "appearance": null,
+   "appearance": "Silvery-white, brittle",
    "density": {
     "value": 6.232,
     "unit": "g/cm3"
@@ -12459,9 +12459,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -13285,7 +13285,7 @@
     "uncertainty": 0.007
    },
    "phase": "Solid",
-   "appearance": null,
+   "appearance": "Silvery-white metal",
    "density": {
     "value": 3.62,
     "unit": "g/cm3"
@@ -13424,9 +13424,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -13772,7 +13772,7 @@
     "unit": "g/cm3"
    },
    "meltingPointK": 1072,
-   "boilingPointK": 3716,
+   "boilingPointK": 3697,
    "molarHeatJPerMolK": 26.94,
    "electronegativityPauling": 1.12,
    "electronAffinityKJPerMol": 62.7,
@@ -14255,7 +14255,7 @@
     "value": 7.01,
     "unit": "g/cm3"
    },
-   "meltingPointK": 1289,
+   "meltingPointK": 1294,
    "boilingPointK": 3347,
    "molarHeatJPerMolK": 27.45,
    "electronegativityPauling": 1.14,
@@ -14976,7 +14976,7 @@
     "uncertainty": 0.001
    },
    "phase": "Solid",
-   "appearance": null,
+   "appearance": "Silvery-white metal",
    "density": {
     "value": 5.24,
     "unit": "g/cm3"
@@ -15116,9 +15116,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -16670,7 +16670,7 @@
     "uncertainty": 0.01
    },
    "phase": "Solid",
-   "appearance": null,
+   "appearance": "Silvery-white metal",
    "density": {
     "value": 6.9,
     "unit": "g/cm3"
@@ -16811,9 +16811,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -16923,7 +16923,7 @@
    "meltingPointK": 1936,
    "boilingPointK": 3675,
    "molarHeatJPerMolK": 26.86,
-   "electronegativityPauling": 1,
+   "electronegativityPauling": 1.27,
    "electronAffinityKJPerMol": 32.8,
    "shells": [
     2,
@@ -17649,10 +17649,10 @@
     "value": 19.3,
     "unit": "g/cm3"
    },
-   "meltingPointK": 3687,
+   "meltingPointK": 3695,
    "boilingPointK": 5828,
    "molarHeatJPerMolK": 24.27,
-   "electronegativityPauling": 1.7,
+   "electronegativityPauling": 2.36,
    "electronAffinityKJPerMol": 78.8,
    "shells": [
     2,
@@ -18646,7 +18646,7 @@
    "meltingPointK": 2041.35,
    "boilingPointK": 4098,
    "molarHeatJPerMolK": 25.86,
-   "electronegativityPauling": 2.2,
+   "electronegativityPauling": 2.28,
    "electronAffinityKJPerMol": 205.3,
    "shells": [
     2,
@@ -18892,9 +18892,9 @@
     "unit": "g/cm3"
    },
    "meltingPointK": 1337.33,
-   "boilingPointK": 3109,
+   "boilingPointK": 3129,
    "molarHeatJPerMolK": 25.418,
-   "electronegativityPauling": 2.4,
+   "electronegativityPauling": 2.54,
    "electronAffinityKJPerMol": 222.7,
    "shells": [
     2,
@@ -19139,7 +19139,7 @@
    "meltingPointK": 234.32,
    "boilingPointK": 629.77,
    "molarHeatJPerMolK": 27.983,
-   "electronegativityPauling": 1.9,
+   "electronegativityPauling": 2,
    "electronAffinityKJPerMol": -48,
    "shells": [
     2,
@@ -19381,7 +19381,7 @@
    "meltingPointK": 577,
    "boilingPointK": 1746,
    "molarHeatJPerMolK": 26.32,
-   "electronegativityPauling": 1.8,
+   "electronegativityPauling": 1.62,
    "electronAffinityKJPerMol": 36.4,
    "shells": [
     2,
@@ -19626,7 +19626,7 @@
    "meltingPointK": 600.61,
    "boilingPointK": 2022,
    "molarHeatJPerMolK": 26.84,
-   "electronegativityPauling": 1.8,
+   "electronegativityPauling": 2.33,
    "electronAffinityKJPerMol": 34.4,
    "shells": [
     2,
@@ -19872,7 +19872,7 @@
    "meltingPointK": 544.55,
    "boilingPointK": 1837,
    "molarHeatJPerMolK": 25.52,
-   "electronegativityPauling": 1.9,
+   "electronegativityPauling": 2.02,
    "electronAffinityKJPerMol": 90.9,
    "shells": [
     2,
@@ -21085,7 +21085,7 @@
     "value": 5,
     "unit": "g/cm3"
    },
-   "meltingPointK": 969,
+   "meltingPointK": 973,
    "boilingPointK": 2010,
    "molarHeatJPerMolK": null,
    "electronegativityPauling": 0.9,
@@ -22046,7 +22046,7 @@
     "uncertainty": 0.00003
    },
    "phase": "Solid",
-   "appearance": null,
+   "appearance": "Silvery-grey metal",
    "density": {
     "value": 19.1,
     "unit": "g/cm3"
@@ -22054,7 +22054,7 @@
    "meltingPointK": 1408,
    "boilingPointK": 4404,
    "molarHeatJPerMolK": 27.665,
-   "electronegativityPauling": 1.7,
+   "electronegativityPauling": 1.38,
    "electronAffinityKJPerMol": 50.94,
    "shells": [
     2,
@@ -22191,9 +22191,9 @@
      "note": "Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source."
     },
     "appearance": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Standard appearance filled in 2026-12-18 per-element audit."
     },
     "density": {
      "sourceId": "crc",
@@ -22300,7 +22300,7 @@
    "meltingPointK": 917,
    "boilingPointK": 4447,
    "molarHeatJPerMolK": 29.46,
-   "electronegativityPauling": 1.3,
+   "electronegativityPauling": 1.36,
    "electronAffinityKJPerMol": 45.85,
    "shells": [
     2,
@@ -22794,7 +22794,7 @@
    "meltingPointK": 1449,
    "boilingPointK": 2880,
    "molarHeatJPerMolK": 62.7,
-   "electronegativityPauling": 1.13,
+   "electronegativityPauling": 1.3,
    "electronAffinityKJPerMol": 9.93,
    "shells": [
     2,
