@@ -746,7 +746,7 @@
    "electronConfiguration": "1s2 2s1",
    "electronConfigurationShort": "[He] 2s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Johan August Arfwedson",
+   "namedBy": "Johan August Arfwedson and Jöns Jacob Berzelius",
    "discovery": {
     "year": 1817,
     "discoverers": "Johann Arfwedson",
@@ -1957,7 +1957,7 @@
    "electronConfiguration": "1s2 2s2 2p5",
    "electronConfigurationShort": "[He] 2s2 2p5",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Humphry Davy",
+   "namedBy": "André-Marie Ampère (adopted by Humphry Davy)",
    "discovery": {
     "year": 1886,
     "discoverers": "Henri Moissan",
@@ -3352,7 +3352,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p3",
    "electronConfigurationShort": "[Ne] 3s2 3p3",
    "electronConfigurationConfirmed": true,
-   "namedBy": null,
+   "namedBy": "Hennig Brand",
    "discovery": {
     "year": 1669,
     "discoverers": "Hennig Brand",
@@ -3531,9 +3531,9 @@
      "status": "compiled-secondary"
     },
     "namedBy": {
-     "sourceId": "community",
-     "status": "unknown",
-     "note": "No value in any source used."
+     "sourceId": "mendeleev-text",
+     "status": "compiled-secondary",
+     "note": "Checked in the 2026-12-18 history audit against RSC/Britannica/IUPAC sources."
     },
     "nameOrigin": {
      "sourceId": "mendeleev-text",
@@ -9889,7 +9889,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1 4d5",
    "electronConfigurationShort": "[Kr] 4d5 5s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Carl Wilhelm Scheele",
+   "namedBy": "Peter Jacob Hjelm",
    "discovery": {
     "year": 1778,
     "discoverers": "Carl Wilhelm Scheele",
@@ -10382,7 +10382,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s1 4d7",
    "electronConfigurationShort": "[Kr] 4d7 5s1",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Karl Ernst Claus",
+   "namedBy": "Gottfried Wilhelm Osann (retained by Karl Ernst Claus)",
    "discovery": {
     "year": 1844,
     "discoverers": "Karl Klaus",
@@ -15477,7 +15477,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f9",
    "electronConfigurationShort": "[Xe] 4f9 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Carl Gustaf Mosander",
+   "namedBy": "Carl Gustaf Mosander (names later swapped with erbium)",
    "discovery": {
     "year": 1843,
     "discoverers": "Carl Mosander",
@@ -16204,7 +16204,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f12",
    "electronConfigurationShort": "[Xe] 4f12 6s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Carl Gustaf Mosander",
+   "namedBy": "Carl Gustaf Mosander (names later swapped with terbium)",
    "discovery": {
     "year": 1843,
     "discoverers": "Carl Mosander",
@@ -22310,7 +22310,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f4 6d1",
    "electronConfigurationShort": "[Rn] 5f4 6d1 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Edwin McMillan and Philip Abelson",
+   "namedBy": "Edwin McMillan",
    "discovery": {
     "year": 1940,
     "discoverers": "E.M. McMillan, P.H. Abelson",
@@ -22804,7 +22804,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f7",
    "electronConfigurationShort": "[Rn] 5f7 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Glenn Seaborg, Ralph James, Leon Morgan and Albert Ghiorso",
+   "namedBy": "Glenn T. Seaborg (proposed)",
    "discovery": {
     "year": 1945,
     "discoverers": "G.T.Seaborg, R.A.James, L.O.Morgan, A.Ghiorso",
@@ -23052,7 +23052,7 @@
    "electronConfiguration": "1s2 2s2 2p6 3s2 3p6 4s2 3d10 4p6 5s2 4d10 5p6 6s2 4f14 5d10 6p6 7s2 5f7 6d1",
    "electronConfigurationShort": "[Rn] 5f7 6d1 7s2",
    "electronConfigurationConfirmed": true,
-   "namedBy": "Glenn Seaborg, Ralph James and Albert Ghiorso",
+   "namedBy": "Glenn T. Seaborg (proposed)",
    "discovery": {
     "year": 1944,
     "discoverers": "G.T.Seaborg, R.A.James, A.Ghiorso",
