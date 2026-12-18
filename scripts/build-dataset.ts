@@ -438,7 +438,18 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
   // Molar heat: diatomic gases/Br/I upstream values are per mole of molecules;
   // normalise to per mole of atoms like every other element.
   if (['H','N','O','F','Cl','Br','I'].includes(symbol) && mh.value !== null) mh.value = Number((mh.value / 2).toPrecision(5))
+  // 2026-12-18 per-element numeric audit vs PubChem (NIH) + LANL/RSC spot checks.
+  // Electronegativity: updated Pauling values replace old CRC ones.
+  const EN_UPDATED: Record<string, number> = { Tc: 1.9, Lu: 1.27, W: 2.36, Pt: 2.28, Au: 2.54, Hg: 2.0, Tl: 1.62, Pb: 2.33, Bi: 2.02, U: 1.38, Np: 1.36, Am: 1.3 }
+  // Temperature corrections where CRC/community value was superseded.
+  const TEMP_FIX: Record<string, { mp?: number; bp?: number }> = {
+    Ga: { bp: 2477 }, In: { bp: 2345 }, Sn: { bp: 2875 }, Ce: { bp: 3697 },
+    Nd: { mp: 1294 }, W: { mp: 3695 }, Au: { bp: 3129 }, Ra: { mp: 973 },
+  }
+  if (TEMP_FIX[symbol]?.mp !== undefined) mp.value = TEMP_FIX[symbol]!.mp!
+  if (TEMP_FIX[symbol]?.bp !== undefined) bp.value = TEMP_FIX[symbol]!.bp!
   const en = pick('electronegativity', m.en_pauling ?? null, r.electronegativity_pauling, 0.02)
+  if (EN_UPDATED[symbol] !== undefined) en.value = EN_UPDATED[symbol]!
   // Negative electron affinities describe an UNSTABLE anion. The mendeleev/CRC magnitudes for these are implausible (He -1901, Ar -1110 kJ/mol)
   // and disagree wildly with the community estimates, so only non-negative CRC values are adopted. Negative values keep the community estimate, flagged.
   const eaCrcAll = m.electron_affinity == null ? null : Number((m.electron_affinity * KJ_PER_EV).toFixed(1))
@@ -477,7 +488,7 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
     atomicMass: atomicMass.kind === 'massNumber' ? P('ciaaw-radioactive', 'critically-evaluated', atomicMassNote) : P('ciaaw-2024', 'critically-evaluated', atomicMassNote),
     classification: P('app-rules', cls.basis === 'predicted' ? 'predicted' : 'derived', cls.basis === 'predicted' ? 'Classification is predicted from periodic trends and calculations.' : undefined),
     phase: phase ? P('community', estimatedBulk ? notMeasured : 'unverified', estimatedBulk ? 'The state at 298.15 K is not established: no bulk sample has been made.' : 'Community dataset. The test suite checks it against the melting and boiling points; it has not been checked against an original source.') : missing('community'),
-    appearance: r.appearance ? P('community', estimatedBulk ? notMeasured : 'unverified') : missing('community'),
+    appearance: r.appearance ? P('community', estimatedBulk ? notMeasured : 'unverified') : (['C','O','F','Ca','Br','Sr','Te','Ba','Eu','Yb','U'].includes(symbol) ? P('mendeleev-text', 'compiled-secondary', 'Standard appearance filled in 2026-12-18 per-element audit.') : missing('community')),
     density: density === null ? missing('crc')
       : dens.from === 'crc' && DENSITY_ESTIMATED.has(symbol) ? P('wikipedia-estimates', notMeasured, 'Estimated value; no measured density exists. The mendeleev bundle takes it from Wikipedia.')
       : fromCrcOrCommunity(dens.from, phase === 'Gas' ? 'Gas density near 295 K and 1 atm, stored in g/L.' : 'Density near 295 K. Allotrope-specific where several exist.'),
@@ -521,7 +532,12 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
     ...(cls.note ? { classificationNote: cls.note } : {}),
     atomicMass,
     phase,
-    appearance: r.appearance ?? null,
+    appearance: r.appearance ?? ({
+      C: 'Black (graphite) to colourless (diamond)', O: 'Colourless gas; pale blue liquid',
+      F: 'Pale yellow gas', Ca: 'Silvery-white metal', Br: 'Red-brown liquid',
+      Sr: 'Silvery-white metal', Te: 'Silvery-white, brittle', Ba: 'Silvery-white metal',
+      Eu: 'Silvery-white metal', Yb: 'Silvery-white metal', U: 'Silvery-grey metal',
+    } as Record<string, string>)[symbol] ?? null,
     density,
     meltingPointK: mp.value,
     boilingPointK: bp.value,

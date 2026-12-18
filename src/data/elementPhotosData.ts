@@ -45,7 +45,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hydrogen_discharge_tube.jpg',
     sampleType: 'Gas discharge tube (real photo)',
     caption: 'Purple glow in its plasma state — hydrogen gas in a discharge tube. The gas itself is colourless.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   2: {
     number: 2,
@@ -57,7 +57,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Helium_discharge_tube.jpg',
     sampleType: 'Gas discharge tube (real photo)',
     caption: 'Helium glowing in a discharge tube. Helium gas itself is colourless and invisible.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · GFDL 1.2 · Wikimedia Commons',
   },
   3: {
     number: 3,
@@ -69,7 +69,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Purified_lithium_in_an_ampoule_under_argon%2C_dark_background.png',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Lithium (Li) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'AdvancedTinkering · CC BY-SA 4.0 · Wikimedia Commons',
   },
   4: {
     number: 4,
@@ -81,7 +81,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Be-140g.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Beryllium (Be) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · CC BY-SA 3.0 · Wikimedia Commons',
   },
   5: {
     number: 5,
@@ -93,7 +93,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Boron_R105.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Boron (B) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'James L Marshall · CC BY-SA 3.0 · Wikimedia Commons',
   },
   6: {
     number: 6,
@@ -105,7 +105,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Graphite-and-diamond-with-scale.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Carbon (C) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Robert M. Lavinsky · CC BY-SA 3.0 · Wikimedia Commons',
   },
   7: {
     number: 7,
@@ -117,7 +117,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Fluessiger_Stickstoff.jpg',
     sampleType: 'Luminous Gas Discharge Tube',
     caption: 'Liquid nitrogen — the gas itself is colourless, so this is the liquid form.',
-    credit: 'Wikimedia Commons',
+    credit: 'Robin Müller · CC BY-SA 3.0 · Wikimedia Commons',
   },
   8: {
     number: 8,
@@ -129,7 +129,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Liquid_oxygen_in_a_beaker_(cropped_and_retouched).jpg',
     sampleType: 'Luminous Gas Discharge Tube',
     caption: 'Liquid oxygen, pale blue, boiling in a beaker — oxygen gas itself is colourless.',
-    credit: 'Wikimedia Commons',
+    credit: 'Staff Sgt. Nika Glover, U.S. Air Force · Public domain · Wikimedia Commons',
   },
   9: {
     number: 9,
@@ -141,7 +141,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Fluoro_liquido_a_-196%C2%B0C_1.jpg',
     sampleType: 'Luminous Gas Discharge Tube',
     caption: 'Liquid fluorine at very low temperature — fluorine gas itself is pale yellow and far too reactive to photograph as a gas.',
-    credit: 'Wikimedia Commons',
+    credit: 'Fulvio314 · CC BY-SA 3.0 · Wikimedia Commons',
   },
   10: {
     number: 10,
@@ -153,7 +153,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Neon_discharge_tube.jpg',
     sampleType: 'Gas discharge tube (real photo)',
     caption: 'Neon glowing in a discharge tube. Neon gas itself is colourless.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · GFDL 1.2 · Wikimedia Commons',
   },
   11: {
     number: 11,
@@ -165,7 +165,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Na_(Sodium).jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Sodium (Na) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'The original uploader was Dnn87 at English Wikipedia. · CC BY-SA 3.0 · Wikimedia Commons',
   },
   12: {
     number: 12,
@@ -177,7 +177,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_2893_Crystalised_magnesium.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Magnesium (Mg) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Mark Fergus, CSIRO · CC BY 3.0 · Wikimedia Commons',
   },
   13: {
     number: 13,
@@ -189,7 +189,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Aluminium-4.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Aluminium (Al) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Unknown authorUnknown author · CC BY 3.0 · Wikimedia Commons',
   },
   14: {
     number: 14,
@@ -201,7 +201,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:A_piece_of_zone_refined_silicon.JPG',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Silicon (Si) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Rasiel Suarez on behalf of Luciteria LLC · CC BY-SA 4.0 · Wikimedia Commons',
   },
   15: {
     number: 15,
@@ -213,7 +213,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Phosphor_rot.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Phosphorus (P) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Tomihahndorf · Public domain · Wikimedia Commons',
   },
   16: {
     number: 16,
@@ -225,7 +225,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sulfur_-_El_Desierto_mine%2C_San_Pablo_de_Napa%2C_Daniel_Campos_Province%2C_Potos%C3%AD%2C_Bolivia.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Sulfur (S) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Ivar Leidus · CC BY-SA 4.0 · Wikimedia Commons',
   },
   17: {
     number: 17,
@@ -237,7 +237,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Chlorine_in_bottle.jpg',
     sampleType: 'Luminous Gas Discharge Tube',
     caption: 'Chlorine gas sealed in a glass bottle — chlorine gas is pale green-yellow.',
-    credit: 'Wikimedia Commons',
+    credit: 'W. Oelen · CC BY-SA 3.0 · Wikimedia Commons',
   },
   18: {
     number: 18,
@@ -249,7 +249,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Argon_discharge_tube.jpg',
     sampleType: 'Gas discharge tube (real photo)',
     caption: 'Argon glowing violet in a discharge tube. Argon gas itself is colourless.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · GFDL 1.2 · Wikimedia Commons',
   },
   19: {
     number: 19,
@@ -261,7 +261,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Potassium-2.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Potassium (K) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Unknown authorUnknown author · CC BY 3.0 · Wikimedia Commons',
   },
   20: {
     number: 20,
@@ -273,7 +273,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Calcium_crystals_in_ampoule_cropped.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Calcium (Ca) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Original upload by 范皓程 · CC BY 4.0 · Wikimedia Commons',
   },
   21: {
     number: 21,
@@ -285,7 +285,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Scandium_sublimed_dendritic_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Scandium (Sc) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   22: {
     number: 22,
@@ -297,7 +297,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Titan-crystal_bar.JPG',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Titanium (Ti) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp (pse-mendelejew.de) · CC BY-SA 3.0 · Wikimedia Commons',
   },
   23: {
     number: 23,
@@ -309,7 +309,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Vanadium_crystal_bar_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Vanadium (V) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp (pse-mendelejew.de). · FAL · Wikimedia Commons',
   },
   24: {
     number: 24,
@@ -321,7 +321,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Chromium_crystals_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Chromium (Cr) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   25: {
     number: 25,
@@ -333,7 +333,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Manganese_electrolytic_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Manganese (Mn) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   26: {
     number: 26,
@@ -345,7 +345,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Iron_electrolytic_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Iron (Fe) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   27: {
     number: 27,
@@ -357,7 +357,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kobalt_electrolytic_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Cobalt (Co) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   28: {
     number: 28,
@@ -369,7 +369,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Nickel_electrolytic_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Nickel (Ni) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   29: {
     number: 29,
@@ -381,7 +381,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:NatCopper.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Copper (Cu) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Native_Copper_Macro_Digon3.jpg: “Jonathan Zander (Digon3)" derivative work: Materialscientist · CC BY-SA 3.0 · Wikimedia Commons',
   },
   30: {
     number: 30,
@@ -393,7 +393,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Zinc_fragment_sublimed_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Zinc (Zn) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   31: {
     number: 31,
@@ -405,7 +405,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Gallium_bar_cracked_open_to_show_crystal_structure_with_scale_1.png',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Gallium (Ga) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Arònel123 · CC BY 4.0 · Wikimedia Commons',
   },
   32: {
     number: 32,
@@ -417,7 +417,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Polycrystalline-germanium.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Germanium (Ge) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Jurii · CC BY 3.0 · Wikimedia Commons',
   },
   33: {
     number: 33,
@@ -429,7 +429,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Arsen_1a.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Arsenic (As) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Arsen_1.jpg: Original uploader was Tomihahndorf at de.wikipedia derivative work: Materialscientist · CC BY-SA 3.0 · Wikimedia Commons',
   },
   34: {
     number: 34,
@@ -441,7 +441,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:SeBlackRed.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Selenium (Se) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'W. Oelen · CC BY-SA 3.0 · Wikimedia Commons',
   },
   35: {
     number: 35,
@@ -453,7 +453,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bromine_vial_in_acrylic_cube.jpg',
     sampleType: 'Pure Liquid Specimen',
     caption: 'Elemental Bromine (Br) in its natural liquid physical state at ambient laboratory conditions.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp (pse-mendelejew.de) · CC BY-SA 3.0 de · Wikimedia Commons',
   },
   36: {
     number: 36,
@@ -465,7 +465,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Krypton_discharge_tube.jpg',
     sampleType: 'Gas discharge tube (real photo)',
     caption: 'Krypton glowing white in a discharge tube. Krypton gas itself is colourless.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · GFDL 1.2 · Wikimedia Commons',
   },
   37: {
     number: 37,
@@ -477,7 +477,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rubidium_crystal.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Rubidium (Rb) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: '范皓程 · CC BY 4.0 · Wikimedia Commons',
   },
   38: {
     number: 38,
@@ -489,7 +489,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Strontium_dome.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Strontium (Sr) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: '范皓程 · CC BY 4.0 · Wikimedia Commons',
   },
   39: {
     number: 39,
@@ -501,7 +501,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Yttrium_sublimed_dendritic_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Yttrium (Y) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   40: {
     number: 40,
@@ -513,7 +513,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Zirconium_crystal_bar_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Zirconium (Zr) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp (pse-mendelejew.de). · FAL · Wikimedia Commons',
   },
   41: {
     number: 41,
@@ -525,7 +525,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Niobium_crystals_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Niobium (Nb) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   42: {
     number: 42,
@@ -537,7 +537,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Molybdenum_crystaline_fragment_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Molybdenum (Mo) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   43: {
     number: 43,
@@ -549,7 +549,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Technetium-sample-cropped.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Technetium (Tc) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Marco Cardin · CC BY-SA 4.0 · Wikimedia Commons',
   },
   44: {
     number: 44,
@@ -561,7 +561,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ruthenium_a_half_bar.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Ruthenium (Ru) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   45: {
     number: 45,
@@ -573,7 +573,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rhodium_powder_pressed_melted.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Rhodium (Rh) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp www.pse-mendelejew.de derivative work: Purpy Pupple · CC BY-SA 3.0 de · Wikimedia Commons',
   },
   46: {
     number: 46,
@@ -585,7 +585,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Palladium_(46_Pd).jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Palladium (Pd) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Hi-Res Images of Chemical Elements · CC BY 3.0 · Wikimedia Commons',
   },
   47: {
     number: 47,
@@ -597,7 +597,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Silver_crystal.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Silver (Ag) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · CC BY-SA 3.0 de · Wikimedia Commons',
   },
   48: {
     number: 48,
@@ -609,7 +609,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Cadmium-crystal_bar.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Cadmium (Cd) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   49: {
     number: 49,
@@ -621,7 +621,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Indium.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Indium (In) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Nerdtalker · CC BY-SA 3.0 · Wikimedia Commons',
   },
   50: {
     number: 50,
@@ -633,7 +633,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sn-Alpha-Beta.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Tin (Sn) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · CC BY-SA 3.0 de · Wikimedia Commons',
   },
   51: {
     number: 51,
@@ -645,7 +645,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Antimony-4.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Antimony (Sb) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Unknown authorUnknown author · CC BY 3.0 · Wikimedia Commons',
   },
   52: {
     number: 52,
@@ -657,7 +657,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Tellurium2.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Tellurium (Te) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Unknown authorUnknown author · CC BY 3.0 · Wikimedia Commons',
   },
   53: {
     number: 53,
@@ -669,7 +669,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sample_of_iodine.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Iodine (I) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'LHcheM · CC BY-SA 3.0 · Wikimedia Commons',
   },
   54: {
     number: 54,
@@ -681,7 +681,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Xenon_discharge_tube.jpg',
     sampleType: 'Gas discharge tube (real photo)',
     caption: 'Xenon glowing light blue in a discharge tube. Xenon gas itself is colourless.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   55: {
     number: 55,
@@ -693,7 +693,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Cesium.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Caesium (Cs) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Dnn87 Contact email: Dnn87yahoo.dk · CC BY-SA 3.0 · Wikimedia Commons',
   },
   56: {
     number: 56,
@@ -705,7 +705,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Barium_dome.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Barium (Ba) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: '范皓程 · CC BY 4.0 · Wikimedia Commons',
   },
   57: {
     number: 57,
@@ -717,7 +717,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lanthanum-2.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Lanthanum (La) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Jurii (Original uploader was Lanthanum-138 at en.wikipedia · CC BY 3.0 · Wikimedia Commons',
   },
   58: {
     number: 58,
@@ -729,7 +729,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Cerium2.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Cerium (Ce) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Jurii · CC BY 3.0 · Wikimedia Commons',
   },
   59: {
     number: 59,
@@ -741,7 +741,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Praseodymium.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Praseodymium (Pr) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Jurii · CC BY 3.0 · Wikimedia Commons',
   },
   60: {
     number: 60,
@@ -753,7 +753,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ultrapure_neodymium_under_argon%2C_5_grams.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Neodymium (Nd) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Hi-Res Images of Chemical Elements · CC BY 3.0 · Wikimedia Commons',
   },
   61: {
     number: 61,
@@ -777,7 +777,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Samarium-2.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Samarium (Sm) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Unknown authorUnknown author · CC BY 3.0 · Wikimedia Commons',
   },
   63: {
     number: 63,
@@ -789,7 +789,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Europium.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Europium (Eu) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Jurii · CC BY 3.0 · Wikimedia Commons',
   },
   64: {
     number: 64,
@@ -801,7 +801,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Gadolinium-4.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Gadolinium (Gd) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Unknown authorUnknown author · CC BY 3.0 · Wikimedia Commons',
   },
   65: {
     number: 65,
@@ -813,7 +813,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Terbium-2.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Terbium (Tb) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Unknown authorUnknown author · CC BY 3.0 · Wikimedia Commons',
   },
   66: {
     number: 66,
@@ -825,7 +825,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dy_chips.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Dysprosium (Dy) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Materialscientist at en.wikipedia · CC BY-SA 3.0 · Wikimedia Commons',
   },
   67: {
     number: 67,
@@ -837,7 +837,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Holmium2.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Holmium (Ho) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Unknown authorUnknown author · CC BY 3.0 · Wikimedia Commons',
   },
   68: {
     number: 68,
@@ -849,7 +849,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Erbium_(68_Er).jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Erbium (Er) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Hi-Res Images of Chemical Elements · CC BY 3.0 · Wikimedia Commons',
   },
   69: {
     number: 69,
@@ -861,7 +861,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Thulium_sublimed_dendritic_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Thulium (Tm) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   70: {
     number: 70,
@@ -873,7 +873,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ytterbium-3.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Ytterbium (Yb) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Jurii · CC BY 3.0 · Wikimedia Commons',
   },
   71: {
     number: 71,
@@ -885,7 +885,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lutetium_sublimed_dendritic_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Lutetium (Lu) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   72: {
     number: 72,
@@ -897,7 +897,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hafnium.jpg',
     sampleType: 'Crystal Bar & Ingot',
     caption: 'Ultra-pure lustrous silvery-gray hafnium crystal bar produced via the van Arkel-de Boer process.',
-    credit: 'Wikimedia Commons',
+    credit: 'Choij · Public domain · Wikimedia Commons',
   },
   73: {
     number: 73,
@@ -909,7 +909,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Tantalum_single_crystal_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Tantalum (Ta) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   74: {
     number: 74,
@@ -921,7 +921,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Wolfram_evaporated_crystals_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Tungsten (W) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   75: {
     number: 75,
@@ -933,7 +933,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rhenium_single_crystal_bar_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Rhenium (Re) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   76: {
     number: 76,
@@ -945,7 +945,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Osmium_crystals.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Osmium (Os) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   77: {
     number: 77,
@@ -957,7 +957,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Iridium_(77_Ir)_(cropped).jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Iridium (Ir) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Hi-Res Images of Chemical Elements · CC BY 3.0 · Wikimedia Commons',
   },
   78: {
     number: 78,
@@ -969,7 +969,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Platinum_crystals.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Platinum (Pt) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Periodictableru · CC BY 3.0 · Wikimedia Commons',
   },
   79: {
     number: 79,
@@ -981,7 +981,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Gold-crystals.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Gold (Au) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp www.pse-mendelejew.de · CC BY-SA 3.0 de · Wikimedia Commons',
   },
   80: {
     number: 80,
@@ -993,7 +993,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pouring_liquid_mercury_bionerd.jpg',
     sampleType: 'Pure Liquid Specimen',
     caption: 'Elemental Mercury (Hg) in its natural liquid physical state at ambient laboratory conditions.',
-    credit: 'Wikimedia Commons',
+    credit: 'Bionerd · CC BY 3.0 · Wikimedia Commons',
   },
   81: {
     number: 81,
@@ -1005,7 +1005,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Thallium_pieces_in_ampoule.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Thallium (Tl) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'W. Oelen · CC BY-SA 3.0 · Wikimedia Commons',
   },
   82: {
     number: 82,
@@ -1017,7 +1017,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lead_electrolytic_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Lead (Pb) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   83: {
     number: 83,
@@ -1029,7 +1029,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bismuth_crystals_and_1cm3_cube.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Bismuth (Bi) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   84: {
     number: 84,
@@ -1041,7 +1041,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Polonium_on_brass_sheet.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Polonium (Po) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: '范皓程 · CC BY 4.0 · Wikimedia Commons',
   },
   85: {
     number: 85,
@@ -1053,7 +1053,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Glow_from_a_sample_of_astatine_(cropped).jpg',
     sampleType: 'Radioactive glow (not a visible sample)',
     caption: 'Glow from a tiny astatine sample — astatine has never been photographed as a visible bulk sample.',
-    credit: 'Wikimedia Commons',
+    credit: 'NuclearAlex · CC BY 4.0 · Wikimedia Commons',
   },
   86: {
     number: 86,
@@ -1065,7 +1065,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Radon-222_tube_cropped.png',
     sampleType: 'Luminous Gas Discharge Tube',
     caption: 'Radon-222 in a sealed tube — radon gas itself is colourless and radioactive.',
-    credit: 'Wikimedia Commons',
+    credit: 'Boborama · CC BY-SA 4.0 · Wikimedia Commons',
   },
   87: {
     number: 87,
@@ -1089,7 +1089,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Radium226.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Radium (Ra) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'grenadier · CC BY 3.0 · Wikimedia Commons',
   },
   89: {
     number: 89,
@@ -1101,7 +1101,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Actinium_sample_(31481701837).png',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Actinium (Ac) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Oak Ridge National Laboratory · CC BY 2.0 · Wikimedia Commons',
   },
   90: {
     number: 90,
@@ -1113,7 +1113,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Thorium_sample_0.1g.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Thorium (Th) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Alchemist-hp · FAL · Wikimedia Commons',
   },
   91: {
     number: 91,
@@ -1125,7 +1125,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Protactinium_(Element_-_91)_2.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Protactinium (Pa) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'James St. John · CC BY 2.0 · Wikimedia Commons',
   },
   92: {
     number: 92,
@@ -1137,7 +1137,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:HEUraniumC.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Uranium (U) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Unspecified · Public domain · Wikimedia Commons',
   },
   93: {
     number: 93,
@@ -1149,7 +1149,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Neptunium_(Element_-_93)_3.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Neptunium (Np) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Originally by James St. John, edited by Arònel123 · CC BY 2.0 · Wikimedia Commons',
   },
   94: {
     number: 94,
@@ -1161,7 +1161,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Plutonium_ring.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Plutonium (Pu) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Los Alamos National Laboratory · Attribution · Wikimedia Commons',
   },
   95: {
     number: 95,
@@ -1173,7 +1173,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Americium_microscope.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Americium (Am) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Bionerd · CC BY 3.0 · Wikimedia Commons',
   },
   96: {
     number: 96,
@@ -1185,7 +1185,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Curium-248.png',
     sampleType: 'Luminous Actinide Oxide',
     caption: 'Curium-248 specimen glowing with characteristic purple-blue alpha-radioluminescence.',
-    credit: 'Wikimedia Commons',
+    credit: 'Martyn Poliakoff · CC BY-SA 4.0 · Wikimedia Commons',
   },
   97: {
     number: 97,
@@ -1197,7 +1197,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Berkelium_metal.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Berkelium (Bk) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Oak Ridge National Laboratory, US Department of Energy · Public domain · Wikimedia Commons',
   },
   98: {
     number: 98,
@@ -1209,7 +1209,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Californium.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Californium (Cf) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'United States Department of Energy (see File:Einsteinium.jpg) · Public domain · Wikimedia Commons',
   },
   99: {
     number: 99,
@@ -1221,7 +1221,7 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Einsteinium.jpg',
     sampleType: 'Authentic Physical Specimen',
     caption: 'Macro photograph of pure elemental Einsteinium (Es) displaying its authentic natural surface morphology and luster.',
-    credit: 'Wikimedia Commons',
+    credit: 'Haire, R. G., US Department of Energy. Touched up by Materialscientist at en.wikipedia. · Public domain · Wikimedia Commons',
   },
   100: {
     number: 100,

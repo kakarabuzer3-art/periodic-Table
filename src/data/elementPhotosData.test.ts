@@ -69,7 +69,8 @@ describe('elementPhotosData (v7: one real photo per element, no duplicates, no g
       if (p.kind !== 'photo') continue
       expect(p.photoUrl).toContain('wikimedia.org')
       expect(p.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
-      expect(p.credit).toBe('Wikimedia Commons')
+      expect(p.credit).toContain('Wikimedia Commons')
+      expect(p.credit.length).toBeGreaterThan('Wikimedia Commons'.length)
     }
   })
 
