@@ -1,4 +1,5 @@
-import { memo, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Camera, ImageOff, Maximize2, X } from 'lucide-react'
 import { getElementPhoto, photoAltText, type ElementPhotoSpecimen } from '../../data/elementPhotosData.ts'
 import type { ElementRecord } from '../../domain/schema.ts'
@@ -21,6 +22,14 @@ export const ElementPhotoViewer = memo(function ElementPhotoViewer({ element: e,
   const photo: ElementPhotoSpecimen = getElementPhoto(e.number, e.symbol, e.name)
   const [failedElementNumber, setFailedElementNumber] = useState<number | null>(null)
   const [isZoomed, setIsZoomed] = useState(false)
+  useEffect(() => {
+    if (!isZoomed) return
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') setIsZoomed(false) }
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [isZoomed])
 
   const imgError = failedElementNumber === e.number
   const hasPhoto = photo.kind === 'photo' && photo.photoUrl !== null
@@ -124,15 +133,17 @@ export const ElementPhotoViewer = memo(function ElementPhotoViewer({ element: e,
         </div>
       )}
 
-      {/* Fullscreen Lightbox Modal */}
-      {isZoomed && hasPhoto && (
+      {/* Fullscreen Lightbox Modal — portalled to body so the sticky detail
+          panel stacking context cannot let table tiles paint over it. */}
+      {isZoomed && hasPhoto && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`High-resolution macro photo of ${e.name}`}
+          onClick={() => setIsZoomed(false)}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-4 backdrop-blur-xl animate-in fade-in duration-200"
         >
-          <div className="relative max-h-[90vh] max-w-3xl overflow-hidden rounded-2xl border border-line bg-panel p-4 shadow-2xl">
+          <div onClick={(ev) => ev.stopPropagation()} className="relative max-h-[90vh] max-w-3xl overflow-hidden rounded-2xl border border-line bg-panel p-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-line pb-2 mb-3">
               <div className="flex items-center gap-2">
                 <Camera size={18} className="text-accent" aria-hidden="true" />
@@ -181,7 +192,8 @@ export const ElementPhotoViewer = memo(function ElementPhotoViewer({ element: e,
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

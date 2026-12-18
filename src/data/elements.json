@@ -397,7 +397,7 @@
    },
    "meltingPointK": 13.99,
    "boilingPointK": 20.27,
-   "molarHeatJPerMolK": 28.836,
+   "molarHeatJPerMolK": 14.418,
    "electronegativityPauling": 2.2,
    "electronAffinityKJPerMol": 72.8,
    "shells": [
@@ -417,7 +417,7 @@
    "uses": "Most hydrogen is used in the production of ammonia. Also used in balloons and in metal refining, and as rocket fuel. Its heavier isotopes deuterium (D) and tritium (T) are fusion fuels; deuterium oxide (heavy water) is also a neutron moderator.",
    "occurrence": "Commercial quantities are produced by reacting superheated steam with methane or carbon. In lab work from reaction of metals with acid solutions or electrolysis.",
    "abundanceCrustMgPerKg": 1400,
-   "abundanceSeaMgPerL": 108000,
+   "abundanceSeaMgPerKg": 108000,
    "thermalConductivityWPerMK": 0.1815,
    "oxidationStates": {
     "common": [
@@ -585,7 +585,7 @@
    "uses": "Used in balloons, deep sea diving & welding. Also used in very low temperature research.",
    "occurrence": "Found in natural gas deposits and in air (about 5.2 parts per million by volume). Constantly lost to space; replenished by radioactive decay (alpha particles).",
    "abundanceCrustMgPerKg": 0.008,
-   "abundanceSeaMgPerL": 0.000007000000000000001,
+   "abundanceSeaMgPerKg": 0.000007000000000000001,
    "thermalConductivityWPerMK": 0.152,
    "oxidationStates": {
     "common": [],
@@ -760,7 +760,7 @@
    "uses": "Used in batteries. Also for certain kinds of glass and ceramics. Some is used in lubricants.",
    "occurrence": "Obtained by passing electric charge through melted lithium chloride and from the silicate mineral called spodumene [LiAl(Si2O6)].",
    "abundanceCrustMgPerKg": 20,
-   "abundanceSeaMgPerL": 0.18,
+   "abundanceSeaMgPerKg": 0.18,
    "thermalConductivityWPerMK": 84.8,
    "oxidationStates": {
     "common": [
@@ -940,7 +940,7 @@
    "uses": "Its ability to absorb large amounts of heat makes it useful in spacecraft, missiles, aircraft, etc. Emeralds are beryl crystals with chromium traces giving them their green color.",
    "occurrence": "Found mostly in minerals like beryl (Be3Al2(Si6O18)) and chrysoberyl (Al2BeO4). Pure beryllium is obtained by reducing beryllium compounds or by electrolysis of beryllium chloride.",
    "abundanceCrustMgPerKg": 2.8,
-   "abundanceSeaMgPerL": 0.0000056,
+   "abundanceSeaMgPerKg": 0.0000056,
    "thermalConductivityWPerMK": 201,
    "oxidationStates": {
     "common": [
@@ -1131,7 +1131,7 @@
    "uses": "Used with titanium & tungsten to make heat resistant alloys for jets & rockets.",
    "occurrence": "Obtained from kernite, a kind of borax (Na2B4O7.10H2O). High purity boron is produced by electrolysis of molten potassium fluoroborate and potassium chloride (KCl).",
    "abundanceCrustMgPerKg": 10,
-   "abundanceSeaMgPerL": 4.44,
+   "abundanceSeaMgPerKg": 4.44,
    "thermalConductivityWPerMK": 27.4,
    "oxidationStates": {
     "common": [
@@ -1330,7 +1330,7 @@
    "uses": "For making steel, in filters, and many more uses. Radiocarbon dating uses the carbon-14 isotope to date old objects.",
    "occurrence": "Occurs as diamond, graphite and amorphous carbon, and in carbonates, fossil fuels and all living matter.",
    "abundanceCrustMgPerKg": 200,
-   "abundanceSeaMgPerL": 28,
+   "abundanceSeaMgPerKg": 28,
    "thermalConductivityWPerMK": 1.59,
    "oxidationStates": {
     "common": [
@@ -1519,7 +1519,7 @@
    },
    "meltingPointK": 63,
    "boilingPointK": 77.35,
-   "molarHeatJPerMolK": 29.124,
+   "molarHeatJPerMolK": 14.562,
    "electronegativityPauling": 3.04,
    "electronAffinityKJPerMol": -6.8,
    "shells": [
@@ -1540,7 +1540,7 @@
    "uses": "Primarily to produce ammonia and other fertilizers. Also used in making nitric acid, which is used in explosives. Also used in welding and enhanced oil recovery.",
    "occurrence": "Obtained from liquid air by fractional distillation.",
    "abundanceCrustMgPerKg": 19,
-   "abundanceSeaMgPerL": 0.5,
+   "abundanceSeaMgPerKg": 0.5,
    "thermalConductivityWPerMK": 0.026,
    "oxidationStates": {
     "common": [
@@ -1734,7 +1734,7 @@
    },
    "meltingPointK": 54.36,
    "boilingPointK": 90.19,
-   "molarHeatJPerMolK": 29.378,
+   "molarHeatJPerMolK": 14.689,
    "electronegativityPauling": 3.44,
    "electronAffinityKJPerMol": 141,
    "shells": [
@@ -1755,7 +1755,7 @@
    "uses": "Used in steel making, welding, and supporting life. Naturally occurring ozone (O3) in the upper atmosphere shields the earth from ultraviolet radiation.",
    "occurrence": "Free oxygen (O2) makes up about 21% of air. Oxygen is bound in water, oxides and most rocks and minerals.",
    "abundanceCrustMgPerKg": 461000,
-   "abundanceSeaMgPerL": 857000,
+   "abundanceSeaMgPerKg": 857000,
    "thermalConductivityWPerMK": 0.027,
    "oxidationStates": {
     "common": [
@@ -1950,7 +1950,7 @@
    },
    "meltingPointK": 53.48,
    "boilingPointK": 85.04,
-   "molarHeatJPerMolK": 31.304,
+   "molarHeatJPerMolK": 15.652,
    "electronegativityPauling": 3.98,
    "electronAffinityKJPerMol": 328.2,
    "shells": [
@@ -1971,7 +1971,7 @@
    "uses": "Used in refrigerants and other fluorocarbons. Also in toothpaste as sodium fluoride (NaF) and stannous fluoride (SnF2); also in Teflon.",
    "occurrence": "Found in the minerals fluorite (CaF2) and cryolite(Na3AlF6). Electrolysis of hydrofluoric acid (HF) or potassium acid fluoride (KHF2) is the only practical method of commercial production.",
    "abundanceCrustMgPerKg": 585,
-   "abundanceSeaMgPerL": 1.3,
+   "abundanceSeaMgPerKg": 1.3,
    "thermalConductivityWPerMK": 0.028,
    "oxidationStates": {
     "common": [
@@ -2187,7 +2187,7 @@
    "uses": "Primarily for lighting.",
    "occurrence": "Obtained from production of liquid air as a byproduct of producing liquid oxygen and nitrogen.",
    "abundanceCrustMgPerKg": 0.005,
-   "abundanceSeaMgPerL": 0.00011999999999999999,
+   "abundanceSeaMgPerKg": 0.00011999999999999999,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -2410,7 +2410,7 @@
    "uses": "There are few uses for the pure metal, however its compounds are used in medicine, agriculture and photography. Sodium chloride (NaCl) is table salt. Liquid sodium is sometimes used to cool nuclear reactors.",
    "occurrence": "Obtained by electrolysis of melted sodium chloride (salt), borax and cryolite.",
    "abundanceCrustMgPerKg": 23600,
-   "abundanceSeaMgPerL": 10800,
+   "abundanceSeaMgPerKg": 10800,
    "thermalConductivityWPerMK": 142,
    "oxidationStates": {
     "common": [
@@ -2642,7 +2642,7 @@
    "uses": "Used in alloys to make airplanes, missiles and other uses for light metals. Has structural properties similar to aluminium. But since it is flammable at temperatures of burning gasoline, its uses are limited.",
    "occurrence": "Usually obtained by electrolysis of melted magnesium chloride (MgCl2) from seawater. Each cubic mile of seawater contains about 12 trillion pounds of magnesium.",
    "abundanceCrustMgPerKg": 23300,
-   "abundanceSeaMgPerL": 1290,
+   "abundanceSeaMgPerKg": 1290,
    "thermalConductivityWPerMK": 156,
    "oxidationStates": {
     "common": [
@@ -2881,7 +2881,7 @@
    "uses": "Used for many purposes from airplanes to beverage cans. Too soft in its pure form so less than 1% of silicon or iron is added, which hardens and strengthens it.",
    "occurrence": "Never occurs free in nature. Obtained by electrolysis of purified alumina (Al2O3), from bauxite ore, dissolved in cryolite.",
    "abundanceCrustMgPerKg": 82300,
-   "abundanceSeaMgPerL": 0.002,
+   "abundanceSeaMgPerKg": 0.002,
    "thermalConductivityWPerMK": 237,
    "oxidationStates": {
     "common": [
@@ -3122,7 +3122,7 @@
    "uses": "Used in glass as silicon dioxide (SiO2). Silicon carbide (SiC) is one of the hardest substances known and used in polishing. Also the crystalline form is used in semiconductors.",
    "occurrence": "Makes up major portion of clay, granite, quartz (SiO2), and sand. Commercial production depends on a reaction between sand (SiO2) and carbon at a temperature of around 2200 °C.",
    "abundanceCrustMgPerKg": 282000,
-   "abundanceSeaMgPerL": 2.2,
+   "abundanceSeaMgPerKg": 2.2,
    "thermalConductivityWPerMK": 149,
    "oxidationStates": {
     "common": [
@@ -3366,7 +3366,7 @@
    "uses": "Used in the production of fertilizers and detergents. Some is used in fireworks, safety matches, and incendiary weapons. Also some applications for it and some of its compounds which glow in the dark.",
    "occurrence": "Found most often in phosphate rock. Pure phosphorus is obtained by heating a mixture of phosphate rock, coke, and silica to about 1450 °C.",
    "abundanceCrustMgPerKg": 1050,
-   "abundanceSeaMgPerL": 0.06,
+   "abundanceSeaMgPerKg": 0.06,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -3610,7 +3610,7 @@
    "uses": "Used in matches, gunpowder, medicines, rubber and pesticides, dyes and insecticides. Also for making sulfuric acid (H2SO4).",
    "occurrence": "Found in pure form and in ores like cinnabar, galena, sphalerite and stibnite. Pure form is obtained from underground deposits by the Frasch process.",
    "abundanceCrustMgPerKg": 350,
-   "abundanceSeaMgPerL": 905,
+   "abundanceSeaMgPerKg": 905,
    "thermalConductivityWPerMK": 0.27,
    "oxidationStates": {
     "common": [
@@ -3833,7 +3833,7 @@
    },
    "meltingPointK": 171.65,
    "boilingPointK": 239.11,
-   "molarHeatJPerMolK": 33.949,
+   "molarHeatJPerMolK": 16.974,
    "electronegativityPauling": 3.16,
    "electronAffinityKJPerMol": 348.6,
    "shells": [
@@ -3855,7 +3855,7 @@
    "uses": "Used in water purification, bleaches, acids and many, many other compounds such as chlorofluorocarbons (CFC).",
    "occurrence": "Salt (sodium chloride, NaCl) is its most common compound. Commercial quantities are produced by electrolysis of aqueous sodium chloride (seawater or brine from salt mines).",
    "abundanceCrustMgPerKg": 145,
-   "abundanceSeaMgPerL": 19400,
+   "abundanceSeaMgPerKg": 19400,
    "thermalConductivityWPerMK": 0.009,
    "oxidationStates": {
     "common": [
@@ -4099,7 +4099,7 @@
    "uses": "Used in lighting products. It is often used in filling incandescent light bulbs. Some is mixed with krypton in fluorescent lamps. Crystals in the semiconductor industry are grown in argon atmospheres.",
    "occurrence": "Continuously released into the air by decay of radioactive potassium-40. Pure form is obtained from fractional distillation of liquid air.",
    "abundanceCrustMgPerKg": 3.5,
-   "abundanceSeaMgPerL": 0.45,
+   "abundanceSeaMgPerKg": 0.45,
    "thermalConductivityWPerMK": 0.0177,
    "oxidationStates": {
     "common": [],
@@ -4336,7 +4336,7 @@
    "uses": "Used as potash in making glass & soap. Also as saltpeter, potassium nitrate (KNO3) to make explosives and to color fireworks in mauve. Formerly called kalium (K). Vital to function of nerve and muscle tissues.",
    "occurrence": "Found in minerals like carnallite [(KMgCl3).6H2O] & sylvite (potassium chloride, KCl). Pure metal is produced by the reaction of hot potassium chloride and sodium vapors in a special retort.",
    "abundanceCrustMgPerKg": 20900,
-   "abundanceSeaMgPerL": 399,
+   "abundanceSeaMgPerKg": 399,
    "thermalConductivityWPerMK": 79,
    "oxidationStates": {
     "common": [
@@ -4573,7 +4573,7 @@
    "uses": "Used by many forms of life to make shells and bones. Virtually no use for the pure metal, however two of its compounds are, lime (CaO) and gypsum (CaSO4), are in great demand by a number of industries.",
    "occurrence": "Obtained from minerals like chalk, limestone and marble (calcium carbonate, CaCO3). Pure metal is produced by reducing lime (CaO) with aluminium in hot, low-pressure retorts.",
    "abundanceCrustMgPerKg": 41500,
-   "abundanceSeaMgPerL": 412,
+   "abundanceSeaMgPerKg": 412,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -4811,7 +4811,7 @@
    "uses": "Scandium metal is used in some aerospace applications. scandium oxide (Sc2O3) is used in the manufacture of high-intensity electric lamps. Scandium iodide (ScI3) is used in lamps that produce light having a color closely matching natural sunlight.",
    "occurrence": "Occurs mainly in the minerals thortveitite (~34% scandium) and wiikite. Also in some tin and tungsten ores. Pure scandium is obtained as a by-product of uranium refining.",
    "abundanceCrustMgPerKg": 22,
-   "abundanceSeaMgPerL": 6e-7,
+   "abundanceSeaMgPerKg": 6e-7,
    "thermalConductivityWPerMK": 15.8,
    "oxidationStates": {
     "common": [
@@ -5050,7 +5050,7 @@
    "uses": "Since it is strong and resists acids it is used in many alloys. Titanium dioxide (TiO2), a white pigment that covers surfaces very well, is used in paint, rubber, paper and many others.",
    "occurrence": "Usually occurs in the minerals ilmenite (FeTiO3) or rutile (TiO2). Also in Titaniferous magnetite, titanite (CaTiSiO5), and iron ores. Pure metal produced by heating TiO2 with C and Cl2 to produce TiCl4 then heated with Mg gas in Ar atmosphere.",
    "abundanceCrustMgPerKg": 5650,
-   "abundanceSeaMgPerL": 0.001,
+   "abundanceSeaMgPerKg": 0.001,
    "thermalConductivityWPerMK": 21.9,
    "oxidationStates": {
     "common": [
@@ -5292,7 +5292,7 @@
    "uses": "It is mixed with other metals to make very strong and durable alloys. Vanadium pentoxide (V2O5) is used as a catalyst, dye and color-fixer.",
    "occurrence": "Found in the minerals patronite (VS4), vanadinite [Pb5(VO4)3Cl], and carnotite [K2(UO2)2(VO4)2.3H2O]. Pure metal produced by heating with C and Cl to produce VCl3 which is heated with Mg in Ar atmosphere.",
    "abundanceCrustMgPerKg": 120,
-   "abundanceSeaMgPerL": 0.0025,
+   "abundanceSeaMgPerKg": 0.0025,
    "thermalConductivityWPerMK": 30.7,
    "oxidationStates": {
     "common": [
@@ -5535,7 +5535,7 @@
    "uses": "Used to make stainless steel. It gives the color to rubies and emeralds. Iron-nickel-chromium alloys in various percentages yield an incredible variety of the most important metals in modern technology.",
    "occurrence": "Found mainly in chromite ore, (Fe,Mg)Cr2O4, commonly FeCr2O4.",
    "abundanceCrustMgPerKg": 102,
-   "abundanceSeaMgPerL": 0.0003,
+   "abundanceSeaMgPerKg": 0.0003,
    "thermalConductivityWPerMK": 93.9,
    "oxidationStates": {
     "common": [
@@ -5780,7 +5780,7 @@
    "uses": "Used in steel, batteries and ceramics. The steel in railroad tracks can contain as much as 1.2% manganese. It is crucial to the effectiveness of vitamin B1.",
    "occurrence": "Most abundant ores are pyrolusite (MnO2), psilomelane [(Ba,H2O)2Mn5O10] and rhodochrosite (MnCO3). Pure metal produced by mixing MnO2 with powdered Al and ignited in a furnace.",
    "abundanceCrustMgPerKg": 950,
-   "abundanceSeaMgPerL": 0.0002,
+   "abundanceSeaMgPerKg": 0.0002,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -6026,7 +6026,7 @@
    "uses": "Used in steel and other alloys. Essential for humans. It is the chief constituent of hemoglobin which carries oxygen in blood vessels. Its oxides are used in magnetic tapes and disks.",
    "occurrence": "Obtained from iron ores. Pure metal produced in blast furnaces by layering limestone, coke and iron ore and forcing hot gasses into the bottom. This heats the coke red hot and the iron is reduced from its oxides and liquified where it flows to the bottom",
    "abundanceCrustMgPerKg": 56300,
-   "abundanceSeaMgPerL": 0.002,
+   "abundanceSeaMgPerKg": 0.002,
    "thermalConductivityWPerMK": 80.4,
    "oxidationStates": {
     "common": [
@@ -6272,7 +6272,7 @@
    "uses": "Used in many hard alloys; for magnets, ceramics and special glasses. Remains hard up to 982°C. Radioactive cobalt-60 is used in cancer therapy.",
    "occurrence": "Occurs in compounds with arsenic, oxygen and sulfur as in cobaltite (CoAsS) and linnaeite (Co3S4). Pure cobalt is obtained as a byproduct of refining nickel, copper and iron.",
    "abundanceCrustMgPerKg": 25,
-   "abundanceSeaMgPerL": 0.00002,
+   "abundanceSeaMgPerKg": 0.00002,
    "thermalConductivityWPerMK": 100,
    "oxidationStates": {
     "common": [
@@ -6515,7 +6515,7 @@
    "uses": "Used in electroplating and metal alloys because of its resistance to corrosion. Also in nickel-cadmium batteries; as a catalyst and for coins.",
    "occurrence": "Chiefly found in pentlandite [(Ni,Fe)9S8] ore. The metal is produced by heating the ore in a blast furnace which replaces the sulfur with oxygen. The oxides are then treated with an acid that reacts with the iron not the nickel.",
    "abundanceCrustMgPerKg": 84,
-   "abundanceSeaMgPerL": 0.00056,
+   "abundanceSeaMgPerKg": 0.00056,
    "thermalConductivityWPerMK": 90.9,
    "oxidationStates": {
     "common": [
@@ -6757,7 +6757,7 @@
    "uses": "Most often used as an electrical conductor. Also used in the manufacture of water pipes. Its alloys are used in jewelry and for coins.",
    "occurrence": "Pure copper occurs rarely in nature. Usually found in sulfides as in chalcopyrite (CuFeS2), covellite (CuS), chalcocite (Cu2S) or oxides like cuprite (Cu2O).",
    "abundanceCrustMgPerKg": 60,
-   "abundanceSeaMgPerL": 0.00025,
+   "abundanceSeaMgPerKg": 0.00025,
    "thermalConductivityWPerMK": 401,
    "oxidationStates": {
     "common": [
@@ -6998,7 +6998,7 @@
    "uses": "Used to coat other metal (galvanizing) to protect them from rusting. Also used in alloys such as brass, bronze, nickel. Also in solder, cosmetics and pigments.",
    "occurrence": "Found in the minerals zinc blende (sphalerite) (ZnS), calamine, franklinite, smithsonite (ZnCO3), willemite, and zincite (ZnO).",
    "abundanceCrustMgPerKg": 70,
-   "abundanceSeaMgPerL": 0.0049,
+   "abundanceSeaMgPerKg": 0.0049,
    "thermalConductivityWPerMK": 116,
    "oxidationStates": {
     "common": [
@@ -7239,7 +7239,7 @@
    "uses": "Used in semiconductor production. It is used in making LEDs (light-emitting diodes) and GaAs laser diodes.",
    "occurrence": "Found throughout the crust in minerals like bauxite, germanite and coal.",
    "abundanceCrustMgPerKg": 19,
-   "abundanceSeaMgPerL": 0.000029999999999999997,
+   "abundanceSeaMgPerKg": 0.000029999999999999997,
    "thermalConductivityWPerMK": 28.1,
    "oxidationStates": {
     "common": [
@@ -7483,7 +7483,7 @@
    "uses": "Widely used in semiconductors. It is a good semiconductor when combined with tiny amounts of phosphorus, arsenic, gallium, and antimony.",
    "occurrence": "Obtained from refining copper, zinc and lead.",
    "abundanceCrustMgPerKg": 1.5,
-   "abundanceSeaMgPerL": 0.00005,
+   "abundanceSeaMgPerKg": 0.00005,
    "thermalConductivityWPerMK": 60.2,
    "oxidationStates": {
     "common": [
@@ -7727,7 +7727,7 @@
    "uses": "Many of its compounds are deadly poison and used as weed killer and rat poison. Conducts electricity. Used in semiconductors. Some compounds, called arsenides, are used in the manufacture of paints, wallpapers, and ceramics.",
    "occurrence": "Found in mispickel (arsenopyrite)",
    "abundanceCrustMgPerKg": 1.8,
-   "abundanceSeaMgPerL": 0.0037,
+   "abundanceSeaMgPerKg": 0.0037,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -7974,7 +7974,7 @@
    "uses": "Light causes it to conduct electricity more easily. It is used in photoelectric cells, TV cameras, xerography machines and as a semiconductor in solar batteries and rectifiers. Also colors glass red.",
    "occurrence": "Obtained from lead, copper and nickel refining. Conducts electricity when struck by light.",
    "abundanceCrustMgPerKg": 0.05,
-   "abundanceSeaMgPerL": 0.0002,
+   "abundanceSeaMgPerKg": 0.0002,
    "thermalConductivityWPerMK": 0.52,
    "oxidationStates": {
     "common": [
@@ -8196,7 +8196,7 @@
    },
    "meltingPointK": 265.95,
    "boilingPointK": 331.95,
-   "molarHeatJPerMolK": 75.69,
+   "molarHeatJPerMolK": 37.845,
    "electronegativityPauling": 2.96,
    "electronAffinityKJPerMol": 324.5,
    "shells": [
@@ -8219,7 +8219,7 @@
    "uses": "It was once used in large quantities to make a compound that removed lead compound build up in engines burning leaded gasoline. Now it is primarily used in dyes, disinfectants, and photographic chemicals.",
    "occurrence": "Occurs in compounds in sea water.",
    "abundanceCrustMgPerKg": 2.4,
-   "abundanceSeaMgPerL": 67.3,
+   "abundanceSeaMgPerKg": 67.3,
    "thermalConductivityWPerMK": 0.005,
    "oxidationStates": {
     "common": [
@@ -8463,7 +8463,7 @@
    "uses": "Used in lighting products. Some is used as inert filler-gas in incandescent bulbs. Some is mixed with argon in fluorescent lamps. The most important use is in flashing stroboscopic lamps that outline airport runways.",
    "occurrence": "Forms 1 millionth of the atmosphere. Obtained from production of liquid air.",
    "abundanceCrustMgPerKg": 0.0001,
-   "abundanceSeaMgPerL": 0.00021,
+   "abundanceSeaMgPerKg": 0.00021,
    "thermalConductivityWPerMK": 0.0095,
    "oxidationStates": {
     "common": [
@@ -8703,7 +8703,7 @@
    "uses": "Used as a catalyst, photocells, and vacuum and cathode-ray tubes.",
    "occurrence": "Occurs abundantly, but so widespread that production is limited. Usually obtained from lithium production.",
    "abundanceCrustMgPerKg": 90,
-   "abundanceSeaMgPerL": 0.12,
+   "abundanceSeaMgPerKg": 0.12,
    "thermalConductivityWPerMK": 58.2,
    "oxidationStates": {
     "common": [
@@ -8941,7 +8941,7 @@
    "uses": "Used in flares and fireworks for crimson color. Strontium-90 is a long lived highly radioactive fallout product of atomic-bomb explosions.",
    "occurrence": "Found in minerals celestite and strontianite.",
    "abundanceCrustMgPerKg": 370,
-   "abundanceSeaMgPerL": 7.9,
+   "abundanceSeaMgPerKg": 7.9,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -9180,7 +9180,7 @@
    "uses": "Combined with europium to make red phosphors for color TV's. Yttrium oxide and iron oxide combine to form a crystal garnet used in radar.",
    "occurrence": "Found in minerals such as monazite, xenotime, and yttria.",
    "abundanceCrustMgPerKg": 33,
-   "abundanceSeaMgPerL": 0.000013000000000000001,
+   "abundanceSeaMgPerKg": 0.000013000000000000001,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -9420,7 +9420,7 @@
    "uses": "Used in alloys such as zircaloy which is used in nuclear applications since it does not readily absorb neutrons. Also baddeleyite is used in lab crucibles. Used in high-performance pumps and valves. Clear zircon (ZrSiO4) is a popular gemstone.",
    "occurrence": "Found in many minerals such as zircon and baddeleyite.",
    "abundanceCrustMgPerKg": 165,
-   "abundanceSeaMgPerL": 0.000029999999999999997,
+   "abundanceSeaMgPerKg": 0.000029999999999999997,
    "thermalConductivityWPerMK": 22.7,
    "oxidationStates": {
     "common": [
@@ -9660,7 +9660,7 @@
    "uses": "Used as an alloy with iron and nickel. It can be used in nuclear reactors and is known to be superconductive when alloyed with tin, aluminum or zirconium.",
    "occurrence": "Occurs in a mineral columbite. Formerly known as columbium (Cb). It is used in stainless steel alloys for nuclear reactors, jets and missiles.",
    "abundanceCrustMgPerKg": 20,
-   "abundanceSeaMgPerL": 0.00001,
+   "abundanceSeaMgPerKg": 0.00001,
    "thermalConductivityWPerMK": 53.7,
    "oxidationStates": {
     "common": [
@@ -9904,7 +9904,7 @@
    "uses": "Its alloys are used in aircraft, missiles, and protective coatings in boiler plate.",
    "occurrence": "Found mainly in molybdenite (MoS2) and wulfenite (PbMoO4). Scheele recognised molybdenum in 1778; Hjelm first isolated the metal in 1781.",
    "abundanceCrustMgPerKg": 1.2,
-   "abundanceSeaMgPerL": 0.01,
+   "abundanceSeaMgPerKg": 0.01,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -10149,7 +10149,7 @@
    "uses": "Added to iron in quantities as low as 55 part-per-million transforms the iron into a corrosion-resistant alloy.",
    "occurrence": "Made first by bombarding molybdenum with deuterons (heavy hydrogen) in a cyclotron.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": 50.6,
    "oxidationStates": {
     "common": [
@@ -10397,7 +10397,7 @@
    "uses": "Used to harden platinum and palladium. Aircraft magnetos use platinum alloy with 10% ruthenium.",
    "occurrence": "Found in pentlandite and pyroxenite.",
    "abundanceCrustMgPerKg": 0.001,
-   "abundanceSeaMgPerL": 7e-7,
+   "abundanceSeaMgPerKg": 7e-7,
    "thermalConductivityWPerMK": 117,
    "oxidationStates": {
     "common": [
@@ -10643,7 +10643,7 @@
    "uses": "Used as a coating to prevent wear on high quality science equipment and with platinum to make thermocouples.",
    "occurrence": "Obtained as a by-product of nickel production.",
    "abundanceCrustMgPerKg": 0.001,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": 150,
    "oxidationStates": {
     "common": [
@@ -10888,7 +10888,7 @@
    "uses": "Used as a substitute for silver in dental items and jewelry. The pure metal is used as the delicate mainsprings in analog wristwatches. Also used in surgical instruments and as catalyst .",
    "occurrence": "Obtained with platinum, nickel, copper and mercury ores.",
    "abundanceCrustMgPerKg": 0.015,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": 71.8,
    "oxidationStates": {
     "common": [
@@ -11130,7 +11130,7 @@
    "uses": "Used in alloys for jewelry and in other compounds for photography. It is also a good conductor, but expensive.",
    "occurrence": "Found native and in ores such as argentite (Ag2S) and horn silver (AgCl), often with lead, copper and gold ores.",
    "abundanceCrustMgPerKg": 0.075,
-   "abundanceSeaMgPerL": 0.00004,
+   "abundanceSeaMgPerKg": 0.00004,
    "thermalConductivityWPerMK": 429,
    "oxidationStates": {
     "common": [
@@ -11372,7 +11372,7 @@
    "uses": "Used in nickel-cadmium batteries. Also in electroplating steel and in the manufacture of bearings. Its compounds are found in paint pigments and a wide variety of intense colors. Boiling cadmium gives off a weird, yellow-colored vapor that is poisonous.",
    "occurrence": "Obtained as a by product of zinc refining.",
    "abundanceCrustMgPerKg": 0.15,
-   "abundanceSeaMgPerL": 0.00011,
+   "abundanceSeaMgPerKg": 0.00011,
    "thermalConductivityWPerMK": 96.9,
    "oxidationStates": {
     "common": [
@@ -11612,7 +11612,7 @@
    "uses": "Used to coat high speed bearings and as an alloy that lowers the melting point of other metals. Relatively small amounts are used in dental items and in electronic semiconductors.",
    "occurrence": "Found in certain zinc ores.",
    "abundanceCrustMgPerKg": 0.25,
-   "abundanceSeaMgPerL": 0.02,
+   "abundanceSeaMgPerKg": 0.02,
    "thermalConductivityWPerMK": 81.8,
    "oxidationStates": {
     "common": [
@@ -11855,7 +11855,7 @@
    "uses": "Used as a coating for steel cans since it is nontoxic and noncorrosive. Also in solder (33%Sn:67%Pb), bronze (20%Sn:80%Cu), and pewter. Stannous fluoride (SnF2), a compound of tin and fluorine is used in some toothpaste.",
    "occurrence": "Principally found in the ore cassiterite(SnO2) and stannite (Cu2FeSnS4).",
    "abundanceCrustMgPerKg": 2.3,
-   "abundanceSeaMgPerL": 0.000004,
+   "abundanceSeaMgPerKg": 0.000004,
    "thermalConductivityWPerMK": 66.8,
    "oxidationStates": {
     "common": [
@@ -12100,7 +12100,7 @@
    "uses": "Alloyed with other metals to increase hardness. Used in flame-retardant synergists, some semiconductor devices, plastics and chemicals.",
    "occurrence": "Found in stibnite (Sb2S3) and in valentinite (Sb2O3).",
    "abundanceCrustMgPerKg": 0.2,
-   "abundanceSeaMgPerL": 0.00023999999999999998,
+   "abundanceSeaMgPerKg": 0.00023999999999999998,
    "thermalConductivityWPerMK": 24.43,
    "oxidationStates": {
     "common": [
@@ -12345,7 +12345,7 @@
    "uses": "Used to improve the machining quality of copper and stainless steel products and to color glass and ceramics. Also in thermoelectric devices. Some is used in the rubber industry and it is a basic ingredient in manufacturing blasting caps.",
    "occurrence": "Obtained as a by-product of copper and lead refining.",
    "abundanceCrustMgPerKg": 0.001,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": 14.3,
    "oxidationStates": {
     "common": [
@@ -12568,7 +12568,7 @@
    },
    "meltingPointK": 386.85,
    "boilingPointK": 457.55,
-   "molarHeatJPerMolK": 54.43,
+   "molarHeatJPerMolK": 27.215,
    "electronegativityPauling": 2.66,
    "electronAffinityKJPerMol": 295.2,
    "shells": [
@@ -12592,7 +12592,7 @@
    "uses": "Required in small amounts by humans (thyroid hormones). Iodine compounds such as povidone-iodine are widely used as antiseptics.",
    "occurrence": "Occurs on land and in the sea in sodium and potassium compounds.",
    "abundanceCrustMgPerKg": 0.45,
-   "abundanceSeaMgPerL": 0.06,
+   "abundanceSeaMgPerKg": 0.06,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -12836,7 +12836,7 @@
    "uses": "Used for filling flash lamps and other powerful lamps. Electrical excitation of xenon produces a burst of brilliant white light. Also used in bubble chambers and modern nuclear power reactors.",
    "occurrence": "Obtain from the small quantities in liquid air.",
    "abundanceCrustMgPerKg": 0.000029999999999999997,
-   "abundanceSeaMgPerL": 0.00005,
+   "abundanceSeaMgPerKg": 0.00005,
    "thermalConductivityWPerMK": 0.0057,
    "oxidationStates": {
     "common": [
@@ -13078,7 +13078,7 @@
    "uses": "Used as a 'getter' to remove air traces in vacuum and cathode-ray tubes. Also used in producing photoelectric devices and atomic clocks. Since it ionizes readily, it is used as an ion rocket motor propellant.",
    "occurrence": "Found in pollucite [(Cs4Al4Si9O26).H2O] and as trace in lepidolite.",
    "abundanceCrustMgPerKg": 3,
-   "abundanceSeaMgPerL": 0.0003,
+   "abundanceSeaMgPerKg": 0.0003,
    "thermalConductivityWPerMK": 35.9,
    "oxidationStates": {
     "common": [
@@ -13317,7 +13317,7 @@
    "uses": "Barite, or barium sulfate (BaSO4), when ground is used as a filter for rubber, plastics, and resins. It is insoluble in water and so is used in X-rays of the digestive system. Barium nitrate, Ba(NO3)2, burns brilliant green and is used in fireworks.",
    "occurrence": "Found in barite (BaSO4) and witherite (BaCO3), never found in pure form due to its reactivity. Must be stored under kerosene to remain pure.",
    "abundanceCrustMgPerKg": 425,
-   "abundanceSeaMgPerL": 0.013000000000000001,
+   "abundanceSeaMgPerKg": 0.013000000000000001,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -13557,7 +13557,7 @@
    "uses": "It is used in the electrodes of high-intensity, carbon-arc lights. Also used in the production of high-grade europium metal. Because it gives glass refractive properties, it is used in expensive camera lenses.",
    "occurrence": "Found with rare earths in monazite and bastnasite. Monazite sand typically contains 25% lanthanum.",
    "abundanceCrustMgPerKg": 39,
-   "abundanceSeaMgPerL": 0.0000034,
+   "abundanceSeaMgPerKg": 0.0000034,
    "thermalConductivityWPerMK": 13.4,
    "oxidationStates": {
     "common": [
@@ -13798,7 +13798,7 @@
    "uses": "Its oxides are used in the optics and glass-making industries. Its salts are used in the photography and textile industry. Used in high-intensity carbon lamps and as alloying agents in special metals.",
    "occurrence": "Most abundant rare earth metal. Found in many minerals like monazite sand [Ce(PO4)].",
    "abundanceCrustMgPerKg": 66.5,
-   "abundanceSeaMgPerL": 0.0000012,
+   "abundanceSeaMgPerKg": 0.0000012,
    "thermalConductivityWPerMK": 11.3,
    "oxidationStates": {
     "common": [
@@ -14039,7 +14039,7 @@
    "uses": "Used with neodymium to make lenses for glass maker's goggles since it filters out the yellow light present in glass blowing. Alloyed with magnesium creates a high-strength metal used in aircraft engines. Makes up 5% of Misch metal.",
    "occurrence": "Obtained from same salts as neodymium.",
    "abundanceCrustMgPerKg": 9.2,
-   "abundanceSeaMgPerL": 6.4e-7,
+   "abundanceSeaMgPerKg": 6.4e-7,
    "thermalConductivityWPerMK": 12.5,
    "oxidationStates": {
     "common": [
@@ -14282,7 +14282,7 @@
    "uses": "Used in powerful neodymium magnets, Nd:YAG and glass lasers, ceramics, and special glass that filters infrared radiation. Makes up about 18% of Misch metal.",
    "occurrence": "Made from electrolysis of its halide salts, which are made from monazite sand.",
    "abundanceCrustMgPerKg": 41.5,
-   "abundanceSeaMgPerL": 0.0000028,
+   "abundanceSeaMgPerKg": 0.0000028,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -14522,7 +14522,7 @@
    "uses": "Used as a source of radioactivity for thickness-measuring gauges and luminous paint in the past.",
    "occurrence": "Occurs naturally only in trace amounts from uranium fission. Found among fission products of uranium, thorium and plutonium.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": 17.9,
    "oxidationStates": {
     "common": [
@@ -14766,7 +14766,7 @@
    "uses": "It is used in the electronics and ceramics industries. It is easily magnetized and very difficult to demagnetize. This suggests important future applications in solid-state and superconductor technologies.",
    "occurrence": "Found with other rare earths in monazite sand. The sand is often 50% rare earths by weight and 2.8% samarium.",
    "abundanceCrustMgPerKg": 7.05,
-   "abundanceSeaMgPerL": 4.5e-7,
+   "abundanceSeaMgPerKg": 4.5e-7,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -15008,7 +15008,7 @@
    "uses": "Used with yttrium oxide to make red phosphors for color televisions.",
    "occurrence": "Obtained from monazite sand, which is a mixture of phosphates of calcium, thorium, cerium, and most other rare earths.",
    "abundanceCrustMgPerKg": 2,
-   "abundanceSeaMgPerL": 1.3e-7,
+   "abundanceSeaMgPerKg": 1.3e-7,
    "thermalConductivityWPerMK": 13.9,
    "oxidationStates": {
     "common": [
@@ -15250,7 +15250,7 @@
    "uses": "Used in steel alloying agents and the manufacture of electronic components.",
    "occurrence": "Found with other rare earths in gadolinite and monazite sand.",
    "abundanceCrustMgPerKg": 6.2,
-   "abundanceSeaMgPerL": 7e-7,
+   "abundanceSeaMgPerKg": 7e-7,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -15492,7 +15492,7 @@
    "uses": "It is used in modest amounts in special lasers and solid-state devices.",
    "occurrence": "Found with other rare earths in monazite sand, which typicallyy contain 0.03% terbium. Other sources are xenotime and euxenite, both of which are oxide mixtures that can contain up to 1% terbium.",
    "abundanceCrustMgPerKg": 1.2,
-   "abundanceSeaMgPerL": 1.4e-7,
+   "abundanceSeaMgPerKg": 1.4e-7,
    "thermalConductivityWPerMK": 11.1,
    "oxidationStates": {
     "common": [
@@ -15735,7 +15735,7 @@
    "uses": "Its uses are limited to the experimental and esoteric.",
    "occurrence": "Usually found with erbium, holmium and other rare earths in some minerals such as monazite sand, which is often 50% rare earth by weight.",
    "abundanceCrustMgPerKg": 5.2,
-   "abundanceSeaMgPerL": 9.1e-7,
+   "abundanceSeaMgPerKg": 9.1e-7,
    "thermalConductivityWPerMK": 10.7,
    "oxidationStates": {
     "common": [
@@ -15977,7 +15977,7 @@
    "uses": "It has very few practical applications; however, it has some unusual magnetic properties that offer some hope for future applications.",
    "occurrence": "Occurs in gadolinite. Most often from monazite which is often 50% rare earth and typicallyy 0.05% holmium.",
    "abundanceCrustMgPerKg": 1.3,
-   "abundanceSeaMgPerL": 2.2e-7,
+   "abundanceSeaMgPerKg": 2.2e-7,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -16219,7 +16219,7 @@
    "uses": "Erbium oxide is used in ceramics to obtain a pink glaze. Also a few uses in the nuclear industry and as an alloying agent for other exotic metals. For example, it increases the malleability of vanadium.",
    "occurrence": "Found with other heavier rare earths in xenotime and euxenite.",
    "abundanceCrustMgPerKg": 3.5,
-   "abundanceSeaMgPerL": 8.7e-7,
+   "abundanceSeaMgPerKg": 8.7e-7,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -16461,7 +16461,7 @@
    "uses": "Radioactive thulium is used to power portable x-ray machines, eliminating the need for electrical equipment.",
    "occurrence": "Found with other rare earths in the minerals gadolinite, euxenite, xenotime, and monazite. Monazite is often 50% rare earth by weight and 0.007% thulium.",
    "abundanceCrustMgPerKg": 0.52,
-   "abundanceSeaMgPerL": 1.7e-7,
+   "abundanceSeaMgPerKg": 1.7e-7,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -16702,7 +16702,7 @@
    "uses": "Used in metallurgical and chemical experiments.",
    "occurrence": "Found in minerals such as yttria, monazite, gadolinite, and xenotime. Monazite is often 50% rare earth by weight and typicallyy 0.03% ytterbium.",
    "abundanceCrustMgPerKg": 3.2,
-   "abundanceSeaMgPerL": 8.2e-7,
+   "abundanceSeaMgPerKg": 8.2e-7,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -16947,7 +16947,7 @@
    "uses": "Lutetium compounds and crystals are used in PET scan detectors and as catalysts; Lu-177 is used in targeted cancer therapy.",
    "occurrence": "Found with ytterbium in gadolinite and xenotime. Usually obtained from monazite sand which is often 50% rare earth by weight and 0.003% lutetium.",
    "abundanceCrustMgPerKg": 0.8,
-   "abundanceSeaMgPerL": 1.5e-7,
+   "abundanceSeaMgPerKg": 1.5e-7,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -17188,7 +17188,7 @@
    "uses": "Used in reactor control rods because of its ability to absorb neutrons.",
    "occurrence": "Obtained from mineral zircon or baddeleyite.",
    "abundanceCrustMgPerKg": 3,
-   "abundanceSeaMgPerL": 0.000007000000000000001,
+   "abundanceSeaMgPerKg": 0.000007000000000000001,
    "thermalConductivityWPerMK": 23,
    "oxidationStates": {
     "common": [
@@ -17431,7 +17431,7 @@
    "uses": "Often used as an economical substitute for platinum. Tantalum pentoxide is used in capacitors and in camera lenses to increase refracting power. It and its alloys are corrosion and wear resistant so it is used to make surgical and dental tools.",
    "occurrence": "Chiefly occurs in the mineral tantalite. Always found with niobium.",
    "abundanceCrustMgPerKg": 2,
-   "abundanceSeaMgPerL": 0.000002,
+   "abundanceSeaMgPerKg": 0.000002,
    "thermalConductivityWPerMK": 57.5,
    "oxidationStates": {
     "common": [
@@ -17676,7 +17676,7 @@
    "uses": "Made into filaments for vacuum tubes and electric lights. Also as contact points in cars. Combined with calcium or magnesium it makes phosphors. Tungsten carbide is extremely hard and is used for making cutting tools and abrasives.",
    "occurrence": "Occurs in the minerals scheelite (CaWO4) and wolframite [(Fe,Mn)WO4].",
    "abundanceCrustMgPerKg": 1.25,
-   "abundanceSeaMgPerL": 0.0001,
+   "abundanceSeaMgPerKg": 0.0001,
    "thermalConductivityWPerMK": 173,
    "oxidationStates": {
     "common": [
@@ -17923,7 +17923,7 @@
    "uses": "Mixed with tungsten or platinum to make filaments for mass spectrographs. Its main value is as a trace alloying agent for hardening metal components that are subjected to continuous frictional forces.",
    "occurrence": "Found in small amounts in gadolinite and molybdenite. Has a very high melting point.",
    "abundanceCrustMgPerKg": 0.0007,
-   "abundanceSeaMgPerL": 0.000004,
+   "abundanceSeaMgPerKg": 0.000004,
    "thermalConductivityWPerMK": 48,
    "oxidationStates": {
     "common": [
@@ -18170,7 +18170,7 @@
    "uses": "Used to tip gold pen points, instrument pivots, to make electric light filaments. Used for high temp. alloys and pressure bearings. Very hard and resists corrosion better than any other.",
    "occurrence": "Obtained from the same ores as platinum.",
    "abundanceCrustMgPerKg": 0.0015,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -18420,7 +18420,7 @@
    "uses": "Used with osmium to tip gold pen points, to make crucible and special containers. Also to make alloys used for standard weights and measures, and heat-resistant alloys. Also as hardening agent for platinum.",
    "occurrence": "Found in gravel deposits with platinum.",
    "abundanceCrustMgPerKg": 0.001,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": 147,
    "oxidationStates": {
     "common": [
@@ -18670,7 +18670,7 @@
    "uses": "Used in jewelry, to make crucible and special containers and as a catalyst. Used with cobalt to produce very strong magnets. Also to make standard weights and measures. Resists corrosion and acid attacks except aqua regia.",
    "occurrence": "Produced from deposits of native, or elemental, platinum.",
    "abundanceCrustMgPerKg": 0.005,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": 71.6,
    "oxidationStates": {
     "common": [
@@ -18918,7 +18918,7 @@
    "uses": "Very malleable. Used in electronics, jewelry and coins. It is a good reflector of infrared radiation, so a thin film of gold is applied to the glass of skyscrapers to reduce internal heating from sunlight.",
    "occurrence": "Found in veins in the crust, with copper ore and native gold, and in river gravels.",
    "abundanceCrustMgPerKg": 0.004,
-   "abundanceSeaMgPerL": 0.000004,
+   "abundanceSeaMgPerKg": 0.000004,
    "thermalConductivityWPerMK": 318,
    "oxidationStates": {
     "common": [
@@ -19163,7 +19163,7 @@
    "uses": "Used in thermometers, barometers, and batteries. Also used in electrical switches and mercury-vapor lighting products.",
    "occurrence": "Virtually all mercury comes from cinnabar or mercury sulfide (HgS). Some sources of red cinnabar are so rich in mercury that droplets of elemental mercury can be found in random samples.",
    "abundanceCrustMgPerKg": 0.085,
-   "abundanceSeaMgPerL": 0.000029999999999999997,
+   "abundanceSeaMgPerKg": 0.000029999999999999997,
    "thermalConductivityWPerMK": 8.3,
    "oxidationStates": {
     "common": [
@@ -19405,7 +19405,7 @@
    "uses": "Its compounds are used in rat and ant poisons. Also for detecting infrared radiation.",
    "occurrence": "Found in iron pyrites. Also in crookesite, hutchinsonite and lorandite. Most is recovered from the byproducts of lead and zinc refining.",
    "abundanceCrustMgPerKg": 0.85,
-   "abundanceSeaMgPerL": 0.000019,
+   "abundanceSeaMgPerKg": 0.000019,
    "thermalConductivityWPerMK": 46.1,
    "oxidationStates": {
     "common": [
@@ -19650,7 +19650,7 @@
    "uses": "Used in solder, shielding against radiation and in batteries.",
    "occurrence": "Found most often in ores called galena or lead sulfide (PbS). Some is found in its native state.",
    "abundanceCrustMgPerKg": 14,
-   "abundanceSeaMgPerL": 0.000029999999999999997,
+   "abundanceSeaMgPerKg": 0.000029999999999999997,
    "thermalConductivityWPerMK": 35.3,
    "oxidationStates": {
     "common": [
@@ -19896,7 +19896,7 @@
    "uses": "Main use is in pharmaceuticals and low melting point alloys used as fuses.",
    "occurrence": "It can be found free in nature and in minerals like bismuthinite (Bi2S3) and bismuth ochre (Bi2O3).",
    "abundanceCrustMgPerKg": 0.0085,
-   "abundanceSeaMgPerL": 0.00002,
+   "abundanceSeaMgPerKg": 0.00002,
    "thermalConductivityWPerMK": 7.9,
    "oxidationStates": {
     "common": [
@@ -20142,7 +20142,7 @@
    "uses": "Used in industrial equipment that eliminates static electricity caused by such processes as rolling paper, wire, and sheet metal.",
    "occurrence": "Occurs in pitchblende from decay of bismuth.",
    "abundanceCrustMgPerKg": 2e-10,
-   "abundanceSeaMgPerL": 1.5e-14,
+   "abundanceSeaMgPerKg": 1.5e-14,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -20384,7 +20384,7 @@
    "uses": "Since its isotopes have such short half-lives there are no commercially significant compounds of astatine.",
    "occurrence": "Occurs naturally only in trace amounts in uranium and thorium decay chains — the rarest natural element. Also produced by bombarding bismuth with alpha particles.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -20630,7 +20630,7 @@
    "uses": "Used to treat some forms of cancer.",
    "occurrence": "Formed from the decay of radium in the earth's crust.",
    "abundanceCrustMgPerKg": 4e-13,
-   "abundanceSeaMgPerL": 6e-16,
+   "abundanceSeaMgPerKg": 6e-16,
    "thermalConductivityWPerMK": 0.0036,
    "oxidationStates": {
     "common": [],
@@ -20842,7 +20842,7 @@
     "value": 1.87,
     "unit": "g/cm3"
    },
-   "meltingPointK": 294,
+   "meltingPointK": 300,
    "boilingPointK": 950,
    "molarHeatJPerMolK": null,
    "electronegativityPauling": 0.7,
@@ -20870,7 +20870,7 @@
    "uses": "Since its isotopes have such short half-lives there are no commercially significant compounds of francium.",
    "occurrence": "Formed by decay of actinium. Chemical properties similar to cesium. Decays to radium or astatine.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -21113,7 +21113,7 @@
    "uses": "Used in treating cancer because of the gamma rays it gives off.",
    "occurrence": "Found in uranium ores at 1 part per 3 million parts uranium.",
    "abundanceCrustMgPerKg": 9e-7,
-   "abundanceSeaMgPerL": 8.9e-11,
+   "abundanceSeaMgPerKg": 8.9e-11,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -21351,7 +21351,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Extremely rare, found in all uranium ores. Usually obtained by treating radium with neutrons in a reactor.",
    "abundanceCrustMgPerKg": 5.5e-10,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -21591,7 +21591,7 @@
    "uses": "Used in making strong alloys. Also in ultraviolet photoelectric cells. It is a common ingredient in high-quality lenses. Bombarded with neutrons make uranium-233, a nuclear fuel.",
    "occurrence": "Found in various minerals like monazite and thorite.",
    "abundanceCrustMgPerKg": 9.6,
-   "abundanceSeaMgPerL": 0.000001,
+   "abundanceSeaMgPerKg": 0.000001,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -21835,7 +21835,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Occurs naturally in trace amounts in uranium ores.",
    "abundanceCrustMgPerKg": 0.0000014,
-   "abundanceSeaMgPerL": 5e-11,
+   "abundanceSeaMgPerKg": 5e-11,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -22079,7 +22079,7 @@
    "uses": "For many centuries it was used as a pigment for glass. Now it is used as a fuel in nuclear reactors and in bombs.",
    "occurrence": "Occurs in many rocks, but in large amounts only in such minerals as pitchblende and carnotite.",
    "abundanceCrustMgPerKg": 2.7,
-   "abundanceSeaMgPerL": 0.0032,
+   "abundanceSeaMgPerKg": 0.0032,
    "thermalConductivityWPerMK": 27.5,
    "oxidationStates": {
     "common": [
@@ -22325,7 +22325,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Produced by bombarding uranium with slow neutrons.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -22572,7 +22572,7 @@
    "uses": "Used in bombs and reactors. Small quantities are used in thermo-electric generators.",
    "occurrence": "Found rarely in some uranium ores. Made by bombarding uranium with neutrons.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -22819,7 +22819,7 @@
    "uses": "Americium-241 is currently used in smoke detectors.",
    "occurrence": "Produced by bombarding plutonium with neutrons.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -23067,7 +23067,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding plutonium with helium ions. So radioactive it glows in the dark.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -23313,7 +23313,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Some compounds have been made and studied. Made by bombarding americium with alpha particles.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -23559,7 +23559,7 @@
    "uses": "Californium-252 is a commercial neutron source used for reactor start-up, well logging, material analysis and brachytherapy.",
    "occurrence": "Made by bombarding curium with helium ions.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -23805,7 +23805,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding uranium with neutrons.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -24050,7 +24050,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Produced by bombarding lighter transuranium elements with still lighter particles or by neutron capture.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -24295,7 +24295,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding einsteinium with helium ions.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -24540,7 +24540,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding curium with carbon-13",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -24786,7 +24786,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Produced by bombarding californium with boron ions.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -25030,7 +25030,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding californium-249 with beams of carbon-12 and 13, which produced an isotope with half lives of 4+ and 3 sec.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [
@@ -25275,7 +25275,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding californium-249 with a beam of nitrogen-15",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -25520,7 +25520,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding californium-249 with oxygen-18.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -25767,7 +25767,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding bismuth-209 with chromium-54.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -26014,7 +26014,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Formed by the bombardment of lead-208 with iron-58.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -26262,7 +26262,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Obtained by bombarding bismuth-209 with iron-58.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -26469,7 +26469,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding lead-208 with nickel-62.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -26669,7 +26669,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding bismuth-209 with nickel-64.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -26838,7 +26838,7 @@
    "uses": "It has no significant commercial applications.",
    "occurrence": "Made by bombarding lead-208 with zinc-70.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -27006,7 +27006,7 @@
    "uses": null,
    "occurrence": "Made by bombarding bismuth-209 with zinc-70.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -27174,7 +27174,7 @@
    "uses": null,
    "occurrence": "Made by bombarding plutonium-244 with calcium-48.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -27342,7 +27342,7 @@
    "uses": null,
    "occurrence": "Made by bombarding americium-243 with calcium-48.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -27510,7 +27510,7 @@
    "uses": null,
    "occurrence": "Made by bombarding curium-248 with calcium-48.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -27680,7 +27680,7 @@
    "uses": null,
    "occurrence": "Made by bombarding berkelium-249 with calcium-48.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],
@@ -27849,7 +27849,7 @@
    "uses": null,
    "occurrence": "Made by bombarding californium-249 with calcium-48.",
    "abundanceCrustMgPerKg": null,
-   "abundanceSeaMgPerL": null,
+   "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
    "oxidationStates": {
     "common": [],

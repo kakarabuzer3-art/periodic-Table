@@ -17,7 +17,7 @@ const hasValue: Partial<Record<PropertyKey, (e: ElementRecord) => boolean>> = {
   uses: (e) => e.uses !== null,
   occurrence: (e) => e.occurrence !== null,
   abundanceCrust: (e) => e.abundanceCrustMgPerKg !== null,
-  abundanceSea: (e) => e.abundanceSeaMgPerL !== null,
+  abundanceSea: (e) => e.abundanceSeaMgPerKg !== null,
 }
 
 describe('per-element, per-property provenance', () => {

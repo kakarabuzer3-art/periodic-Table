@@ -1051,8 +1051,8 @@ export const ELEMENT_PHOTOS: Record<number, ElementPhotoSpecimen> = {
     photoUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Glow_from_a_sample_of_astatine_%28cropped%29.jpg/960px-Glow_from_a_sample_of_astatine_%28cropped%29.jpg',
     thumbnailUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Glow_from_a_sample_of_astatine_%28cropped%29.jpg/960px-Glow_from_a_sample_of_astatine_%28cropped%29.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Glow_from_a_sample_of_astatine_(cropped).jpg',
-    sampleType: 'Authentic Physical Specimen',
-    caption: 'Glow from a tiny sample of astatine — astatine itself has never been photographed as a visible sample.',
+    sampleType: 'Radioactive glow (not a visible sample)',
+    caption: 'Glow from a tiny astatine sample — astatine has never been photographed as a visible bulk sample.',
     credit: 'Wikimedia Commons',
   },
   86: {

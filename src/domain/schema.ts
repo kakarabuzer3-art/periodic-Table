@@ -118,7 +118,7 @@ export const ElementSchema = z
     /** Where the element is found / how it is obtained, as compiled by the secondary source. */
     occurrence: z.string().nullable(),
     abundanceCrustMgPerKg: z.number().nonnegative().nullable(),
-    abundanceSeaMgPerL: z.number().nonnegative().nullable(),
+    abundanceSeaMgPerKg: z.number().nonnegative().nullable(),
     thermalConductivityWPerMK: nullableNumber,
     oxidationStates: z.strictObject({ common: z.array(z.number().int()), other: z.array(z.number().int()) }),
     /** First ionisation energy from NIST ASD (via the mendeleev package). */

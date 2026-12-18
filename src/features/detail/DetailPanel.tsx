@@ -31,7 +31,7 @@ function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
 
 function Section({ id, title, children, prose = false }: { id?: string; title: string; children: ReactNode; prose?: boolean }) {
   return (
-    <section id={id} className="mt-5 scroll-mt-4">
+    <section id={id} className="mt-5 scroll-mt-24">
       <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">{title}</h3>
       {/* <dl> may only contain term/description groups, so free text sections use a plain div. */}
       {prose ? <div>{children}</div> : <dl>{children}</dl>}
@@ -372,7 +372,7 @@ export function DetailPanel({
           {e.abundanceCrustMgPerKg !== null ? formatAbundance(e.abundanceCrustMgPerKg) : <Missing el={e} />}
         </Row>
         <Row label="In seawater">
-          {e.abundanceSeaMgPerL !== null ? formatAbundance(e.abundanceSeaMgPerL) : <Missing el={e} />}
+          {e.abundanceSeaMgPerKg !== null ? formatAbundance(e.abundanceSeaMgPerKg) : <Missing el={e} />}
         </Row>
       </Section>
 
@@ -405,7 +405,7 @@ export function DetailPanel({
         )}
       </Section>
 
-      <details id={`${idPrefix}sec-sources`} className="mt-5 scroll-mt-4 rounded-lg border border-line p-3 text-xs leading-relaxed">
+      <details id={`${idPrefix}sec-sources`} className="mt-5 scroll-mt-24 rounded-lg border border-line p-3 text-xs leading-relaxed">
         <summary className="cursor-pointer text-sm font-semibold">Sources and reuse terms for {e.name}</summary>
         <p className="mt-2 text-muted">
           Each property shows <strong>how far to trust it</strong> (confidence) and, separately, <strong>what the source allows</strong> (reuse terms).

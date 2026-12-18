@@ -84,7 +84,7 @@ const QuantumTile = memo(function QuantumTile({ el, phase, estimated, isActive, 
       <span className="mt-0.5 text-xs sm:text-sm font-extrabold text-text group-hover:text-accent leading-tight">
         {el.symbol}
       </span>
-      <span className="hidden lg:block w-full truncate text-[0.5rem] text-muted leading-tight">{el.name}</span>
+      <span className="hidden lg:block w-full text-[0.46rem] text-muted leading-[1.05] break-words">{el.name}</span>
     </button>
   )
 })
@@ -114,7 +114,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
     urlParams().get('section') === 'lab' ? 'lab' : 'price',
   )
   const [labAmount, setLabAmount] = useState<string>(() => urlParams().get('amount') ?? '10')
-  const [labUnit, setLabUnit] = useState<LabUnit>(() => (urlParams().get('unit') as LabUnit | null) ?? 'g')
+  const [labUnit, setLabUnit] = useState<LabUnit>(() => { const u = urlParams().get('unit'); return u && u in LAB_UNIT_LABELS ? (u as LabUnit) : 'g' })
   const lastTriggerRef = useRef<HTMLElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const [currencyOverride, setCurrencyOverride] = useState<string>('AUTO')
@@ -1082,6 +1082,11 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                       onDragEnd={() => {
                         setIsDraggingSpecimen(false)
                         setTrayHot(false)
+                      }}
+                      onClick={() => {
+                        // Touch/phone: tap puts the specimen in the tray (HTML5 drag is desktop-only).
+                        if (!measurement.valid) return
+                        setTrayItems((items) => [...items, { id: Date.now() + items.length, symbol: clickedElement.symbol, name: clickedElement.name, phase: measurement.phase, amountLabel: `${labAmount} ${LAB_UNIT_LABELS[labUnit]}`, massLabel: measurement.massKnown ? `${measurement.densityApprox ? '~' : ''}${measurement.massGrams.toPrecision(4)} g` : 'mass unknown', color: clickedSpec?.colors.primary }])
                       }}
                       onKeyDown={(ev) => {
                         if ((ev.key === 'Enter' || ev.key === ' ') && measurement.valid) {
