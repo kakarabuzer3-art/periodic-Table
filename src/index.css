@@ -167,7 +167,7 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; display: 
 .tile-z { position: absolute; top: 0.16rem; left: 0.24rem; font: 600 clamp(0.46rem, 15cqw, 0.6rem)/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-muted); }
 .tile-sym { font-weight: 800; line-height: 1.05; font-size: clamp(0.88rem, 33cqw, 1.5rem); letter-spacing: -0.02em; margin-top: 0.18rem; }
 .tile-name, .tile-mass { display: none; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.15; }
-.tile-name { font-size: clamp(0.4rem, 11.5cqw, 0.54rem); font-weight: 500; opacity: 0.92; letter-spacing: -0.02em; }
+.tile-name { font-size: clamp(0.38rem, 10.5cqw, 0.52rem); font-weight: 500; opacity: 0.92; letter-spacing: -0.03em; white-space: normal; line-height: 1.05; overflow-wrap: anywhere; }
 .tile-mass { font: 500 clamp(0.4rem, 12cqw, 0.52rem)/1.15 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-muted); }
 @container (min-width: 2.35rem) {
   .tile-name, .tile-mass { display: block; }
