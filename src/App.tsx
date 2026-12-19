@@ -1,4 +1,4 @@
-import { FlaskConical, Moon, Sun } from 'lucide-react'
+import { FlaskConical, Moon, Scale, Sun } from 'lucide-react'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { datasetMeta } from './data/index.ts'
 import { ConfidenceLegend } from './features/detail/Confidence.tsx'
@@ -16,6 +16,9 @@ const ReactionSynthesisModal = lazy(() =>
 )
 const FormulasObservatoryModal = lazy(() =>
   import('./features/formulas/FormulasObservatoryModal.tsx').then((m) => ({ default: m.FormulasObservatoryModal })),
+)
+const CompareExportModal = lazy(() =>
+  import('./features/explore/CompareExportModal.tsx').then((m) => ({ default: m.CompareExportModal })),
 )
 
 type ThemeMode = 'dark' | 'light'
@@ -50,6 +53,7 @@ export default function App() {
     () => new URLSearchParams(window.location.search).get('quantum') === '1',
   )
   const [isReactionLabOpen, setIsReactionLabOpen] = useState(false)
+  const [isCompareOpen, setIsCompareOpen] = useState(false)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -82,6 +86,14 @@ export default function App() {
                 >
                   <FlaskConical size={16} aria-hidden="true" />
                   <span>Everyday Chemistry &amp; Reactions Lab</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsCompareOpen(true)}
+                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-accent/70 bg-accent/15 px-3.5 text-xs font-bold text-accent shadow-sm hover:bg-accent/25 hover:border-accent transition-colors"
+                >
+                  <Scale size={16} aria-hidden="true" />
+                  <span>Compare &amp; Export</span>
                 </button>
                 <button
                   type="button"
@@ -205,6 +217,11 @@ export default function App() {
                 )
               }}
             />
+          </Suspense>
+        )}
+        {isCompareOpen && (
+          <Suspense fallback={null}>
+            <CompareExportModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
           </Suspense>
         )}
         {isReactionLabOpen && (
