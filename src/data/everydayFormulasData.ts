@@ -1326,7 +1326,7 @@ export const EVERYDAY_FORMULAS: readonly EverydayFormula[] = [
         id: 'water-synthesis',
         name: 'Hydrogen Rocket Combustion (Clean Energy Formation)',
         type: 'Synthesis',
-        equation: '2H₂ + O₂ → 2H₂O + High Energy (572 kJ/mol)',
+        equation: '2H₂ + O₂ → 2H₂O + Energy (571.6 kJ for 2 mol H₂O; 285.8 kJ per mol H₂O)',
         reactants: ['Hydrogen gas fuel', 'Oxygen gas oxidizer'],
         products: ['Pure water vapor steam'],
         plainExplanation:
