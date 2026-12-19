@@ -72,6 +72,8 @@ export interface ReactionAnalysis {
   productSafety: ProductSafety
   /** Plain-English reason for the bond type, using the real Δχ number. */
   bondRule: string
+  /** Canonical known-reaction key, or null when not a known reaction. */
+  knownKey: string | null
 }
 
 interface KnownReaction {
@@ -229,6 +231,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
       perElement: [],
       productSafety: UNKNOWN_SAFETY,
       bondRule: 'Pick 2 or more elements first.',
+      knownKey: null,
     }
   }
 
@@ -287,6 +290,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
       perElement,
       productSafety: UNKNOWN_SAFETY,
       bondRule: 'One element alone does not make a bond. Add one more element.',
+      knownKey: null,
     }
   }
 
@@ -349,6 +353,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
       perElement,
       productSafety: UNKNOWN_SAFETY,
       bondRule: bondRuleFor(deltaEn, 'Not verified (Unknown Mix)', false),
+      knownKey: null,
     }
   }
 
@@ -372,6 +377,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
       perElement,
       productSafety: UNKNOWN_SAFETY,
       bondRule: bondRuleFor(deltaEn, 'Metallic Bond (Delocalized Electron Sea)', false),
+      knownKey: null,
     }
   }
 
@@ -431,5 +437,6 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
     perElement,
     productSafety: KNOWN_SAFETY[key] ?? UNKNOWN_SAFETY,
     bondRule: bondRuleFor(deltaEn, k.bond, true),
+    knownKey: key,
   }
 }
