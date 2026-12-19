@@ -85,7 +85,7 @@ export default function App() {
                   className="inline-flex h-10 items-center gap-2 rounded-lg border border-accent/70 bg-accent/15 px-3.5 text-xs font-bold text-accent shadow-sm hover:bg-accent/25 hover:border-accent transition-colors"
                 >
                   <FlaskConical size={16} aria-hidden="true" />
-                  <span>Everyday Chemistry &amp; Reactions Lab</span>
+                  <span>Real World Chemistry</span>
                 </button>
                 <button
                   type="button"
@@ -166,11 +166,11 @@ export default function App() {
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-accent">
-                  Everyday Chemistry Lab
+                  Real World Chemistry
                 </span>
                 <span className="text-[0.65rem] text-muted group-hover:text-accent">Open &rarr;</span>
               </div>
-              <p className="mt-1 font-semibold text-text">Daily Formulas &amp; Safety Warnings</p>
+              <p className="mt-1 font-semibold text-text">Acids, Bases, Fuels &amp; Safety Warnings</p>
               <p className="mt-0.5 text-[0.7rem] text-muted">
                 Explore H&#x2082;O, NaCl, balanced chemical reactions, 3D ball-and-stick molecules, and household mixing hazards.
               </p>
