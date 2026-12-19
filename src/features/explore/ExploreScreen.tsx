@@ -10,7 +10,6 @@ import { searchElements } from '../../lib/search.ts'
 import { buildModeView } from '../../lib/tableModes.ts'
 import { initialState, reducer } from '../../state/explorer.ts'
 import { parseElementHash } from '../../state/navigation.ts'
-import { Attribution } from '../detail/Attribution.tsx'
 import { DetailContainer } from '../detail/DetailContainer.tsx'
 import { ElementList } from '../table/ElementList.tsx'
 import { FilterBar } from '../table/FilterBar.tsx'
@@ -230,7 +229,6 @@ export function ExploreScreen({ filterRightSlot, tempRightSlot }: ExploreScreenP
           onBack={back}
         />
       </div>
-      <Attribution className="mt-6" />
     </section>
   )
 }
