@@ -1,0 +1,291 @@
+import type { ElementRecord } from '../domain/schema.ts'
+
+/**
+ * Equation Balancer + Stoichiometry (v7.13.0, roadmap Step 3).
+ * Pure functions, no invented chemistry:
+ * - Formula parser: element symbols validated against the dataset,
+ *   counts and parentheses groups, e.g. Ca(OH)2, Al2(SO4)3.
+ * - Balancer: exact rational nullspace of the atom-count matrix,
+ *   smallest whole-number coefficients, atom check shown per element.
+ *   No solution / ambiguous systems are reported honestly, never guessed.
+ * - Stoichiometry: molar masses only from dataset atomicMass.value.
+ *   Yield is THEORETICAL (100% conversion) and labelled as such.
+ */
+
+export type AtomCounts = Readonly<Record<string, number>>
+
+export interface ParsedFormula {
+  formula: string
+  counts: AtomCounts
+}
+
+export class FormulaError extends Error {}
+
+const MAX_COUNT = 999
+
+/** Parse one formula like Ca(OH)2. Throws FormulaError with a clear message. */
+export function parseFormula(input: string, validSymbols: ReadonlySet<string>): ParsedFormula {
+  const formula = input.trim()
+  if (!formula) throw new FormulaError('Formula is empty. Type something like H2O or Ca(OH)2.')
+  let i = 0
+
+  const parseCount = (): number => {
+    let digits = ''
+    while (i < formula.length && /[0-9]/.test(formula[i]!)) digits += formula[i++]
+    if (!digits) return 1
+    const n = Number(digits)
+    if (n === 0) throw new FormulaError(`Count 0 in "${formula}" makes no sense — remove it or use 1 or more.`)
+    if (n > MAX_COUNT) throw new FormulaError(`Count ${n} in "${formula}" is too large for this balancer (max ${MAX_COUNT}).`)
+    return n
+  }
+
+  const parseGroup = (depth: number): Record<string, number> => {
+    const counts: Record<string, number> = {}
+    let items = 0
+    while (i < formula.length) {
+      const ch = formula[i]!
+      if (ch === ')') {
+        if (depth === 0) throw new FormulaError(`Extra ")" in "${formula}" — every ")" needs a "(" before it.`)
+        break
+      }
+      if (ch === '(') {
+        i++
+        const inner = parseGroup(depth + 1)
+        if (formula[i] !== ')') throw new FormulaError(`Missing ")" in "${formula}" — close the bracket.`)
+        i++
+        const mult = parseCount()
+        for (const [sym, n] of Object.entries(inner)) counts[sym] = (counts[sym] ?? 0) + n * mult
+        items++
+        continue
+      }
+      if (/[A-Z]/.test(ch)) {
+        let sym = ch
+        i++
+        if (i < formula.length && /[a-z]/.test(formula[i]!)) sym += formula[i++]
+        if (!validSymbols.has(sym)) {
+          throw new FormulaError(`"${sym}" is not an element symbol in the periodic table. Check the spelling and capital letters (for example Na, not NA).`)
+        }
+        counts[sym] = (counts[sym] ?? 0) + parseCount()
+        items++
+        continue
+      }
+      if (/[a-z]/.test(ch)) throw new FormulaError(`Element symbols start with a capital letter — "${ch}" in "${formula}" should be capital.`)
+      if (/[0-9]/.test(ch)) throw new FormulaError(`A number in "${formula}" must come after an element or a ")" — not at the start.`)
+      throw new FormulaError(`"${ch}" is not allowed in a formula. Use element symbols, numbers and brackets only.`)
+    }
+    if (items === 0) throw new FormulaError(`Empty brackets or empty formula in "${formula}".`)
+    return counts
+  }
+
+  const counts = parseGroup(0)
+  if (i < formula.length) throw new FormulaError(`Could not read the whole formula "${formula}".`)
+  return { formula, counts }
+}
+
+export interface Species {
+  formula: string
+  counts: AtomCounts
+  side: 'reactant' | 'product'
+  coefficient: number
+  molarMass: number
+}
+
+export interface AtomCheck {
+  symbol: string
+  left: number
+  right: number
+}
+
+export type BalanceResult =
+  | { ok: true; species: Species[]; balancedText: string; atomChecks: AtomCheck[]; steps: string[] }
+  | { ok: false; error: string }
+
+// --- exact rational arithmetic (small integers, number-safe) ---
+interface Frac { n: number; d: number }
+const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b))
+const frac = (n: number, d = 1): Frac => {
+  if (n === 0) return { n: 0, d: 1 }
+  const g = gcd(n, d) || 1
+  const sign = d < 0 ? -1 : 1
+  return { n: (sign * n) / g, d: (sign * d) / g }
+}
+const fAdd = (a: Frac, b: Frac): Frac => frac(a.n * b.d + b.n * a.d, a.d * b.d)
+const fMul = (a: Frac, b: Frac): Frac => frac(a.n * b.n, a.d * b.d)
+const fDiv = (a: Frac, b: Frac): Frac => frac(a.n * b.d, a.d * b.n)
+const fNeg = (a: Frac): Frac => ({ n: -a.n, d: a.d })
+
+export function molarMassOf(counts: AtomCounts, massBySymbol: ReadonlyMap<string, number>): number {
+  let total = 0
+  for (const [sym, n] of Object.entries(counts)) total += (massBySymbol.get(sym) ?? 0) * n
+  return total
+}
+
+const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' }
+export const prettyFormula = (f: string): string => f.replace(/[0-9]/g, (d) => SUB[d] ?? d)
+
+/**
+ * Balance "H2 + O2 -> H2O" (also accepts →, =, + separators).
+ * Coefficients already typed by the user are ignored and recomputed,
+ * so "2H2 + O2 -> 2H2O" and "H2 + O2 -> H2O" give the same answer.
+ */
+export function balanceEquation(input: string, elements: readonly ElementRecord[]): BalanceResult {
+  const validSymbols = new Set(elements.map((e) => e.symbol))
+  const massBySymbol = new Map(elements.map((e) => [e.symbol, e.atomicMass.value]))
+  const text = input.trim()
+  if (!text) return { ok: false, error: 'Type an equation first, for example H2 + O2 -> H2O.' }
+
+  const sides = text.split(/\s*(?:->|→|=>|=)\s*/)
+  if (sides.length !== 2 || !sides[0] || !sides[1]) {
+    return { ok: false, error: 'Use one arrow between reactants and products, for example H2 + O2 -> H2O.' }
+  }
+  const parseSide = (side: string, which: 'reactant' | 'product'): { formula: string; counts: AtomCounts; side: typeof which }[] =>
+    side.split('+').map((raw) => {
+      const cleaned = raw.trim().replace(/^\d+\s*/, '') // ignore typed coefficients
+      if (!cleaned) throw new FormulaError('There is an empty formula next to a "+" sign.')
+      const parsed = parseFormula(cleaned, validSymbols)
+      return { formula: parsed.formula, counts: parsed.counts, side: which }
+    })
+
+  let rawSpecies: ReturnType<typeof parseSide>
+  try {
+    rawSpecies = [...parseSide(sides[0], 'reactant'), ...parseSide(sides[1], 'product')]
+  } catch (err) {
+    return { ok: false, error: err instanceof FormulaError ? err.message : 'Could not read that equation.' }
+  }
+  if (rawSpecies.length < 2) return { ok: false, error: 'An equation needs at least one reactant and one product.' }
+  if (rawSpecies.length > 12) return { ok: false, error: 'Too many formulas for this balancer (max 12). Split the reaction into steps.' }
+  const seen = new Set<string>()
+  for (const s of rawSpecies) {
+    const key = `${s.side}:${s.formula}`
+    if (seen.has(key)) return { ok: false, error: `"${s.formula}" appears twice on the same side — write it once, the coefficient will count it.` }
+    seen.add(key)
+  }
+
+  const elementList = [...new Set(rawSpecies.flatMap((s) => Object.keys(s.counts)))].sort()
+  // Matrix: rows = elements, cols = species; reactants +, products -
+  const matrix: Frac[][] = elementList.map((sym) =>
+    rawSpecies.map((s) => frac((s.counts[sym] ?? 0) * (s.side === 'reactant' ? 1 : -1))),
+  )
+  const rows = matrix.length
+  const cols = rawSpecies.length
+
+  // Reduced row echelon form over rationals
+  const pivotColOfRow: number[] = []
+  let r = 0
+  for (let c = 0; c < cols && r < rows; c++) {
+    const pivot = matrix.findIndex((row, idx) => idx >= r && row[c]!.n !== 0)
+    if (pivot === -1) continue
+    ;[matrix[r], matrix[pivot]] = [matrix[pivot]!, matrix[r]!]
+    const pv = matrix[r]![c]!
+    matrix[r] = matrix[r]!.map((v) => fDiv(v, pv))
+    for (let i2 = 0; i2 < rows; i2++) {
+      if (i2 !== r && matrix[i2]![c]!.n !== 0) {
+        const factor = matrix[i2]![c]!
+        matrix[i2] = matrix[i2]!.map((v, j) => fAdd(v, fNeg(fMul(factor, matrix[r]![j]!))))
+      }
+    }
+    pivotColOfRow[r] = c
+    r++
+  }
+  const pivotCols = new Set(pivotColOfRow)
+  const freeCols = [...Array(cols).keys()].filter((c) => !pivotCols.has(c))
+  if (freeCols.length === 0) {
+    return { ok: false, error: 'No solution: these formulas cannot balance. Check that every element on the left also appears on the right (atoms are not created or destroyed).' }
+  }
+  if (freeCols.length > 1) {
+    return { ok: false, error: 'Ambiguous: more than one independent balancing fits these formulas (it may be two reactions mixed together). Split it into separate equations — this balancer will not guess.' }
+  }
+  const free = freeCols[0]!
+  const solution: Frac[] = Array.from({ length: cols }, () => frac(0))
+  solution[free] = frac(1)
+  pivotColOfRow.forEach((c, row) => {
+    solution[c] = fNeg(matrix[row]![free]!)
+  })
+  if (solution.some((v) => v.n === 0)) {
+    return { ok: false, error: 'No solution with every formula taking part: one formula would need coefficient 0. Remove it or check the equation.' }
+  }
+  if (solution.some((v) => v.n < 0)) {
+    return { ok: false, error: 'No positive solution: a formula is probably on the wrong side of the arrow. Check reactants vs products.' }
+  }
+  // Scale to smallest whole numbers
+  const lcm = solution.reduce((acc, v) => (acc * v.d) / (gcd(acc, v.d) || 1), 1)
+  let coeffs = solution.map((v) => (v.n * lcm) / v.d)
+  const gAll = coeffs.reduce((acc, v) => gcd(acc, v), 0) || 1
+  coeffs = coeffs.map((v) => v / gAll)
+
+  const species: Species[] = rawSpecies.map((s, idx) => ({
+    ...s,
+    coefficient: coeffs[idx]!,
+    molarMass: molarMassOf(s.counts, massBySymbol),
+  }))
+  const atomChecks: AtomCheck[] = elementList.map((sym) => ({
+    symbol: sym,
+    left: species.filter((s) => s.side === 'reactant').reduce((a, s) => a + s.coefficient * (s.counts[sym] ?? 0), 0),
+    right: species.filter((s) => s.side === 'product').reduce((a, s) => a + s.coefficient * (s.counts[sym] ?? 0), 0),
+  }))
+  const sideText = (side: 'reactant' | 'product') =>
+    species.filter((s) => s.side === side).map((s) => `${s.coefficient > 1 ? s.coefficient : ''}${prettyFormula(s.formula)}`).join(' + ')
+  const balancedText = `${sideText('reactant')} → ${sideText('product')}`
+  const steps = [
+    'Step 1: Count atoms in each formula (brackets multiply everything inside).',
+    `Step 2: Coefficients ${coeffs.join(', ')} make every element equal on both sides — see the atom check.`,
+    'Step 3: Coefficients are the smallest whole numbers. They show the mole ratio: for example coefficient 2 means 2 mol.',
+  ]
+  return { ok: true, species, balancedText, atomChecks, steps }
+}
+
+export interface StoichRow {
+  formula: string
+  side: 'reactant' | 'product'
+  coefficient: number
+  molarMass: number
+  moles: number
+  massG: number
+}
+
+export interface StoichResult {
+  rows: StoichRow[]
+  extentMol: number
+  limitingFormula: string | null
+  excess: { formula: string; leftoverMassG: number }[]
+  note: string
+}
+
+/**
+ * Stoichiometry from one known amount, or two reactant masses
+ * (limiting reagent). Yield is theoretical: 100% conversion assumed.
+ */
+export function stoichiometry(
+  species: readonly Species[],
+  given: readonly { index: number; amount: number; unit: 'g' | 'mol' }[],
+): StoichResult | { error: string } {
+  if (given.length === 0) return { error: 'Give the mass or moles of at least one substance.' }
+  if (given.some((g) => !Number.isFinite(g.amount) || g.amount <= 0)) return { error: 'Amounts must be numbers bigger than 0.' }
+  if (given.some((g) => g.index < 0 || g.index >= species.length)) return { error: 'Choose a substance from the balanced equation.' }
+
+  const extents = given.map((g) => {
+    const s = species[g.index]!
+    const moles = g.unit === 'mol' ? g.amount : g.amount / s.molarMass
+    return { ...g, species: s, extent: moles / s.coefficient }
+  })
+  const limiting = extents.reduce((a, b) => (b.extent < a.extent ? b : a))
+  const extent = limiting.extent
+  const rows: StoichRow[] = species.map((s) => {
+    const moles = extent * s.coefficient
+    return { formula: s.formula, side: s.side, coefficient: s.coefficient, molarMass: s.molarMass, moles, massG: moles * s.molarMass }
+  })
+  const excess = extents
+    .filter((e) => e !== limiting && e.species.side === 'reactant')
+    .map((e) => {
+      const usedG = extent * e.species.coefficient * e.species.molarMass
+      const givenG = e.unit === 'g' ? e.amount : e.amount * e.species.molarMass
+      return { formula: e.species.formula, leftoverMassG: Math.max(0, givenG - usedG) }
+    })
+  return {
+    rows,
+    extentMol: extent,
+    limitingFormula: given.length > 1 ? limiting.species.formula : null,
+    excess,
+    note: 'Theoretical amounts: this assumes the reaction goes 100% to completion with no side reactions. A real reaction usually makes less.',
+  }
+}

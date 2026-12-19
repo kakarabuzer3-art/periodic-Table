@@ -25,6 +25,7 @@ import {
   type LabView,
 } from '../../lib/reactionLab.ts'
 import { DigitalScale } from './DigitalScale.tsx'
+import { EquationBalancerPanel } from './EquationBalancerPanel.tsx'
 import { RealWorldPanel } from './RealWorldPanel.tsx'
 import { RotateZoomControls, RotatableView, isSideways, nextRotateDeg, zoomIn, zoomOut } from './RotateZoom.tsx'
 
@@ -473,7 +474,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
             </div>
             <div>
               <h1 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
-                Reaction Lab — v7.11 Real World
+                Reaction Lab — v7.13 Real World + Balancer
               </h1>
               <p className="mt-0.5 text-xs text-muted">
                 Pick 2 to 10 elements from the table. Weigh them on the digital scale, heat them on the burner, and see
@@ -760,6 +761,8 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                 </p>
               </div>
             )}
+
+            <EquationBalancerPanel />
 
             <RealWorldPanel
               knownKey={analysis.knownKey}
