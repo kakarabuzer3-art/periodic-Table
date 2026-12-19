@@ -19,13 +19,46 @@ import { kelvinToCelsiusRounded, MAX_TEMP_K, MIN_TEMP_K } from '../../lib/temper
 
 const SLIDER_STEPS = 10000
 
-function tempToSliderPos(tempK: number): number {
-  return Math.round((SLIDER_STEPS * Math.log(tempK + 1)) / Math.log(MAX_TEMP_K + 1))
+/**
+ * Piecewise scale (Abuzer, 2026-12-19): the old log scale gave the left side
+ * more than half the track (0-100 K) and squeezed 4000-6000 K into ~5%, so
+ * high temperatures could not be set by dragging. These segments give every
+ * range usable width: 0-100 K still ~1 px per kelvin on a normal track,
+ * while 4000-6000 K gets 11% instead of 5%.
+ */
+export const HEAT_SCALE_POINTS: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [100, 0.18],
+  [300, 0.36],
+  [1000, 0.58],
+  [2000, 0.74],
+  [4000, 0.89],
+  [6000, 1],
+]
+
+export function tempToSliderPos(tempK: number): number {
+  const t = Math.min(MAX_TEMP_K, Math.max(MIN_TEMP_K, tempK))
+  for (let i = 1; i < HEAT_SCALE_POINTS.length; i++) {
+    const [t1, f1] = HEAT_SCALE_POINTS[i]!
+    if (t <= t1) {
+      const [t0, f0] = HEAT_SCALE_POINTS[i - 1]!
+      return Math.round(SLIDER_STEPS * (f0 + ((t - t0) / (t1 - t0)) * (f1 - f0)))
+    }
+  }
+  return SLIDER_STEPS
 }
 
-function sliderPosToTemp(pos: number): number {
-  const t = Math.round(Math.exp((pos / SLIDER_STEPS) * Math.log(MAX_TEMP_K + 1)) - 1)
-  return Math.min(MAX_TEMP_K, Math.max(MIN_TEMP_K, t))
+export function sliderPosToTemp(pos: number): number {
+  const f = Math.min(1, Math.max(0, pos / SLIDER_STEPS))
+  for (let i = 1; i < HEAT_SCALE_POINTS.length; i++) {
+    const [t1, f1] = HEAT_SCALE_POINTS[i]!
+    if (f <= f1) {
+      const [t0, f0] = HEAT_SCALE_POINTS[i - 1]!
+      const t = Math.round(t0 + ((f - f0) / (f1 - f0)) * (t1 - t0))
+      return Math.min(MAX_TEMP_K, Math.max(MIN_TEMP_K, t))
+    }
+  }
+  return MAX_TEMP_K
 }
 
 interface Props {
@@ -99,6 +132,7 @@ export function HeatDimmer({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <div className="min-w-40 flex-1">
       <input
         type="range"
         min={0}
@@ -116,8 +150,16 @@ export function HeatDimmer({
         onKeyUp={() => setDragPos(null)}
         aria-label={label}
         aria-valuetext={`${shownTemp} kelvin (${kelvinToCelsiusRounded(shownTemp)} degrees Celsius)`}
-        className={`h-10 min-w-40 flex-1 cursor-pointer ${accentClassName}`}
+        className={`h-10 w-full cursor-pointer ${accentClassName}`}
       />
+      <div className="relative h-4 font-mono text-[0.62rem] text-muted" aria-hidden="true">
+        {HEAT_SCALE_POINTS.map(([t, f]) => (
+          <span key={t} className="absolute -translate-x-1/2" style={{ left: `${f * 100}%` }}>
+            {t}
+          </span>
+        ))}
+      </div>
+      </div>
       <label className="flex flex-none items-center gap-1 font-mono text-xs font-bold text-text">
         <input
           type="number"
