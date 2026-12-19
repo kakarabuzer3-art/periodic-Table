@@ -131,7 +131,7 @@ export type ProductMassResult =
  * Product mass — the hard honesty rule.
  *
  * Shown ONLY when BOTH are true:
- *  (a) the mix is one of the 14 known reactions (`isKnown` from
+ *  (a) the mix is one of the 50 known reactions (`isKnown` from
  *      analyzeReaction — the caller passes it in, this file never
  *      re-decides what is known), and
  *  (b) the scale amounts are in the recipe ratio: mol / count is the

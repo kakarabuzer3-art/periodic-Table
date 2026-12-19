@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { elements } from '../data/index.ts'
-import { analyzeReaction } from './reactionEngine.ts'
+import { analyzeReaction, KNOWN_REACTION_COUNT, KNOWN_REACTION_KEYS } from './reactionEngine.ts'
 
 function bySymbol(sym: string) {
   return elements.find((e) => e.symbol === sym)!
@@ -199,5 +199,59 @@ describe('Reaction Lab honesty fixes (v7.10.0)', () => {
     expect(res.isKnown).toBe(false)
     expect(res.formula).toBe('Product not known')
     expect(res.productName).not.toContain('NaClHe')
+  })
+})
+
+describe('50 known reactions (v7.12.0)', () => {
+  const mix = (entries: [string, number][]) =>
+    analyzeReaction(entries.map(([sym, count]) => ({ element: bySymbol(sym), count })))
+
+  it('count is exactly 50 with no key collisions', () => {
+    expect(KNOWN_REACTION_COUNT).toBe(50)
+    expect(new Set(KNOWN_REACTION_KEYS).size).toBe(50)
+  })
+
+  it('every known key is reachable by its element counts', () => {
+    for (const key of KNOWN_REACTION_KEYS) {
+      const entries = key.split(',').map((part) => {
+        const [sym, n] = part.split(':')
+        return [sym, Number(n)] as [string, number]
+      })
+      const res = mix(entries)
+      expect(res.isKnown, key).toBe(true)
+      expect(res.knownKey, key).toBe(key)
+      expect(res.productSafety.isKnown, key).toBe(true)
+    }
+  })
+
+  it('spot checks: H2O2 liquid, Na2O ionic, SiO2 solid network, CaCO3, SO2 gas', () => {
+    const h2o2 = mix([['H', 2], ['O', 2]])
+    expect(h2o2.formula).toBe('H₂O₂')
+    expect(h2o2.productPhase).toBe('Liquid')
+    const na2o = mix([['Na', 2], ['O', 1]])
+    expect(na2o.bondType).toContain('Ionic')
+    expect(na2o.electronDonor?.symbol).toBe('Na')
+    expect(na2o.electronAcceptor?.electronsGained).toBe(2)
+    const sio2 = mix([['Si', 1], ['O', 2]])
+    expect(sio2.productPhase).toBe('Solid')
+    expect(sio2.bondType).toContain('Polar Covalent')
+    const caco3 = mix([['Ca', 1], ['C', 1], ['O', 3]])
+    expect(caco3.formula).toBe('CaCO₃')
+    expect(caco3.bondType).toContain('Polyatomic')
+    const so2 = mix([['S', 1], ['O', 2]])
+    expect(so2.productPhase).toBe('Gas')
+    expect(so2.bondType).toContain('Polar Covalent')
+  })
+
+  it('endothermic formation is honest for NO, NO2, N2O, HI', () => {
+    for (const entries of [[['N',1],['O',1]],[['N',1],['O',2]],[['N',2],['O',1]],[['H',1],['I',1]]] as [string,number][][]) {
+      expect(mix(entries).enthalpyNature).toContain('Endothermic')
+    }
+  })
+
+  it('ethanol isomer ambiguity is stated, not hidden', () => {
+    const res = mix([['C', 2], ['H', 6], ['O', 1]])
+    expect(res.productName).toBe('Ethanol')
+    expect(res.stages.map((st) => st.description).join(' ')).toMatch(/dimethyl ether/)
   })
 })

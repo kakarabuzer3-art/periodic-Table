@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { REAL_WORLD, equilibriumShift, productPhaseAt, tutorFeedback } from './reactionConditions.ts'
+import { KNOWN_REACTION_KEYS } from './reactionEngine.ts'
 
 describe('real-world conditions data', () => {
-  it('covers all 14 known reactions with equation/context/levels', () => {
-    expect(Object.keys(REAL_WORLD)).toHaveLength(14)
+  it('covers all 50 known reactions with equation/context/levels', () => {
+    expect(Object.keys(REAL_WORLD)).toHaveLength(50)
+    expect(Object.keys(REAL_WORLD).sort()).toEqual([...KNOWN_REACTION_KEYS].sort())
     for (const cond of Object.values(REAL_WORLD)) {
       expect(cond.equation.length).toBeGreaterThan(5)
       expect(cond.context.length).toBeGreaterThan(20)
