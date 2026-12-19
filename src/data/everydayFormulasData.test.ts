@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { EVERYDAY_FORMULAS } from './everydayFormulasData.ts'
-import { FORMULA_CATEGORIES, type FormulaCategory, type FormulaPhase } from '../domain/formulas.ts'
+import { CHEM_CLASSES, FORMULA_CATEGORIES, type FormulaCategory, type FormulaPhase } from '../domain/formulas.ts'
 
-describe('Everyday Chemical Formulas & Reactions Dataset Integrity', () => {
+describe('Real World Chemistry Dataset Integrity', () => {
   it('contains a rich collection of authentic everyday chemical compounds with unique IDs', () => {
     expect(EVERYDAY_FORMULAS.length).toBeGreaterThanOrEqual(20)
     const ids = new Set<string>()
@@ -18,9 +18,10 @@ describe('Everyday Chemical Formulas & Reactions Dataset Integrity', () => {
       expect(item.iupacName.trim().length).toBeGreaterThan(0)
       expect(item.formula.trim().length).toBeGreaterThan(0)
       expect(item.formulaFormatted.trim().length).toBeGreaterThan(0)
-      expect(item.molarMassGmol).toBeGreaterThan(0)
+      if (item.isMixture) expect(item.molarMassGmol).toBeNull()
+      else expect(item.molarMassGmol).toBeGreaterThan(0)
       expect(['solid', 'liquid', 'gas']).toContain(item.stateAt298K)
-      expect(item.elements.length).toBeGreaterThan(0)
+      if (!item.isMixture) expect(item.elements.length).toBeGreaterThan(0)
       for (const el of item.elements) {
         expect(el.symbol.trim().length).toBeGreaterThan(0)
         expect(el.count).toBeGreaterThan(0)
@@ -68,5 +69,31 @@ describe('Everyday Chemical Formulas & Reactions Dataset Integrity', () => {
     expect(symbols).toContain('NaHCO3')
     expect(symbols).toContain('NaClO')
     expect(symbols).toContain('Fe2O3')
+  })
+
+  it('divides entries into honest beginner sections, all non-empty', () => {
+    for (const key of Object.keys(CHEM_CLASSES)) {
+      expect(EVERYDAY_FORMULAS.some((f) => f.chemClass === key), key).toBe(true)
+    }
+    const acids = EVERYDAY_FORMULAS.filter((f) => f.chemClass === 'acids').map((f) => f.formula)
+    expect(acids).toContain('HCl')
+    expect(acids).toContain('H2SO4')
+    expect(acids).toContain('HNO3')
+    const bases = EVERYDAY_FORMULAS.filter((f) => f.chemClass === 'bases-alkalis').map((f) => f.formula)
+    expect(bases).toContain('NaOH')
+    expect(bases).toContain('KOH')
+    expect(bases).toContain('Ca(OH)2')
+  })
+
+  it('fuels crude/LPG/CNG/petrol/diesel/kerosene/coal/natural gas are mixtures with no fake formula', () => {
+    for (const id of ['crude-oil','natural-gas','lpg','cng','petrol','diesel','kerosene','coal']) {
+      const f = EVERYDAY_FORMULAS.find((x) => x.id === id)!
+      expect(f, id).toBeDefined()
+      expect(f.chemClass).toBe('fuels-energy')
+      expect(f.isMixture).toBe(true)
+      expect(f.molarMassGmol).toBeNull()
+      expect(f.formula).toMatch(/Mixture/)
+      expect(f.compositionNote).toMatch(/Approx/)
+    }
   })
 })
