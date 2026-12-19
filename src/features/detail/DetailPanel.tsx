@@ -7,6 +7,7 @@ import { PROPERTY_KEYS, type ElementRecord, type PropertyKey } from '../../domai
 import { confidenceOf } from '../../lib/confidence.ts'
 import { describeDiscovery, formatDensity, formatInterval, formatKelvin, formatNeutrons, formatUncertainty, missingLabel } from '../../lib/format.ts'
 import { PROPERTY_LABELS } from '../../lib/provenance.ts'
+import { safetyFor, type SafetyKind } from '../../lib/safety.ts'
 import { AtomViewer, type AtomViewState, type OrbitalSelection } from '../atom/AtomViewer.tsx'
 import type { AtomViewMode, CameraSnapshot } from '../atom/AtomScene.tsx'
 import { ConfidenceChip, ConfidenceSummary, LicenceChip, Marker } from './Confidence.tsx'
@@ -387,22 +388,34 @@ export function DetailPanel({
       </Section>
 
       <Section title="Safety and handling" prose>
-        {e.number === 83 ? (
-          <p className="py-1.5 text-sm">
-            Bismuth-209, its only natural isotope, is radioactive in principle, but its half-life is more than a billion times the age of the
-            universe, so its radioactivity is negligible in practice. Do not handle chemicals without training and supervision.
-          </p>
-        ) : e.noStableIsotope ? (
-          <p className="py-1.5 text-sm">
-            All isotopes of this element are radioactive. Radiation and chemical toxicity hazards apply. It must only be handled by trained people
-            under regulatory controls.
-          </p>
-        ) : (
-          <p className="py-1.5 text-sm italic text-muted">
-            Element-specific safety information has not been added yet. Do not handle or experiment with chemicals without training and proper
-            supervision.
-          </p>
-        )}
+        {(() => {
+          const safety = safetyFor(e)
+          const chip: Record<SafetyKind, string> = {
+            toxic: 'border-red-500/60 bg-red-500/15 text-red-200',
+            reactive: 'border-orange-500/60 bg-orange-500/15 text-orange-200',
+            flammable: 'border-amber-500/60 bg-amber-500/15 text-amber-200',
+            oxidizer: 'border-yellow-500/60 bg-yellow-500/15 text-yellow-200',
+            radioactive: 'border-purple-500/60 bg-purple-500/15 text-purple-200',
+            inert: 'border-emerald-500/60 bg-emerald-500/15 text-emerald-200',
+            unknown: 'border-line bg-ink/40 text-muted',
+            general: 'border-line bg-ink/40 text-muted',
+          }
+          return (
+            <div className="py-1.5">
+              <div className="flex flex-wrap gap-1.5" aria-label="Safety labels (general guidance)">
+                {safety.labels.map((l) => (
+                  <span key={l.kind + l.label} className={`inline-flex min-h-8 items-center rounded-md border px-2.5 text-xs font-bold ${chip[l.kind]}`}>
+                    {l.label}
+                  </span>
+                ))}
+              </div>
+              {safety.labels.map((l) => (
+                <p key={l.kind + l.label} className="mt-2 text-sm leading-relaxed">{l.note}</p>
+              ))}
+              <p className="mt-2 text-xs leading-relaxed text-muted">{safety.disclaimer}</p>
+            </div>
+          )
+        })()}
       </Section>
 
       <details id={`${idPrefix}sec-sources`} className="mt-5 scroll-mt-24 rounded-lg border border-line p-3 text-xs leading-relaxed">
