@@ -31,7 +31,7 @@ import { RotateZoomControls, RotatableView, isSideways, nextRotateDeg, zoomIn, z
  *
  * Tare / zero zeroes every amount (the old amounts are kept, so Reset
  * puts them back). Product mass follows the hard honesty rule in
- * scale.ts: only for the 12 known reactions, and only at the recipe
+ * scale.ts: only for the 14 known reactions, and only at the recipe
  * ratio — otherwise the scale says "Not known" and never invents a
  * number.
  */
@@ -40,7 +40,7 @@ const STEP_SIZES = [0.1, 1, 10] as const
 
 interface Props {
   reactants: readonly ReactantEntry[]
-  /** True only for the 12 well-known reactions (from analyzeReaction). */
+  /** True only for the 14 well-known reactions (from analyzeReaction). */
   isKnown: boolean
   productFormula: string
   productName: string
@@ -281,8 +281,8 @@ export function DigitalScale({ reactants, isKnown, productFormula, productName }
           {product.status === 'known' && (
             <span className="text-text">
               {productFormula} ({productName}) — about {formatAmount(product.productMoles)} mol,{' '}
-              <span className="font-mono font-bold">{formatAmount(product.productGrams)} g</span>. Mass is conserved:
-              what you put in is what the product weighs.
+              <span className="font-mono font-bold">{formatAmount(product.productGrams)} g</span>. This is the
+              theoretical mass if the reaction fully reacts (100% conversion) — a real reaction may make less.
             </span>
           )}
           {product.status === 'tared' && (

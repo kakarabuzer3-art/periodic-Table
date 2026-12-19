@@ -89,13 +89,13 @@ describe('FormulasObservatoryModal Component', () => {
 
     // Water starts with reactions expanded
     expect(within(waterArticle).getByText(/Hydrogen Rocket Combustion \(Clean Energy Formation\)/i)).toBeVisible()
-    expect(within(waterArticle).getByText('2H₂ + O₂ → 2H₂O + High Energy (572 kJ/mol)')).toBeVisible()
+    expect(within(waterArticle).getByText('2H₂ + O₂ → 2H₂O + Energy (571.6 kJ for 2 mol H₂O; 285.8 kJ per mol H₂O)')).toBeVisible()
     expect(within(waterArticle).getByText(/Powers the NASA SLS moon rocket/i)).toBeVisible()
 
     // Collapse Water reactions
     const hideBtn = within(waterArticle).getByRole('button', { name: /Hide reactions/i })
     await user.click(hideBtn)
-    expect(within(waterArticle).queryByText('2H₂ + O₂ → 2H₂O + High Energy (572 kJ/mol)')).not.toBeInTheDocument()
+    expect(within(waterArticle).queryByText('2H₂ + O₂ → 2H₂O + Energy (571.6 kJ for 2 mol H₂O; 285.8 kJ per mol H₂O)')).not.toBeInTheDocument()
   })
 
   it('closes on Close Observatory button click and on Escape key press', async () => {

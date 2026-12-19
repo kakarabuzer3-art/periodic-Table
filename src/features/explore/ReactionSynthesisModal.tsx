@@ -613,17 +613,17 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-2xl font-extrabold tracking-wide text-emerald-300">{analysis.formula}</span>
                 <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[0.68rem] font-extrabold uppercase text-emerald-200">
-                  Product: {analysis.productPhase}
+                  {analysis.isKnown ? `Product: ${analysis.productPhase}` : 'Product: Not known'}
                 </span>
               </div>
               <p className="mt-1 text-sm font-bold text-text">{analysis.productName}</p>
               <p className="mt-0.5 text-xs font-semibold text-sky-300">{analysis.bondType}</p>
               <p className="mt-1 text-xs text-muted">
-                {analysis.isKnown ? 'Well-known reaction — checked in this lab.' : 'Not a well-known reaction — name and safety are not verified.'}
+                {analysis.isKnown ? 'Well-known reaction — checked in this lab.' : 'Not verified — this lab does not know a product for this mix. Do not try it.'}
               </p>
             </div>
 
-            {show('bonding') && analysis.electronDonor && analysis.electronAcceptor && (
+            {show('bonding') && analysis.perElement.length >= 2 && (
               <div className="rounded-xl border border-line bg-panel p-3">
                 <div className="flex items-center justify-between border-b border-line/50 pb-2 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-bold text-text">
@@ -638,10 +638,11 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                   {analysis.bondRule} Think of electronegativity as “how hard an atom pulls on shared electrons”. A big difference
                   means one atom pulls the electron away. A small difference means they share it.
                 </p>
+                {analysis.electronDonor && analysis.electronAcceptor && (
                 <div className="mt-3 flex items-center justify-between gap-2 text-center">
                   <div className="flex-1 rounded-lg border border-rose-500/30 bg-rose-950/20 p-2">
                     <span className="block font-mono text-lg font-extrabold text-rose-300">{analysis.electronDonor.symbol}</span>
-                    <span className="block text-[0.65rem] text-muted">Donates {analysis.electronDonor.electronsLost} e−</span>
+                    <span className="block text-[0.65rem] text-muted">Forms {analysis.electronDonor.symbol}{analysis.electronDonor.electronsLost > 1 ? analysis.electronDonor.electronsLost : ''}+ · loses {analysis.electronDonor.electronsLost} e−</span>
                     <span className="mt-0.5 block font-mono text-[0.62rem] text-rose-200">IE₁: {analysis.electronDonor.ie1 ?? '—'} kJ/mol</span>
                   </div>
                   <div className="flex flex-col items-center px-1">
@@ -651,16 +652,17 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                   </div>
                   <div className="flex-1 rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-2">
                     <span className="block font-mono text-lg font-extrabold text-emerald-300">{analysis.electronAcceptor.symbol}</span>
-                    <span className="block text-[0.65rem] text-muted">Gains/Pulls {analysis.electronAcceptor.electronsGained} e−</span>
+                    <span className="block text-[0.65rem] text-muted">Forms {analysis.electronAcceptor.symbol}{analysis.electronAcceptor.electronsGained > 1 ? analysis.electronAcceptor.electronsGained : ''}− · gains {analysis.electronAcceptor.electronsGained} e−</span>
                     <span className="mt-0.5 block font-mono text-[0.62rem] text-emerald-200">EA: {analysis.electronAcceptor.ea ?? '—'} kJ/mol</span>
                   </div>
                 </div>
+                )}
                 <div className="mt-2.5 flex items-center justify-between rounded-lg bg-panel-2 px-2.5 py-1.5 text-[0.7rem]">
                   <span className="inline-flex items-center gap-1 font-semibold text-amber-300">
                     <Flame size={13} aria-hidden="true" />
                     {analysis.enthalpyNature}
                   </span>
-                  <span className="font-mono text-muted">Sum IE₁: {analysis.totalIonizationEnergyKjMol.toLocaleString('en-US')} kJ/mol</span>
+                  <span className="font-mono text-muted">Sum of first IE of selected atoms (not reaction energy): {analysis.totalIonizationEnergyKjMol.toLocaleString('en-US')} kJ/mol{analysis.missingIeCount > 0 ? ` · IE missing for ${analysis.missingIeCount} atom(s), not counted` : ''}</span>
                 </div>
               </div>
             )}
@@ -710,8 +712,11 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                   {ieSorted.length === 0 && <p className="text-xs text-muted">No ionization energy in the dataset for these elements.</p>}
                 </div>
                 <p className="mt-2 text-xs text-muted">
-                  Total for all selected atoms:{' '}
+                  Sum of first ionization energies of the selected atoms (this is not the reaction energy):{' '}
                   <span className="font-mono text-text">{analysis.totalIonizationEnergyKjMol.toLocaleString('en-US')} kJ/mol</span>
+                  {analysis.missingIeCount > 0 && (
+                    <span className="text-amber-300"> — IE is missing in the dataset for {analysis.missingIeCount} selected atom(s); they are not counted as zero-energy, the sum is incomplete.</span>
+                  )}
                 </p>
               </div>
             )}
@@ -735,7 +740,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                   {analysis.formula} — {analysis.productName}
                 </p>
                 <p className="text-xs text-muted">
-                  Phase: {analysis.productPhase} · {analysis.isKnown ? 'Well-known reaction' : 'Not verified'}
+                  Phase: {analysis.isKnown ? analysis.productPhase : 'Not known'} · {analysis.isKnown ? 'Well-known reaction' : 'Not verified — product not known, do not try'}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-text">
                   <span className="font-semibold">Has this happened in the real world? </span>

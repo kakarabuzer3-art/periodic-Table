@@ -48,8 +48,19 @@ describe('buildAnimation — v3 live bonding model', () => {
     expect(model.caption).toContain('Na')
   })
 
-  it('H + O is covalent: a shared pair, no full transfer', () => {
+  it('1H + 1O is not verified: no invented bond animation', () => {
     const model = buildAnimation(analyze(['H', 'O']))
+    expect(model.kind).toBe('none')
+    expect(model.caption).toContain('Not verified')
+  })
+
+  it('2H + O (water) is covalent: a shared pair, no full transfer', () => {
+    const model = buildAnimation(
+      analyzeReaction([
+        { element: bySymbol('H'), count: 2 },
+        { element: bySymbol('O'), count: 1 },
+      ]),
+    )
     expect(model.kind).toBe('covalent')
     expect(model.electronsMoved).toBe(0)
     expect(model.sharedPairs).toBe(1)
@@ -63,11 +74,11 @@ describe('buildAnimation — v3 live bonding model', () => {
     expect(model.caption).toContain('sea')
   })
 
-  it('a noble gas is inert: nothing moves', () => {
+  it('a noble-gas unknown mix invents no bond animation', () => {
     const model = buildAnimation(analyze(['He', 'O']))
-    expect(model.kind).toBe('inert')
+    expect(model.kind).toBe('none')
     expect(model.electronsMoved).toBe(0)
-    expect(model.caption).toContain('Nothing moves')
+    expect(model.caption).toContain('Not verified')
   })
 
   it('one element alone has no bond animation', () => {
@@ -78,7 +89,7 @@ describe('buildAnimation — v3 live bonding model', () => {
 
   it('a 6-element mix still builds a model without inventing a bond', () => {
     const model = buildAnimation(analyze(['C', 'H', 'N', 'O', 'Na', 'Cl']))
-    expect(['covalent', 'ionic', 'metallic', 'multi', 'inert']).toContain(model.kind)
+    expect(model.kind).toBe('none')
     expect(model.caption.length).toBeGreaterThan(10)
   })
 })

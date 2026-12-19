@@ -1,5 +1,5 @@
 import { phaseAtTemperature, type SimulatedPhase } from './temperature.ts'
-import type { ReactionAnalysis, ReactantEntry } from './reactionEngine.ts'
+import { chargeLabel, type ReactionAnalysis, type ReactantEntry } from './reactionEngine.ts'
 
 /**
  * Reaction Lab v4 — pure logic, no React, no DOM, no Three.js.
@@ -154,78 +154,60 @@ function animAtom(symbol: string, name: string, valence: number, chargeAfter: st
 export function buildAnimation(analysis: ReactionAnalysis): AnimationModel {
   const donor = analysis.electronDonor
   const acceptor = analysis.electronAcceptor
+  const rows = analysis.perElement
 
-  // Inert first: the engine correctly sets donor/acceptor to null for a
-  // noble gas (no electron is given or taken), so checking null first
-  // would return 'none' and this branch could never run. Atoms are built
-  // from perElement with no charge — no ions form.
-  if (analysis.bondType.includes('Inert')) {
-    const [first, second] = analysis.perElement
+  if (rows.length <= 1) {
     return {
-      kind: 'inert',
-      donor: first ? animAtom(first.symbol, first.name, first.valenceElectrons, '', DONOR_COLOR) : null,
-      acceptor: second ? animAtom(second.symbol, second.name, second.valenceElectrons, '', ACCEPTOR_COLOR) : null,
-      electronsMoved: 0,
-      sharedPairs: 0,
-      caption: 'Nothing moves. A noble gas has a full outer shell, so it does not give away or share electrons here.',
+      kind: 'single', donor: null, acceptor: null, electronsMoved: 0, sharedPairs: 0,
+      caption: 'Pick one more element. One atom alone does not make a bond.',
     }
   }
-
-  if (!donor || !acceptor) {
+  // Unknown mix: no invented bond animation.
+  if (!analysis.isKnown && !analysis.bondType.includes('Metallic')) {
     return {
-      kind: analysis.perElement.length <= 1 ? 'single' : 'none',
-      donor: null,
-      acceptor: null,
-      electronsMoved: 0,
-      sharedPairs: 0,
-      caption:
-        analysis.perElement.length <= 1
-          ? 'Pick one more element. One atom alone does not make a bond.'
-          : 'Pick 2 or more elements to see a bond animation.',
+      kind: 'none', donor: null, acceptor: null, electronsMoved: 0, sharedPairs: 0,
+      caption: 'Not verified — this lab does not know a product for this mix, so no bond animation is invented for it. The element numbers are real; the product is not known. Do not try it.',
     }
   }
-
-  const donorRow = analysis.perElement.find((r) => r.symbol === donor.symbol)
-  const acceptorRow = analysis.perElement.find((r) => r.symbol === acceptor.symbol)
-  const donorAtom = animAtom(donor.symbol, donor.name, donorRow?.valenceElectrons ?? donor.electronsLost, `${donor.symbol}⁺`, DONOR_COLOR)
-  const acceptorAtom = animAtom(acceptor.symbol, acceptor.name, acceptorRow?.valenceElectrons ?? 7, `${acceptor.symbol}⁻`, ACCEPTOR_COLOR)
-
   if (analysis.bondType.includes('Metallic')) {
+    const [first, second] = rows
     return {
       kind: 'metallic',
-      donor: donorAtom,
-      acceptor: acceptorAtom,
-      electronsMoved: 0,
-      sharedPairs: 0,
-      caption: 'The outer electrons do not belong to one atom. They drift in a shared sea between all the metal atoms.',
+      donor: first ? animAtom(first.symbol, first.name, first.valenceElectrons, '', DONOR_COLOR) : null,
+      acceptor: second ? animAtom(second.symbol, second.name, second.valenceElectrons, '', ACCEPTOR_COLOR) : null,
+      electronsMoved: 0, sharedPairs: 0,
+      caption: 'The outer electrons do not belong to one atom. They drift in a shared sea between all the metal atoms. No single atom donates or accepts.',
     }
   }
-  if (analysis.bondType.includes('Ionic')) {
+  if (analysis.bondType.includes('Ionic') && donor && acceptor) {
+    const donorRow = rows.find((r) => r.symbol === donor.symbol)
+    const acceptorRow = rows.find((r) => r.symbol === acceptor.symbol)
+    const dCharge = chargeLabel(donor.symbol, donor.electronsLost, '+')
+    const aCharge = chargeLabel(acceptor.symbol, acceptor.electronsGained, '-')
     return {
       kind: 'ionic',
-      donor: donorAtom,
-      acceptor: acceptorAtom,
-      electronsMoved: Math.max(1, donor.electronsLost),
-      sharedPairs: 0,
-      caption: `Watch: ${donor.electronsLost} electron${donor.electronsLost > 1 ? 's' : ''} fly from ${donor.symbol} to ${acceptor.symbol}. ${donor.symbol} becomes ${donor.symbol}⁺, ${acceptor.symbol} becomes ${acceptor.symbol}⁻, and the opposite charges hold them together.`,
+      donor: animAtom(donor.symbol, donor.name, donorRow?.valenceElectrons ?? donor.electronsLost, dCharge, DONOR_COLOR),
+      acceptor: animAtom(acceptor.symbol, acceptor.name, acceptorRow?.valenceElectrons ?? 7, aCharge, ACCEPTOR_COLOR),
+      electronsMoved: Math.max(1, donor.electronsLost), sharedPairs: 0,
+      caption: `In this known compound, ${donor.symbol} forms ${dCharge} ions and ${acceptor.symbol} forms ${aCharge} ions, and the opposite charges hold the lattice together.`,
     }
   }
   if (analysis.bondType.includes('Covalent')) {
+    // Known covalent compound: show two real atoms sharing, no donor/acceptor claim.
+    const withEn = rows.filter((r) => r.electronegativity !== null)
+    const sorted = [...withEn].sort((a, b) => (a.electronegativity ?? 0) - (b.electronegativity ?? 0))
+    const a = sorted[0] ?? rows[0]!
+    const b = sorted[sorted.length - 1] ?? rows[1]!
     return {
       kind: 'covalent',
-      donor: donorAtom,
-      acceptor: acceptorAtom,
-      electronsMoved: 0,
-      sharedPairs: 1,
-      caption: `Watch: the shared pair of electrons spends time between ${donor.symbol} and ${acceptor.symbol}. Nobody fully gives it away — that sharing is the bond.`,
+      donor: animAtom(a.symbol, a.name, a.valenceElectrons, '', DONOR_COLOR),
+      acceptor: animAtom(b.symbol, b.name, b.valenceElectrons, '', ACCEPTOR_COLOR),
+      electronsMoved: 0, sharedPairs: 1,
+      caption: `Watch: the shared pair of electrons spends time between ${a.symbol} and ${b.symbol}. Nobody fully gives it away — that sharing is the bond.`,
     }
   }
   return {
-    kind: 'multi',
-    donor: donorAtom,
-    acceptor: acceptorAtom,
-    electronsMoved: 0,
-    sharedPairs: 0,
-    caption: 'This is a mix of many atoms, not one simple bond. The tables below show the real numbers; the animation does not invent a single bond for it.',
+    kind: 'none', donor: null, acceptor: null, electronsMoved: 0, sharedPairs: 0,
+    caption: 'No single bond animation for this known compound — see the bonding text and tables.',
   }
 }
