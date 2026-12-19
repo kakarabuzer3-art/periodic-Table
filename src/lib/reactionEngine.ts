@@ -7,6 +7,8 @@ export type BondClassification =
   | 'Metallic Bond (Delocalized Electron Sea)'
   | 'Multi-Component Complex / Alloy'
   | 'Inert / Noble Gas (Closed Octet)'
+  | 'Ionic + Covalent (Polyatomic Ion)'
+  | 'Not verified (Unknown Mix)'
   | 'Single Element (Select 2+ Elements)'
 
 export interface ReactantEntry {
@@ -50,11 +52,13 @@ export interface ProductSafety {
 export interface ReactionAnalysis {
   formula: string
   productName: string
-  productPhase: 'Solid' | 'Liquid' | 'Gas' | 'Aqueous / Mixture'
+  productPhase: 'Solid' | 'Liquid' | 'Gas' | 'Aqueous / Mixture' | 'Not known'
   bondType: BondClassification
   deltaElectronegativity: number | null
-  enthalpyNature: 'Exothermic (Releases Energy)' | 'Endothermic (Absorbs Energy)' | 'Thermoneutral / Alloy' | 'Inert (No Spontaneous Reaction)'
+  enthalpyNature: 'Exothermic (Releases Energy)' | 'Endothermic (Absorbs Energy)' | 'Thermoneutral / Alloy' | 'Inert (No Spontaneous Reaction)' | 'Not known (Not Verified)'
   totalIonizationEnergyKjMol: number
+  /** Selected atoms whose first ionization energy is missing from the dataset. */
+  missingIeCount: number
   electronDonor: { symbol: string; name: string; electronsLost: number; ie1: number | null } | null
   electronAcceptor: { symbol: string; name: string; electronsGained: number; ea: number | null } | null
   electronBehaviorSummary: string
@@ -70,19 +74,32 @@ export interface ReactionAnalysis {
   bondRule: string
 }
 
-const KNOWN_REACTIONS: Record<string, { formula: string; name: string; phase: 'Solid' | 'Liquid' | 'Gas'; exothermic: boolean; note: string }> = {
-  'H:2,O:1': { formula: 'H₂O', name: 'Water (Dihydrogen Monoxide)', phase: 'Liquid', exothermic: true, note: '2 H₂(g) + O₂(g) → 2 H₂O(l) releases 572 kJ/mol as hydrogen and oxygen form strong polar O–H covalent bonds.' },
-  'H:1,O:1': { formula: 'H₂O / OH⁻', name: 'Water / Hydroxide System', phase: 'Liquid', exothermic: true, note: 'Hydrogen and oxygen combine exothermically via polar covalent electron sharing.' },
-  'Cl:1,Na:1': { formula: 'NaCl', name: 'Sodium Chloride (Table Salt)', phase: 'Solid', exothermic: true, note: '2 Na(s) + Cl₂(g) → 2 NaCl(s): Sodium (soft metal) transfers its 3s¹ electron to Chlorine (toxic gas), crystallizing into an edible cubic ionic lattice!' },
-  'C:1,O:2': { formula: 'CO₂', name: 'Carbon Dioxide', phase: 'Gas', exothermic: true, note: 'C(s) + O₂(g) → CO₂(g) releases 393.5 kJ/mol, forming linear double covalent O=C=O bonds.' },
-  'C:1,O:1': { formula: 'CO', name: 'Carbon Monoxide', phase: 'Gas', exothermic: true, note: 'Partial oxidation forms a strong triple-bonded C≡O gas molecule.' },
-  'H:3,N:1': { formula: 'NH₃', name: 'Ammonia', phase: 'Gas', exothermic: true, note: 'N₂(g) + 3 H₂(g) ⇌ 2 NH₃(g) forms trigonal pyramidal polar covalent bonds.' },
-  'C:1,H:4': { formula: 'CH₄', name: 'Methane (Natural Gas)', phase: 'Gas', exothermic: true, note: 'Tetrahedral nonpolar covalent carbon-hydrogen bonds.' },
-  'Fe:2,O:3': { formula: 'Fe₂O₃', name: 'Iron(III) Oxide (Rust / Hematite)', phase: 'Solid', exothermic: true, note: 'Iron atoms oxidize by donating 3d/4s electrons to oxygen, forming a reddish-brown ionic oxide lattice.' },
-  'H:1,Cl:1': { formula: 'HCl', name: 'Hydrogen Chloride', phase: 'Gas', exothermic: true, note: 'Hydrogen gas and chlorine gas react vigorously to form polar covalent HCl gas.' },
-  'H:2,O:4,S:1': { formula: 'H₂SO₄', name: 'Sulfuric Acid', phase: 'Liquid', exothermic: true, note: 'Highly exothermic acid synthesis combining hydrogen, sulfur, and oxygen covalent networks.' },
-  'C:6,H:12,O:6': { formula: 'C₆H₁₂O₆', name: 'Glucose (Hexose Sugar)', phase: 'Solid', exothermic: false, note: 'Complex organic carbohydrate ring formed via endothermic photosynthetic carbon fixation.' },
-  'C:1,H:1,Na:1,O:3': { formula: 'NaHCO₃', name: 'Sodium Bicarbonate (Baking Soda)', phase: 'Solid', exothermic: true, note: 'Ionic Na⁺ paired with covalently bonded HCO₃⁻ bicarbonate polyatomic anions.' },
+interface KnownReaction {
+  formula: string
+  name: string
+  phase: 'Solid' | 'Liquid' | 'Gas'
+  exothermic: boolean
+  bond: BondClassification
+  note: string
+  donor?: { symbol: string; electronsLost: number }
+  acceptor?: { symbol: string; electronsGained: number }
+}
+
+const KNOWN_REACTIONS: Record<string, KnownReaction> = {
+  'H:2,O:1': { formula: 'H₂O', name: 'Water (Dihydrogen Monoxide)', phase: 'Liquid', exothermic: true, bond: 'Polar Covalent Bond (Unequal Sharing)', note: '2 H₂(g) + O₂(g) → 2 H₂O(l) releases 571.6 kJ for the reaction as written — that is 285.8 kJ per mol of H₂O formed — as hydrogen and oxygen form strong polar O–H covalent bonds.' },
+  'Cl:1,Na:1': { formula: 'NaCl', name: 'Sodium Chloride (Table Salt)', phase: 'Solid', exothermic: true, bond: 'Ionic Bond (Electron Transfer)', donor: { symbol: 'Na', electronsLost: 1 }, acceptor: { symbol: 'Cl', electronsGained: 1 }, note: '2 Na(s) + Cl₂(g) → 2 NaCl(s): Sodium (soft metal) transfers its 3s¹ electron to Chlorine (toxic gas), crystallizing into an edible cubic ionic lattice!' },
+  'C:1,O:2': { formula: 'CO₂', name: 'Carbon Dioxide', phase: 'Gas', exothermic: true, bond: 'Polar Covalent Bond (Unequal Sharing)', note: 'C(s) + O₂(g) → CO₂(g) releases 393.5 kJ/mol, forming linear double covalent O=C=O bonds.' },
+  'C:1,O:1': { formula: 'CO', name: 'Carbon Monoxide', phase: 'Gas', exothermic: true, bond: 'Polar Covalent Bond (Unequal Sharing)', note: 'Partial oxidation forms a strong triple-bonded C≡O gas molecule.' },
+  'H:3,N:1': { formula: 'NH₃', name: 'Ammonia', phase: 'Gas', exothermic: true, bond: 'Polar Covalent Bond (Unequal Sharing)', note: 'N₂(g) + 3 H₂(g) ⇌ 2 NH₃(g) forms trigonal pyramidal polar covalent bonds.' },
+  'C:1,H:4': { formula: 'CH₄', name: 'Methane (Natural Gas)', phase: 'Gas', exothermic: true, bond: 'Nonpolar Covalent Bond (Equal Sharing)', note: 'Tetrahedral nonpolar covalent carbon-hydrogen bonds.' },
+  'Fe:2,O:3': { formula: 'Fe₂O₃', name: 'Iron(III) Oxide (Hematite)', phase: 'Solid', exothermic: true, bond: 'Ionic Bond (Electron Transfer)', donor: { symbol: 'Fe', electronsLost: 3 }, acceptor: { symbol: 'O', electronsGained: 2 }, note: 'Iron(III) oxide is an ionic lattice of Fe³⁺ and O²⁻ ions (hematite; everyday rust is a hydrated iron oxide, not exactly this compound).' },
+  'Cl:1,H:1': { formula: 'HCl', name: 'Hydrogen Chloride', phase: 'Gas', exothermic: true, bond: 'Polar Covalent Bond (Unequal Sharing)', note: 'Hydrogen gas and chlorine gas react vigorously to form polar covalent HCl gas.' },
+  'H:2,O:4,S:1': { formula: 'H₂SO₄', name: 'Sulfuric Acid', phase: 'Liquid', exothermic: true, bond: 'Polar Covalent Bond (Unequal Sharing)', note: 'Highly exothermic acid synthesis combining hydrogen, sulfur, and oxygen covalent networks.' },
+  'C:6,H:12,O:6': { formula: 'C₆H₁₂O₆', name: 'Glucose (Hexose Sugar)', phase: 'Solid', exothermic: false, bond: 'Polar Covalent Bond (Unequal Sharing)', note: 'Complex organic carbohydrate ring formed via endothermic photosynthetic carbon fixation.' },
+  'C:1,H:1,Na:1,O:3': { formula: 'NaHCO₃', name: 'Sodium Bicarbonate (Baking Soda)', phase: 'Solid', exothermic: true, bond: 'Ionic + Covalent (Polyatomic Ion)', donor: { symbol: 'Na', electronsLost: 1 }, note: 'Ionic Na⁺ paired with covalently bonded HCO₃⁻ bicarbonate polyatomic anions.' },
+  'F:1,H:1': { formula: 'HF', name: 'Hydrogen Fluoride', phase: 'Gas', exothermic: true, bond: 'Polar Covalent Bond (Unequal Sharing)', note: 'HF is a polar covalent gas at room temperature — a well-known exception to the rough Δχ school rule, which would wrongly call it ionic.' },
+  'B:1,F:3': { formula: 'BF₃', name: 'Boron Trifluoride', phase: 'Gas', exothermic: true, bond: 'Polar Covalent Bond (Unequal Sharing)', note: 'BF₃ is a polar covalent gas with a flat trigonal-planar shape — another exception to the rough Δχ school rule.' },
+  'F:2,Xe:1': { formula: 'XeF₂', name: 'Xenon Difluoride', phase: 'Solid', exothermic: true, bond: 'Polar Covalent Bond (Unequal Sharing)', note: 'Xenon does form real compounds: XeF₂ is a stable white solid made from xenon and fluorine gas under controlled conditions. Noble gases are usually unreactive, not always inert.' },
 }
 
 /**
@@ -92,17 +109,19 @@ const KNOWN_REACTIONS: Record<string, { formula: string; name: string; phase: 'S
  */
 const KNOWN_SAFETY: Record<string, ProductSafety> = {
   'H:2,O:1': { isKnown: true, realWorld: 'Yes — water is made and used every day. It is the most common liquid on Earth.', safety: 'Safe to drink when it is clean water. This screen does not test real water.', ph: 'Unknown — no single pH number is shown here.' },
-  'H:1,O:1': { isKnown: true, realWorld: 'Not one single known product — this mix can mean water or hydroxide, depending on the conditions.', safety: 'Not known — do not try this.', ph: 'Unknown.' },
   'Cl:1,Na:1': { isKnown: true, realWorld: 'Yes — table salt is made and eaten every day.', safety: 'Safe in normal food amounts. Too much salt is not good for health.', ph: 'Unknown — salt water is not an acid or a base in this lab.' },
   'C:1,O:2': { isKnown: true, realWorld: 'Yes — breathing out and burning fuel make carbon dioxide every day.', safety: 'In fresh air, in small amounts, it is not poisonous. In a closed room with a lot of it, it can make breathing hard. Get fresh air.', ph: 'Unknown.' },
   'C:1,O:1': { isKnown: true, realWorld: 'Yes — carbon monoxide is made when fuel burns without enough air.', safety: 'Poisonous gas with no smell. It can kill. Never breathe it. Do not try this.', ph: 'Unknown.' },
   'H:3,N:1': { isKnown: true, realWorld: 'Yes — ammonia is used in cleaning products and fertiliser.', safety: 'Sharp smell. It can hurt eyes and lungs. Do not mix cleaning products and do not try this at home.', ph: 'Unknown — no single pH number is shown here.' },
   'C:1,H:4': { isKnown: true, realWorld: 'Yes — methane is natural gas, used for cooking and heating.', safety: 'Flammable gas. It can catch fire and explode. Do not try this.', ph: 'Unknown.' },
-  'Fe:2,O:3': { isKnown: true, realWorld: 'Yes — rust forms on iron left in air and water.', safety: 'Rust is not food and not medicine. Do not eat it.', ph: 'Unknown.' },
-  'H:1,Cl:1': { isKnown: true, realWorld: 'Yes — hydrogen chloride gas is used in industry.', safety: 'Strong acid when it meets water. It can burn skin and lungs. Do not try this.', ph: 'Strong acid — the exact pH depends on how much water it is mixed with, so no single number is shown here.' },
+  'Fe:2,O:3': { isKnown: true, realWorld: 'Yes — iron(III) oxide is the mineral hematite; rust on iron is a related hydrated oxide.', safety: 'Rust is not food and not medicine. Do not eat it.', ph: 'Unknown.' },
+  'Cl:1,H:1': { isKnown: true, realWorld: 'Yes — hydrogen chloride gas is used in industry.', safety: 'Strong acid when it meets water. It can burn skin and lungs. Do not try this.', ph: 'Strong acid — the exact pH depends on how much water it is mixed with, so no single number is shown here.' },
   'H:2,O:4,S:1': { isKnown: true, realWorld: 'Yes — sulfuric acid is made in factories for industry.', safety: 'Strong acid. It can burn skin badly. Do not try this.', ph: 'Strong acid — the exact pH depends on how much water it is mixed with, so no single number is shown here.' },
   'C:6,H:12,O:6': { isKnown: true, realWorld: 'Yes — glucose is sugar made by plants and eaten as food.', safety: 'Safe in normal food amounts.', ph: 'Unknown.' },
   'C:1,H:1,Na:1,O:3': { isKnown: true, realWorld: 'Yes — baking soda is used in cooking.', safety: 'Safe in normal food amounts.', ph: 'Unknown.' },
+  'F:1,H:1': { isKnown: true, realWorld: 'Yes — hydrogen fluoride is used in industry; in water it is hydrofluoric acid.', safety: 'Very dangerous — it can burn skin deeply and damage bones. Do not try this.', ph: 'Acid in water — the exact pH depends on concentration, so no single number is shown here.' },
+  'B:1,F:3': { isKnown: true, realWorld: 'Yes — boron trifluoride gas is used as an industrial catalyst.', safety: 'Toxic, corrosive gas. Do not try this.', ph: 'Unknown.' },
+  'F:2,Xe:1': { isKnown: true, realWorld: 'Yes — xenon difluoride is a real, well-studied noble-gas compound.', safety: 'Strong oxidising and fluorinating agent; reacts with water to make HF. Do not try this.', ph: 'Unknown.' },
 }
 
 const UNKNOWN_SAFETY: ProductSafety = {
@@ -128,9 +147,9 @@ function toSubscript(n: number): string {
 function isMetalCategory(cat: string): boolean {
   return (
     cat === 'alkali-metal' ||
-    cat === 'alkaline-earth' ||
+    cat === 'alkaline-earth-metal' ||
     cat === 'transition-metal' ||
-    cat === 'post-transition' ||
+    cat === 'post-transition-metal' ||
     cat === 'lanthanoid' ||
     cat === 'actinoid'
   )
@@ -152,23 +171,33 @@ function energyRow(r: ReactantEntry): ElementEnergyRow {
   }
 }
 
-function bondRuleFor(deltaEn: number | null, bondType: BondClassification): string {
-  if (bondType === 'Inert / Noble Gas (Closed Octet)') {
-    return 'A noble gas has a full outer shell, so it does not give away or share electrons here.'
+export function chargeLabel(symbol: string, electrons: number, sign: '+' | '-'): string {
+  const sup: Record<string, string> = { '2': '²', '3': '³', '4': '⁴' }
+  const mag = electrons > 1 ? (sup[String(electrons)] ?? String(electrons)) : ''
+  return `${symbol}${mag}${sign === '+' ? '⁺' : '⁻'}`
+}
+
+/** Electron-affinity wording with the sign explained honestly. */
+export function electronAffinityNote(symbol: string, ea: number | null): string {
+  if (ea === null) return `Electron affinity of ${symbol} is not in the dataset.`
+  if (ea > 0) return `Electron affinity(${symbol}) = ${ea} kJ/mol released when one electron is added to a neutral atom (first electron only).`
+  if (ea < 0) return `Electron affinity(${symbol}) = ${ea} kJ/mol — the negative sign means energy is NOT released; adding an electron to a neutral ${symbol} atom takes energy instead.`
+  return `Electron affinity(${symbol}) = 0 kJ/mol — adding one electron releases no energy.`
+}
+
+function bondRuleFor(deltaEn: number | null, bondType: BondClassification, isKnown: boolean): string {
+  const rough =
+    deltaEn === null
+      ? 'No electronegativity difference can be measured here.'
+      : `Δχ = ${deltaEn}. The Δχ cut-offs (0.4 and 1.7) are only a rough school rule — a guide, not proof. Real exceptions exist: HF and BF₃ stay polar covalent gases even though Δχ is above 1.7.`
+  if (bondType === 'Not verified (Unknown Mix)') {
+    return `${rough} This exact mix is not a verified reaction in this lab, so no bond type, product, phase or energy change is claimed for it.`
   }
   if (bondType === 'Metallic Bond (Delocalized Electron Sea)') {
-    return 'All the atoms here are metals, so their outer electrons are shared by the whole group, like a sea.'
+    return 'All the atoms here are metals, so in a metal or alloy their outer electrons are shared by the whole group, like a sea. The exact alloy this mix would make is not verified here.'
   }
-  if (deltaEn === null) {
-    return 'No electronegativity difference to measure — at least two of these elements need an electronegativity value.'
-  }
-  if (deltaEn >= 1.7) {
-    return `Δχ = ${deltaEn}, which is 1.7 or more, so one atom pulls so hard that the electron moves across. That is an ionic bond.`
-  }
-  if (deltaEn >= 0.4) {
-    return `Δχ = ${deltaEn}, between 0.4 and 1.7, so the atoms share electrons, but not equally. That is a polar covalent bond.`
-  }
-  return `Δχ = ${deltaEn}, less than 0.4, so the atoms share electrons almost equally. That is a nonpolar covalent bond.`
+  if (isKnown) return `This is a well-known compound, so its bond type above is the real one. ${rough}`
+  return rough
 }
 
 /**
@@ -190,6 +219,7 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
       deltaElectronegativity: null,
       enthalpyNature: 'Thermoneutral / Alloy',
       totalIonizationEnergyKjMol: 0,
+      missingIeCount: 0,
       electronDonor: null,
       electronAcceptor: null,
       electronBehaviorSummary: 'Click any elements on the left Periodic Table to add them to the Reaction Chamber.',
@@ -221,17 +251,26 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
   })
   const rawFormula = orderedForFormula.map((r) => `${r.element.symbol}${toSubscript(r.count)}`).join('')
 
+  const totalIE = Math.round(
+    reactants.reduce((sum, r) => sum + (r.element.ionizationEnergy1?.kJPerMol ?? 0) * r.count, 0),
+  )
+  const missingIeCount = reactants.reduce(
+    (n, r) => n + (r.element.ionizationEnergy1?.kJPerMol == null ? r.count : 0),
+    0,
+  )
+
   if (reactants.length === 1) {
     const only = reactants[0]!
     const valence = only.element.shells[only.element.shells.length - 1] ?? 1
     return {
       formula: rawFormula,
       productName: `Pure ${only.element.name} (${only.count} atom${only.count > 1 ? 's' : ''})`,
-      productPhase: (only.element.phase as 'Solid' | 'Liquid' | 'Gas') ?? 'Solid',
+      productPhase: (only.element.phase as 'Solid' | 'Liquid' | 'Gas' | null) ?? 'Not known',
       bondType: 'Single Element (Select 2+ Elements)',
       deltaElectronegativity: 0,
       enthalpyNature: 'Thermoneutral / Alloy',
-      totalIonizationEnergyKjMol: only.element.ionizationEnergy1?.kJPerMol ?? 0,
+      totalIonizationEnergyKjMol: totalIE,
+      missingIeCount,
       electronDonor: null,
       electronAcceptor: null,
       electronBehaviorSummary: `${only.element.name} has ${valence} valence electron(s) in its outer shell (${only.element.electronConfigurationShort}). Select at least one more element to react!`,
@@ -239,8 +278,8 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
         {
           step: 1,
           title: 'Initial Pure Element State',
-          description: `${only.element.name} starts in its ${only.element.phase ?? 'Solid'} state with ${valence} valence electron(s).`,
-          energyNote: `1st Ionization Energy: ${only.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol`,
+          description: `${only.element.name} starts in its ${only.element.phase ?? 'unknown'} state with ${valence} valence electron(s).`,
+          energyNote: `1st Ionization Energy: ${only.element.ionizationEnergy1?.kJPerMol ?? 'not in dataset'} kJ/mol`,
         },
       ],
       isKnown: false,
@@ -251,177 +290,146 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
     }
   }
 
-  // Check if any reactant is a Noble Gas (He, Ne, Ar, Kr, Xe, Rn, Og)
   const nobleGas = reactants.find((r) => r.element.category === 'noble-gas')
-
-  // Compute electronegativity range
   const enValues = reactants
     .map((r) => ({ entry: r, en: r.element.electronegativityPauling }))
     .filter((x): x is { entry: ReactantEntry; en: number } => x.en !== null)
-
   let deltaEn: number | null = null
-  let lowestEnEntry = reactants[0]!
-  let highestEnEntry = reactants[reactants.length - 1]!
-
   if (enValues.length >= 2) {
-    enValues.sort((a, b) => a.en - b.en)
-    lowestEnEntry = enValues[0]!.entry
-    highestEnEntry = enValues[enValues.length - 1]!.entry
-    deltaEn = Number((enValues[enValues.length - 1]!.en - enValues[0]!.en).toFixed(2))
+    const ens = enValues.map((x) => x.en)
+    deltaEn = Number((Math.max(...ens) - Math.min(...ens)).toFixed(2))
   }
-
   const allMetals = reactants.every((r) => isMetalCategory(r.element.category))
-  const hasMetal = reactants.some((r) => isMetalCategory(r.element.category))
-  const hasNonMetal = reactants.some((r) => !isMetalCategory(r.element.category))
+  const reactantNames = reactants.map((r) => r.element.name).join(', ')
 
-  let bondType: BondClassification
-  let enthalpyNature: ReactionAnalysis['enthalpyNature']
-  let productPhase: ReactionAnalysis['productPhase'] = 'Solid'
+  // Donor/acceptor ONLY where a known compound defines them, with real charges.
+  const donorEntry = known?.donor ? reactants.find((r) => r.element.symbol === known.donor!.symbol) : undefined
+  const acceptorEntry = known?.acceptor
+    ? reactants.find((r) => r.element.symbol === known.acceptor!.symbol)
+    : undefined
+  const electronDonor =
+    known?.donor && donorEntry
+      ? {
+          symbol: donorEntry.element.symbol,
+          name: donorEntry.element.name,
+          electronsLost: known.donor.electronsLost,
+          ie1: donorEntry.element.ionizationEnergy1?.kJPerMol ?? null,
+        }
+      : null
+  const electronAcceptor =
+    known?.acceptor && acceptorEntry
+      ? {
+          symbol: acceptorEntry.element.symbol,
+          name: acceptorEntry.element.name,
+          electronsGained: known.acceptor.electronsGained,
+          ea: acceptorEntry.element.electronAffinityKJPerMol,
+        }
+      : null
 
-  if (nobleGas && reactants.length === 2) {
-    bondType = 'Inert / Noble Gas (Closed Octet)'
-    enthalpyNature = 'Inert (No Spontaneous Reaction)'
-    productPhase = 'Gas'
-  } else if (allMetals) {
-    bondType = 'Metallic Bond (Delocalized Electron Sea)'
-    enthalpyNature = 'Thermoneutral / Alloy'
-    productPhase = 'Solid'
-  } else if (reactants.length >= 4 && !known) {
-    bondType = 'Multi-Component Complex / Alloy'
-    enthalpyNature = hasMetal && hasNonMetal ? 'Exothermic (Releases Energy)' : 'Endothermic (Absorbs Energy)'
-    productPhase = hasMetal ? 'Solid' : 'Aqueous / Mixture'
-  } else if (deltaEn !== null && deltaEn >= 1.7) {
-    bondType = 'Ionic Bond (Electron Transfer)'
-    enthalpyNature = 'Exothermic (Releases Energy)'
-    productPhase = 'Solid'
-  } else if (deltaEn !== null && deltaEn >= 0.4) {
-    bondType = 'Polar Covalent Bond (Unequal Sharing)'
-    enthalpyNature = 'Exothermic (Releases Energy)'
-    productPhase = known?.phase ?? (reactants.every((r) => r.element.phase === 'Gas') ? 'Gas' : 'Liquid')
-  } else {
-    bondType = 'Nonpolar Covalent Bond (Equal Sharing)'
-    enthalpyNature = 'Exothermic (Releases Energy)'
-    productPhase = known?.phase ?? (reactants.every((r) => r.element.phase === 'Gas') ? 'Gas' : 'Solid')
+  if (!known && !allMetals) {
+    // Honesty core: no invented product, phase, bond, enthalpy or mechanism.
+    const nobleNote = nobleGas
+      ? ` ${nobleGas.element.name} is a noble gas with a full outer shell${nobleGas.element.symbol === 'He' ? ' (a duet of 2 electrons, not an octet)' : ''}, so it is usually unreactive — but some noble-gas compounds do exist (for example XeF₂), so this lab does not claim "no reaction" either.`
+      : ''
+    return {
+      formula: 'Product not known',
+      productName: 'Not verified — product not known',
+      productPhase: 'Not known',
+      bondType: 'Not verified (Unknown Mix)',
+      deltaElectronegativity: deltaEn,
+      enthalpyNature: 'Not known (Not Verified)',
+      totalIonizationEnergyKjMol: totalIE,
+      missingIeCount,
+      electronDonor: null,
+      electronAcceptor: null,
+      electronBehaviorSummary: `This exact mix (${reactantNames}) is not a verified reaction in this lab, so no product, bond type or electron transfer is claimed.${nobleNote} The per-element numbers below are real dataset values.`,
+      stages: [],
+      isKnown: false,
+      simpleSummary: `Not verified: this lab does not know a well-known product for ${reactantNames} in these amounts. Do not try it. The element numbers below (electronegativity, ionization energy, electron affinity) are real; Δχ is only a rough school-rule guide.`,
+      perElement,
+      productSafety: UNKNOWN_SAFETY,
+      bondRule: bondRuleFor(deltaEn, 'Not verified (Unknown Mix)', false),
+    }
   }
 
-  if (known) {
-    productPhase = known.phase
-    enthalpyNature = known.exothermic ? 'Exothermic (Releases Energy)' : 'Endothermic (Absorbs Energy)'
+  if (!known && allMetals) {
+    return {
+      formula: 'Product not known',
+      productName: 'Metal mixture — exact alloy not verified',
+      productPhase: 'Not known',
+      bondType: 'Metallic Bond (Delocalized Electron Sea)',
+      deltaElectronegativity: deltaEn,
+      enthalpyNature: 'Not known (Not Verified)',
+      totalIonizationEnergyKjMol: totalIE,
+      missingIeCount,
+      electronDonor: null,
+      electronAcceptor: null,
+      electronBehaviorSummary:
+        'All of these are metals. In a metal or alloy the outer electrons form a shared sea — no single atom is the donor or acceptor. Which alloy, if any, this exact mix forms is not verified here.',
+      stages: [],
+      isKnown: false,
+      simpleSummary: `These are all metals (${reactantNames}). Metals bond with a shared electron sea, but the exact alloy product is not verified in this lab. Do not try melting metals at home.`,
+      perElement,
+      productSafety: UNKNOWN_SAFETY,
+      bondRule: bondRuleFor(deltaEn, 'Metallic Bond (Delocalized Electron Sea)', false),
+    }
   }
 
-  const donorValence = lowestEnEntry.element.shells[lowestEnEntry.element.shells.length - 1] ?? 1
-  const acceptorValence = highestEnEntry.element.shells[highestEnEntry.element.shells.length - 1] ?? 7
-  const electronsLost = Math.min(4, donorValence)
-  const electronsGained = Math.max(1, Math.min(4, 8 - acceptorValence))
-
-  const totalIE = Math.round(
-    reactants.reduce((sum, r) => sum + (r.element.ionizationEnergy1?.kJPerMol ?? 0) * r.count, 0),
-  )
-
+  // Known reaction from here on.
+  const k = known!
   const electronBehaviorSummary =
-    bondType === 'Inert / Noble Gas (Closed Octet)'
-      ? `${nobleGas!.element.name} has a completely filled valence shell (${nobleGas!.element.shells[nobleGas!.element.shells.length - 1]} outer electrons) with very high Ionization Energy (${nobleGas!.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol), so it resists losing or sharing electrons under normal conditions.`
-      : bondType === 'Metallic Bond (Delocalized Electron Sea)'
-        ? `Metal atoms pool their outer valence electrons into a shared, mobile "electron sea" binding positive metal ions together into a conductive alloy lattice.`
-        : bondType === 'Ionic Bond (Electron Transfer)'
-          ? `${lowestEnEntry.element.name} (${lowestEnEntry.element.symbol}) has low Ionization Energy (${lowestEnEntry.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol) and donates ${electronsLost} valence electron(s) to ${highestEnEntry.element.name} (${highestEnEntry.element.symbol}), forming oppositely charged ions (${lowestEnEntry.element.symbol}⁺ and ${highestEnEntry.element.symbol}⁻) locked by electrostatic attraction.`
-          : `${lowestEnEntry.element.symbol} and ${highestEnEntry.element.symbol} share valence electron pairs (${deltaEn !== null ? `Δχ = ${deltaEn}` : 'orbital overlap'}). ${highestEnEntry.element.symbol} pulls the shared electron cloud slightly closer due to higher electronegativity.`
-
+    electronDonor && electronAcceptor
+      ? `${electronDonor.name} forms ${chargeLabel(electronDonor.symbol, electronDonor.electronsLost, '+')} ions and ${electronAcceptor.name} forms ${chargeLabel(electronAcceptor.symbol, electronAcceptor.electronsGained, '-')} ions; opposite charges hold the lattice together.`
+      : k.bond.includes('Covalent')
+        ? 'The atoms share electron pairs in covalent bonds; the more electronegative atom pulls the shared cloud closer, but no full electron transfer happens.'
+        : k.note
   const reactantListText = reactants
-    .map((r) => `${r.count > 1 ? `${r.count} ` : ''}${r.element.name} (${r.element.phase ?? 'Solid'})`)
+    .map((r) => `${r.count > 1 ? `${r.count} ` : ''}${r.element.name} (${r.element.phase ?? 'phase not in dataset'})`)
     .join(' + ')
-
-  const stages: ReactionStage[] =
-    bondType === 'Inert / Noble Gas (Closed Octet)'
-      ? [
-          {
-            step: 1,
-            title: 'Collision Without Reaction',
-            description: `${reactantListText} collide, but ${nobleGas!.element.name}'s full outer octet repels incoming electrons.`,
-            energyNote: `High IE₁ = ${nobleGas!.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol prevents electron loss`,
-          },
-          {
-            step: 2,
-            title: 'No Stable Bond Formed',
-            description: 'Atoms bounce apart elastically; no new compound forms at standard temperature and pressure.',
-            energyNote: 'Net energy change: 0 kJ/mol (Inert mixture)',
-          },
-        ]
-      : [
-          {
-            step: 1,
-            title: 'Stage 1 · Reactant Approach & Phase Mixing',
-            description: `${reactantListText} are brought together in the reaction chamber. Thermal kinetic energy causes frequent atomic collisions.`,
-            energyNote: 'Activation Energy overcomes initial repulsion',
-          },
-          {
-            step: 2,
-            title: 'Stage 2 · Ionization & Valence Excitation',
-            description: `${lowestEnEntry.element.name} (${lowestEnEntry.element.symbol}) absorbs ionization energy to loosen ${electronsLost} outer valence electron(s), while ${highestEnEntry.element.name} (${highestEnEntry.element.symbol}) attracts electrons.`,
-            energyNote: `IE₁(${lowestEnEntry.element.symbol}) = ${lowestEnEntry.element.ionizationEnergy1?.kJPerMol ?? '—'} kJ/mol · Total IE = ${totalIE.toLocaleString('en-US')} kJ/mol`,
-          },
-          {
-            step: 3,
-            title:
-              bondType === 'Ionic Bond (Electron Transfer)'
-                ? 'Stage 3 · Electron Transfer & Ion Formation'
-                : bondType === 'Metallic Bond (Delocalized Electron Sea)'
-                  ? 'Stage 3 · Delocalized Electron Sea Formation'
-                  : 'Stage 3 · Orbital Overlap & Electron Sharing',
-            description: electronBehaviorSummary,
-            energyNote:
-              highestEnEntry.element.electronAffinityKJPerMol !== null
-                ? `Electron Affinity(${highestEnEntry.element.symbol}) = ${highestEnEntry.element.electronAffinityKJPerMol} kJ/mol released`
-                : 'Valence orbitals stabilize into lower-energy molecular states',
-          },
-          {
-            step: 4,
-            title: `Stage 4 · Final Product (${known?.formula ?? rawFormula} · ${productPhase})`,
-            description: known
-              ? known.note
-              : `Atoms settle into ${rawFormula} in the ${productPhase} state, stabilizing all outer valence shells.`,
-            energyNote: enthalpyNature,
-          },
-        ]
-
-  const productName = known?.name ?? `${reactants.map((r) => r.element.name).join('–')} Compound`
-  const formula = known?.formula ?? rawFormula
-  const simpleSummary = known
-    ? `${formula} is ${productName}. In simple words: ${electronBehaviorSummary}`
-    : `${formula} is a mix of ${reactants.map((r) => r.element.name).join(', ')}. In simple words: ${electronBehaviorSummary} This exact product is not a well-known reaction in this lab, so its name and safety are not verified.`
-
+  const stages: ReactionStage[] = [
+    {
+      step: 1,
+      title: 'Stage 1 · Reactants',
+      description: `${reactantListText} — the amounts that make ${k.formula}. Real preparation can need special conditions; this screen is not a recipe.`,
+      energyNote: 'Well-known compound — checked in this lab',
+    },
+    {
+      step: 2,
+      title: 'Stage 2 · Bonding',
+      description: electronBehaviorSummary,
+      energyNote:
+        electronAcceptor !== null
+          ? electronAffinityNote(electronAcceptor.symbol, electronAcceptor.ea)
+          : deltaEn !== null
+            ? `Δχ = ${deltaEn} (rough school-rule guide only)`
+            : 'Bond type from the known compound, not from Δχ',
+    },
+    {
+      step: 3,
+      title: `Stage 3 · Product (${k.formula} · ${k.phase})`,
+      description: k.note,
+      energyNote: k.exothermic
+        ? 'Exothermic (Releases Energy) — forming this compound from its elements releases energy overall'
+        : 'Endothermic (Absorbs Energy) — forming this compound takes in energy overall',
+    },
+  ]
   return {
-    formula,
-    productName,
-    productPhase,
-    bondType,
+    formula: k.formula,
+    productName: k.name,
+    productPhase: k.phase,
+    bondType: k.bond,
     deltaElectronegativity: deltaEn,
-    enthalpyNature,
+    enthalpyNature: k.exothermic ? 'Exothermic (Releases Energy)' : 'Endothermic (Absorbs Energy)',
     totalIonizationEnergyKjMol: totalIE,
-    electronDonor:
-      bondType === 'Inert / Noble Gas (Closed Octet)'
-        ? null
-        : {
-            symbol: lowestEnEntry.element.symbol,
-            name: lowestEnEntry.element.name,
-            electronsLost,
-            ie1: lowestEnEntry.element.ionizationEnergy1?.kJPerMol ?? null,
-          },
-    electronAcceptor:
-      bondType === 'Inert / Noble Gas (Closed Octet)'
-        ? null
-        : {
-            symbol: highestEnEntry.element.symbol,
-            name: highestEnEntry.element.name,
-            electronsGained,
-            ea: highestEnEntry.element.electronAffinityKJPerMol,
-          },
+    missingIeCount,
+    electronDonor,
+    electronAcceptor,
     electronBehaviorSummary,
     stages,
-    isKnown: known !== undefined,
-    simpleSummary,
+    isKnown: true,
+    simpleSummary: `${k.formula} is ${k.name}. In simple words: ${electronBehaviorSummary}`,
     perElement,
-    productSafety: known ? (KNOWN_SAFETY[key] ?? UNKNOWN_SAFETY) : UNKNOWN_SAFETY,
-    bondRule: bondRuleFor(deltaEn, bondType),
+    productSafety: KNOWN_SAFETY[key] ?? UNKNOWN_SAFETY,
+    bondRule: bondRuleFor(deltaEn, k.bond, true),
   }
 }

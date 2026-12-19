@@ -59,6 +59,11 @@ function modelFor(symbols: string[]) {
   return buildPhase2Model(r, analyzeReaction(r))
 }
 
+function modelForCounts(entries: [string, number][]) {
+  const r = entries.map(([sym, count]) => ({ element: bySymbol(sym), count }))
+  return buildPhase2Model(r, analyzeReaction(r))
+}
+
 describe('atomModel — protons, neutrons and shells come from the dataset', () => {
   it('sodium has 11 protons, 12 neutrons, shells [2, 8, 1]', () => {
     const na = atomModel(bySymbol('Na'), 1)
@@ -179,8 +184,8 @@ describe('buildPhase2Model — bonding kind comes from the reaction engine', () 
     expect(m.atoms).toHaveLength(2)
   })
 
-  it('H + O is covalent: a shared pair, no transfer', () => {
-    const m = modelFor(['H', 'O'])
+  it('2H + O (water) is covalent: a shared pair, no transfer', () => {
+    const m = modelForCounts([['H', 2], ['O', 1]])
     expect(m.kind).toBe('covalent')
     expect(m.sharedPairs).toBe(1)
     expect(m.electronsMoved).toBe(0)
@@ -191,9 +196,9 @@ describe('buildPhase2Model — bonding kind comes from the reaction engine', () 
     expect(m.kind).toBe('metallic')
   })
 
-  it('He + O is inert: nothing moves', () => {
+  it('He + O is not verified: nothing moves, no invented bond', () => {
     const m = modelFor(['He', 'O'])
-    expect(m.kind).toBe('inert')
+    expect(m.kind).toBe('none')
     expect(m.electronsMoved).toBe(0)
     expect(m.sharedPairs).toBe(0)
   })
@@ -280,7 +285,7 @@ describe('v6 electrons — gain, loss and sharing come from the engine', () => {
   })
 
   it('H and O share a pair in H2O, nobody loses one', () => {
-    const moves = electronMoves(modelFor(['H', 'O']))
+    const moves = electronMoves(modelForCounts([['H', 2], ['O', 1]]))
     for (const m of moves) {
       expect(m.action).toBe('shares')
     }
@@ -472,10 +477,10 @@ describe('v6.1 sections — 1-2-3 steps and the "What am I looking at?" hint', (
   })
 
   it('covalent and inert bonds get their own honest steps', () => {
-    const h2o = sectionSteps(modelFor(['H', 'O']), 'bonding')
+    const h2o = sectionSteps(modelForCounts([['H', 2], ['O', 1]]), 'bonding')
     expect(h2o[1]).toContain('share a pair')
     const inert = sectionSteps(modelFor(['He', 'O']), 'bonding')
-    expect(inert[2]).toContain('no bond forms')
+    expect(inert[0]).toContain('not a verified reaction')
   })
 
   it('the hint describes only the sections that are on', () => {
@@ -640,7 +645,7 @@ describe('v6.2 Lewis dots — after-reaction counts, never more than 8', () => {
   })
 
   it('H has 1 dot and O has 6 dots in H2O, sharing a pair', () => {
-    const m = modelFor(['H', 'O'])
+    const m = modelForCounts([['H', 2], ['O', 1]])
     const h = m.atoms.find((a) => a.symbol === 'H')!
     const o = m.atoms.find((a) => a.symbol === 'O')!
     expect(lewisDotCount(h, m)).toBe(1)

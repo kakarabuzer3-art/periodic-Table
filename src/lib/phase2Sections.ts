@@ -263,7 +263,7 @@ export function sectionCaption(model: Phase2Model, id: Phase2Section): string {
     if (model.kind === 'metallic') {
       return 'The outer electrons drift in a shared sea between the atoms.'
     }
-    return 'No electron moves here. A full outer shell does not share.'
+    return model.isKnown ? 'No electron moves here.' : 'Not verified — no electron move is claimed for this mix.'
   }
   // ionization
   return 'Ionization energy is the energy to pull the outermost electron off. It always costs energy — it is never free.'
@@ -310,6 +310,13 @@ export function sectionSteps(
         'The outer shell is already full.',
         'Nothing is given or shared.',
         'So no bond forms.',
+      ]
+    }
+    if (!model.isKnown && model.atoms.length >= 2) {
+      return [
+        'This mix is not a verified reaction in this lab.',
+        'No product or bond is invented for it.',
+        'The main lab shows the real per-element numbers. Do not try it.',
       ]
     }
     return [

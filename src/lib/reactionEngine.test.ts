@@ -19,7 +19,7 @@ describe('reactionEngine (Multi-Element Bonding & Mechanism Simulator)', () => {
     expect(res.bondType).toContain('Ionic Bond')
     expect(res.electronDonor?.symbol).toBe('Na')
     expect(res.electronAcceptor?.symbol).toBe('Cl')
-    expect(res.stages.length).toBe(4)
+    expect(res.stages.length).toBe(3)
   })
 
   it('identifies Polar Covalent Bond for 2 H (Gas) + O (Gas) -> H₂O (Liquid)', () => {
@@ -42,7 +42,9 @@ describe('reactionEngine (Multi-Element Bonding & Mechanism Simulator)', () => {
       { element: he, count: 1 },
       { element: o, count: 1 },
     ])
-    expect(inert.bondType).toContain('Noble Gas')
+    expect(inert.isKnown).toBe(false)
+    expect(inert.bondType).toContain('Not verified')
+    expect(inert.electronBehaviorSummary).toContain('duet')
 
     const c = elements.find((e) => e.symbol === 'C')!
     const h = elements.find((e) => e.symbol === 'H')!
@@ -53,7 +55,8 @@ describe('reactionEngine (Multi-Element Bonding & Mechanism Simulator)', () => {
       { element: n, count: 1 },
       { element: o, count: 2 },
     ])
-    expect(multi.stages.length).toBe(4)
+    expect(multi.isKnown).toBe(false)
+    expect(multi.stages).toHaveLength(0)
   })
 
   it('Reaction Lab v2: 2-element NaCl is known, with per-element energies and a bond rule', () => {
@@ -79,7 +82,7 @@ describe('reactionEngine (Multi-Element Bonding & Mechanism Simulator)', () => {
     expect(res.isKnown).toBe(false)
     expect(res.productSafety.isKnown).toBe(false)
     expect(res.productSafety.ph).toBe('Unknown.')
-    expect(res.simpleSummary).toContain('not a well-known reaction')
+    expect(res.simpleSummary).toContain('Not verified')
   })
 
   it('Reaction Lab v2: 4 distinct elements C, H, N, O still give a full analysis', () => {
@@ -90,7 +93,7 @@ describe('reactionEngine (Multi-Element Bonding & Mechanism Simulator)', () => {
       { element: bySymbol('O'), count: 2 },
     ])
     expect(res.perElement).toHaveLength(4)
-    expect(res.stages.length).toBe(4)
+    expect(res.stages).toHaveLength(0)
     expect(res.totalIonizationEnergyKjMol).toBeGreaterThan(0)
   })
 
@@ -108,7 +111,93 @@ describe('reactionEngine (Multi-Element Bonding & Mechanism Simulator)', () => {
       ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne'].map((sym) => ({ element: bySymbol(sym), count: 1 })),
     )
     expect(res.perElement).toHaveLength(10)
-    expect(res.formula.length).toBeGreaterThan(0)
-    expect(res.stages.length).toBeGreaterThan(0)
+    expect(res.formula).toBe('Product not known')
+    expect(res.stages).toHaveLength(0)
+  })
+})
+
+describe('Reaction Lab honesty fixes (v7.10.0)', () => {
+  const mix = (entries: [string, number][]) =>
+    analyzeReaction(entries.map(([sym, count]) => ({ element: bySymbol(sym), count })))
+
+  it('HCl is reachable as a known reaction', () => {
+    const res = mix([['H', 1], ['Cl', 1]])
+    expect(res.isKnown).toBe(true)
+    expect(res.formula).toBe('HCl')
+    expect(res.productPhase).toBe('Gas')
+    expect(res.productSafety.ph).toContain('Strong acid')
+  })
+
+  it('1H + 1O is not a known product', () => {
+    const res = mix([['H', 1], ['O', 1]])
+    expect(res.isKnown).toBe(false)
+    expect(res.formula).toBe('Product not known')
+  })
+
+  it('Mg + Ca is metallic, not covalent, with no donor/acceptor', () => {
+    const res = mix([['Mg', 1], ['Ca', 1]])
+    expect(res.bondType).toContain('Metallic')
+    expect(res.electronDonor).toBeNull()
+    expect(res.electronAcceptor).toBeNull()
+    expect(res.productPhase).toBe('Not known')
+  })
+
+  it('Au + Xe invents no compound heading, phase, bond or enthalpy', () => {
+    const res = mix([['Au', 1], ['Xe', 1]])
+    expect(res.isKnown).toBe(false)
+    expect(res.formula).toBe('Product not known')
+    expect(res.productName).not.toContain('Compound')
+    expect(res.productName).not.toContain('AuXe')
+    expect(res.productPhase).toBe('Not known')
+    expect(res.bondType).toContain('Not verified')
+    expect(res.enthalpyNature).toContain('Not known')
+    expect(res.electronDonor).toBeNull()
+    expect(res.stages).toHaveLength(0)
+    expect(res.simpleSummary).toContain('Do not try')
+  })
+
+  it('HF and BF3 are polar covalent gases, not ionic solids', () => {
+    const hf = mix([['H', 1], ['F', 1]])
+    expect(hf.isKnown).toBe(true)
+    expect(hf.bondType).toContain('Polar Covalent')
+    expect(hf.productPhase).toBe('Gas')
+    const bf3 = mix([['B', 1], ['F', 3]])
+    expect(bf3.isKnown).toBe(true)
+    expect(bf3.bondType).toContain('Polar Covalent')
+    expect(bf3.productPhase).toBe('Gas')
+    expect(hf.bondRule).toContain('rough school rule')
+  })
+
+  it('XeF2 is a real known noble-gas compound, not inert', () => {
+    const res = mix([['Xe', 1], ['F', 2]])
+    expect(res.isKnown).toBe(true)
+    expect(res.formula).toBe('XeF₂')
+    expect(res.productPhase).toBe('Solid')
+    expect(res.bondType).not.toContain('Inert')
+  })
+
+  it('water energy basis is 285.8 kJ per mol H2O, never 572 kJ/mol', () => {
+    const res = mix([['H', 2], ['O', 1]])
+    const text = res.stages.map((st) => st.description).join(' ')
+    expect(text).toContain('285.8 kJ per mol')
+    expect(text).toContain('571.6 kJ')
+    expect(text).not.toContain('572 kJ/mol')
+  })
+
+  it('Fe2O3 is consistently ionic with Fe3+ and O2- charges', () => {
+    const res = mix([['Fe', 2], ['O', 3]])
+    expect(res.bondType).toContain('Ionic')
+    expect(res.electronDonor?.electronsLost).toBe(3)
+    expect(res.electronAcceptor?.electronsGained).toBe(2)
+    expect(res.electronBehaviorSummary).toContain('Fe³⁺')
+    expect(res.electronBehaviorSummary).toContain('O²⁻')
+    expect(res.bondRule).not.toContain('polar covalent bond. That')
+  })
+
+  it('3-element noble mix invents no compound including the noble gas', () => {
+    const res = mix([['He', 1], ['Na', 1], ['Cl', 1]])
+    expect(res.isKnown).toBe(false)
+    expect(res.formula).toBe('Product not known')
+    expect(res.productName).not.toContain('NaClHe')
   })
 })
