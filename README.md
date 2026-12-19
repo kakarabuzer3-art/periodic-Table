@@ -2,7 +2,7 @@
 
 One standalone periodic table. React 19, Vite 8, TypeScript (strict), Tailwind CSS v4, Zod, Three.js and React Three Fiber v9. No account, no backend, no paid API: everything runs locally from bundled scientific datasets.
 
-**Status: v7.14.0.** Phases 1–4 are complete (data provenance, Periodic Table UI, interactive 3D atom viewer, production engineering/release audit), and the app has since grown a Reaction Lab, an Everyday Chemistry & Reactions Lab, and a Quantum Periodic Table with heat-driven phases and a Lab Measure section (below).
+**Status: v7.15.0.** Phases 1–4 are complete (data provenance, Periodic Table UI, interactive 3D atom viewer, production engineering/release audit), and the app has since grown a Reaction Lab, a Real World Chemistry section (acids, bases, salts, oxides, fuels as honest mixtures), and a Quantum Periodic Table with heat-driven phases and a Lab Measure section (below).
 
 ## Runtime & Cross-Platform Setup
 
