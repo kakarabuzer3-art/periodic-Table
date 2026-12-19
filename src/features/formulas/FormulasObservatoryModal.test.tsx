@@ -8,12 +8,12 @@ describe('FormulasObservatoryModal Component', () => {
     const onClose = vi.fn()
     render(<FormulasObservatoryModal isOpen={true} onClose={onClose} />)
 
-    const dialog = screen.getByRole('dialog', { name: 'Everyday Chemical Formulas & Reactions Observatory' })
+    const dialog = screen.getByRole('dialog', { name: 'Real World Chemistry' })
     expect(dialog).toBeInTheDocument()
 
     // Heading & search bar
     expect(
-      screen.getByRole('heading', { name: /Everyday Life Chemical Formulas & Reactions/i }),
+      screen.getByRole('heading', { name: /Real World Chemistry/i }),
     ).toBeInTheDocument()
     expect(
       screen.getByPlaceholderText(/Search compounds, formulas, hazards, reactions/i),
@@ -24,9 +24,9 @@ describe('FormulasObservatoryModal Component', () => {
     expect(screen.getByText(/Bleach \+ Ammonia/i)).toBeInTheDocument()
 
     // Category filters
-    expect(screen.getByRole('button', { name: /Kitchen & Food/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Health & Medicine/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Cleaning & Household/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Kitchen & Food$/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Health & Medicine$/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Cleaning & Household$/i })).toBeInTheDocument()
   })
 
   it('filters compounds dynamically using the search bar (Water, Table Salt, Bleach)', async () => {
@@ -54,7 +54,7 @@ describe('FormulasObservatoryModal Component', () => {
     render(<FormulasObservatoryModal isOpen={true} onClose={onClose} />)
 
     // Click Kitchen & Food category
-    const foodBtn = screen.getByRole('button', { name: /Kitchen & Food/i })
+    const foodBtn = screen.getByRole('button', { name: /^Kitchen & Food$/i })
     await user.click(foodBtn)
     expect(screen.getByRole('heading', { name: /Table Salt/i })).toBeVisible()
     expect(screen.getByRole('heading', { name: /Vinegar/i })).toBeVisible()
@@ -117,5 +117,19 @@ describe('FormulasObservatoryModal Component', () => {
     const onClose = vi.fn()
     const { container } = render(<FormulasObservatoryModal isOpen={false} onClose={onClose} />)
     expect(container.firstChild).toBeNull()
+  })
+
+  it('shows Real World Chemistry sections and filters fuels as mixtures', async () => {
+    const user = userEvent.setup()
+    render(<FormulasObservatoryModal isOpen={true} onClose={vi.fn()} />)
+    expect(screen.getByRole('heading', { name: /Real World Chemistry/i })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /Everyday/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Section: Acids/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Section: Bases & Alkalis/i })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Section: Fuels & Energy/i }))
+    expect(screen.getByRole('heading', { name: /Petrol \(Gasoline\)/i })).toBeVisible()
+    expect(screen.getAllByText(/Mixture — no single formula/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/molar mass not applicable/i).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('heading', { name: /Table Salt/i })).not.toBeInTheDocument()
   })
 })

@@ -19,7 +19,10 @@ import {
 } from 'lucide-react'
 import { EVERYDAY_FORMULAS } from '../../data/everydayFormulasData.ts'
 import {
+  BEGINNER_GLOSSARY,
+  CHEM_CLASSES,
   FORMULA_CATEGORIES,
+  type ChemClass,
   type FormulaCategory,
   type ReactionType,
 } from '../../domain/formulas.ts'
@@ -75,6 +78,7 @@ type DiscoveryFocus = 'progressive' | 'essentials' | 'hazards'
 export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<FormulaCategory | 'all'>('all')
+  const [selectedSection, setSelectedSection] = useState<ChemClass | 'all'>('all')
   const [discoveryFocus, setDiscoveryFocus] = useState<DiscoveryFocus>('progressive')
   const [expandedReactions, setExpandedReactions] = useState<Record<string, boolean>>({
     water: true,
@@ -99,6 +103,9 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
       }
       // Category filter
       if (selectedCategory !== 'all' && f.category !== selectedCategory) {
+        return false
+      }
+      if (selectedSection !== 'all' && f.chemClass !== selectedSection) {
         return false
       }
       // Query filter
@@ -154,9 +161,9 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
       const bAtoms = b.elements.reduce((sum, el) => sum + el.count, 0)
       if (aAtoms !== bAtoms) return aAtoms - bAtoms
 
-      return a.molarMassGmol - b.molarMassGmol
+      return (a.molarMassGmol ?? Number.POSITIVE_INFINITY) - (b.molarMassGmol ?? Number.POSITIVE_INFINITY)
     })
-  }, [searchQuery, selectedCategory, discoveryFocus])
+  }, [searchQuery, selectedCategory, selectedSection, discoveryFocus])
 
   // Total reaction count in filtered list
   const totalReactionsCount = useMemo(() => {
@@ -195,6 +202,7 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
   const resetFilters = () => {
     setSearchQuery('')
     setSelectedCategory('all')
+    setSelectedSection('all')
     setDiscoveryFocus('progressive')
   }
 
@@ -202,7 +210,7 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Everyday Chemical Formulas & Reactions Observatory"
+      aria-label="Real World Chemistry"
       className="fixed inset-0 z-50 flex flex-col bg-ink/95 backdrop-blur-2xl text-text overflow-y-auto animate-in fade-in duration-200"
     >
       {/* Sticky Action Header */}
@@ -224,10 +232,10 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
             </div>
             <div>
               <h1 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
-                Everyday Life Chemical Formulas &amp; Reactions
+                Real World Chemistry
               </h1>
               <span className="text-xs text-muted">
-                Practical Science &amp; Household Chemical Safety &middot; Balanced Chemical Equations &middot; Interactive 3D Molecules
+                Acids, bases, salts, oxides and fuels in simple words &middot; Balanced equations &middot; Safety first
               </span>
             </div>
           </div>
@@ -264,7 +272,7 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
                     </span>
                   </h2>
                   <p className="mt-1 text-xs text-text/85 leading-relaxed">
-                    Never mix everyday household cleaning products together. Common cleaning chemicals react violently to produce lethal chemical-warfare grade toxic gases, severe lung edema, corneal blindness, and thermal splash explosions.
+                    Never mix household cleaning products together. Common cleaning chemicals react violently to produce lethal chemical-warfare grade toxic gases, severe lung edema, corneal blindness, and thermal splash explosions.
                   </p>
 
                   <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -315,6 +323,47 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
           </aside>
         )}
 
+        {/* Beginner sections: choose a type first */}
+        <section aria-label="Real World Chemistry sections" className="mb-6">
+          <h2 className="text-base font-bold text-text">Choose a section</h2>
+          <p className="mt-1 text-xs text-muted">Chemicals are divided honestly: acids with acids, fuels with fuels. Fuels like petrol are mixtures, not one formula.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            {(Object.keys(CHEM_CLASSES) as ChemClass[]).map((key) => {
+              const meta = CHEM_CLASSES[key]
+              const count = EVERYDAY_FORMULAS.filter((f) => f.chemClass === key).length
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setSelectedSection(selectedSection === key ? 'all' : key)}
+                  aria-label={`Section: ${meta.label}`}
+                  aria-pressed={selectedSection === key}
+                  className={`rounded-xl border p-3 text-left transition ${selectedSection === key ? 'border-accent bg-accent/15' : 'border-line bg-panel hover:border-accent/60'}`}
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <strong className="text-sm text-text">{meta.label}</strong>
+                    <span className="rounded-full bg-ink/60 px-2 py-0.5 text-[0.68rem] font-bold text-accent">{count}</span>
+                  </span>
+                  <span className="mt-1 block text-[0.72rem] leading-snug text-muted">{meta.beginnerLine}</span>
+                </button>
+              )
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Beginner glossary">
+            {BEGINNER_GLOSSARY.map((g) => (
+              <span key={g.term} className="rounded-lg border border-line bg-ink/40 px-2 py-1 text-[0.72rem] text-muted">
+                <strong className="text-text">{g.term}:</strong> {g.meaning}
+              </span>
+            ))}
+          </div>
+          {selectedSection !== 'all' && (
+            <p className="mt-3 text-xs font-semibold text-accent">
+              Showing: {CHEM_CLASSES[selectedSection].label} ({filteredFormulas.length}){' '}
+              <button type="button" onClick={() => setSelectedSection('all')} className="underline">show all sections</button>
+            </p>
+          )}
+        </section>
+
         {/* Psychological Hero & Search Bar */}
         <section aria-label="Formula Explorer Controls" className="mb-6 rounded-2xl border border-line bg-panel p-5 shadow-lg">
           <div className="flex flex-col gap-4">
@@ -330,7 +379,7 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search compounds, formulas, hazards, reactions (e.g. H2O, Bleach, Chloramine, Ammonia, HCl)..."
-                aria-label="Search everyday formulas and reactions"
+                aria-label="Search real world chemicals and reactions"
                 className="w-full rounded-xl border border-line bg-ink/50 py-3 pl-10 pr-10 text-sm font-medium text-text placeholder-muted transition focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
               />
               {searchQuery && (
@@ -373,7 +422,7 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
                     : 'border border-line bg-ink/30 text-muted hover:text-text'
                 }`}
               >
-                Everyday Essentials (H&#x2082;O, NaCl&hellip;)
+                Real World Essentials (H&#x2082;O, NaCl&hellip;)
               </button>
               <button
                 type="button"
@@ -440,7 +489,7 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
                 <span className="rounded-full bg-accent/10 border border-accent/30 px-3 py-1 text-xs font-semibold text-accent">
                   {filteredFormulas.length} Chemical Compounds &middot; {totalReactionsCount} Reactions
                 </span>
-                {(searchQuery || selectedCategory !== 'all' || discoveryFocus !== 'progressive') && (
+                {(searchQuery || selectedCategory !== 'all' || selectedSection !== 'all' || discoveryFocus !== 'progressive') && (
                   <button
                     type="button"
                     onClick={resetFilters}
@@ -460,7 +509,7 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
             <FlaskConical size={48} className="text-muted/60" aria-hidden="true" />
             <h2 className="mt-4 text-lg font-bold text-text">No formulas matching your filters</h2>
             <p className="mt-1 max-w-md text-sm text-muted">
-              We couldn’t find any everyday chemical compounds matching &ldquo;{searchQuery}&rdquo;. Try
+              We couldn’t find any real world chemicals matching &ldquo;{searchQuery}&rdquo;. Try
               clearing the search query or selecting &ldquo;All Categories&rdquo;.
             </p>
             <button
@@ -491,6 +540,14 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
                           <CatIcon size={12} aria-hidden="true" />
                           <span>{FORMULA_CATEGORIES[formula.category].label}</span>
                         </span>
+                        <span className="inline-flex items-center rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
+                          {CHEM_CLASSES[formula.chemClass].label}
+                        </span>
+                        {formula.isMixture && (
+                          <span className="inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                            Mixture
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-1.5">
@@ -509,7 +566,9 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
                               {formula.formulaFormatted}
                             </span>
                             <span className="font-mono text-xs text-muted">
-                              ({formula.molarMassGmol} g/mol)
+                              {formula.molarMassGmol !== null
+                                ? `(${formula.molarMassGmol} g/mol)`
+                                : '(molar mass not applicable — mixture)'}
                             </span>
                           </div>
                           <h2 className="mt-1 text-xl font-bold text-text">{formula.commonName}</h2>
@@ -517,16 +576,23 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
                         </div>
                       </div>
 
-                      {/* Interactive 3D Ball-and-Stick CPK Molecule Display */}
-                      <InteractiveMolecule3D formula={formula} />
+                      {formula.isMixture ? (
+                        <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-xs leading-relaxed text-text/90">
+                          <strong className="text-amber-300">Mixture — no single formula.</strong>{' '}
+                          {formula.compositionNote}
+                        </div>
+                      ) : (
+                        <InteractiveMolecule3D formula={formula} />
+                      )}
                     </div>
 
-                    {/* Everyday Life Description */}
+                    {/* Real world description */}
                     <p className="mt-3 text-sm leading-relaxed text-text/90">
                       {formula.everydayDescription}
                     </p>
 
                     {/* Constituent Elements Badges */}
+                    {formula.elements.length > 0 && (
                     <div className="mt-3 flex flex-wrap items-center gap-1.5">
                       <span className="text-xs font-semibold text-muted">Elements:</span>
                       {formula.elements.map((el) => (
@@ -541,6 +607,7 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
                         </span>
                       ))}
                     </div>
+                    )}
 
                     {/* Detailed Chemical Hazard & Dangerous Mixing Advisory */}
                     {hasHazard && formula.hazardInfo && (
@@ -670,7 +737,7 @@ export function FormulasObservatoryModal({ isOpen, onClose }: Props) {
                               <div className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-accent/20 bg-accent/5 p-2 text-text">
                                 <Check size={14} className="mt-0.5 text-accent flex-none" aria-hidden="true" />
                                 <div>
-                                  <strong className="text-accent font-semibold">Everyday Impact: </strong>
+                                  <strong className="text-accent font-semibold">Real World Use: </strong>
                                   <span>{rx.everydayRelevance}</span>
                                 </div>
                               </div>
