@@ -1,5 +1,5 @@
-import { ChevronDown, FlaskConical, Search, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { ArrowUp, ChevronDown, FlaskConical, Search, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACID_BASE_CHEMICALS,
   CHEMICAL_SECTIONS,
@@ -50,7 +50,7 @@ function ChemicalCard({ entry }: { entry: ChemicalEntry }) {
   const [open, setOpen] = useState(false)
   const sectionLabel = CHEMICAL_SECTIONS.find((s) => s.id === entry.section)?.label ?? entry.section
   return (
-    <article className="flex flex-col rounded-xl border border-line bg-ink/40 p-4">
+    <article className="flex flex-col rounded-xl border border-line bg-panel p-4 transition-colors hover:border-accent/60">
       <button
         type="button"
         aria-expanded={open}
@@ -135,12 +135,25 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const [baseGroup, setBaseGroup] = useState<string>('all')
   const [chemGroup, setChemGroup] = useState<string>('all')
   const [query, setQuery] = useState('')
+  const [showTop, setShowTop] = useState(false)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const clearFilters = () => { setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery('') }
+  const hasActiveFilter = filter !== 'all' || query.trim() !== ''
 
   useEffect(() => {
     if (!isOpen) return
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
     const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+      previouslyFocused?.focus?.()
+    }
   }, [isOpen, onClose])
 
   const visible = useMemo(() => {
@@ -162,36 +175,47 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ink text-text"
       role="dialog"
       aria-modal="true"
       aria-label="Acids, Bases & Chemicals"
-      onClick={(ev) => ev.target === ev.currentTarget && onClose()}
+      data-fullscreen="true"
     >
-      <div className="w-full max-w-5xl rounded-2xl border border-line bg-panel p-4 shadow-2xl sm:p-6">
-        <div className="flex items-start justify-between gap-3">
-          <div>
+      <header className="flex-none border-b border-line bg-panel/95 px-4 py-3 backdrop-blur sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
+          <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-xl font-bold text-text sm:text-2xl">
-              <FlaskConical size={24} aria-hidden="true" className="text-accent" />
+              <FlaskConical size={24} aria-hidden="true" className="flex-none text-accent" />
               Acids, Bases &amp; Chemicals
+              <span className="hidden rounded-full border border-line bg-panel-2 px-2.5 py-0.5 text-xs font-bold text-muted sm:inline-flex">
+                {ACID_BASE_CHEMICALS.length} entries
+              </span>
             </h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted">
+            <p className="mt-0.5 hidden max-w-3xl text-sm text-muted md:block">
               Real chemicals from home, kitchen, farm and factory — in simple words. Pick a section,
               search, then tap any card for details. Mixtures like petrol honestly have no single formula.
             </p>
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close Acids, Bases & Chemicals"
-            className="inline-flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-line text-text hover:bg-panel-2"
+            className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-line text-text transition-colors hover:border-accent hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <X size={18} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
+      </header>
 
+      <div
+        ref={scrollRef}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        onScroll={(ev) => setShowTop(ev.currentTarget.scrollTop > 600)}
+      >
+        <div className="mx-auto w-full max-w-[1600px] px-4 pb-10 sm:px-6">
         {/* Simple pH scale for beginners */}
-        <div className="mt-4 rounded-xl border border-line bg-ink/40 p-3.5" aria-label="Simple pH scale">
+        <div className="mt-4 rounded-xl border border-line bg-panel p-3.5" aria-label="Simple pH scale">
           <div
             className="h-3 rounded-full"
             style={{
@@ -261,7 +285,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           })}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="sticky top-0 z-20 -mx-4 mt-4 border-b border-line/70 bg-ink/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-56 flex-1">
             <span className="sr-only">Search acids, bases and chemicals</span>
             <Search
@@ -290,6 +315,11 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           >
             Show all ({ACID_BASE_CHEMICALS.length})
           </button>
+          {hasActiveFilter && (
+            <button type="button" onClick={clearFilters} className="min-h-11 rounded-lg border border-line bg-panel-2 px-3.5 text-sm font-bold text-text transition-colors hover:border-accent">
+              Clear filters
+            </button>
+          )}
         </div>
 
         {filter === 'bases' && (
@@ -359,24 +389,38 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
               : ''
           }${query.trim() ? ` matching “${query.trim()}”` : ''}.`}
         </p>
+        </div>
 
         {visible.length === 0 ? (
-          <p className="mt-4 rounded-lg border border-warn/40 bg-warn/10 p-4 text-sm text-text">
-            Nothing matches. Try a shorter search, or tap “Show all”.
-          </p>
+          <div className="mt-4 rounded-xl border border-warn/40 bg-warn/10 p-5 text-center">
+            <p className="text-base font-bold text-text">Nothing matches your search.</p>
+            <p className="mt-1 text-sm text-muted">Try a shorter word — for example “acid”, “NaOH” or “petrol” — or clear the filters.</p>
+            <button type="button" onClick={clearFilters} className="mt-3 min-h-11 rounded-lg border border-accent bg-accent/15 px-4 text-sm font-bold text-accent">Clear search and filters</button>
+          </div>
         ) : (
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visible.map((entry) => (
               <ChemicalCard key={entry.id} entry={entry} />
             ))}
           </div>
         )}
 
-        <p className="mt-4 border-t border-line/60 pt-3 text-xs leading-relaxed text-muted">
+        <p className="mt-6 border-t border-line/60 pt-3 text-xs leading-relaxed text-muted">
           General learning information only — not a safety data sheet (SDS). For real handling, always
           read the product label and official safety instructions.
         </p>
+        </div>
       </div>
+      {showTop && (
+        <button
+          type="button"
+          aria-label="Back to top"
+          onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="absolute bottom-5 right-5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-accent bg-panel text-accent shadow-xl transition-colors hover:bg-panel-2"
+        >
+          <ArrowUp size={20} aria-hidden="true" />
+        </button>
+      )}
     </div>
   )
 }
