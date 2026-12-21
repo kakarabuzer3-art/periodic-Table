@@ -7,6 +7,13 @@ import {
   type ChemicalEntry,
   type ChemicalSection,
 } from '../../data/acidBaseChemicals.ts'
+import {
+  ELEMENT_INFO,
+  compositionOf,
+  phPositionOf,
+  strengthOf,
+  type Composition,
+} from '../../lib/chemicalDetail.ts'
 
 /**
  * Acids, Bases & Chemicals (v7.17.0) — new beginner section, built from
@@ -46,6 +53,282 @@ function FormulaText({ formula }: { formula: string }) {
   )
 }
 
+const PH_GRADIENT =
+  'linear-gradient(to right, #f43f5e 0%, #fb923c 25%, #facc15 42%, #4ade80 50%, #38bdf8 65%, #818cf8 82%, #a78bfa 100%)'
+
+/**
+ * pH line 0–14 with this entry's approximate range marked.
+ * Honest states: off-scale superacid/superbase, or no pH (most chemicals).
+ */
+function PhLine({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean }) {
+  const pos = phPositionOf(entry.ph)
+  if (!pos) {
+    if (!detailed) return null
+    return (
+      <div>
+        <p className="font-semibold text-text">pH line</p>
+        <div className="relative mt-1.5 h-2.5 rounded-full opacity-35" style={{ background: PH_GRADIENT }} aria-hidden="true" />
+        <p className="mt-1 text-xs">
+          {entry.section === 'chemicals'
+            ? 'No pH — this is not an acid or base in water, so it has no place on the pH line.'
+            : 'No single pH range — see the pH note below; it depends on the form and concentration.'}
+        </p>
+      </div>
+    )
+  }
+  const left = (pos.low / 14) * 100
+  const width = Math.max(((pos.high - pos.low) / 14) * 100, 2.5)
+  const side =
+    pos.offScale === 'above'
+      ? 'off the scale — stronger than pH 14 (reacts with water)'
+      : pos.offScale === 'below'
+        ? 'off the scale — stronger than pH 0'
+        : pos.high < 7
+          ? 'acid side (left of 7)'
+          : pos.low > 7
+            ? 'base side (right of 7)'
+            : 'around neutral (7)'
+  return (
+    <div>
+      {detailed && <p className="font-semibold text-text">pH line — where it sits</p>}
+      <div
+        className={`relative ${detailed ? 'mt-1.5 h-3' : 'mt-2 h-2'} rounded-full`}
+        style={{ background: PH_GRADIENT }}
+        role="img"
+        aria-label={`Approximate pH ${pos.low} to ${pos.high} on a 0 to 14 scale, ${side}`}
+      >
+        <span
+          className="absolute top-1/2 h-[160%] -translate-y-1/2 rounded-full border-2 border-white bg-black/45 shadow"
+          style={{ left: `${left}%`, width: `${width}%`, minWidth: 10 }}
+          aria-hidden="true"
+        />
+        <span className="absolute left-1/2 top-1/2 h-[130%] w-px -translate-y-1/2 bg-white/80" aria-hidden="true" />
+      </div>
+      <div className="mt-1 flex justify-between text-[0.65rem] font-bold text-muted" aria-hidden="true">
+        <span>0 acid</span>
+        <span>7 neutral</span>
+        <span>14 base</span>
+      </div>
+      {detailed && (
+        <p className="mt-1 text-xs">
+          Approx. pH {pos.low === pos.high ? pos.low : `${pos.low}–${pos.high}`} — {side}. Exact pH
+          depends on concentration, so this is an honest range, not an exact number.
+        </p>
+      )}
+    </div>
+  )
+}
+
+interface AtomBall {
+  symbol: string
+  x: number
+  y: number
+  z: number
+}
+
+const MAX_BALLS = 60
+
+/** Deterministic schematic atom positions (formula gives counts, not structure). */
+function atomBalls(composition: Composition): { balls: AtomBall[]; scaled: boolean } {
+  const total = composition.totalAtoms
+  const scaled = total > MAX_BALLS
+  const balls: AtomBall[] = []
+  for (const row of composition.rows) {
+    const shown = scaled
+      ? Math.max(1, Math.round((row.count / total) * MAX_BALLS))
+      : Math.round(row.count)
+    for (let k = 0; k < shown; k++) balls.push({ symbol: row.symbol, x: 0, y: 0, z: 0 })
+  }
+  const n = balls.length
+  balls.forEach((ball, i) => {
+    // Fibonacci sphere with a per-index shell radius so atoms fill a ball.
+    const t = n === 1 ? 0.5 : i / (n - 1)
+    const phi = Math.acos(1 - 2 * t)
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i
+    const r = n === 1 ? 0 : 0.35 + 0.65 * Math.cbrt(t)
+    ball.x = r * Math.sin(phi) * Math.cos(theta)
+    ball.y = r * Math.cos(phi)
+    ball.z = r * Math.sin(phi) * Math.sin(theta)
+  })
+  return { balls, scaled }
+}
+
+/** Lightweight canvas 3D ball model — drag to rotate. Schematic, not structure. */
+function AtomModel3D({ composition, name }: { composition: Composition; name: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const rotation = useRef({ x: 0.5, y: 0.7 })
+  const dragging = useRef<{ px: number; py: number } | null>(null)
+  const { balls, scaled } = useMemo(() => atomBalls(composition), [composition])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const draw = () => {
+      const { width, height } = canvas
+      ctx.clearRect(0, 0, width, height)
+      const { x: rx, y: ry } = rotation.current
+      const cosX = Math.cos(rx)
+      const sinX = Math.sin(rx)
+      const cosY = Math.cos(ry)
+      const sinY = Math.sin(ry)
+      const projected = balls.map((b) => {
+        const x1 = b.x * cosY + b.z * sinY
+        const z1 = -b.x * sinY + b.z * cosY
+        const y2 = b.y * cosX - z1 * sinX
+        const z2 = b.y * sinX + z1 * cosX
+        return { symbol: b.symbol, x: x1, y: y2, z: z2 }
+      })
+      projected.sort((a, b) => a.z - b.z)
+      const scale = Math.min(width, height) * 0.36
+      for (const p of projected) {
+        const info = ELEMENT_INFO[p.symbol]!
+        const depth = (p.z + 1) / 2
+        const radius = info.radius * scale * 0.16 * (0.75 + depth * 0.45)
+        const cx = width / 2 + p.x * scale
+        const cy = height / 2 + p.y * scale
+        const grad = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.35, radius * 0.15, cx, cy, radius)
+        grad.addColorStop(0, '#ffffff')
+        grad.addColorStop(0.35, info.color)
+        grad.addColorStop(1, '#0f172a')
+        ctx.beginPath()
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+        ctx.fillStyle = grad
+        ctx.fill()
+        if (radius > 11) {
+          ctx.fillStyle = p.symbol === 'H' || p.symbol === 'S' ? '#1e293b' : '#ffffff'
+          ctx.font = `bold ${Math.round(radius * 0.85)}px system-ui, sans-serif`
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.fillText(p.symbol, cx, cy)
+        }
+      }
+    }
+    draw()
+    const onMove = (ev: PointerEvent) => {
+      if (!dragging.current) return
+      rotation.current.y += (ev.clientX - dragging.current.px) * 0.012
+      rotation.current.x += (ev.clientY - dragging.current.py) * 0.012
+      dragging.current = { px: ev.clientX, py: ev.clientY }
+      draw()
+    }
+    const onUp = () => {
+      dragging.current = null
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+    }
+  }, [balls])
+
+  return (
+    <div>
+      <p className="font-semibold text-text">3D atom view — drag to rotate</p>
+      <canvas
+        ref={canvasRef}
+        width={320}
+        height={220}
+        role="img"
+        aria-label={`Schematic 3D atom-count model of ${name}: ${composition.rows
+          .map((r) => `${r.count} ${r.name}`)
+          .join(', ')}`}
+        className="mt-1.5 w-full cursor-grab touch-none rounded-lg border border-line/60 bg-ink/60 active:cursor-grabbing"
+        onPointerDown={(ev) => {
+          dragging.current = { px: ev.clientX, py: ev.clientY }
+        }}
+      />
+      <p className="mt-1 text-xs">
+        Schematic atom-count model — ball colours/sizes show which elements and how many. It is{' '}
+        <strong className="font-semibold text-text">not the exact molecular structure</strong> (a
+        formula alone does not tell bond positions).
+        {scaled && ` Large formula: balls scaled down to ${MAX_BALLS} in proportion.`}
+      </p>
+      <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Element colour legend">
+        {composition.rows.map((row) => (
+          <li
+            key={row.symbol}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-semibold text-text"
+          >
+            <span
+              className="h-2.5 w-2.5 rounded-full border border-black/30"
+              style={{ background: ELEMENT_INFO[row.symbol]!.color }}
+              aria-hidden="true"
+            />
+            {row.symbol} · {row.name} × {row.count}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Which element is used how much — atom count, atom % and mass %. */
+function CompositionDetail({ entry }: { entry: ChemicalEntry }) {
+  const composition = useMemo(
+    () => (entry.formula && !entry.isMixture ? compositionOf(entry.formula) : null),
+    [entry.formula, entry.isMixture],
+  )
+  if (!composition) {
+    return (
+      <div>
+        <p className="font-semibold text-text">Element composition</p>
+        <p className="mt-1 text-xs leading-relaxed">
+          Mixture / class — no single formula, so no honest fixed composition or molar mass. Main
+          parts are described in “What it is” above; the exact mix changes by source and brand.
+        </p>
+      </div>
+    )
+  }
+  return (
+    <div className="space-y-3">
+      <div>
+        <p className="font-semibold text-text">
+          Element composition — which element, how much
+          {composition.molarMass !== null && (
+            <span className="font-normal text-muted">
+              {' '}
+              · molar mass approx. {composition.molarMass.toFixed(2)} g/mol
+            </span>
+          )}
+        </p>
+        <ul className="mt-1.5 space-y-1.5">
+          {composition.rows.map((row) => (
+            <li key={row.symbol} className="text-xs">
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="font-semibold text-text">
+                  {row.symbol} · {row.name} × {row.count}
+                </span>
+                <span>
+                  {row.atomPercent.toFixed(1)}% of atoms · {row.massPercent.toFixed(1)}% by mass
+                </span>
+              </span>
+              <span className="mt-0.5 block h-1.5 overflow-hidden rounded-full bg-panel-2" aria-hidden="true">
+                <span
+                  className="block h-full rounded-full"
+                  style={{
+                    width: `${Math.max(row.massPercent, 1.5)}%`,
+                    background: ELEMENT_INFO[row.symbol]!.color,
+                  }}
+                />
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1 text-xs">
+          Total {composition.totalAtoms} atoms in one formula unit. Mass % uses CIAAW 2024 atomic
+          weights.
+          {composition.variablePart &&
+            ' The “·xH2O” water part is variable, so it is not counted and no single molar mass is claimed.'}
+        </p>
+      </div>
+      <AtomModel3D composition={composition} name={entry.name} />
+    </div>
+  )
+}
+
 function ChemicalCard({ entry }: { entry: ChemicalEntry }) {
   const [open, setOpen] = useState(false)
   const sectionLabel = CHEMICAL_SECTIONS.find((s) => s.id === entry.section)?.label ?? entry.section
@@ -82,6 +365,9 @@ function ChemicalCard({ entry }: { entry: ChemicalEntry }) {
           <span className="rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-semibold text-muted">
             {entry.typeLabel}
           </span>
+          <span className="rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 text-[0.68rem] font-bold text-text">
+            Strength: {strengthOf(entry.section, entry.typeLabel, entry.ph)}
+          </span>
           {entry.isMixture && (
             <span className="rounded-full border border-amber-400/60 bg-amber-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">
               Mixture
@@ -96,8 +382,9 @@ function ChemicalCard({ entry }: { entry: ChemicalEntry }) {
           <strong className="font-semibold text-text">Safety: </strong>
           {entry.safety}
         </span>
+        <PhLine entry={entry} />
         <span className="mt-2 block text-xs font-semibold text-accent">
-          {open ? 'Hide details' : 'Tap for details'}
+          {open ? 'Hide details' : 'Tap for details — composition, 3D view, pH line'}
         </span>
       </button>
 
@@ -111,12 +398,14 @@ function ChemicalCard({ entry }: { entry: ChemicalEntry }) {
             <strong className="font-semibold text-text">Uses: </strong>
             {entry.uses}
           </p>
+          <PhLine entry={entry} detailed />
           {entry.ph && (
             <p>
-              <strong className="font-semibold text-text">pH: </strong>
+              <strong className="font-semibold text-text">pH note: </strong>
               {entry.ph}
             </p>
           )}
+          <CompositionDetail entry={entry} />
           {entry.reaction && (
             <p>
               <strong className="font-semibold text-text">Example reaction: </strong>
