@@ -514,21 +514,4 @@ describe('atomic weight and provenance in the inspector', () => {
     expect(details().getAllByText('Unverified').length).toBeGreaterThan(0)
   })
 
-  it('opens and closes the full-screen Real World Chemistry from the header button', async () => {
-    const user = userEvent.setup()
-    render(<App />)
-
-    const button = screen.getByRole('button', { name: /^Real World Chemistry$/i })
-    expect(button).toBeInTheDocument()
-
-    // Click to open modal
-    await user.click(button)
-    const dialog = await screen.findByRole('dialog', { name: 'Real World Chemistry' }, { timeout: 10000 })
-    expect(dialog).toBeInTheDocument()
-    expect(within(dialog).getByRole('heading', { name: /Real World Chemistry/i })).toBeVisible()
-
-    // Click Close
-    await user.click(within(dialog).getByRole('button', { name: 'Close Observatory' }))
-    expect(screen.queryByRole('dialog', { name: 'Real World Chemistry' })).not.toBeInTheDocument()
-  })
 })

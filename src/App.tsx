@@ -1,4 +1,4 @@
-import { FlaskConical, Moon, Scale, Sun } from 'lucide-react'
+import { Moon, Scale, Sun } from 'lucide-react'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { datasetMeta } from './data/index.ts'
 import { ConfidenceLegend } from './features/detail/Confidence.tsx'
@@ -13,9 +13,6 @@ const QuantumPeriodicTableModal = lazy(() =>
 )
 const ReactionSynthesisModal = lazy(() =>
   import('./features/explore/ReactionSynthesisModal.tsx').then((m) => ({ default: m.ReactionSynthesisModal })),
-)
-const FormulasObservatoryModal = lazy(() =>
-  import('./features/formulas/FormulasObservatoryModal.tsx').then((m) => ({ default: m.FormulasObservatoryModal })),
 )
 const CompareExportModal = lazy(() =>
   import('./features/explore/CompareExportModal.tsx').then((m) => ({ default: m.CompareExportModal })),
@@ -48,7 +45,6 @@ function AtomMark() {
  */
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => loadJson(THEME_STORAGE_KEY, isThemeMode, 'dark'))
-  const [isFormulasOpen, setIsFormulasOpen] = useState(false)
   const [isQuantumTableOpen, setIsQuantumTableOpen] = useState(
     () => new URLSearchParams(window.location.search).get('quantum') === '1',
   )
@@ -79,14 +75,6 @@ export default function App() {
           <ExploreScreen
             filterRightSlot={
               <>
-                <button
-                  type="button"
-                  onClick={() => setIsFormulasOpen(true)}
-                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-accent/70 bg-accent/15 px-3.5 text-xs font-bold text-accent shadow-sm hover:bg-accent/25 hover:border-accent transition-colors"
-                >
-                  <FlaskConical size={16} aria-hidden="true" />
-                  <span>Real World Chemistry</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => setIsCompareOpen(true)}
@@ -159,22 +147,6 @@ export default function App() {
               </p>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setIsFormulasOpen(true)}
-              className="group rounded-xl border border-line/70 bg-ink/40 p-3.5 text-left motion-safe:transition hover:border-accent/50 hover:bg-ink/70"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[0.7rem] font-bold uppercase tracking-wider text-accent">
-                  Real World Chemistry
-                </span>
-                <span className="text-[0.65rem] text-muted group-hover:text-accent">Open &rarr;</span>
-              </div>
-              <p className="mt-1 font-semibold text-text">Acids, Bases, Fuels &amp; Safety Warnings</p>
-              <p className="mt-0.5 text-[0.7rem] text-muted">
-                Explore H&#x2082;O, NaCl, balanced chemical reactions, 3D ball-and-stick molecules, and household mixing hazards.
-              </p>
-            </button>
 
             <button
               type="button"
@@ -195,11 +167,6 @@ export default function App() {
           </div>
         </footer>
 
-        {isFormulasOpen && (
-          <Suspense fallback={null}>
-            <FormulasObservatoryModal isOpen={isFormulasOpen} onClose={() => setIsFormulasOpen(false)} />
-          </Suspense>
-        )}
         {isQuantumTableOpen && (
           <Suspense fallback={null}>
             <QuantumPeriodicTableModal

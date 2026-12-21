@@ -2,7 +2,7 @@
 
 One standalone periodic table. React 19, Vite 8, TypeScript (strict), Tailwind CSS v4, Zod, Three.js and React Three Fiber v9. No account, no backend, no paid API: everything runs locally from bundled scientific datasets.
 
-**Status: v7.15.0.** Phases 1–4 are complete (data provenance, Periodic Table UI, interactive 3D atom viewer, production engineering/release audit), and the app has since grown a Reaction Lab, a Real World Chemistry section (acids, bases, salts, oxides, fuels as honest mixtures), and a Quantum Periodic Table with heat-driven phases and a Lab Measure section (below).
+**Status: v7.16.0.** Phases 1–4 are complete (data provenance, Periodic Table UI, interactive 3D atom viewer, production engineering/release audit), and the app has since grown a Reaction Lab, and a Quantum Periodic Table with heat-driven phases and a Lab Measure section (below).
 
 ## Runtime & Cross-Platform Setup
 
@@ -26,7 +26,7 @@ One standalone periodic table. React 19, Vite 8, TypeScript (strict), Tailwind C
 | CIAAW 2024 atomic weights (70 standard, 14 intervals, 34 bracketed mass numbers), 3,557 isotopes, glossary definitions, and prominent CIAAW/IUPAC attribution | Implemented & verified |
 | Quantum Periodic Table: 0–6,000 K log-scale heat bar, per-tile phase letter (S/L/G/?), specimen photos, market pricing | Implemented & verified |
 | Lab Measure: phase-aware measurement at the selected heat and pressure — solid by balance (mg/g/kg/tonne), liquid by cylinder (mL/L), gas by volume at temperature + pressure (ideal gas, diatomic particles such as O₂ handled), same sample mass kept across melting/boiling, safety notes and shareable URL state | Implemented & verified |
-| Reaction Lab and Everyday Chemistry & Reactions Lab with 3D bonding views | Implemented & verified |
+| Reaction Lab with 3D bonding views | Implemented & verified |
 
 ## Commands
 
