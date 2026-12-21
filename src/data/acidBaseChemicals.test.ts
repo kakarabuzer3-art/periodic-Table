@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { ACID_BASE_CHEMICALS, CHEMICAL_SECTIONS, countBySection } from './acidBaseChemicals.ts'
 
 describe('Acids, Bases & Chemicals data', () => {
-  it('has exactly three sections: Acids 116 major known, Bases 74 major known, Chemicals 161 major known (351 total)', () => {
+  it('has exactly three sections: Acids 122 major known, Bases 80 major known, Chemicals 197 major known (399 total)', () => {
     expect(CHEMICAL_SECTIONS.map((s) => s.label)).toEqual(['Acids', 'Bases', 'Chemicals'])
-    expect(countBySection('acids')).toBe(116)
+    expect(countBySection('acids')).toBe(122)
     expect(countBySection('acids')).toBeGreaterThanOrEqual(105)
     expect(countBySection('acids')).toBeGreaterThanOrEqual(90)
-    expect(countBySection('bases')).toBe(74)
+    expect(countBySection('bases')).toBe(80)
     expect(countBySection('bases')).toBeGreaterThanOrEqual(65)
-    expect(countBySection('chemicals')).toBe(161)
+    expect(countBySection('chemicals')).toBe(197)
     expect(countBySection('chemicals')).toBeGreaterThanOrEqual(140)
-    expect(ACID_BASE_CHEMICALS).toHaveLength(351)
+    expect(ACID_BASE_CHEMICALS).toHaveLength(399)
   })
 
   it('has unique ids and complete beginner fields on every entry', () => {
@@ -43,7 +43,7 @@ describe('Acids, Bases & Chemicals data', () => {
   })
 
   it('labels mixtures as mixtures with no single formula', () => {
-    const mixtureIds = ['lpg', 'petrol', 'diesel', 'crude-oil', 'natural-gas', 'soap', 'magic-acid', 'aqua-regia', 'dna', 'rna', 'humic-acid', 'tannic-acid', 'hyaluronic-acid', 'phosphazene-base', 'grignard-reagents']
+    const mixtureIds = ['lpg', 'petrol', 'diesel', 'crude-oil', 'natural-gas', 'soap', 'magic-acid', 'aqua-regia', 'dna', 'rna', 'humic-acid', 'tannic-acid', 'hyaluronic-acid', 'phosphazene-base', 'grignard-reagents', 'bleaching-powder', 'litmus', 'omega-3']
     for (const id of mixtureIds) {
       const entry = ACID_BASE_CHEMICALS.find((e) => e.id === id)
       expect(entry, id).toBeDefined()
@@ -143,5 +143,29 @@ describe('major known chemicals expansion', () => {
     // No duplicate names anywhere across acids/bases/chemicals.
     const names = ACID_BASE_CHEMICALS.map((e) => e.name.toLowerCase())
     expect(new Set(names).size).toBe(names.length)
+  })
+})
+
+describe('honest audit gap-fill v7.21.0', () => {
+  it('adds Lewis acids, missing bases and major chemicals with spot checks', () => {
+    const byId = (id: string) => ACID_BASE_CHEMICALS.find((e) => e.id === id)
+    expect(byId('boron-trifluoride')?.formula).toBe('BF3')
+    expect(byId('boron-trifluoride')?.what).toMatch(/Lewis acid/i)
+    expect(byId('aluminium-chloride')?.section).toBe('acids')
+    expect(byId('dmap')?.section).toBe('bases')
+    expect(byId('thallium-hydroxide')?.safety).toMatch(/very toxic/i)
+    expect(byId('plaster-of-paris')?.formula).toMatch(/CaSO4/)
+    expect(byId('epsom-salt')?.formula).toBe('MgSO4·7H2O')
+    expect(byId('bleaching-powder')?.isMixture).toBe(true)
+    expect(byId('bleaching-powder')?.formula).toBeNull()
+    expect(byId('phosgene')?.safety).toMatch(/deadly/i)
+    expect(byId('tnt')?.safety).toMatch(/never make/i)
+    expect(byId('phenolphthalein')?.typeLabel).toMatch(/indicator/i)
+    expect(byId('testosterone')?.section).toBe('chemicals')
+    // Already-present entries were not duplicated in the audit.
+    const names = ACID_BASE_CHEMICALS.map((e) => e.name.toLowerCase())
+    expect(names.filter((n) => n.startsWith('sodium benzoate'))).toHaveLength(1)
+    expect(names.filter((n) => n.startsWith('potassium dichromate'))).toHaveLength(1)
+    expect(names.filter((n) => n.startsWith('silver nitrate'))).toHaveLength(1)
   })
 })
