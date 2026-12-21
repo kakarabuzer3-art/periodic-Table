@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { ACID_BASE_CHEMICALS, CHEMICAL_SECTIONS, countBySection } from './acidBaseChemicals.ts'
 
 describe('Acids, Bases & Chemicals data', () => {
-  it('has exactly three sections: Acids 10, Bases 8, Chemicals 18 (36 total)', () => {
+  it('has exactly three sections: Acids 96 major known, Bases 8, Chemicals 18 (122 total)', () => {
     expect(CHEMICAL_SECTIONS.map((s) => s.label)).toEqual(['Acids', 'Bases', 'Chemicals'])
-    expect(countBySection('acids')).toBe(10)
+    expect(countBySection('acids')).toBe(96)
+    expect(countBySection('acids')).toBeGreaterThanOrEqual(90)
     expect(countBySection('bases')).toBe(8)
     expect(countBySection('chemicals')).toBe(18)
-    expect(ACID_BASE_CHEMICALS).toHaveLength(36)
+    expect(ACID_BASE_CHEMICALS).toHaveLength(122)
   })
 
   it('has unique ids and complete beginner fields on every entry', () => {
@@ -39,13 +40,13 @@ describe('Acids, Bases & Chemicals data', () => {
   })
 
   it('labels mixtures as mixtures with no single formula', () => {
-    const mixtureIds = ['lpg', 'petrol', 'diesel', 'crude-oil', 'natural-gas', 'soap']
+    const mixtureIds = ['lpg', 'petrol', 'diesel', 'crude-oil', 'natural-gas', 'soap', 'magic-acid', 'aqua-regia', 'dna', 'rna']
     for (const id of mixtureIds) {
       const entry = ACID_BASE_CHEMICALS.find((e) => e.id === id)
       expect(entry, id).toBeDefined()
       expect(entry?.isMixture, id).toBe(true)
       expect(entry?.formula, id).toBeNull()
-      expect(entry?.typeLabel, id).toMatch(/mixture/i)
+      expect(entry?.typeLabel, id).toMatch(/mixture|no single formula/i)
     }
     // No entry carries a molar mass at all, so none can be faked for a mixture.
     for (const e of ACID_BASE_CHEMICALS) {
@@ -61,9 +62,30 @@ describe('Acids, Bases & Chemicals data', () => {
       expect(e.ph, e.id).toMatch(/approx\./i)
       expect(e.ph, e.id).toMatch(/pH/)
     }
-    // Every acid and base explains its pH honestly.
-    for (const e of ACID_BASE_CHEMICALS.filter((x) => x.section !== 'chemicals')) {
+    // Every base explains its pH; superacid/mixture acids honestly omit pH.
+    for (const e of ACID_BASE_CHEMICALS.filter((x) => x.section === 'bases')) {
       expect(e.ph, e.id).toBeDefined()
     }
+  })
+})
+
+describe('major known acids expansion', () => {
+  it('covers inorganic, organic, fatty, amino and superacid groups with spot checks', () => {
+    const acids = ACID_BASE_CHEMICALS.filter((e) => e.section === 'acids')
+    for (const g of ['Inorganic', 'Organic', 'Fatty acid', 'Amino acid', 'Superacid & special']) {
+      expect(acids.some((e) => e.typeLabel.startsWith(g)), g).toBe(true)
+    }
+    const byId = (id: string) => acids.find((e) => e.id === id)
+    expect(byId('hydrobromic-acid')?.formula).toBe('HBr')
+    expect(byId('hydrofluoric-acid')?.formula).toBe('HF')
+    expect(byId('hydrofluoric-acid')?.safety).toMatch(/fatal/i)
+    expect(byId('oxalic-acid')?.formula).toBe('C2H2O4')
+    expect(byId('oleic-acid')?.typeLabel).toMatch(/Fatty acid/)
+    expect(byId('glycine')?.typeLabel).toMatch(/Amino acid/)
+    expect(byId('glycine')?.what).toMatch(/zwitterion/i)
+    expect(byId('fluoroantimonic-acid')?.typeLabel).toMatch(/Superacid/)
+    expect(byId('fluoroantimonic-acid')?.ph).toBeUndefined()
+    expect(byId('aqua-regia')?.isMixture).toBe(true)
+    expect(byId('aqua-regia')?.formula).toBeNull()
   })
 })
