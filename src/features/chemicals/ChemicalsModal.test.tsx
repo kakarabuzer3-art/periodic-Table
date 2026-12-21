@@ -22,6 +22,11 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(within(dialog).getByText(/119 million compounds/i)).toBeVisible()
     // The removed section name must not come back.
     expect(within(dialog).queryByText(/Everyday Chemistry/i)).not.toBeInTheDocument()
+    // Full-screen like Reaction Lab / Quantum Table, close focused, body locked.
+    expect(dialog).toHaveAttribute('data-fullscreen', 'true')
+    expect(dialog.className).toContain('fixed inset-0')
+    expect(within(dialog).getByRole('button', { name: /Close Acids/i })).toHaveFocus()
+    expect(document.body.style.overflow).toBe('hidden')
   })
 
   it('filters by section card: Bases shows NaOH and hides HCl, tapping again shows all', async () => {
@@ -104,5 +109,17 @@ describe('Acids, Bases & Chemicals modal', () => {
   it('renders nothing when closed', () => {
     render(<ChemicalsModal isOpen={false} onClose={() => {}} />)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('clears search/filters from the empty state and closes with Escape', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    render(<ChemicalsModal isOpen onClose={onClose} />)
+    await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'zzzznotreal')
+    expect(screen.getByText(/Nothing matches your search/i)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /Clear search and filters/i }))
+    expect(screen.getByText(/Showing 399 of 399/i)).toBeVisible()
+    await user.keyboard('{Escape}')
+    expect(onClose).toHaveBeenCalled()
   })
 })
