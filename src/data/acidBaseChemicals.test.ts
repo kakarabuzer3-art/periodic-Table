@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { ACID_BASE_CHEMICALS, CHEMICAL_SECTIONS, countBySection } from './acidBaseChemicals.ts'
 
 describe('Acids, Bases & Chemicals data', () => {
-  it('has exactly three sections: Acids 116 major known, Bases 74 major known, Chemicals 18 (208 total)', () => {
+  it('has exactly three sections: Acids 116 major known, Bases 74 major known, Chemicals 161 major known (351 total)', () => {
     expect(CHEMICAL_SECTIONS.map((s) => s.label)).toEqual(['Acids', 'Bases', 'Chemicals'])
     expect(countBySection('acids')).toBe(116)
     expect(countBySection('acids')).toBeGreaterThanOrEqual(105)
     expect(countBySection('acids')).toBeGreaterThanOrEqual(90)
     expect(countBySection('bases')).toBe(74)
     expect(countBySection('bases')).toBeGreaterThanOrEqual(65)
-    expect(countBySection('chemicals')).toBe(18)
-    expect(ACID_BASE_CHEMICALS).toHaveLength(208)
+    expect(countBySection('chemicals')).toBe(161)
+    expect(countBySection('chemicals')).toBeGreaterThanOrEqual(140)
+    expect(ACID_BASE_CHEMICALS).toHaveLength(351)
   })
 
   it('has unique ids and complete beginner fields on every entry', () => {
@@ -118,5 +119,29 @@ describe('major known bases expansion + acid gap-fill', () => {
     expect(byId('sulfamic-acid')?.formula).toBe('H3NO3S')
     expect(byId('humic-acid')?.isMixture).toBe(true)
     expect(byId('humic-acid')?.formula).toBeNull()
+  })
+})
+
+describe('major known chemicals expansion', () => {
+  it('covers every subject subgroup with spot checks and no duplicates', () => {
+    const chemicals = ACID_BASE_CHEMICALS.filter((e) => e.section === 'chemicals')
+    for (const g of ['Salts & minerals', 'Gases', 'Fuels & energy', 'Metals & alloys/compounds', 'Fertilizers & agriculture', 'Medicine & health', 'Plastics & polymers', 'Food & kitchen', 'Cleaning & home', 'Industry & lab', 'Natural & body']) {
+      expect(chemicals.some((e) => e.typeLabel.startsWith(g)), g).toBe(true)
+    }
+    const byId = (id: string) => chemicals.find((e) => e.id === id)
+    expect(byId('pvc')?.isMixture).toBe(true)
+    expect(byId('pvc')?.formula).toBeNull()
+    expect(byId('pvc')?.typeLabel).toMatch(/Plastics & polymers/)
+    expect(byId('paracetamol')?.formula).toBe('C8H9NO2')
+    expect(byId('paracetamol')?.safety).toMatch(/liver/i)
+    expect(byId('steel')?.isMixture).toBe(true)
+    expect(byId('steel')?.what).toMatch(/iron alloyed/i)
+    expect(byId('asbestos')?.isMixture).toBe(true)
+    expect(byId('asbestos')?.safety).toMatch(/banned/i)
+    expect(byId('asbestos')?.safety).toMatch(/mesothelioma/i)
+    expect(byId('ddt')?.typeLabel).toMatch(/Industry & lab/)
+    // No duplicate names anywhere across acids/bases/chemicals.
+    const names = ACID_BASE_CHEMICALS.map((e) => e.name.toLowerCase())
+    expect(new Set(names).size).toBe(names.length)
   })
 })
