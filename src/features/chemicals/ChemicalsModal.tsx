@@ -133,6 +133,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const [filter, setFilter] = useState<Filter>('all')
   const [acidGroup, setAcidGroup] = useState<string>('all')
   const [baseGroup, setBaseGroup] = useState<string>('all')
+  const [chemGroup, setChemGroup] = useState<string>('all')
   const [query, setQuery] = useState('')
 
   useEffect(() => {
@@ -148,13 +149,14 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
       if (filter !== 'all' && e.section !== filter) return false
       if (filter === 'acids' && acidGroup !== 'all' && !e.typeLabel.startsWith(acidGroup)) return false
       if (filter === 'bases' && baseGroup !== 'all' && !e.typeLabel.startsWith(baseGroup)) return false
+      if (filter === 'chemicals' && chemGroup !== 'all' && !e.typeLabel.startsWith(chemGroup)) return false
       if (!q) return true
       const haystack = [e.name, e.formula ?? 'mixture', e.typeLabel, e.where, e.what, e.uses]
         .join(' ')
         .toLowerCase()
       return haystack.includes(q)
     })
-  }, [filter, acidGroup, baseGroup, query])
+  }, [filter, acidGroup, baseGroup, chemGroup, query])
 
   if (!isOpen) return null
 
@@ -217,6 +219,11 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           organic bases bhi hain — literally all bases list karna mumkin nahi. Bases section mein
           hydroxides, oxides/carbonates, amines, superbases aur amphoteric bases ke sab se mashhoor
           aur important naam hain.
+          <strong className="font-semibold text-text"> Major known chemicals:</strong> duniya mein
+          millions of CAS-registered chemicals hain — natural aur artificial, literally sab list karna
+          mumkin nahi. Chemicals section mein har subject se sab se mashhoor aur important chemicals
+          hain: salts/minerals, gases, fuels, metals/alloys, fertilizers, medicine, plastics, food,
+          cleaning, industry/lab aur natural/body.
         </p>
 
         {/* Three big option cards */}
@@ -318,6 +325,26 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 }`}
               >
                 {g === 'all' ? 'All acids' : g}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {filter === 'chemicals' && (
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Chemical groups">
+            {['all', 'Salts & minerals', 'Gases', 'Fuels & energy', 'Metals & alloys/compounds', 'Fertilizers & agriculture', 'Medicine & health', 'Plastics & polymers', 'Food & kitchen', 'Cleaning & home', 'Industry & lab', 'Natural & body'].map((g) => (
+              <button
+                key={g}
+                type="button"
+                aria-pressed={chemGroup === g}
+                onClick={() => setChemGroup(g)}
+                className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors ${
+                  chemGroup === g
+                    ? 'border-emerald-400 bg-emerald-400/15 text-text'
+                    : 'border-line bg-panel-2 text-muted hover:border-emerald-400'
+                }`}
+              >
+                {g === 'all' ? 'All chemicals' : g}
               </button>
             ))}
           </div>
