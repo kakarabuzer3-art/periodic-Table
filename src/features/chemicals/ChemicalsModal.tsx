@@ -131,6 +131,7 @@ function ChemicalCard({ entry }: { entry: ChemicalEntry }) {
 
 export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [filter, setFilter] = useState<Filter>('all')
+  const [acidGroup, setAcidGroup] = useState<string>('all')
   const [query, setQuery] = useState('')
 
   useEffect(() => {
@@ -144,13 +145,14 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     const q = query.trim().toLowerCase()
     return ACID_BASE_CHEMICALS.filter((e) => {
       if (filter !== 'all' && e.section !== filter) return false
+      if (filter === 'acids' && acidGroup !== 'all' && !e.typeLabel.startsWith(acidGroup)) return false
       if (!q) return true
       const haystack = [e.name, e.formula ?? 'mixture', e.typeLabel, e.where, e.what, e.uses]
         .join(' ')
         .toLowerCase()
       return haystack.includes(q)
     })
-  }, [filter, query])
+  }, [filter, acidGroup, query])
 
   if (!isOpen) return null
 
@@ -204,6 +206,12 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             solution is, so cards give approximate ranges, not fake exact numbers.
           </p>
         </div>
+
+        <p className="mt-3 rounded-lg border border-rose-400/40 bg-rose-400/10 p-3 text-xs leading-relaxed text-muted">
+          <strong className="font-semibold text-text">Major known acids:</strong> chemistry mein hazaron
+          organic acids hain — literally all acids list karna mumkin nahi. Ye section sab se mashhoor
+          aur important acids ka hai (inorganic, organic, fatty, amino aur superacids).
+        </p>
 
         {/* Three big option cards */}
         <div className="mt-4 grid gap-3 sm:grid-cols-3" role="group" aria-label="Choose a section">
@@ -268,6 +276,26 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             Show all ({ACID_BASE_CHEMICALS.length})
           </button>
         </div>
+
+        {filter === 'acids' && (
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Acid groups">
+            {['all', 'Inorganic', 'Organic', 'Fatty acid', 'Amino acid', 'Superacid & special'].map((g) => (
+              <button
+                key={g}
+                type="button"
+                aria-pressed={acidGroup === g}
+                onClick={() => setAcidGroup(g)}
+                className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors ${
+                  acidGroup === g
+                    ? 'border-rose-400 bg-rose-400/15 text-text'
+                    : 'border-line bg-panel-2 text-muted hover:border-rose-400'
+                }`}
+              >
+                {g === 'all' ? 'All acids' : g}
+              </button>
+            ))}
+          </div>
+        )}
 
         <p className="mt-3 text-xs text-muted" role="status">
           {`Showing ${visible.length} of ${ACID_BASE_CHEMICALS.length}${
