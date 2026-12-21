@@ -41,7 +41,7 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByText(/Hydrochloric acid/i)).toBeVisible()
   })
 
-  it('searches and opens detail drawer: petrol is honestly a mixture with no single formula', async () => {
+  it('searches and opens detail page: petrol is honestly a mixture with no single formula', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
     await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'gasoline')
@@ -54,7 +54,7 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByRole('heading', { name: 'Example reaction' })).toBeVisible()
   })
 
-  it('opens acid detail drawer with approximate pH and a reaction example', async () => {
+  it('opens acid detail page with approximate pH and a reaction example', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
     await user.click(screen.getByRole('button', { name: /Acids, 122 items/i }))
@@ -114,7 +114,7 @@ describe('Acids, Bases & Chemicals modal', () => {
   it('detail shows composition, schematic 3D model, pH line and strength (glucose, HCl, NaOH)', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
-    const search = screen.getByLabelText(/Search acids, bases and chemicals/i)
+    let search = screen.getByLabelText(/Search acids, bases and chemicals/i)
     await user.type(search, 'glucose')
     await user.click(screen.getByRole('button', { name: /Glucose \(blood sugar\)/i }))
     expect(screen.getAllByText(/C · Carbon × 6/).length).toBeGreaterThan(0)
@@ -123,9 +123,12 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByText(/3D atom view — drag to rotate/i)).toBeVisible()
     expect(screen.getByText(/not the exact molecular structure/i)).toBeVisible()
     expect(screen.getByText(/No pH — this is not an acid or base/i)).toBeVisible()
-    expect(screen.getByRole('dialog', { name: /Glucose \(blood sugar\) detail/i })).toBeVisible()
-    await user.click(screen.getByRole('button', { name: /Close Glucose/i }))
-    expect(screen.queryByRole('dialog', { name: /Glucose.*detail/i })).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/Glucose \(blood sugar\) detail page/i)).toBeVisible()
+    expect(screen.queryByLabelText(/Search acids/i)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Back to list/i }))
+    expect(screen.queryByLabelText(/Glucose.*detail page/i)).not.toBeInTheDocument()
+    search = screen.getByLabelText(/Search acids/i)
+    expect(search).toHaveValue('glucose')
     await user.clear(search)
     await user.type(search, 'hydrochloric')
     const hclCard = screen.getByRole('button', { name: /Hydrochloric acid/i })
@@ -134,7 +137,9 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByText(/pH line — where it sits/i)).toBeVisible()
     expect(screen.getByText(/acid side \(left of 7\)/i)).toBeVisible()
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: /Hydrochloric acid detail/i })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Hydrochloric acid detail page/i)).not.toBeInTheDocument()
+    search = screen.getByLabelText(/Search acids/i)
+    expect(search).toHaveValue('hydrochloric')
     await user.clear(search)
     await user.type(search, 'caustic soda')
     await user.click(screen.getByRole('button', { name: /Sodium hydroxide/i }))
@@ -150,7 +155,7 @@ describe('Acids, Bases & Chemicals modal', () => {
     await user.click(card)
     expect(screen.getByText(/no honest fixed composition/i)).toBeVisible()
     expect(screen.getByText(/No pH — this is not an acid or base/i)).toBeVisible()
-    expect(screen.queryByText(/3D atom view/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/No 3D model/i)).toBeVisible()
   })
 
   it('clears search/filters from the empty state and closes with Escape', async () => {
@@ -166,7 +171,7 @@ describe('Acids, Bases & Chemicals modal', () => {
   })
 })
 
-describe('performance paging + drawer mode', () => {
+describe('performance paging + detail page mode', () => {
   it('renders only first 48 cards, Load more adds 48, filter resets paging', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
@@ -178,18 +183,20 @@ describe('performance paging + drawer mode', () => {
     expect(screen.getByText(/Showing 80 of 399 in Bases/i)).toBeVisible()
   })
 
-  it('detail drawer has prev/next and backdrop close, grid stays put', async () => {
+  it('detail page replaces grid, breadcrumb, prev/next, back preserves filter', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
-    await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'gasoline')
-    await user.click(screen.getByRole('button', { name: /Petrol \(gasoline\) — view detail/i }))
-    const drawer = screen.getByRole('dialog', { name: /Petrol \(gasoline\) detail/i })
-    expect(within(drawer).getByText(/1 of 1 in current list/i)).toBeVisible()
-    expect(within(drawer).getByRole('button', { name: /Previous/i })).toBeDisabled()
-    await user.click(screen.getByRole('button', { name: 'Close detail' }))
-    expect(screen.queryByRole('dialog', { name: /Petrol.*detail/i })).not.toBeInTheDocument()
-    // Grid card is still there, unexpanded — no inline detail in the grid.
-    expect(screen.getByRole('button', { name: /Petrol \(gasoline\) — view detail/i })).toBeVisible()
-    expect(screen.queryByText(/3D atom view/i)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Acids, 122 items/i }))
+    await user.click(screen.getByRole('button', { name: /Hydrochloric acid — view detail/i }))
+    const page = screen.getByLabelText(/Hydrochloric acid detail page/i)
+    expect(within(page).getByRole('navigation', { name: /Breadcrumb/i })).toHaveTextContent(/Acids.*Inorganic.*Hydrochloric acid/i)
+    expect(screen.queryByLabelText(/Search acids/i)).not.toBeInTheDocument()
+    await user.click(within(page).getByRole('button', { name: /Next entry/i }))
+    expect(screen.queryByLabelText(/Hydrochloric acid detail page/i)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Previous entry/i }))
+    expect(screen.getByLabelText(/Hydrochloric acid detail page/i)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /Back to list/i }))
+    expect(screen.getByText(/Showing 122 of 399 in Acids/i)).toBeVisible()
+    expect(screen.getByRole('button', { name: /Hydrochloric acid — view detail/i })).toBeVisible()
   })
 })

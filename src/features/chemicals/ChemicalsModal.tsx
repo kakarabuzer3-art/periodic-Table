@@ -327,7 +327,6 @@ function CompositionDetail({ entry }: { entry: ChemicalEntry }) {
             ' The “·xH2O” water part is variable, so it is not counted and no single molar mass is claimed.'}
         </p>
       </div>
-      <AtomModel3D composition={composition} name={entry.name} />
     </div>
   )
 }
@@ -347,7 +346,6 @@ const ChemicalCard = memo(function ChemicalCard({
     >
       <button
         type="button"
-        aria-haspopup="dialog"
         aria-label={`${entry.name} — view detail`}
         onClick={() => onOpen(entry)}
         className="flex h-full w-full flex-col p-4 text-left focus-visible:outline-2 focus-visible:outline-accent"
@@ -395,171 +393,133 @@ const ChemicalCard = memo(function ChemicalCard({
 })
 
 /**
- * Detail drawer — slides over the grid from the right (full-screen sheet on
- * mobile). The grid never moves or expands; detail has its own scroll.
+ * Detail PAGE inside the full-screen section (v7.25.0) — clicking a card
+ * replaces the grid with a clean two-column detail page. No drawer, no
+ * inline expansion. Back returns to the list with filter/search/scroll kept.
  */
-function DetailDrawer({
+function DetailPage({
   entry,
   positionLabel,
-  onClose,
+  onBack,
   onPrev,
   onNext,
 }: {
   entry: ChemicalEntry
   positionLabel: string
-  onClose: () => void
+  onBack: () => void
   onPrev: (() => void) | null
   onNext: (() => void) | null
 }) {
-  const panelRef = useRef<HTMLElement>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
+  const backRef = useRef<HTMLButtonElement>(null)
   const sectionLabel = CHEMICAL_SECTIONS.find((s) => s.id === entry.section)?.label ?? entry.section
-
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null
-    closeRef.current?.focus()
-    const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') {
-        ev.stopPropagation()
-        onClose()
-      }
-      if (ev.key === 'Tab' && panelRef.current) {
-        const focusables = panelRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])',
-        )
-        if (focusables.length === 0) return
-        const first = focusables[0]!
-        const last = focusables[focusables.length - 1]!
-        if (ev.shiftKey && document.activeElement === first) {
-          ev.preventDefault()
-          last.focus()
-        } else if (!ev.shiftKey && document.activeElement === last) {
-          ev.preventDefault()
-          first.focus()
-        }
-      }
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => {
-      window.removeEventListener('keydown', onKey, true)
-      previouslyFocused?.focus?.()
-    }
-  }, [onClose])
-
+  const subgroup = entry.typeLabel.split(' ·')[0] ?? entry.typeLabel
+  const composition = useMemo(
+    () => (entry.formula && !entry.isMixture ? compositionOf(entry.formula) : null),
+    [entry.formula, entry.isMixture],
+  )
+  useEffect(() => { backRef.current?.focus() }, [entry.id])
+  const badges = (
+    <div className="mt-3 flex flex-wrap gap-1.5">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-bold text-text">
+        <span className={`h-2 w-2 rounded-full ${SECTION_DOT[entry.section]}`} aria-hidden="true" />
+        {sectionLabel}
+      </span>
+      <span className="rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-semibold text-muted">{entry.typeLabel}</span>
+      <span className="rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 text-[0.68rem] font-bold text-text">
+        Strength: {strengthOf(entry.section, entry.typeLabel, entry.ph)}
+      </span>
+      {entry.isMixture && (
+        <span className="rounded-full border border-amber-400/60 bg-amber-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">Mixture</span>
+      )}
+    </div>
+  )
   return (
-    <div className="absolute inset-0 z-40" role="presentation">
-      <button
-        type="button"
-        aria-label="Close detail"
-        onClick={onClose}
-        className="absolute inset-0 h-full w-full cursor-default bg-black/60"
-      />
-      <aside
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${entry.name} detail`}
-        className="absolute inset-y-0 right-0 flex w-full flex-col border-l border-line bg-panel shadow-2xl sm:w-[480px]"
-      >
-        <header className="flex-none border-b border-line px-5 py-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">{positionLabel}</p>
-              <h3 className="mt-0.5 text-2xl font-bold text-text">{entry.name}</h3>
-              <p className="mt-0.5 text-base text-muted">
-                {entry.isMixture || entry.formula === null ? (
-                  <span className="font-semibold">Mixture — no single formula</span>
-                ) : (
-                  <FormulaText formula={entry.formula} />
-                )}
-              </p>
-            </div>
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onClose}
-              aria-label={`Close ${entry.name} detail`}
-              className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-line text-text transition-colors hover:border-accent hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <X size={20} aria-hidden="true" />
+    <article aria-label={`${entry.name} detail page`} className="mx-auto w-full max-w-[1400px] px-4 pb-10 sm:px-6">
+      <div className="sticky top-0 z-20 -mx-4 border-b border-line/70 bg-ink/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button ref={backRef} type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-accent bg-accent/15 px-4 text-sm font-bold text-accent transition-colors hover:bg-accent/25 focus-visible:outline-2 focus-visible:outline-accent">
+            <ArrowLeft size={16} aria-hidden="true" /> Back to list
+          </button>
+          <nav aria-label="Breadcrumb" className="order-3 w-full text-xs font-semibold text-muted sm:order-none sm:w-auto sm:text-sm">
+            <ol className="flex flex-wrap items-center gap-1.5">
+              <li>{sectionLabel}</li><li aria-hidden="true">›</li>
+              <li>{subgroup}</li><li aria-hidden="true">›</li>
+              <li aria-current="page" className="text-text">{entry.name}</li>
+            </ol>
+          </nav>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-xs font-bold text-muted md:inline">{positionLabel}</span>
+            <button type="button" disabled={!onPrev} onClick={onPrev ?? undefined} aria-label="Previous entry" className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text hover:border-accent disabled:cursor-not-allowed disabled:opacity-40">
+              <ArrowLeft size={16} aria-hidden="true" /> Previous
+            </button>
+            <button type="button" disabled={!onNext} onClick={onNext ?? undefined} aria-label="Next entry" className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text hover:border-accent disabled:cursor-not-allowed disabled:opacity-40">
+              Next <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-bold text-text">
-              <span className={`h-2 w-2 rounded-full ${SECTION_DOT[entry.section]}`} aria-hidden="true" />
-              {sectionLabel}
-            </span>
-            <span className="rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-semibold text-muted">
-              {entry.typeLabel}
-            </span>
-            <span className="rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 text-[0.68rem] font-bold text-text">
-              Strength: {strengthOf(entry.section, entry.typeLabel, entry.ph)}
-            </span>
-            {entry.isMixture && (
-              <span className="rounded-full border border-amber-400/60 bg-amber-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">
-                Mixture
-              </span>
-            )}
-          </div>
-        </header>
+        </div>
+      </div>
 
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-4 text-sm leading-relaxed text-muted">
-          <section>
-            <h4 className="font-bold text-text">What it is</h4>
-            <p className="mt-1">{entry.what}</p>
+      <header className="mt-6">
+        <h3 className="text-3xl font-bold text-text sm:text-4xl">{entry.name}</h3>
+        <p className="mt-1 text-lg text-muted">
+          {entry.isMixture || entry.formula === null ? (
+            <span className="font-semibold">Mixture — no single formula</span>
+          ) : (
+            <FormulaText formula={entry.formula} />
+          )}
+        </p>
+        {badges}
+      </header>
+
+      <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
+        <div className="space-y-5">
+          <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
+            {composition ? (
+              <AtomModel3D composition={composition} name={entry.name} />
+            ) : (
+              <>
+                <p className="font-semibold text-text">3D atom view</p>
+                <p className="mt-1">No 3D model — this is a mixture/class with no single formula, so drawing one molecule would be fake.</p>
+              </>
+            )}
           </section>
-          <section>
-            <h4 className="font-bold text-text">Where you meet it</h4>
-            <p className="mt-1">{entry.where}</p>
-          </section>
-          <section>
-            <h4 className="font-bold text-text">Uses</h4>
-            <p className="mt-1">{entry.uses}</p>
-          </section>
-          <section>
+          <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             <PhLine entry={entry} detailed />
             {entry.ph && (
-              <p className="mt-2">
-                <strong className="font-semibold text-text">pH note: </strong>
-                {entry.ph}
-              </p>
+              <p className="mt-2"><strong className="font-semibold text-text">pH note: </strong>{entry.ph}</p>
+            )}
+            <p className="mt-3">
+              <strong className="font-semibold text-text">Strength: </strong>
+              {strengthOf(entry.section, entry.typeLabel, entry.ph)} — judged from its type and approximate pH range, not a fake exact number.
+            </p>
+          </section>
+        </div>
+
+        <div className="space-y-5">
+          <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
+            <CompositionDetail entry={entry} />
+          </section>
+          <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
+            <h4 className="font-bold text-text">What it is</h4>
+            <p className="mt-1">{entry.what}</p>
+            <h4 className="mt-4 font-bold text-text">Where you meet it</h4>
+            <p className="mt-1">{entry.where}</p>
+            <h4 className="mt-4 font-bold text-text">Uses</h4>
+            <p className="mt-1">{entry.uses}</p>
+            {entry.reaction && (
+              <>
+                <h4 className="mt-4 font-bold text-text">Example reaction</h4>
+                <p className="mt-1"><FormulaText formula={entry.reaction} /></p>
+              </>
             )}
           </section>
-          <CompositionDetail entry={entry} />
-          {entry.reaction && (
-            <section>
-              <h4 className="font-bold text-text">Example reaction</h4>
-              <p className="mt-1">
-                <FormulaText formula={entry.reaction} />
-              </p>
-            </section>
-          )}
-          <section className="rounded-lg border border-warn/40 bg-warn/10 p-3">
+          <section className="rounded-xl border border-warn/40 bg-warn/10 p-5 text-sm leading-relaxed text-muted">
             <h4 className="font-bold text-text">Safety</h4>
             <p className="mt-1">{entry.safety}</p>
           </section>
         </div>
-
-        <footer className="flex flex-none items-center justify-between gap-3 border-t border-line px-5 py-3">
-          <button
-            type="button"
-            disabled={!onPrev}
-            onClick={onPrev ?? undefined}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3.5 text-sm font-bold text-text transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ArrowLeft size={16} aria-hidden="true" /> Previous
-          </button>
-          <button
-            type="button"
-            disabled={!onNext}
-            onClick={onNext ?? undefined}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3.5 text-sm font-bold text-text transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Next <ArrowRight size={16} aria-hidden="true" />
-          </button>
-        </footer>
-      </aside>
-    </div>
+      </div>
+    </article>
   )
 }
 
@@ -574,6 +534,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const listScrollTop = useRef(0)
   const clearFilters = () => { setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery(''); setSelectedId(null) }
   const hasActiveFilter = filter !== 'all' || query.trim() !== ''
 
@@ -583,14 +544,14 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
-    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && onClose()
+    const onKey = (ev: KeyboardEvent) => { if (ev.key !== 'Escape') return; if (selectedId) { setSelectedId(null); requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) } else onClose() }
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus?.()
     }
-  }, [isOpen, onClose])
+  }, [isOpen, onClose, selectedId])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -609,7 +570,19 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
 
   const pageKey = [filter, acidGroup, baseGroup, chemGroup, query].join('|')
   const visibleCount = page.key === pageKey ? page.count : PAGE_SIZE
-  const openDetail = useCallback((entry: ChemicalEntry) => setSelectedId(entry.id), [])
+  const openDetail = useCallback((entry: ChemicalEntry) => {
+    listScrollTop.current = scrollRef.current?.scrollTop ?? 0
+    setSelectedId(entry.id)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
+  }, [])
+  const backToList = useCallback(() => {
+    setSelectedId(null)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current })
+  }, [])
+  const goToEntry = useCallback((id: string) => {
+    setSelectedId(id)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
+  }, [])
   const displayed = visible.slice(0, visibleCount)
   const selectedIndex = selectedId ? visible.findIndex((e) => e.id === selectedId) : -1
   const selected = selectedIndex >= 0 ? visible[selectedIndex]! : null
@@ -636,7 +609,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             </h2>
             <p className="mt-0.5 hidden max-w-3xl text-sm text-muted md:block">
               Real chemicals from home, kitchen, farm and factory — in simple words. Pick a section,
-              search, then tap any card — detail opens in a side panel. Mixtures like petrol honestly have no single formula.
+              search, then tap any card — a clean detail page opens. Mixtures like petrol honestly have no single formula.
             </p>
           </div>
           <button
@@ -656,6 +629,16 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         onScroll={(ev) => setShowTop(ev.currentTarget.scrollTop > 600)}
       >
+        {selected ? (
+          <DetailPage
+            key={selected.id}
+            entry={selected}
+            positionLabel={`${selectedIndex + 1} of ${visible.length} in current list`}
+            onBack={backToList}
+            onPrev={selectedIndex > 0 ? () => goToEntry(visible[selectedIndex - 1]!.id) : null}
+            onNext={selectedIndex < visible.length - 1 ? () => goToEntry(visible[selectedIndex + 1]!.id) : null}
+          />
+        ) : (
         <div className="mx-auto w-full max-w-[1600px] px-4 pb-10 sm:px-6">
         {/* Simple pH scale for beginners */}
         <div className="mt-4 rounded-xl border border-line bg-panel p-3.5" aria-label="Simple pH scale">
@@ -870,25 +853,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           read the product label and official safety instructions.
         </p>
         </div>
+        )}
       </div>
-      {selected && (
-        <DetailDrawer
-          key={selected.id}
-          entry={selected}
-          positionLabel={`${selectedIndex + 1} of ${visible.length} in current list`}
-          onClose={() => setSelectedId(null)}
-          onPrev={
-            selectedIndex > 0
-              ? () => setSelectedId(visible[selectedIndex - 1]!.id)
-              : null
-          }
-          onNext={
-            selectedIndex < visible.length - 1
-              ? () => setSelectedId(visible[selectedIndex + 1]!.id)
-              : null
-          }
-        />
-      )}
       {showTop && (
         <button
           type="button"
