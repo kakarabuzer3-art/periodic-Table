@@ -219,11 +219,13 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           organic bases bhi hain — literally all bases list karna mumkin nahi. Bases section mein
           hydroxides, oxides/carbonates, amines, superbases aur amphoteric bases ke sab se mashhoor
           aur important naam hain.
-          <strong className="font-semibold text-text"> Major known chemicals:</strong> duniya mein
-          millions of CAS-registered chemicals hain — natural aur artificial, literally sab list karna
-          mumkin nahi. Chemicals section mein har subject se sab se mashhoor aur important chemicals
-          hain: salts/minerals, gases, fuels, metals/alloys, fertilizers, medicine, plastics, food,
-          cleaning, industry/lab aur natural/body.
+          <strong className="font-semibold text-text"> Major known chemicals:</strong> sources ke
+          mutabiq PubChem par approx. 119 million compounds aur CAS registry mein approx. 300
+          million substances hain, aur market mein 350,000 se zyada registered chemicals hain —
+          natural aur artificial, literally sab list karna mumkin nahi. Chemicals section mein har
+          subject se sab se mashhoor aur important chemicals hain: salts/minerals, gases, fuels,
+          metals/alloys, fertilizers, medicine, plastics, food, cleaning, industry/lab aur
+          natural/body.
         </p>
 
         {/* Three big option cards */}
