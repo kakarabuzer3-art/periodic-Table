@@ -526,9 +526,9 @@ describe('Acids, Bases & Chemicals section', () => {
       { name: 'Acids, Bases & Chemicals' },
       { timeout: 10000 },
     )
-    expect(within(dialog).getByRole('button', { name: /Acids, 116 items/i })).toBeVisible()
-    expect(within(dialog).getByRole('button', { name: /Bases, 74 items/i })).toBeVisible()
-    expect(within(dialog).getByRole('button', { name: /Chemicals, 161 items/i })).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: /Acids, 122 items/i })).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: /Bases, 80 items/i })).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: /Chemicals, 197 items/i })).toBeVisible()
     await user.click(within(dialog).getByRole('button', { name: /Close Acids, Bases & Chemicals/i }))
     expect(screen.queryByRole('dialog', { name: 'Acids, Bases & Chemicals' })).not.toBeInTheDocument()
   })
