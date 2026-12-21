@@ -515,3 +515,21 @@ describe('atomic weight and provenance in the inspector', () => {
   })
 
 })
+
+describe('Acids, Bases & Chemicals section', () => {
+  it('opens from the header button and closes again', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: /Acids, Bases & Chemicals/i }))
+    const dialog = await screen.findByRole(
+      'dialog',
+      { name: 'Acids, Bases & Chemicals' },
+      { timeout: 10000 },
+    )
+    expect(within(dialog).getByRole('button', { name: /Acids, 10 items/i })).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: /Bases, 8 items/i })).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: /Chemicals, 18 items/i })).toBeVisible()
+    await user.click(within(dialog).getByRole('button', { name: /Close Acids, Bases & Chemicals/i }))
+    expect(screen.queryByRole('dialog', { name: 'Acids, Bases & Chemicals' })).not.toBeInTheDocument()
+  })
+})
