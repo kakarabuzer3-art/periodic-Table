@@ -41,7 +41,7 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByText(/Hydrochloric acid/i)).toBeVisible()
   })
 
-  it('searches and expands a card: petrol is honestly a mixture with no single formula', async () => {
+  it('searches and opens detail drawer: petrol is honestly a mixture with no single formula', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
     await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'gasoline')
@@ -49,12 +49,12 @@ describe('Acids, Bases & Chemicals modal', () => {
     const card = screen.getByRole('button', { name: /Petrol \(gasoline\)/i })
     expect(within(card).getByText(/Mixture — no single formula/i)).toBeVisible()
     await user.click(card)
-    expect(screen.getByText(/What it is:/i)).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'What it is' })).toBeVisible()
     expect(screen.getByText(/no single molar mass/i)).toBeVisible()
-    expect(screen.getByText(/Example reaction:/i)).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Example reaction' })).toBeVisible()
   })
 
-  it('expands an acid card with approximate pH and a reaction example', async () => {
+  it('opens acid detail drawer with approximate pH and a reaction example', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
     await user.click(screen.getByRole('button', { name: /Acids, 122 items/i }))
@@ -123,6 +123,9 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByText(/3D atom view — drag to rotate/i)).toBeVisible()
     expect(screen.getByText(/not the exact molecular structure/i)).toBeVisible()
     expect(screen.getByText(/No pH — this is not an acid or base/i)).toBeVisible()
+    expect(screen.getByRole('dialog', { name: /Glucose \(blood sugar\) detail/i })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /Close Glucose/i }))
+    expect(screen.queryByRole('dialog', { name: /Glucose.*detail/i })).not.toBeInTheDocument()
     await user.clear(search)
     await user.type(search, 'hydrochloric')
     const hclCard = screen.getByRole('button', { name: /Hydrochloric acid/i })
@@ -130,6 +133,8 @@ describe('Acids, Bases & Chemicals modal', () => {
     await user.click(hclCard)
     expect(screen.getByText(/pH line — where it sits/i)).toBeVisible()
     expect(screen.getByText(/acid side \(left of 7\)/i)).toBeVisible()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: /Hydrochloric acid detail/i })).not.toBeInTheDocument()
     await user.clear(search)
     await user.type(search, 'caustic soda')
     await user.click(screen.getByRole('button', { name: /Sodium hydroxide/i }))
@@ -158,5 +163,33 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByText(/Showing 399 of 399/i)).toBeVisible()
     await user.keyboard('{Escape}')
     expect(onClose).toHaveBeenCalled()
+  })
+})
+
+describe('performance paging + drawer mode', () => {
+  it('renders only first 48 cards, Load more adds 48, filter resets paging', async () => {
+    const user = userEvent.setup()
+    render(<ChemicalsModal isOpen onClose={() => {}} />)
+    expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(48)
+    await user.click(screen.getByRole('button', { name: /Load more \(351 remaining\)/i }))
+    expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(96)
+    await user.click(screen.getByRole('button', { name: /Bases, 80 items/i }))
+    expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(48)
+    expect(screen.getByText(/Showing 80 of 399 in Bases/i)).toBeVisible()
+  })
+
+  it('detail drawer has prev/next and backdrop close, grid stays put', async () => {
+    const user = userEvent.setup()
+    render(<ChemicalsModal isOpen onClose={() => {}} />)
+    await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'gasoline')
+    await user.click(screen.getByRole('button', { name: /Petrol \(gasoline\) — view detail/i }))
+    const drawer = screen.getByRole('dialog', { name: /Petrol \(gasoline\) detail/i })
+    expect(within(drawer).getByText(/1 of 1 in current list/i)).toBeVisible()
+    expect(within(drawer).getByRole('button', { name: /Previous/i })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Close detail' }))
+    expect(screen.queryByRole('dialog', { name: /Petrol.*detail/i })).not.toBeInTheDocument()
+    // Grid card is still there, unexpanded — no inline detail in the grid.
+    expect(screen.getByRole('button', { name: /Petrol \(gasoline\) — view detail/i })).toBeVisible()
+    expect(screen.queryByText(/3D atom view/i)).not.toBeInTheDocument()
   })
 })

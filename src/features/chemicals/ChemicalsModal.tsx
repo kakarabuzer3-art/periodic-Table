@@ -1,5 +1,5 @@
-import { ArrowUp, ChevronDown, FlaskConical, Search, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Search, X } from 'lucide-react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACID_BASE_CHEMICALS,
   CHEMICAL_SECTIONS,
@@ -23,6 +23,9 @@ import {
  */
 
 type Filter = ChemicalSection | 'all'
+
+/** Render in pages so opening the section never mounts all 399 cards at once. */
+const PAGE_SIZE = 48
 
 const SECTION_DOT: Record<ChemicalSection, string> = {
   acids: 'bg-rose-400',
@@ -329,33 +332,33 @@ function CompositionDetail({ entry }: { entry: ChemicalEntry }) {
   )
 }
 
-function ChemicalCard({ entry }: { entry: ChemicalEntry }) {
-  const [open, setOpen] = useState(false)
+const ChemicalCard = memo(function ChemicalCard({
+  entry,
+  onOpen,
+}: {
+  entry: ChemicalEntry
+  onOpen: (entry: ChemicalEntry) => void
+}) {
   const sectionLabel = CHEMICAL_SECTIONS.find((s) => s.id === entry.section)?.label ?? entry.section
   return (
-    <article className="flex flex-col rounded-xl border border-line bg-panel p-4 transition-colors hover:border-accent/60">
+    <article
+      className="rounded-xl border border-line bg-panel transition-colors hover:border-accent/60"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 260px' }}
+    >
       <button
         type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="text-left"
+        aria-haspopup="dialog"
+        aria-label={`${entry.name} — view detail`}
+        onClick={() => onOpen(entry)}
+        className="flex h-full w-full flex-col p-4 text-left focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <span className="flex items-start justify-between gap-2">
-          <span className="min-w-0">
-            <span className="block text-base font-bold text-text">{entry.name}</span>
-            <span className="mt-0.5 block text-sm text-muted">
-              {entry.isMixture || entry.formula === null ? (
-                <span className="font-semibold">Mixture — no single formula</span>
-              ) : (
-                <FormulaText formula={entry.formula} />
-              )}
-            </span>
-          </span>
-          <ChevronDown
-            size={18}
-            aria-hidden="true"
-            className={`mt-1 flex-none text-muted transition-transform ${open ? 'rotate-180' : ''}`}
-          />
+        <span className="block text-base font-bold text-text">{entry.name}</span>
+        <span className="mt-0.5 block text-sm text-muted">
+          {entry.isMixture || entry.formula === null ? (
+            <span className="font-semibold">Mixture — no single formula</span>
+          ) : (
+            <FormulaText formula={entry.formula} />
+          )}
         </span>
         <span className="mt-2.5 flex flex-wrap gap-1.5">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-bold text-text">
@@ -383,38 +386,180 @@ function ChemicalCard({ entry }: { entry: ChemicalEntry }) {
           {entry.safety}
         </span>
         <PhLine entry={entry} />
-        <span className="mt-2 block text-xs font-semibold text-accent">
-          {open ? 'Hide details' : 'Tap for details — composition, 3D view, pH line'}
+        <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-accent">
+          View detail <ArrowRight size={15} aria-hidden="true" />
         </span>
       </button>
+    </article>
+  )
+})
 
-      {open && (
-        <div className="mt-3 space-y-2 border-t border-line/60 pt-3 text-sm leading-relaxed text-muted">
-          <p>
-            <strong className="font-semibold text-text">What it is: </strong>
-            {entry.what}
-          </p>
-          <p>
-            <strong className="font-semibold text-text">Uses: </strong>
-            {entry.uses}
-          </p>
-          <PhLine entry={entry} detailed />
-          {entry.ph && (
-            <p>
-              <strong className="font-semibold text-text">pH note: </strong>
-              {entry.ph}
-            </p>
-          )}
+/**
+ * Detail drawer — slides over the grid from the right (full-screen sheet on
+ * mobile). The grid never moves or expands; detail has its own scroll.
+ */
+function DetailDrawer({
+  entry,
+  positionLabel,
+  onClose,
+  onPrev,
+  onNext,
+}: {
+  entry: ChemicalEntry
+  positionLabel: string
+  onClose: () => void
+  onPrev: (() => void) | null
+  onNext: (() => void) | null
+}) {
+  const panelRef = useRef<HTMLElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const sectionLabel = CHEMICAL_SECTIONS.find((s) => s.id === entry.section)?.label ?? entry.section
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    closeRef.current?.focus()
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        ev.stopPropagation()
+        onClose()
+      }
+      if (ev.key === 'Tab' && panelRef.current) {
+        const focusables = panelRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input, [tabindex]:not([tabindex="-1"])',
+        )
+        if (focusables.length === 0) return
+        const first = focusables[0]!
+        const last = focusables[focusables.length - 1]!
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault()
+          last.focus()
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault()
+          first.focus()
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      previouslyFocused?.focus?.()
+    }
+  }, [onClose])
+
+  return (
+    <div className="absolute inset-0 z-40" role="presentation">
+      <button
+        type="button"
+        aria-label="Close detail"
+        onClick={onClose}
+        className="absolute inset-0 h-full w-full cursor-default bg-black/60"
+      />
+      <aside
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${entry.name} detail`}
+        className="absolute inset-y-0 right-0 flex w-full flex-col border-l border-line bg-panel shadow-2xl sm:w-[480px]"
+      >
+        <header className="flex-none border-b border-line px-5 py-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted">{positionLabel}</p>
+              <h3 className="mt-0.5 text-2xl font-bold text-text">{entry.name}</h3>
+              <p className="mt-0.5 text-base text-muted">
+                {entry.isMixture || entry.formula === null ? (
+                  <span className="font-semibold">Mixture — no single formula</span>
+                ) : (
+                  <FormulaText formula={entry.formula} />
+                )}
+              </p>
+            </div>
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              aria-label={`Close ${entry.name} detail`}
+              className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-line text-text transition-colors hover:border-accent hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-bold text-text">
+              <span className={`h-2 w-2 rounded-full ${SECTION_DOT[entry.section]}`} aria-hidden="true" />
+              {sectionLabel}
+            </span>
+            <span className="rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-semibold text-muted">
+              {entry.typeLabel}
+            </span>
+            <span className="rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 text-[0.68rem] font-bold text-text">
+              Strength: {strengthOf(entry.section, entry.typeLabel, entry.ph)}
+            </span>
+            {entry.isMixture && (
+              <span className="rounded-full border border-amber-400/60 bg-amber-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">
+                Mixture
+              </span>
+            )}
+          </div>
+        </header>
+
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-4 text-sm leading-relaxed text-muted">
+          <section>
+            <h4 className="font-bold text-text">What it is</h4>
+            <p className="mt-1">{entry.what}</p>
+          </section>
+          <section>
+            <h4 className="font-bold text-text">Where you meet it</h4>
+            <p className="mt-1">{entry.where}</p>
+          </section>
+          <section>
+            <h4 className="font-bold text-text">Uses</h4>
+            <p className="mt-1">{entry.uses}</p>
+          </section>
+          <section>
+            <PhLine entry={entry} detailed />
+            {entry.ph && (
+              <p className="mt-2">
+                <strong className="font-semibold text-text">pH note: </strong>
+                {entry.ph}
+              </p>
+            )}
+          </section>
           <CompositionDetail entry={entry} />
           {entry.reaction && (
-            <p>
-              <strong className="font-semibold text-text">Example reaction: </strong>
-              <FormulaText formula={entry.reaction} />
-            </p>
+            <section>
+              <h4 className="font-bold text-text">Example reaction</h4>
+              <p className="mt-1">
+                <FormulaText formula={entry.reaction} />
+              </p>
+            </section>
           )}
+          <section className="rounded-lg border border-warn/40 bg-warn/10 p-3">
+            <h4 className="font-bold text-text">Safety</h4>
+            <p className="mt-1">{entry.safety}</p>
+          </section>
         </div>
-      )}
-    </article>
+
+        <footer className="flex flex-none items-center justify-between gap-3 border-t border-line px-5 py-3">
+          <button
+            type="button"
+            disabled={!onPrev}
+            onClick={onPrev ?? undefined}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3.5 text-sm font-bold text-text transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ArrowLeft size={16} aria-hidden="true" /> Previous
+          </button>
+          <button
+            type="button"
+            disabled={!onNext}
+            onClick={onNext ?? undefined}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3.5 text-sm font-bold text-text transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </footer>
+      </aside>
+    </div>
   )
 }
 
@@ -425,9 +570,11 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const [chemGroup, setChemGroup] = useState<string>('all')
   const [query, setQuery] = useState('')
   const [showTop, setShowTop] = useState(false)
+  const [page, setPage] = useState<{ key: string; count: number }>({ key: '', count: PAGE_SIZE })
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
-  const clearFilters = () => { setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery('') }
+  const clearFilters = () => { setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery(''); setSelectedId(null) }
   const hasActiveFilter = filter !== 'all' || query.trim() !== ''
 
   useEffect(() => {
@@ -460,6 +607,13 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     })
   }, [filter, acidGroup, baseGroup, chemGroup, query])
 
+  const pageKey = [filter, acidGroup, baseGroup, chemGroup, query].join('|')
+  const visibleCount = page.key === pageKey ? page.count : PAGE_SIZE
+  const openDetail = useCallback((entry: ChemicalEntry) => setSelectedId(entry.id), [])
+  const displayed = visible.slice(0, visibleCount)
+  const selectedIndex = selectedId ? visible.findIndex((e) => e.id === selectedId) : -1
+  const selected = selectedIndex >= 0 ? visible[selectedIndex]! : null
+
   if (!isOpen) return null
 
   return (
@@ -482,7 +636,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             </h2>
             <p className="mt-0.5 hidden max-w-3xl text-sm text-muted md:block">
               Real chemicals from home, kitchen, farm and factory — in simple words. Pick a section,
-              search, then tap any card for details. Mixtures like petrol honestly have no single formula.
+              search, then tap any card — detail opens in a side panel. Mixtures like petrol honestly have no single formula.
             </p>
           </div>
           <button
@@ -687,11 +841,28 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             <button type="button" onClick={clearFilters} className="mt-3 min-h-11 rounded-lg border border-accent bg-accent/15 px-4 text-sm font-bold text-accent">Clear search and filters</button>
           </div>
         ) : (
-          <div className="mt-4 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {visible.map((entry) => (
-              <ChemicalCard key={entry.id} entry={entry} />
-            ))}
-          </div>
+          <>
+            <div className="mt-4 grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {displayed.map((entry) => (
+                <ChemicalCard key={entry.id} entry={entry} onOpen={openDetail} />
+              ))}
+            </div>
+            {visibleCount < visible.length && (
+              <div className="mt-6 text-center">
+                <button
+                  type="button"
+                  onClick={() => setPage({ key: pageKey, count: visibleCount + PAGE_SIZE })}
+                  className="min-h-11 rounded-lg border border-accent bg-accent/15 px-5 text-sm font-bold text-accent transition-colors hover:bg-accent/25"
+                >
+                  Load more ({visible.length - visibleCount} remaining)
+                </button>
+                <p className="mt-2 text-xs text-muted">
+                  Showing first {displayed.length} of {visible.length} — load more or search to find
+                  any of the {ACID_BASE_CHEMICALS.length} entries.
+                </p>
+              </div>
+            )}
+          </>
         )}
 
         <p className="mt-6 border-t border-line/60 pt-3 text-xs leading-relaxed text-muted">
@@ -700,6 +871,24 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
         </p>
         </div>
       </div>
+      {selected && (
+        <DetailDrawer
+          key={selected.id}
+          entry={selected}
+          positionLabel={`${selectedIndex + 1} of ${visible.length} in current list`}
+          onClose={() => setSelectedId(null)}
+          onPrev={
+            selectedIndex > 0
+              ? () => setSelectedId(visible[selectedIndex - 1]!.id)
+              : null
+          }
+          onNext={
+            selectedIndex < visible.length - 1
+              ? () => setSelectedId(visible[selectedIndex + 1]!.id)
+              : null
+          }
+        />
+      )}
       {showTop && (
         <button
           type="button"
