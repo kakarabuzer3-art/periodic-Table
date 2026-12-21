@@ -2,7 +2,7 @@
 
 One standalone periodic table. React 19, Vite 8, TypeScript (strict), Tailwind CSS v4, Zod, Three.js and React Three Fiber v9. No account, no backend, no paid API: everything runs locally from bundled scientific datasets.
 
-**Status: v7.18.0.** Phases 1–4 are complete (data provenance, Periodic Table UI, interactive 3D atom viewer, production engineering/release audit), and the app has since grown a Reaction Lab, an Acids, Bases & Chemicals beginner section (122 real chemicals in three honest groups, including 96 major known acids; mixtures like petrol labelled as mixtures, pH only as approximate ranges), and a Quantum Periodic Table with heat-driven phases and a Lab Measure section (below).
+**Status: v7.19.0.** Phases 1–4 are complete (data provenance, Periodic Table UI, interactive 3D atom viewer, production engineering/release audit), and the app has since grown a Reaction Lab, an Acids, Bases & Chemicals beginner section (208 real chemicals in three honest groups, including 116 major known acids and 74 major known bases; mixtures like petrol labelled as mixtures, pH only as approximate ranges), and a Quantum Periodic Table with heat-driven phases and a Lab Measure section (below).
 
 ## Runtime & Cross-Platform Setup
 
@@ -27,7 +27,7 @@ One standalone periodic table. React 19, Vite 8, TypeScript (strict), Tailwind C
 | Quantum Periodic Table: 0–6,000 K log-scale heat bar, per-tile phase letter (S/L/G/?), specimen photos, market pricing | Implemented & verified |
 | Lab Measure: phase-aware measurement at the selected heat and pressure — solid by balance (mg/g/kg/tonne), liquid by cylinder (mL/L), gas by volume at temperature + pressure (ideal gas, diatomic particles such as O₂ handled), same sample mass kept across melting/boiling, safety notes and shareable URL state | Implemented & verified |
 | Reaction Lab with 3D bonding views | Implemented & verified |
-| Acids, Bases & Chemicals: three option sections (Acids 10, Bases 8, Chemicals 18), simple pH scale, search, expandable beginner cards; mixtures have no single formula, pH is approximate with its condition | Implemented & verified |
+| Acids, Bases & Chemicals: three option sections (Acids 116, Bases 74, Chemicals 18) with subgroup chips, simple pH scale, search, expandable beginner cards; mixtures have no single formula, pH is approximate with its condition | Implemented & verified |
 
 ## Commands
 

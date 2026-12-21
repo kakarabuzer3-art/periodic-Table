@@ -132,6 +132,7 @@ function ChemicalCard({ entry }: { entry: ChemicalEntry }) {
 export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [acidGroup, setAcidGroup] = useState<string>('all')
+  const [baseGroup, setBaseGroup] = useState<string>('all')
   const [query, setQuery] = useState('')
 
   useEffect(() => {
@@ -146,13 +147,14 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     return ACID_BASE_CHEMICALS.filter((e) => {
       if (filter !== 'all' && e.section !== filter) return false
       if (filter === 'acids' && acidGroup !== 'all' && !e.typeLabel.startsWith(acidGroup)) return false
+      if (filter === 'bases' && baseGroup !== 'all' && !e.typeLabel.startsWith(baseGroup)) return false
       if (!q) return true
       const haystack = [e.name, e.formula ?? 'mixture', e.typeLabel, e.where, e.what, e.uses]
         .join(' ')
         .toLowerCase()
       return haystack.includes(q)
     })
-  }, [filter, acidGroup, query])
+  }, [filter, acidGroup, baseGroup, query])
 
   if (!isOpen) return null
 
@@ -211,6 +213,10 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           <strong className="font-semibold text-text">Major known acids:</strong> chemistry mein hazaron
           organic acids hain — literally all acids list karna mumkin nahi. Ye section sab se mashhoor
           aur important acids ka hai (inorganic, organic, fatty, amino aur superacids).
+          <strong className="font-semibold text-text"> Major known bases:</strong> isi tarah hazaron
+          organic bases bhi hain — literally all bases list karna mumkin nahi. Bases section mein
+          hydroxides, oxides/carbonates, amines, superbases aur amphoteric bases ke sab se mashhoor
+          aur important naam hain.
         </p>
 
         {/* Three big option cards */}
@@ -276,6 +282,26 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             Show all ({ACID_BASE_CHEMICALS.length})
           </button>
         </div>
+
+        {filter === 'bases' && (
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Base groups">
+            {['all', 'Hydroxides', 'Oxides & carbonates', 'Amines & organic', 'Superbases', 'Amphoteric & special'].map((g) => (
+              <button
+                key={g}
+                type="button"
+                aria-pressed={baseGroup === g}
+                onClick={() => setBaseGroup(g)}
+                className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors ${
+                  baseGroup === g
+                    ? 'border-violet-400 bg-violet-400/15 text-text'
+                    : 'border-line bg-panel-2 text-muted hover:border-violet-400'
+                }`}
+              >
+                {g === 'all' ? 'All bases' : g}
+              </button>
+            ))}
+          </div>
+        )}
 
         {filter === 'acids' && (
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Acid groups">
