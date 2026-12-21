@@ -1,4 +1,4 @@
-import { Moon, Scale, Sun } from 'lucide-react'
+import { FlaskConical, Moon, Scale, Sun } from 'lucide-react'
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { datasetMeta } from './data/index.ts'
 import { ConfidenceLegend } from './features/detail/Confidence.tsx'
@@ -16,6 +16,9 @@ const ReactionSynthesisModal = lazy(() =>
 )
 const CompareExportModal = lazy(() =>
   import('./features/explore/CompareExportModal.tsx').then((m) => ({ default: m.CompareExportModal })),
+)
+const ChemicalsModal = lazy(() =>
+  import('./features/chemicals/ChemicalsModal.tsx').then((m) => ({ default: m.ChemicalsModal })),
 )
 
 type ThemeMode = 'dark' | 'light'
@@ -50,6 +53,7 @@ export default function App() {
   )
   const [isReactionLabOpen, setIsReactionLabOpen] = useState(false)
   const [isCompareOpen, setIsCompareOpen] = useState(false)
+  const [isChemicalsOpen, setIsChemicalsOpen] = useState(false)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -69,6 +73,15 @@ export default function App() {
               </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsChemicalsOpen(true)}
+            title="Open Acids, Bases & Chemicals — real chemicals in simple words"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent/70 bg-accent/15 px-3.5 text-sm font-bold text-accent shadow-sm transition-colors hover:border-accent hover:bg-accent/25"
+          >
+            <FlaskConical size={18} aria-hidden="true" />
+            <span>Acids, Bases &amp; Chemicals</span>
+          </button>
         </header>
 
         <main className="flex-1 pb-4">
@@ -189,6 +202,11 @@ export default function App() {
         {isCompareOpen && (
           <Suspense fallback={null}>
             <CompareExportModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
+          </Suspense>
+        )}
+        {isChemicalsOpen && (
+          <Suspense fallback={null}>
+            <ChemicalsModal isOpen={isChemicalsOpen} onClose={() => setIsChemicalsOpen(false)} />
           </Suspense>
         )}
         {isReactionLabOpen && (
