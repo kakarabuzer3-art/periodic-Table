@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { ACID_BASE_CHEMICALS, CHEMICAL_SECTIONS, countBySection } from './acidBaseChemicals.ts'
 
 describe('Acids, Bases & Chemicals data', () => {
-  it('has exactly three sections: Acids 96 major known, Bases 8, Chemicals 18 (122 total)', () => {
+  it('has exactly three sections: Acids 116 major known, Bases 74 major known, Chemicals 18 (208 total)', () => {
     expect(CHEMICAL_SECTIONS.map((s) => s.label)).toEqual(['Acids', 'Bases', 'Chemicals'])
-    expect(countBySection('acids')).toBe(96)
+    expect(countBySection('acids')).toBe(116)
+    expect(countBySection('acids')).toBeGreaterThanOrEqual(105)
     expect(countBySection('acids')).toBeGreaterThanOrEqual(90)
-    expect(countBySection('bases')).toBe(8)
+    expect(countBySection('bases')).toBe(74)
+    expect(countBySection('bases')).toBeGreaterThanOrEqual(65)
     expect(countBySection('chemicals')).toBe(18)
-    expect(ACID_BASE_CHEMICALS).toHaveLength(122)
+    expect(ACID_BASE_CHEMICALS).toHaveLength(208)
   })
 
   it('has unique ids and complete beginner fields on every entry', () => {
@@ -40,7 +42,7 @@ describe('Acids, Bases & Chemicals data', () => {
   })
 
   it('labels mixtures as mixtures with no single formula', () => {
-    const mixtureIds = ['lpg', 'petrol', 'diesel', 'crude-oil', 'natural-gas', 'soap', 'magic-acid', 'aqua-regia', 'dna', 'rna']
+    const mixtureIds = ['lpg', 'petrol', 'diesel', 'crude-oil', 'natural-gas', 'soap', 'magic-acid', 'aqua-regia', 'dna', 'rna', 'humic-acid', 'tannic-acid', 'hyaluronic-acid', 'phosphazene-base', 'grignard-reagents']
     for (const id of mixtureIds) {
       const entry = ACID_BASE_CHEMICALS.find((e) => e.id === id)
       expect(entry, id).toBeDefined()
@@ -87,5 +89,34 @@ describe('major known acids expansion', () => {
     expect(byId('fluoroantimonic-acid')?.ph).toBeUndefined()
     expect(byId('aqua-regia')?.isMixture).toBe(true)
     expect(byId('aqua-regia')?.formula).toBeNull()
+  })
+})
+
+describe('major known bases expansion + acid gap-fill', () => {
+  it('covers base subgroups with spot checks', () => {
+    const bases = ACID_BASE_CHEMICALS.filter((e) => e.section === 'bases')
+    for (const g of ['Hydroxides', 'Oxides & carbonates', 'Amines & organic', 'Superbases', 'Amphoteric & special']) {
+      expect(bases.some((e) => e.typeLabel.startsWith(g)), g).toBe(true)
+    }
+    const byId = (id: string) => bases.find((e) => e.id === id)
+    expect(byId('barium-hydroxide')?.formula).toBe('Ba(OH)2')
+    expect(byId('barium-hydroxide')?.safety).toMatch(/toxic/i)
+    expect(byId('pyridine')?.formula).toBe('C5H5N')
+    expect(byId('dbu')?.typeLabel).toMatch(/Superbases/)
+    expect(byId('aluminium-hydroxide')?.what).toMatch(/amphoteric/i)
+    expect(byId('ammonium-hydroxide')?.what).toMatch(/ammonia gas dissolved/i)
+    expect(byId('silver-hydroxide')?.what).toMatch(/unstable/i)
+    expect(byId('grignard-reagents')?.isMixture).toBe(true)
+    expect(byId('grignard-reagents')?.formula).toBeNull()
+  })
+
+  it('fills acid gaps with spot checks', () => {
+    const acids = ACID_BASE_CHEMICALS.filter((e) => e.section === 'acids')
+    const byId = (id: string) => acids.find((e) => e.id === id)
+    expect(byId('trifluoroacetic-acid')?.formula).toBe('C2HF3O2')
+    expect(byId('methanesulfonic-acid')?.formula).toBe('CH4O3S')
+    expect(byId('sulfamic-acid')?.formula).toBe('H3NO3S')
+    expect(byId('humic-acid')?.isMixture).toBe(true)
+    expect(byId('humic-acid')?.formula).toBeNull()
   })
 })
