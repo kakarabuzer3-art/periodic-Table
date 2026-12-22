@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Minus, Pause, Play, Plus, RotateCcw, Search, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACID_BASE_CHEMICALS,
@@ -10,6 +10,7 @@ import {
 import {
   ELEMENT_INFO,
   compositionOf,
+  formulaParts,
   phPositionOf,
   strengthOf,
   type Composition,
@@ -156,11 +157,23 @@ function atomBalls(composition: Composition): { balls: AtomBall[]; scaled: boole
   return { balls, scaled }
 }
 
-/** Lightweight canvas 3D ball model — drag to rotate. Schematic, not structure. */
+/**
+ * Lightweight canvas 3D ball model — drag to rotate. Schematic, not structure.
+ * Sharpness (v7.26.0): the canvas backing store is sized to the CSS box ×
+ * devicePixelRatio (capped at 3) and redrawn on resize, so balls and symbol
+ * labels stay crisp instead of a fixed 320×220 bitmap being stretched.
+ */
 function AtomModel3D({ composition, name }: { composition: Composition; name: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rotation = useRef({ x: 0.5, y: 0.7 })
   const dragging = useRef<{ px: number; py: number } | null>(null)
+  const [zoom, setZoom] = useState(1)
+  const zoomRef = useRef(1)
+  const [autoRotate, setAutoRotate] = useState(
+    () => typeof window === 'undefined' || !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  )
+  const autoRef = useRef(autoRotate)
+  useEffect(() => { autoRef.current = autoRotate }, [autoRotate])
   const { balls, scaled } = useMemo(() => atomBalls(composition), [composition])
 
   useEffect(() => {
@@ -168,9 +181,33 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
+    let cssWidth = 0
+    let cssHeight = 0
+    let raf = 0
+    let last = performance.now()
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect()
+      cssWidth = Math.max(1, Math.round(rect.width))
+      cssHeight = Math.max(1, Math.round(rect.height))
+      const dpr = Math.min(window.devicePixelRatio || 1, 3)
+      canvas.width = Math.round(cssWidth * dpr)
+      canvas.height = Math.round(cssHeight * dpr)
+      canvas.dataset.dpr = String(dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+
     const draw = () => {
-      const { width, height } = canvas
+      if (!cssWidth) resize()
+      const width = cssWidth
+      const height = cssHeight
       ctx.clearRect(0, 0, width, height)
+      // Soft backdrop glow so balls read clearly against the panel.
+      const bg = ctx.createRadialGradient(width / 2, height / 2, 10, width / 2, height / 2, Math.max(width, height) * 0.62)
+      bg.addColorStop(0, 'rgba(56,189,248,0.14)')
+      bg.addColorStop(1, 'rgba(2,6,23,0)')
+      ctx.fillStyle = bg
+      ctx.fillRect(0, 0, width, height)
       const { x: rx, y: ry } = rotation.current
       const cosX = Math.cos(rx)
       const sinX = Math.sin(rx)
@@ -184,31 +221,64 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
         return { symbol: b.symbol, x: x1, y: y2, z: z2 }
       })
       projected.sort((a, b) => a.z - b.z)
-      const scale = Math.min(width, height) * 0.36
+      const scale = Math.min(width, height) * 0.38 * zoomRef.current
       for (const p of projected) {
         const info = ELEMENT_INFO[p.symbol]!
         const depth = (p.z + 1) / 2
-        const radius = info.radius * scale * 0.16 * (0.75 + depth * 0.45)
+        const radius = Math.max(7, info.radius * scale * 0.17 * (0.78 + depth * 0.42))
         const cx = width / 2 + p.x * scale
         const cy = height / 2 + p.y * scale
-        const grad = ctx.createRadialGradient(cx - radius * 0.35, cy - radius * 0.35, radius * 0.15, cx, cy, radius)
+        // Ground shadow for depth.
+        ctx.beginPath()
+        ctx.ellipse(cx, cy + radius * 0.92, radius * 0.78, radius * 0.24, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(0,0,0,0.28)'
+        ctx.fill()
+        const grad = ctx.createRadialGradient(cx - radius * 0.38, cy - radius * 0.42, radius * 0.12, cx, cy, radius)
         grad.addColorStop(0, '#ffffff')
-        grad.addColorStop(0.35, info.color)
+        grad.addColorStop(0.32, info.color)
+        grad.addColorStop(0.82, info.color)
         grad.addColorStop(1, '#0f172a')
         ctx.beginPath()
         ctx.arc(cx, cy, radius, 0, Math.PI * 2)
         ctx.fillStyle = grad
         ctx.fill()
-        if (radius > 11) {
-          ctx.fillStyle = p.symbol === 'H' || p.symbol === 'S' ? '#1e293b' : '#ffffff'
-          ctx.font = `bold ${Math.round(radius * 0.85)}px system-ui, sans-serif`
+        ctx.lineWidth = 1.25
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'
+        ctx.stroke()
+        // Specular highlight.
+        ctx.beginPath()
+        ctx.ellipse(cx - radius * 0.36, cy - radius * 0.44, radius * 0.28, radius * 0.16, -0.6, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'
+        ctx.fill()
+        if (radius >= 10) {
+          const dark = p.symbol === 'H' || p.symbol === 'S' || p.symbol === 'F'
+          ctx.font = `800 ${Math.max(10, Math.round(radius * 0.82))}px system-ui, sans-serif`
           ctx.textAlign = 'center'
           ctx.textBaseline = 'middle'
-          ctx.fillText(p.symbol, cx, cy)
+          ctx.lineWidth = 3
+          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.75)' : 'rgba(2,6,23,0.55)'
+          ctx.strokeText(p.symbol, cx, cy + 0.5)
+          ctx.fillStyle = dark ? '#1e293b' : '#ffffff'
+          ctx.fillText(p.symbol, cx, cy + 0.5)
         }
       }
     }
+
+    const loop = (now: number) => {
+      const dt = Math.min(50, now - last)
+      last = now
+      if (autoRef.current && !dragging.current) {
+        rotation.current.y += dt * 0.00035
+        draw()
+      }
+      raf = requestAnimationFrame(loop)
+    }
+
+    resize()
     draw()
+    raf = requestAnimationFrame(loop)
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { resize(); draw() }) : null
+    observer?.observe(canvas)
     const onMove = (ev: PointerEvent) => {
       if (!dragging.current) return
       rotation.current.y += (ev.clientX - dragging.current.px) * 0.012
@@ -216,47 +286,82 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
       dragging.current = { px: ev.clientX, py: ev.clientY }
       draw()
     }
-    const onUp = () => {
-      dragging.current = null
-    }
+    const onUp = () => { dragging.current = null }
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
+    // Expose a redraw for zoom/reset buttons without re-mounting the canvas.
+    ;(canvas as HTMLCanvasElement & { __redraw?: () => void }).__redraw = draw
     return () => {
+      cancelAnimationFrame(raf)
+      observer?.disconnect()
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
     }
   }, [balls])
 
+  const redraw = () => {
+    const canvas = canvasRef.current as (HTMLCanvasElement & { __redraw?: () => void }) | null
+    canvas?.__redraw?.()
+  }
+  const changeZoom = (next: number) => {
+    const clamped = Math.min(1.8, Math.max(0.6, Math.round(next * 100) / 100))
+    zoomRef.current = clamped
+    setZoom(clamped)
+    requestAnimationFrame(redraw)
+  }
+  const resetView = () => {
+    rotation.current = { x: 0.5, y: 0.7 }
+    changeZoom(1)
+    requestAnimationFrame(redraw)
+  }
+  const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
+
   return (
     <div>
       <p className="font-semibold text-text">3D atom view — drag to rotate</p>
+      <p className="mt-0.5 text-xs">Har ball ek atom hai. Ball par likha harf element ka symbol hai — jaise C = Carbon, H = Hydrogen, O = Oxygen.</p>
       <canvas
         ref={canvasRef}
-        width={320}
-        height={220}
         role="img"
         aria-label={`Schematic 3D atom-count model of ${name}: ${composition.rows
           .map((r) => `${r.count} ${r.name}`)
           .join(', ')}`}
-        className="mt-1.5 w-full cursor-grab touch-none rounded-lg border border-line/60 bg-ink/60 active:cursor-grabbing"
+        className="mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing sm:h-[420px]"
         onPointerDown={(ev) => {
           dragging.current = { px: ev.clientX, py: ev.clientY }
+          ev.currentTarget.setPointerCapture?.(ev.pointerId)
         }}
       />
-      <p className="mt-1 text-xs">
+      <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="3D view controls">
+        <button type="button" aria-label="Zoom out 3D view" disabled={zoom <= 0.6} onClick={() => changeZoom(zoom - 0.2)} className={controlClass}>
+          <Minus size={16} aria-hidden="true" /> Zoom
+        </button>
+        <span className="min-w-14 text-center text-sm font-bold text-text" aria-live="polite">{Math.round(zoom * 100)}%</span>
+        <button type="button" aria-label="Zoom in 3D view" disabled={zoom >= 1.8} onClick={() => changeZoom(zoom + 0.2)} className={controlClass}>
+          <Plus size={16} aria-hidden="true" /> Zoom
+        </button>
+        <button type="button" aria-label="Reset 3D view" onClick={resetView} className={controlClass}>
+          <RotateCcw size={16} aria-hidden="true" /> Reset view
+        </button>
+        <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
+          {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+          {autoRotate ? 'Pause' : 'Rotate'}
+        </button>
+      </div>
+      <p className="mt-2 text-xs">
         Schematic atom-count model — ball colours/sizes show which elements and how many. It is{' '}
         <strong className="font-semibold text-text">not the exact molecular structure</strong> (a
         formula alone does not tell bond positions).
         {scaled && ` Large formula: balls scaled down to ${MAX_BALLS} in proportion.`}
       </p>
-      <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Element colour legend">
+      <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Element colour legend">
         {composition.rows.map((row) => (
           <li
             key={row.symbol}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-semibold text-text"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2.5 py-1 text-xs font-semibold text-text"
           >
             <span
-              className="h-2.5 w-2.5 rounded-full border border-black/30"
+              className="h-3 w-3 rounded-full border border-black/30"
               style={{ background: ELEMENT_INFO[row.symbol]!.color }}
               aria-hidden="true"
             />
@@ -392,6 +497,59 @@ const ChemicalCard = memo(function ChemicalCard({
   )
 })
 
+
+/** One plain line explaining strength/pH for a student. No invented values. */
+function strengthExplanation(entry: ChemicalEntry): string {
+  const strength = strengthOf(entry.section, entry.typeLabel, entry.ph)
+  if (strength === 'Amphoteric') return 'Amphoteric ka matlab hai: ye acid ke saath base jaisa aur base ke saath acid jaisa behave kar sakta hai.'
+  if (entry.section === 'acids') {
+    if (strength === 'Superacid' || strength === 'Very strong') return 'Ye bahut taqatwar acid hai — pH line par sab se left taraf. Skin aur aankhon ke liye khatarnak, sirf trained log handle karte hain.'
+    if (strength === 'Strong') return 'Strong acid ka matlab hai paani mein zyada tar toot kar H+ deta hai, is liye pH line par left (0 ke qareeb) hota hai.'
+    if (strength === 'Normal (moderate)') return 'Normal (moderate) acid — na bahut kamzor, na sab se taqatwar. pH line par left taraf, lekin 0 se kuch door.'
+    return 'Weak acid ka matlab hai paani mein thoda sa hi tootta hai, is liye pH 7 se neeche lekin 0 se door hota hai. Weak ka matlab safe nahi hota — phir bhi ehtiyaat zaroori hai.'
+  }
+  if (entry.section === 'bases') {
+    if (strength === 'Superbase' || strength === 'Very strong') return 'Ye bahut taqatwar base hai — pH line par sab se right taraf, kuch paani ke saath bhi tez react karte hain.'
+    if (strength === 'Strong') return 'Strong base ka matlab hai paani mein zyada tar OH- deta hai, is liye pH line par right (14 ke qareeb) hota hai.'
+    if (strength === 'Normal (moderate)') return 'Normal (moderate) base — pH line par right taraf, lekin 14 se kuch door.'
+    return 'Weak base ka matlab hai paani mein thoda sa hi asar dikhata hai, is liye pH 7 se upar lekin 14 se door hota hai.'
+  }
+  return 'Ye aam chemical hai, acid ya base nahi — is liye is ka apna pH nahi hota. pH sirf paani wale solution ka hota hai.'
+}
+
+/** "Formula ko parho" — read the formula aloud in simple words. */
+function FormulaReading({ entry }: { entry: ChemicalEntry }) {
+  const parts = entry.formula && !entry.isMixture ? formulaParts(entry.formula) : null
+  return (
+    <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
+      <h4 className="font-bold text-text">Formula ko parho</h4>
+      {parts && entry.formula ? (
+        <>
+          <p className="mt-1">
+            <FormulaText formula={entry.formula} /> ko is tarah parho: har harf ek element hai, aur
+            harf ke neeche wala number batata hai ke us element ke kitne atoms hain. Number na ho to
+            matlab 1 atom.
+          </p>
+          <ul className="mt-2 space-y-1">
+            {parts.map((part) => (
+              <li key={part.symbol}>
+                <strong className="font-semibold text-text">{part.symbol}{part.count !== 1 ? part.count : ''}</strong>
+                {' '}= {part.count} {part.name} atom{part.count === 1 ? '' : 's'}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="mt-1">
+          Is ka ek fixed formula nahi hai kyun ke ye mixture/class hai — is mein kai cheezein mili
+          hoti hain aur mix har source par thoda badal sakta hai. Is liye yahan fake formula nahi
+          likha gaya.
+        </p>
+      )}
+    </section>
+  )
+}
+
 /**
  * Detail PAGE inside the full-screen section (v7.25.0) — clicking a card
  * replaces the grid with a clean two-column detail page. No drawer, no
@@ -469,6 +627,18 @@ function DetailPage({
           )}
         </p>
         {badges}
+        <section className="mt-5 rounded-xl border border-accent/40 bg-accent/10 p-5 text-sm leading-relaxed text-muted" aria-label="Asaan alfaaz mein">
+          <h4 className="font-bold text-text">Asaan alfaaz mein</h4>
+          <p className="mt-1">
+            {entry.name} ek {entry.section === 'acids' ? 'acid' : entry.section === 'bases' ? 'base' : 'chemical'} hai. {entry.what}{' '}
+            Aap isay yahan dekhte hain: {entry.where}. Is ka kaam: {entry.uses}
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-5">
+            <li>{entry.isMixture || !entry.formula ? 'Ye mixture hai — ek fixed formula nahi hota.' : <>Formula <FormulaText formula={entry.formula} /> atoms ki ginti batata hai.</>}</li>
+            <li>Strength: {strengthOf(entry.section, entry.typeLabel, entry.ph)}.</li>
+            <li>Safety yaad rakho: {entry.safety}</li>
+          </ul>
+        </section>
       </header>
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
@@ -492,10 +662,13 @@ function DetailPage({
               <strong className="font-semibold text-text">Strength: </strong>
               {strengthOf(entry.section, entry.typeLabel, entry.ph)} — judged from its type and approximate pH range, not a fake exact number.
             </p>
+            <p className="mt-2">{strengthExplanation(entry)}</p>
+            <p className="mt-2 text-xs">pH line parho: 0 = sab se taqatwar acid, 7 = neutral (na acid na base), 14 = sab se taqatwar base. Marker jahan hai, ye chemical wahan khada hai.</p>
           </section>
         </div>
 
         <div className="space-y-5">
+          <FormulaReading entry={entry} />
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             <CompositionDetail entry={entry} />
           </section>
