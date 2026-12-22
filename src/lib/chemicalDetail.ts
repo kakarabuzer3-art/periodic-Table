@@ -319,3 +319,66 @@ export function electronInfoOf(
           : 'Bonding type formula se pakka nahi kaha ja sakta.'
   return { kind, totalValence, rows, sharedPairs, explanation }
 }
+
+export const isMetalSymbol = (symbol: string) => METALS.has(symbol)
+
+export interface AtomElectronRow {
+  readonly symbol: string
+  readonly name: string
+  readonly count: number
+  readonly valenceEach: number | null
+  readonly valenceTotal: number | null
+  /** Beginner role: gives / takes / shares how many electrons. */
+  readonly role: string
+  /** Resulting charge per atom/group where ionic and honest, else null. */
+  readonly charge: string | null
+}
+
+/**
+ * Per-atom electron detail: pehla atom kitne, doosra kitne, teesra kitne —
+ * har element group ke liye valence, role (deta / leta / share karta hai)
+ * aur ionic charge jahan imaandari se kaha ja sakta hai.
+ * Example KOH: K 1 deta hai (K+), O 6, H 1, OH group kul 1 leta hai (OH-).
+ */
+export function atomElectronRows(
+  composition: Composition | null,
+  typeLabel: string,
+  isMixture: boolean,
+): AtomElectronRow[] {
+  if (isMixture || !composition) return []
+  const info = electronInfoOf(composition, typeLabel, isMixture)
+  const transferred = info.rows
+    .filter((r) => METALS.has(r.symbol) && r.valenceTotal !== null)
+    .reduce((sum, r) => sum + (r.valenceTotal ?? 0), 0)
+  const nonMetalCount = info.rows.filter((r) => !METALS.has(r.symbol)).reduce((s, r) => s + r.count, 0)
+  return info.rows.map((r) => {
+    const v = r.valenceEach
+    let role: string
+    let charge: string | null = null
+    if (v === null) {
+      role = 'outer electrons compound par depend karte hain — fixed number imaandari se nahi diya'
+    } else if (info.kind === 'ionic' && METALS.has(r.symbol)) {
+      role = `har ${r.symbol} atom apna ${v} outer electron${v === 1 ? '' : 's'} deta hai`
+      charge = `${r.symbol}${v === 1 ? '+' : `${v}+`}`
+    } else if (info.kind === 'ionic') {
+      role = transferred > 0
+        ? `metal se electron leta hai — poora non-metal group kul ${transferred} electron${transferred === 1 ? '' : 's'} leta hai`
+        : 'metal se electron leta hai'
+      // Single non-metal element (NaCl) charge is exact; polyatomic group
+      // (OH in KOH) shares the group charge — say so honestly.
+      if (nonMetalCount === r.count && r.count > 0 && transferred % r.count === 0) {
+        const per = transferred / r.count
+        charge = `${r.symbol}${per === 1 ? '−' : `${per}−`}`
+      } else if (transferred > 0) {
+        charge = `group par kul ${transferred === 1 ? '−' : `${transferred}−`}`
+      }
+    } else if (info.kind === 'metallic') {
+      role = `har ${r.symbol} atom ke ${v} outer electrons shared electron sea mein jate hain`
+    } else {
+      const shares = r.symbol === 'H' ? 1 : Math.max(0, 8 - v)
+      role = `har ${r.symbol} atom approx. ${shares} electron${shares === 1 ? '' : 's'} share karta hai (pairs mein)`
+      charge = '0 (neutral)'
+    }
+    return { symbol: r.symbol, name: r.name, count: r.count, valenceEach: v, valenceTotal: r.valenceTotal, role, charge }
+  })
+}

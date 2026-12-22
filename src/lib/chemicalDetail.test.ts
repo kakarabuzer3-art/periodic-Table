@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compositionOf, electronInfoOf, phPositionOf, strengthOf } from './chemicalDetail.ts'
+import { atomElectronRows, compositionOf, electronInfoOf, phPositionOf, strengthOf } from './chemicalDetail.ts'
 
 describe('chemical detail helpers', () => {
   it('counts glucose composition: 6 carbon, 12 hydrogen, 6 oxygen with mass %', () => {
@@ -74,5 +74,18 @@ describe('chemical detail helpers', () => {
     const petrol = electronInfoOf(null, 'Fuels & energy · Fuel mixture', true)
     expect(petrol.kind).toBe('mixture')
     expect(petrol.sharedPairs).toBeNull()
+  })
+
+  it('per-atom electrons: KOH K gives 1 (K+), O 6, H 1, OH group takes 1', () => {
+    const rows = atomElectronRows(compositionOf('KOH'), 'Hydroxides · Strong base', false)
+    const by = Object.fromEntries(rows.map((r) => [r.symbol, r]))
+    expect(by.K!.valenceEach).toBe(1)
+    expect(by.K!.role).toMatch(/deta hai/)
+    expect(by.K!.charge).toBe('K+')
+    expect(by.O!.valenceEach).toBe(6)
+    expect(by.H!.valenceEach).toBe(1)
+    expect(by.O!.charge).toMatch(/group par kul/)
+    const nacl = atomElectronRows(compositionOf('NaCl'), 'Salts & minerals · Ionic salt', false)
+    expect(Object.fromEntries(nacl.map((r) => [r.symbol, r.charge]))).toEqual({ Na: 'Na+', Cl: 'Cl−' })
   })
 })
