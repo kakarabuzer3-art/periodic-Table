@@ -322,23 +322,125 @@ export function electronInfoOf(
 
 export const isMetalSymbol = (symbol: string) => METALS.has(symbol)
 
+/** Pauling electronegativity from the app dataset (CIAAW/CRC-based values
+ * already verified for the element pages). Noble gases: honestly absent. */
+export const ELECTRONEGATIVITY: Record<string, number> = {
+  H: 2.2, Li: 0.98, Be: 1.57, B: 2.04, C: 2.55, N: 3.04, O: 3.44, F: 3.98,
+  Na: 0.93, Mg: 1.31, Al: 1.61, Si: 1.9, P: 2.19, S: 2.58, Cl: 3.16,
+  K: 0.82, Ca: 1, Ti: 1.54, Cr: 1.66, Mn: 1.55, Fe: 1.83, Co: 1.88,
+  Ni: 1.91, Cu: 1.9, Zn: 1.65, As: 2.18, Se: 2.55, Br: 2.96, Rb: 0.82,
+  Sr: 0.95, Ag: 1.93, Sn: 1.96, Sb: 2.05, Te: 2.1, I: 2.66, Cs: 0.79,
+  Ba: 0.89, W: 2.36, Hg: 2, Tl: 1.62, Pb: 2.33,
+}
+
+export interface ElectronegativityPair {
+  readonly a: string
+  readonly b: string
+  readonly enA: number
+  readonly enB: number
+  readonly delta: number
+  /** Symbol that pulls the shared pair harder (null when equal). */
+  readonly pulls: string | null
+  readonly kind: 'nonpolar covalent' | 'polar covalent' | 'ionic' | 'very polar covalent'
+  /** Partial-charge labels only for polar covalent pairs. */
+  readonly deltaMinus: string | null
+  readonly deltaPlus: string | null
+}
+
+export interface ElectronegativityInfo {
+  readonly rows: readonly { symbol: string; name: string; en: number | null }[]
+  readonly pairs: readonly ElectronegativityPair[]
+  readonly explanation: string
+}
+
+/**
+ * Who pulls the electrons? Pauling EN per element, ΔEN per element pair,
+ * school-rule bond type (labelled approximate) and δ+/δ− where polar.
+ * HCl: Cl 3.16 vs H 2.20, ΔEN 0.96 → polar covalent, Cl δ−, H δ+,
+ * shared pair sits closer to Cl.
+ */
+export function electronegativityInfo(
+  composition: Composition | null,
+  typeLabel: string,
+  isMixture: boolean,
+): ElectronegativityInfo {
+  if (isMixture || !composition) {
+    return { rows: [], pairs: [], explanation: 'Mixture hai — ek molecule nahi, is liye ek electronegativity pull imaandari se nahi diya ja sakta.' }
+  }
+  const kind = electronInfoOf(composition, typeLabel, isMixture).kind
+  const rows = composition.rows
+    .map((r) => ({ symbol: r.symbol, name: r.name, en: ELECTRONEGATIVITY[r.symbol] ?? null }))
+    .sort((x, y) => (y.en ?? -1) - (x.en ?? -1))
+  const pairs: ElectronegativityPair[] = []
+  const symbols = composition.rows.map((r) => r.symbol)
+  for (let i = 0; i < symbols.length; i++) {
+    for (let j = i + 1; j < symbols.length; j++) {
+      const a = symbols[i]!, b = symbols[j]!
+      const enA = ELECTRONEGATIVITY[a], enB = ELECTRONEGATIVITY[b]
+      if (enA === undefined || enB === undefined) continue
+      const delta = Math.round(Math.abs(enA - enB) * 100) / 100
+      const pulls = enA === enB ? null : enA > enB ? a : b
+      const metalPair = METALS.has(a) !== METALS.has(b)
+      let pairKind: ElectronegativityPair['kind']
+      if (kind === 'ionic' && metalPair) pairKind = 'ionic'
+      else if (delta < 0.4) pairKind = 'nonpolar covalent'
+      else if (delta <= 1.7) pairKind = 'polar covalent'
+      else pairKind = kind === 'ionic' ? 'ionic' : 'very polar covalent'
+      const polar = pairKind === 'polar covalent' || pairKind === 'very polar covalent'
+      pairs.push({
+        a, b, enA, enB, delta, pulls, kind: pairKind,
+        deltaMinus: polar ? pulls : null,
+        deltaPlus: polar && pulls ? (pulls === a ? b : a) : null,
+      })
+    }
+  }
+  pairs.sort((x, y) => y.delta - x.delta)
+  const top = pairs[0]
+  const explanation = !top
+    ? 'Ek hi element hai ya electronegativity value available nahi — pull ka muqabla nahi banta.'
+    : top.kind === 'ionic'
+      ? `${top.pulls} ki electronegativity zyada hai, lekin yahan electron share nahi hota — transfer hota hai (ionic). ΔEN ${top.delta.toFixed(2)} (school rule, approximate).`
+      : top.deltaMinus
+        ? `${top.deltaMinus} shared pair ko apni taraf zyada kheenchta hai kyunke uski electronegativity zyada hai. Is liye ${top.deltaMinus} par halka negative charge (δ−) aur ${top.deltaPlus} par halka positive charge (δ+) aata hai. ΔEN ${top.delta.toFixed(2)} → ${top.kind} (school rule, approximate).`
+        : `Dono ki electronegativity qareeb hai (ΔEN ${top.delta.toFixed(2)}), shared pair taqreeban beech mein rehta hai — ${top.kind}.`
+  return { rows, pairs, explanation }
+}
+
 export interface AtomElectronRow {
   readonly symbol: string
   readonly name: string
   readonly count: number
   readonly valenceEach: number | null
   readonly valenceTotal: number | null
+  /** Own electrons put into bonds (shared pairs / transfer / sea), per atom. */
+  readonly contributedEach: number | null
+  readonly contributedTotal: number | null
+  /** Own electrons left as lone pairs, per atom. contributed + lone = valence. */
+  readonly loneEach: number | null
+  readonly loneTotal: number | null
+  readonly electronegativity: number | null
   /** Beginner role: gives / takes / shares how many electrons. */
   readonly role: string
   /** Resulting charge per atom/group where ionic and honest, else null. */
   readonly charge: string | null
 }
 
+/** Electrons an atom puts into covalent bonds in the schematic Lewis model:
+ * H 1, C 4, N 3, O 2, halogen 1 — octet/duet need, capped at valence so
+ * contributed + lone always equals the atom's own valence electrons. */
+export function bondContributionOf(symbol: string): number | null {
+  const v = VALENCE_ELECTRONS[symbol] ?? null
+  if (v === null) return null
+  if (symbol === 'H') return 1
+  return Math.min(v, Math.max(0, 8 - v))
+}
+
 /**
- * Per-atom electron detail: pehla atom kitne, doosra kitne, teesra kitne —
- * har element group ke liye valence, role (deta / leta / share karta hai)
- * aur ionic charge jahan imaandari se kaha ja sakta hai.
- * Example KOH: K 1 deta hai (K+), O 6, H 1, OH group kul 1 leta hai (OH-).
+ * Per-atom electron detail with exact accounting: har atom ke apne outer
+ * electrons = bond mein diye + lone (bachay hue). No double counting —
+ * H in HCl contributes its only electron to the shared pair, lone = 0.
+ * Ionic received electrons are NOT counted as the receiver's own; the role
+ * text says how many arrive (KOH: O own lone 5 + 1 received = 6 around O).
  */
 export function atomElectronRows(
   composition: Composition | null,
@@ -350,22 +452,50 @@ export function atomElectronRows(
   const transferred = info.rows
     .filter((r) => METALS.has(r.symbol) && r.valenceTotal !== null)
     .reduce((sum, r) => sum + (r.valenceTotal ?? 0), 0)
-  const nonMetalCount = info.rows.filter((r) => !METALS.has(r.symbol)).reduce((s, r) => s + r.count, 0)
+  const nonMetalRows = info.rows.filter((r) => !METALS.has(r.symbol))
+  const nonMetalCount = nonMetalRows.reduce((s, r) => s + r.count, 0)
+  // Received electrons go to the most electronegative non-metal first
+  // (KOH: the 1 received electron lands on O, not H).
+  const receivedBy = new Map<string, number>()
+  if (info.kind === 'ionic' && transferred > 0) {
+    let left = transferred
+    const sorted = [...nonMetalRows].sort(
+      (x, y) => (ELECTRONEGATIVITY[y.symbol] ?? 0) - (ELECTRONEGATIVITY[x.symbol] ?? 0),
+    )
+    for (const r of sorted) {
+      if (left <= 0) break
+      const give = Math.min(left, r.count)
+      receivedBy.set(r.symbol, give)
+      left -= give
+    }
+  }
   return info.rows.map((r) => {
     const v = r.valenceEach
     let role: string
     let charge: string | null = null
+    let contributedEach: number | null = null
     if (v === null) {
       role = 'outer electrons compound par depend karte hain — fixed number imaandari se nahi diya'
     } else if (info.kind === 'ionic' && METALS.has(r.symbol)) {
-      role = `har ${r.symbol} atom apna ${v} outer electron${v === 1 ? '' : 's'} deta hai`
+      contributedEach = v
+      role = `har ${r.symbol} atom apna ${v} outer electron${v === 1 ? '' : 's'} deta hai (transfer)`
       charge = `${r.symbol}${v === 1 ? '+' : `${v}+`}`
     } else if (info.kind === 'ionic') {
-      role = transferred > 0
-        ? `metal se electron leta hai — poora non-metal group kul ${transferred} electron${transferred === 1 ? '' : 's'} leta hai`
-        : 'metal se electron leta hai'
-      // Single non-metal element (NaCl) charge is exact; polyatomic group
-      // (OH in KOH) shares the group charge — say so honestly.
+      const received = receivedBy.get(r.symbol) ?? 0
+      const receivedEach = r.count > 0 ? received / r.count : 0
+      if (nonMetalRows.length === 1) {
+        // NaCl: Cl puts none of its own into a shared pair; the transferred
+        // electron joins its 7 lone electrons to complete the octet.
+        contributedEach = 0
+        role = `share nahi karta — metal se ${receivedEach} electron leta hai, jo iske ${v} lone electrons ke saath mil kar octet poora karta hai`
+      } else {
+        // Polyatomic group (OH in KOH): internal covalent bond still shares.
+        const need = bondContributionOf(r.symbol) ?? 0
+        contributedEach = Math.max(0, need - receivedEach)
+        role = received > 0
+          ? `group ke andar ${contributedEach} electron share karta hai aur metal se ${receivedEach} electron leta hai — kul group ${transferred} leta hai`
+          : `group ke andar ${contributedEach} electron share karta hai`
+      }
       if (nonMetalCount === r.count && r.count > 0 && transferred % r.count === 0) {
         const per = transferred / r.count
         charge = `${r.symbol}${per === 1 ? '−' : `${per}−`}`
@@ -373,12 +503,222 @@ export function atomElectronRows(
         charge = `group par kul ${transferred === 1 ? '−' : `${transferred}−`}`
       }
     } else if (info.kind === 'metallic') {
+      contributedEach = v
       role = `har ${r.symbol} atom ke ${v} outer electrons shared electron sea mein jate hain`
     } else {
-      const shares = r.symbol === 'H' ? 1 : Math.max(0, 8 - v)
-      role = `har ${r.symbol} atom approx. ${shares} electron${shares === 1 ? '' : 's'} share karta hai (pairs mein)`
+      contributedEach = bondContributionOf(r.symbol)
+      const lone = contributedEach === null ? null : v - contributedEach
+      role = `har ${r.symbol} atom ${contributedEach} electron${contributedEach === 1 ? '' : 's'} shared pairs mein deta hai, ${lone} lone rehte hain`
       charge = '0 (neutral)'
     }
-    return { symbol: r.symbol, name: r.name, count: r.count, valenceEach: v, valenceTotal: r.valenceTotal, role, charge }
+    const loneEach = v === null || contributedEach === null ? null : v - contributedEach
+    return {
+      symbol: r.symbol, name: r.name, count: r.count,
+      valenceEach: v, valenceTotal: r.valenceTotal,
+      contributedEach,
+      contributedTotal: contributedEach === null ? null : contributedEach * r.count,
+      loneEach,
+      loneTotal: loneEach === null ? null : loneEach * r.count,
+      electronegativity: ELECTRONEGATIVITY[r.symbol] ?? null,
+      role, charge,
+    }
   })
+}
+
+export interface AtomBall {
+  symbol: string
+  x: number
+  y: number
+  z: number
+}
+
+export const MAX_BALLS = 60
+
+/** Deterministic schematic atom positions (formula gives counts, not structure). */
+export function atomBalls(composition: Composition): { balls: AtomBall[]; scaled: boolean } {
+  const total = composition.totalAtoms
+  const scaled = total > MAX_BALLS
+  const balls: AtomBall[] = []
+  for (const row of composition.rows) {
+    const shown = scaled
+      ? Math.max(1, Math.round((row.count / total) * MAX_BALLS))
+      : Math.round(row.count)
+    for (let k = 0; k < shown; k++) balls.push({ symbol: row.symbol, x: 0, y: 0, z: 0 })
+  }
+  balls.sort((a, b) => (a.symbol === 'H' ? 1 : 0) - (b.symbol === 'H' ? 1 : 0))
+  const n = balls.length
+  balls.forEach((ball, i) => {
+    const t = n === 1 ? 0.5 : i / (n - 1)
+    const phi = Math.acos(1 - 2 * t)
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i
+    const r = n === 1 ? 0 : 0.35 + 0.65 * Math.cbrt(t)
+    ball.x = r * Math.sin(phi) * Math.cos(theta)
+    ball.y = r * Math.cos(phi)
+    ball.z = r * Math.sin(phi) * Math.sin(theta)
+  })
+  return { balls, scaled }
+}
+
+/** Max schematic sticks per atom so degrees never exceed valence:
+ * O max 2, C max 4, H/halogen max 1 — glucose O degree 3/4 was a mistake. */
+function degreeCap(symbol: string, kind: ElectronInfo['kind']): number {
+  const v = VALENCE_ELECTRONS[symbol] ?? null
+  if (v === null) return 6
+  if (kind === 'ionic' && METALS.has(symbol)) return Math.max(1, v)
+  if (symbol === 'H') return 1
+  if (['P', 'As', 'Sb'].includes(symbol)) return 5
+  if (['S', 'Se', 'Te'].includes(symbol)) return 6
+  if (symbol === 'I') return 7
+  return Math.max(1, bondContributionOf(symbol) ?? 1)
+}
+
+/**
+ * Schematic bonds with valence degree caps: H to nearest heavy atom that
+ * still has bond capacity, heavy atoms nearest-first (Kruskal) plus one
+ * ring-closing bond for 5+ heavy atoms. Honest schematic — formula alone
+ * gives no exact structure, but degrees respect valence.
+ */
+export function schematicBonds(
+  balls: AtomBall[],
+  kind: ElectronInfo['kind'] = 'covalent',
+): [number, number][] {
+  const bonds: [number, number][] = []
+  const seen = new Set<string>()
+  const degree = balls.map(() => 0)
+  const cap = balls.map((b) => degreeCap(b.symbol, kind))
+  const add = (a: number, b: number, force = false): boolean => {
+    if (a === b) return false
+    const key = a < b ? `${a}-${b}` : `${b}-${a}`
+    if (seen.has(key)) return false
+    if (!force && (degree[a]! >= cap[a]! || degree[b]! >= cap[b]!)) return false
+    seen.add(key); bonds.push([a, b]); degree[a]!++; degree[b]!++
+    return true
+  }
+  const dist = (a: AtomBall, b: AtomBall) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2
+  const heavy = balls.map((b, i) => ({ b, i })).filter(({ b }) => b.symbol !== 'H')
+  balls.forEach((ball, i) => {
+    if (ball.symbol === 'H' && heavy.length) {
+      const sorted = [...heavy].sort((x, y) => dist(ball, x.b) - dist(ball, y.b))
+      for (const h of sorted) if (add(i, h.i)) break
+      if (degree[i] === 0) add(i, sorted[0]!.i, true)
+    }
+  })
+  if (heavy.length > 1) {
+    const pairs: { d: number; a: number; b: number }[] = []
+    for (let x = 0; x < heavy.length; x++)
+      for (let y = x + 1; y < heavy.length; y++)
+        pairs.push({ d: dist(heavy[x]!.b, heavy[y]!.b), a: heavy[x]!.i, b: heavy[y]!.i })
+    pairs.sort((p, q) => p.d - q.d)
+    // Kruskal spanning forest respecting caps.
+    const parent = new Map<number, number>(heavy.map((h) => [h.i, h.i]))
+    const find = (x: number): number => (parent.get(x) === x ? x : (parent.set(x, find(parent.get(x)!)), parent.get(x)!))
+    for (const p of pairs) {
+      if (find(p.a) !== find(p.b) && add(p.a, p.b)) parent.set(find(p.a), find(p.b))
+    }
+    // One ring-closing bond for 5+ heavy atoms (schematic ring hint).
+    if (heavy.length >= 5) {
+      for (const p of pairs) if (add(p.a, p.b)) break
+    }
+  }
+  return bonds
+}
+
+export interface ElectronAccounting {
+  readonly kind: ElectronInfo['kind']
+  /** False when valence is unknown / mixture / scaled — dots would be invented. */
+  readonly renderable: boolean
+  readonly totalValence: number | null
+  /** Dots drawn in total. Equals totalValence when renderable. */
+  readonly totalDots: number | null
+  readonly sharedPairDots: number
+  readonly loneDots: number
+  readonly transferredDots: number
+  readonly seaDots: number
+  /** Bond order per schematic bond (1 single, 2 double, 3 triple; 0 = transfer stick). */
+  readonly bondOrders: readonly number[]
+  /** Per shown atom: own electrons in bonds, own lone electrons. */
+  readonly perAtom: readonly { symbol: string; contributed: number; lone: number }[]
+}
+
+/**
+ * Exact electron-dot accounting for the 3D model — the HCl fix.
+ * Every valence electron is drawn exactly once: either in a shared pair
+ * (1 from each atom), as a lone dot, as a transferred dot, or in the
+ * metallic sea. HCl: 8 dots = 2 shared + 6 Cl lone + 0 extra H dots.
+ * CO2: bond orders 2+2, 16 dots. Glucose: 72 dots = 48 shared + 24 lone.
+ */
+export function electronAccounting(
+  composition: Composition | null,
+  typeLabel: string,
+  isMixture: boolean,
+  balls: readonly AtomBall[],
+  bonds: readonly [number, number][],
+  scaled = false,
+): ElectronAccounting {
+  const info = electronInfoOf(composition, typeLabel, isMixture)
+  const empty: ElectronAccounting = {
+    kind: info.kind, renderable: false, totalValence: info.totalValence,
+    totalDots: null, sharedPairDots: 0, loneDots: 0, transferredDots: 0,
+    seaDots: 0, bondOrders: bonds.map(() => 0), perAtom: [],
+  }
+  if (isMixture || !composition || scaled || info.totalValence === null) return empty
+  if (balls.some((b) => (VALENCE_ELECTRONS[b.symbol] ?? null) === null)) return empty
+  const valence = balls.map((b) => VALENCE_ELECTRONS[b.symbol]!)
+  const contributed = balls.map(() => 0)
+  const bondOrders = bonds.map(() => 0)
+  let sharedPairDots = 0
+  let transferredDots = 0
+  let seaDots = 0
+
+  if (info.kind === 'metallic') {
+    seaDots = valence.reduce((s, v) => s + v, 0)
+    balls.forEach((_, i) => { contributed[i] = valence[i]! })
+  } else if (info.kind === 'ionic') {
+    // Metal valence electrons transfer; non-metal internal bonds share.
+    balls.forEach((b, i) => {
+      if (METALS.has(b.symbol)) { contributed[i] = valence[i]!; transferredDots += valence[i]! }
+    })
+    bonds.forEach(([a, b], bi) => {
+      if (!METALS.has(balls[a]!.symbol) && !METALS.has(balls[b]!.symbol)) {
+        bondOrders[bi] = 1
+        contributed[a]!++; contributed[b]!++; sharedPairDots += 2
+      }
+    })
+  } else {
+    // Covalent: one pair per stick, extra pairs (double/triple bonds) where
+    // both atoms still have lone electrons to put in.
+    const targetPairs = info.sharedPairs ?? bonds.length
+    bonds.forEach(([a, b], bi) => {
+      bondOrders[bi] = 1
+      contributed[a]!++; contributed[b]!++; sharedPairDots += 2
+    })
+    let pairs = bonds.length
+    let guard = 0
+    while (pairs < targetPairs && guard++ < 200) {
+      let progressed = false
+      for (let bi = 0; bi < bonds.length && pairs < targetPairs; bi++) {
+        const [a, b] = bonds[bi]!
+        if (contributed[a]! < valence[a]! && contributed[b]! < valence[b]!) {
+          bondOrders[bi]!++; contributed[a]!++; contributed[b]!++
+          sharedPairDots += 2; pairs++; progressed = true
+        }
+      }
+      if (!progressed) break
+    }
+  }
+  const perAtom = balls.map((b, i) => ({
+    symbol: b.symbol,
+    contributed: contributed[i]!,
+    lone: Math.max(0, valence[i]! - contributed[i]!),
+  }))
+  const loneDots = perAtom.reduce((s, r) => s + r.lone, 0)
+  const totalDots = sharedPairDots + loneDots + transferredDots + seaDots
+  return {
+    kind: info.kind,
+    renderable: totalDots === info.totalValence,
+    totalValence: info.totalValence,
+    totalDots,
+    sharedPairDots, loneDots, transferredDots, seaDots,
+    bondOrders, perAtom,
+  }
 }

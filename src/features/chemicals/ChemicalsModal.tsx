@@ -9,12 +9,18 @@ import {
 } from '../../data/acidBaseChemicals.ts'
 import {
   ELEMENT_INFO,
+  ELECTRONEGATIVITY,
+  MAX_BALLS,
+  atomBalls,
   atomElectronRows,
   compositionOf,
-  isMetalSymbol,
+  electronAccounting,
   electronInfoOf,
+  electronegativityInfo,
   formulaParts,
+  isMetalSymbol,
   phPositionOf,
+  schematicBonds,
   strengthOf,
   type Composition,
 } from '../../lib/chemicalDetail.ts'
@@ -126,85 +132,6 @@ function PhLine({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean 
   )
 }
 
-interface AtomBall {
-  symbol: string
-  x: number
-  y: number
-  z: number
-}
-
-const MAX_BALLS = 60
-
-/** Deterministic schematic atom positions (formula gives counts, not structure). */
-function atomBalls(composition: Composition): { balls: AtomBall[]; scaled: boolean } {
-  const total = composition.totalAtoms
-  const scaled = total > MAX_BALLS
-  const balls: AtomBall[] = []
-  for (const row of composition.rows) {
-    const shown = scaled
-      ? Math.max(1, Math.round((row.count / total) * MAX_BALLS))
-      : Math.round(row.count)
-    for (let k = 0; k < shown; k++) balls.push({ symbol: row.symbol, x: 0, y: 0, z: 0 })
-  }
-  balls.sort((a, b) => (a.symbol === 'H' ? 1 : 0) - (b.symbol === 'H' ? 1 : 0))
-  const n = balls.length
-  balls.forEach((ball, i) => {
-    // Fibonacci sphere with a per-index shell radius so atoms fill a ball.
-    const t = n === 1 ? 0.5 : i / (n - 1)
-    const phi = Math.acos(1 - 2 * t)
-    const theta = Math.PI * (1 + Math.sqrt(5)) * i
-    const r = n === 1 ? 0 : 0.35 + 0.65 * Math.cbrt(t)
-    ball.x = r * Math.sin(phi) * Math.cos(theta)
-    ball.y = r * Math.cos(phi)
-    ball.z = r * Math.sin(phi) * Math.sin(theta)
-  })
-  return { balls, scaled }
-}
-
-/** Schematic bonds: H to nearest heavy atom, heavy atoms nearest-neighbour
- * chain (MST). Honest schematic — formula alone gives no exact structure. */
-function schematicBonds(balls: AtomBall[]): [number, number][] {
-  const bonds: [number, number][] = []
-  const seen = new Set<string>()
-  const add = (a: number, b: number) => {
-    if (a === b) return
-    const key = a < b ? `${a}-${b}` : `${b}-${a}`
-    if (!seen.has(key)) { seen.add(key); bonds.push([a, b]) }
-  }
-  const dist = (a: AtomBall, b: AtomBall) => (a.x-b.x)**2 + (a.y-b.y)**2 + (a.z-b.z)**2
-  const heavy = balls.map((b,i)=>({b,i})).filter(({b})=>b.symbol!=='H')
-  balls.forEach((ball,i)=>{
-    if (ball.symbol==='H' && heavy.length) {
-      let best=heavy[0]!.i, bd=Infinity
-      for (const {b,j} of heavy.map(h=>({b:h.b,j:h.i}))) { const d=dist(ball,b); if(d<bd){bd=d;best=j} }
-      add(i,best)
-    }
-  })
-  if (heavy.length>1) {
-    const inTree=new Set([heavy[0]!.i])
-    while (inTree.size<heavy.length) {
-      let bestA=-1,bestB=-1,bd=Infinity
-      for (const a of inTree) for (const {b:bb,i:j} of heavy) {
-        if (inTree.has(j)) continue
-        const d=dist(balls[a]!,bb); if(d<bd){bd=d;bestA=a;bestB=j}
-      }
-      if (bestB<0) break
-      add(bestA,bestB); inTree.add(bestB)
-    }
-    // one extra ring-closing bond for 5+ heavy atoms (schematic ring hint)
-    if (heavy.length>=5) {
-      let bestA=-1,bestB=-1,bd=Infinity
-      for (const {b:ba,i:a} of heavy) for (const {b:bb,i:j} of heavy) {
-        if (j<=a) continue
-        const key=`${a}-${j}`; if (seen.has(key)) continue
-        const d=dist(ba,bb); if(d<bd){bd=d;bestA=a;bestB=j}
-      }
-      if (bestA>=0) add(bestA,bestB)
-    }
-  }
-  return bonds
-}
-
 const ZOOM_MIN = 0.6
 const ZOOM_MAX = 2.2
 
@@ -236,7 +163,11 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   const autoRef = useRef(autoRotate)
   useEffect(() => { autoRef.current = autoRotate }, [autoRotate])
   const { balls, scaled } = useMemo(() => atomBalls(composition), [composition])
-  const bonds = useMemo(() => schematicBonds(balls), [balls])
+  const bonds = useMemo(() => schematicBonds(balls, electronKind), [balls, electronKind])
+  const accounting = useMemo(
+    () => electronAccounting(composition, typeLabel, false, balls, bonds, scaled),
+    [composition, typeLabel, balls, bonds, scaled],
+  )
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -365,18 +296,23 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         ctx.globalAlpha = 1
         drawn.set(p.idx, { cx, cy, radius, symbol: p.symbol })
       }
-      // --- Electrons: glowing yellow dots (v7.29.0) ---
-      if (electronsRef.current) {
+      // --- Electrons: exact accounting dots (v7.30.0 HCl fix) ---
+      // Every valence electron drawn exactly once: shared pair = 1 from
+      // each atom (ring colour = origin atom), lone pairs around their
+      // atom, transferred dot metal -> non-metal, metallic sea. No extra
+      // valence-orbit dots on top — that double-counted H in HCl.
+      if (electronsRef.current && accounting.renderable) {
         const phase = now / 600
-        const dot = (x: number, y: number, r: number, label = false) => {
+        const dotR = balls.length > 16 ? 3.4 : 4.6
+        const dot = (x: number, y: number, r: number, ring: string, label = false) => {
           ctx.save()
           ctx.shadowColor = 'rgba(253,224,71,0.95)'
-          ctx.shadowBlur = 12
+          ctx.shadowBlur = 10
           ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2)
           ctx.fillStyle = '#fde047'; ctx.fill()
           ctx.shadowBlur = 0
-          ctx.lineWidth = 1.5; ctx.strokeStyle = '#713f12'; ctx.stroke()
-          ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.35, 0, Math.PI * 2)
+          ctx.lineWidth = 2.2; ctx.strokeStyle = ring; ctx.stroke()
+          ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.32, 0, Math.PI * 2)
           ctx.fillStyle = '#fffbeb'; ctx.fill()
           if (label) {
             ctx.font = '800 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
@@ -384,52 +320,118 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
           }
           ctx.restore()
         }
-        const valenceOf = (sym: string) => ({ H:1, Li:1, Be:2, B:3, C:4, N:5, O:6, F:7, Na:1, Mg:2, Al:3, Si:4, P:5, S:6, Cl:7, K:1, Ca:2, Zn:2, Br:7, I:7 } as Record<string, number>)[sym] ?? 0
-        // Valence dots orbiting each atom (small models only, avoids clutter).
-        if (balls.length <= 16) {
-          for (const [idx, d] of drawn) {
-            const v = Math.min(8, valenceOf(d.symbol))
-            for (let k = 0; k < v; k++) {
-              const a = phase + idx + (k / Math.max(1, v)) * Math.PI * 2
-              dot(d.cx + Math.cos(a) * (d.radius + 9), d.cy + Math.sin(a) * (d.radius + 9) * 0.72, 3.2)
+        const ringOf = (sym: string) => ELEMENT_INFO[sym]?.color ?? '#713f12'
+        // Lone pairs: grouped in pairs around their own atom, starting
+        // opposite the average bond direction. Cl in HCl: 3 lone pairs.
+        accounting.perAtom.forEach((row, idx) => {
+          if (row.lone <= 0) return
+          const d = drawn.get(idx)
+          if (!d) return
+          const neighbours = bonds.filter(([a, b]) => a === idx || b === idx)
+            .map(([a, b]) => drawn.get(a === idx ? b : a)).filter(Boolean)
+          let base = -Math.PI / 2
+          if (neighbours.length) {
+            const mx = neighbours.reduce((sum, n) => sum + (n!.cx - d.cx), 0)
+            const my = neighbours.reduce((sum, n) => sum + (n!.cy - d.cy), 0)
+            base = Math.atan2(-my, -mx)
+          }
+          const groups = Math.ceil(row.lone / 2)
+          for (let g = 0; g < groups; g++) {
+            const ang = base + (groups === 1 ? 0 : (g / groups) * Math.PI * 2)
+            const orbit = d.radius + 11
+            const gx = d.cx + Math.cos(ang) * orbit
+            const gy = d.cy + Math.sin(ang) * orbit * 0.82
+            const inGroup = Math.min(2, row.lone - g * 2)
+            for (let k = 0; k < inGroup; k++) {
+              const off = inGroup === 1 ? 0 : (k === 0 ? -5 : 5)
+              dot(gx + Math.cos(ang + Math.PI / 2) * off, gy + Math.sin(ang + Math.PI / 2) * off, dotR, ringOf(row.symbol))
             }
           }
-        }
-        for (const [a, b] of bonds) {
+        })
+        // Shared pairs on bonds, shifted toward the higher-electronegativity
+        // atom (HCl pair sits closer to Cl). Double/triple = 2/3 pairs.
+        bonds.forEach(([a, b], bi) => {
+          const order = accounting.bondOrders[bi] ?? 0
+          if (order <= 0) return
           const pa = drawn.get(a), pb = drawn.get(b)
-          if (!pa || !pb) continue
-          const aMetal = isMetalSymbol(pa.symbol), bMetal = isMetalSymbol(pb.symbol)
-          if (electronKind === 'ionic' && aMetal !== bMetal) {
-            // Transferred electron travels donor (metal) -> acceptor, with arrow.
-            const from = aMetal ? pa : pb, to = aMetal ? pb : pa
-            const t = (now % 2200) / 2200
-            const x = from.cx + (to.cx - from.cx) * t
-            const y = from.cy + (to.cy - from.cy) * t
-            const ang = Math.atan2(to.cy - from.cy, to.cx - from.cx)
+          if (!pa || !pb) return
+          const enA = ELECTRONEGATIVITY[pa.symbol], enB = ELECTRONEGATIVITY[pb.symbol]
+          let t = 0.5
+          if (enA !== undefined && enB !== undefined && enA !== enB) {
+            const shift = Math.min(0.18, Math.abs(enA - enB) * 0.12)
+            t = enB > enA ? 0.5 + shift : 0.5 - shift
+          }
+          const mx = pa.cx + (pb.cx - pa.cx) * t
+          const my = pa.cy + (pb.cy - pa.cy) * t
+          const ang = Math.atan2(pb.cy - pa.cy, pb.cx - pa.cx)
+          const px = Math.cos(ang + Math.PI / 2), py = Math.sin(ang + Math.PI / 2)
+          for (let k = 0; k < order; k++) {
+            const lane = (k - (order - 1) / 2) * 14
+            const wobble = Math.sin(phase * 1.6 + a + b + k) * 1.6
+            dot(mx + px * (lane - 5.5 + wobble), my + py * (lane - 5.5 + wobble), dotR, ringOf(pa.symbol))
+            dot(mx + px * (lane + 5.5 - wobble), my + py * (lane + 5.5 - wobble), dotR, ringOf(pb.symbol))
+          }
+          // δ+/δ− + pull arrow on small models so HCl/CO2/NH3 read clearly.
+          if (balls.length <= 4 && enA !== undefined && enB !== undefined && Math.abs(enA - enB) >= 0.4) {
+            const stronger = enA > enB ? pa : pb
+            const weaker = enA > enB ? pb : pa
             ctx.save()
-            ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'
-            ctx.beginPath()
-            ctx.moveTo(x + Math.cos(ang) * 14, y + Math.sin(ang) * 14)
-            ctx.lineTo(x + Math.cos(ang) * 4 + Math.cos(ang + 2.6) * 8, y + Math.sin(ang) * 4 + Math.sin(ang + 2.6) * 8)
-            ctx.moveTo(x + Math.cos(ang) * 14, y + Math.sin(ang) * 14)
-            ctx.lineTo(x + Math.cos(ang) * 4 + Math.cos(ang - 2.6) * 8, y + Math.sin(ang) * 4 + Math.sin(ang - 2.6) * 8)
-            ctx.stroke(); ctx.restore()
-            dot(x, y, 7, true)
-          } else if (electronKind !== 'metallic') {
-            // Shared pair: two dots orbiting the bond midpoint.
-            const mx = (pa.cx + pb.cx) / 2, my = (pa.cy + pb.cy) / 2
-            const ang = Math.atan2(pb.cy - pa.cy, pb.cx - pa.cx) + Math.PI / 2
-            for (const sgn of [1, -1]) {
-              const off = Math.sin(phase * 1.6 + a + b) * 7 * sgn
-              dot(mx + Math.cos(ang) * off, my + Math.sin(ang) * off, 4.6)
+            ctx.font = '800 15px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+            ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(2,6,23,0.8)'
+            const label = (text: string, d: { cx: number; cy: number; radius: number }, color: string) => {
+              const x = d.cx + px * (d.radius + 20), y = d.cy + py * (d.radius + 20)
+              ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y)
             }
+            label('δ−', stronger, '#7dd3fc')
+            label('δ+', weaker, '#fda4af')
+            // Pull arrow: shared pair dragged toward stronger atom.
+            const ax = weaker.cx + (stronger.cx - weaker.cx) * 0.32 - px * 22
+            const ay = weaker.cy + (stronger.cy - weaker.cy) * 0.32 - py * 22
+            const bx = weaker.cx + (stronger.cx - weaker.cx) * 0.68 - px * 22
+            const by = weaker.cy + (stronger.cy - weaker.cy) * 0.68 - py * 22
+            const aAng = Math.atan2(by - ay, bx - ax)
+            ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by)
+            ctx.lineTo(bx + Math.cos(aAng + 2.7) * 9, by + Math.sin(aAng + 2.7) * 9)
+            ctx.moveTo(bx, by)
+            ctx.lineTo(bx + Math.cos(aAng - 2.7) * 9, by + Math.sin(aAng - 2.7) * 9)
+            ctx.stroke()
+            ctx.restore()
           }
+        })
+        // Transferred electrons: metal -> nearest non-metal, counted once.
+        if (accounting.transferredDots > 0) {
+          let slot = 0
+          accounting.perAtom.forEach((row, idx) => {
+            if (!isMetalSymbol(row.symbol) || row.contributed <= 0) return
+            const from = drawn.get(idx)
+            const targets = [...drawn.entries()].filter(([, d]) => !isMetalSymbol(d.symbol))
+            if (!from || !targets.length) return
+            const to = targets.sort((x, y) =>
+              ((x[1].cx - from.cx) ** 2 + (x[1].cy - from.cy) ** 2) -
+              ((y[1].cx - from.cx) ** 2 + (y[1].cy - from.cy) ** 2))[0]![1]
+            for (let k = 0; k < row.contributed; k++) {
+              const t = ((now + slot * 700) % 2200) / 2200
+              slot++
+              const x = from.cx + (to.cx - from.cx) * t
+              const y = from.cy + (to.cy - from.cy) * t
+              const ang = Math.atan2(to.cy - from.cy, to.cx - from.cx)
+              ctx.save()
+              ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'
+              ctx.beginPath()
+              ctx.moveTo(x + Math.cos(ang) * 14, y + Math.sin(ang) * 14)
+              ctx.lineTo(x + Math.cos(ang) * 4 + Math.cos(ang + 2.6) * 8, y + Math.sin(ang) * 4 + Math.sin(ang + 2.6) * 8)
+              ctx.moveTo(x + Math.cos(ang) * 14, y + Math.sin(ang) * 14)
+              ctx.lineTo(x + Math.cos(ang) * 4 + Math.cos(ang - 2.6) * 8, y + Math.sin(ang) * 4 + Math.sin(ang - 2.6) * 8)
+              ctx.stroke(); ctx.restore()
+              dot(x, y, 7, ringOf(row.symbol), true)
+            }
+          })
         }
-        if (electronKind === 'metallic') {
-          for (let k = 0; k < 14; k++) {
-            const a = phase * 0.7 + k * 2.4
-            dot(width / 2 + Math.cos(a) * scale * 0.85, height / 2 + Math.sin(a * 1.3) * scale * 0.7, 3.6)
-          }
+        // Metallic sea: exactly the valence electrons, no invented count.
+        for (let k = 0; k < accounting.seaDots; k++) {
+          const a = phase * 0.7 + k * 2.4
+          dot(width / 2 + Math.cos(a) * scale * 0.85, height / 2 + Math.sin(a * 1.3) * scale * 0.7, 3.6, '#fde047')
         }
       }
     }
@@ -472,7 +474,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
     }
-  }, [balls, bonds, electronKind])
+  }, [balls, bonds, electronKind, accounting])
 
   const redraw = () => {
     const canvas = canvasRef.current as (HTMLCanvasElement & { __redraw?: () => void }) | null
@@ -570,7 +572,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         </button>
       </div>
       </div>
-      <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 rounded-full border border-yellow-900 bg-yellow-300 shadow-[0_0_8px_rgba(253,224,71,0.9)]" aria-hidden="true" /> Peela dot = electron. Bond ke beech jora = shared pair; teer wala dot = transfer hota electron.</p>
+      <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 rounded-full border border-yellow-900 bg-yellow-300 shadow-[0_0_8px_rgba(253,224,71,0.9)]" aria-hidden="true" /> Peela dot = electron, ring ka rang = kis atom se aaya. Shared pair mein 1 electron ek atom se, 1 doosre se; atom ke gird joray = lone pairs; teer wala dot = transfer hota electron. Har electron sirf ek dafa ginna gaya hai.</p>
       <p className="mt-2 text-xs">
         Schematic atom-count model — ball colours/sizes show which elements and how many. It is{' '}
         <strong className="font-semibold text-text">not the exact molecular structure</strong> (a
@@ -601,7 +603,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   )
 }
 
-/** Electrons shared / transferred — beginner panel, approx. labelled. */
+/** Electrons shared / transferred — beginner panel, exact accounting. */
 function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
   const composition = useMemo(
     () => (entry.formula && !entry.isMixture ? compositionOf(entry.formula) : null),
@@ -609,6 +611,7 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
   )
   const info = electronInfoOf(composition, entry.typeLabel, entry.isMixture ?? false)
   const atomRows = atomElectronRows(composition, entry.typeLabel, entry.isMixture ?? false)
+  const en = electronegativityInfo(composition, entry.typeLabel, entry.isMixture ?? false)
   return (
     <div>
       <p className="font-semibold text-text">Electrons — kitne share / transfer hote hain</p>
@@ -616,12 +619,15 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
       {atomRows.length > 0 && (
         <div className="mt-3 overflow-x-auto">
           <p className="text-xs font-semibold text-text">Har atom ke electrons — pehla, doosra, teesra</p>
-          <table className="mt-1.5 w-full min-w-[520px] text-left text-xs">
+          <p className="mt-0.5 text-xs">Hisab saaf hai: bond mein diye + lone (bachay hue) = kul apne outer electrons. Koi electron do dafa nahi ginna gaya.</p>
+          <table className="mt-1.5 w-full min-w-[680px] text-left text-xs">
             <thead>
               <tr className="border-b border-line text-muted">
                 <th className="py-1.5 pr-2 font-semibold">Atom</th>
-                <th className="py-1.5 pr-2 font-semibold">Outer electrons</th>
-                <th className="py-1.5 pr-2 font-semibold">Kul</th>
+                <th className="py-1.5 pr-2 font-semibold">Bond mein diye (har atom)</th>
+                <th className="py-1.5 pr-2 font-semibold">Lone (har atom)</th>
+                <th className="py-1.5 pr-2 font-semibold">Kul apne</th>
+                <th className="py-1.5 pr-2 font-semibold">Electronegativity</th>
                 <th className="py-1.5 pr-2 font-semibold">Kya karta hai</th>
                 <th className="py-1.5 font-semibold">Charge</th>
               </tr>
@@ -630,8 +636,10 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
               {atomRows.map((r) => (
                 <tr key={r.symbol} className="border-b border-line/50 align-top">
                   <td className="py-1.5 pr-2 font-semibold text-text">{r.symbol} · {r.name} × {r.count}</td>
-                  <td className="py-1.5 pr-2">{r.valenceEach === null ? 'depend karta hai' : `har atom ke ${r.valenceEach}`}</td>
-                  <td className="py-1.5 pr-2">{r.valenceTotal ?? '—'}</td>
+                  <td className="py-1.5 pr-2">{r.contributedEach === null ? 'depend karta hai' : `${r.contributedEach} (kul ${r.contributedTotal})`}</td>
+                  <td className="py-1.5 pr-2">{r.loneEach === null ? '—' : `${r.loneEach} (kul ${r.loneTotal})`}</td>
+                  <td className="py-1.5 pr-2">{r.valenceEach === null ? '—' : `${r.valenceEach} (kul ${r.valenceTotal})`}</td>
+                  <td className="py-1.5 pr-2">{r.electronegativity === null ? 'value nahi' : r.electronegativity.toFixed(2)}</td>
                   <td className="py-1.5 pr-2">{r.role}</td>
                   <td className="py-1.5 font-semibold text-text">{r.charge ?? '—'}</td>
                 </tr>
@@ -643,8 +651,42 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
       {info.totalValence !== null && (
         <p className="mt-2 text-xs">
           Kul outer (valence) electrons: <strong className="text-text">{info.totalValence}</strong>
-          {info.sharedPairs !== null && <> · approx. <strong className="text-text">{info.sharedPairs} shared pairs</strong> ({info.sharedPairs * 2} shared electrons) — schematic estimate</>}
+          {info.sharedPairs !== null && <> · approx. <strong className="text-text">{info.sharedPairs} shared pairs</strong> ({info.sharedPairs * 2} shared electrons) — schematic Lewis estimate</>}
+          {' '}· 3D mein dots bhi kul {info.totalValence} hi hain, zyada nahi.
         </p>
+      )}
+      {en.rows.length > 0 && (
+        <div className="mt-3">
+          <p className="text-xs font-semibold text-text">Electronegativity — kaun electrons ko apni taraf kheenchta hai?</p>
+          <p className="mt-1 text-xs leading-relaxed">
+            Electronegativity matlab atom ki shared electrons ko apni taraf kheenchne ki taqat.
+            Zyada number = zyada taqat se kheenchta hai.
+          </p>
+          <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Electronegativity values">
+            {en.rows.map((r) => (
+              <li key={r.symbol} className="rounded-full border border-line bg-panel-2 px-2.5 py-1 text-xs font-semibold text-text">
+                {r.symbol} · {r.name}: {r.en === null ? 'value nahi' : r.en.toFixed(2)}
+              </li>
+            ))}
+          </ul>
+          {en.pairs.length > 0 && (
+            <ul className="mt-2 space-y-1 text-xs">
+              {en.pairs.map((pair) => (
+                <li key={`${pair.a}-${pair.b}`} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="font-semibold text-text">{pair.a}–{pair.b}</span>
+                  <span>ΔEN {pair.delta.toFixed(2)}</span>
+                  <span className="rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 font-semibold text-text">{pair.kind}</span>
+                  {pair.deltaMinus && pair.deltaPlus && (
+                    <span>{pair.deltaPlus} δ+ → {pair.deltaMinus} δ− ({pair.deltaMinus} pair ko apni taraf kheenchta hai)</span>
+                  )}
+                  {pair.kind === 'ionic' && pair.pulls && <span>electron {pair.pulls} ki taraf transfer hota hai</span>}
+                  {pair.kind === 'nonpolar covalent' && <span>pair taqreeban beech mein rehta hai</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-1.5 text-xs leading-relaxed">{en.explanation}</p>
+        </div>
       )}
     </div>
   )
