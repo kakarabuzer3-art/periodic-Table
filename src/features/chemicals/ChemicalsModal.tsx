@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Minus, Pause, Play, Plus, RotateCcw, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Maximize2, Minus, Pause, Play, Plus, RotateCcw, Search, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACID_BASE_CHEMICALS,
@@ -10,6 +10,7 @@ import {
 import {
   ELEMENT_INFO,
   compositionOf,
+  electronInfoOf,
   formulaParts,
   phPositionOf,
   strengthOf,
@@ -143,6 +144,7 @@ function atomBalls(composition: Composition): { balls: AtomBall[]; scaled: boole
       : Math.round(row.count)
     for (let k = 0; k < shown; k++) balls.push({ symbol: row.symbol, x: 0, y: 0, z: 0 })
   }
+  balls.sort((a, b) => (a.symbol === 'H' ? 1 : 0) - (b.symbol === 'H' ? 1 : 0))
   const n = balls.length
   balls.forEach((ball, i) => {
     // Fibonacci sphere with a per-index shell radius so atoms fill a ball.
@@ -157,6 +159,53 @@ function atomBalls(composition: Composition): { balls: AtomBall[]; scaled: boole
   return { balls, scaled }
 }
 
+/** Schematic bonds: H to nearest heavy atom, heavy atoms nearest-neighbour
+ * chain (MST). Honest schematic — formula alone gives no exact structure. */
+function schematicBonds(balls: AtomBall[]): [number, number][] {
+  const bonds: [number, number][] = []
+  const seen = new Set<string>()
+  const add = (a: number, b: number) => {
+    if (a === b) return
+    const key = a < b ? `${a}-${b}` : `${b}-${a}`
+    if (!seen.has(key)) { seen.add(key); bonds.push([a, b]) }
+  }
+  const dist = (a: AtomBall, b: AtomBall) => (a.x-b.x)**2 + (a.y-b.y)**2 + (a.z-b.z)**2
+  const heavy = balls.map((b,i)=>({b,i})).filter(({b})=>b.symbol!=='H')
+  balls.forEach((ball,i)=>{
+    if (ball.symbol==='H' && heavy.length) {
+      let best=heavy[0]!.i, bd=Infinity
+      for (const {b,j} of heavy.map(h=>({b:h.b,j:h.i}))) { const d=dist(ball,b); if(d<bd){bd=d;best=j} }
+      add(i,best)
+    }
+  })
+  if (heavy.length>1) {
+    const inTree=new Set([heavy[0]!.i])
+    while (inTree.size<heavy.length) {
+      let bestA=-1,bestB=-1,bd=Infinity
+      for (const a of inTree) for (const {b:bb,i:j} of heavy) {
+        if (inTree.has(j)) continue
+        const d=dist(balls[a]!,bb); if(d<bd){bd=d;bestA=a;bestB=j}
+      }
+      if (bestB<0) break
+      add(bestA,bestB); inTree.add(bestB)
+    }
+    // one extra ring-closing bond for 5+ heavy atoms (schematic ring hint)
+    if (heavy.length>=5) {
+      let bestA=-1,bestB=-1,bd=Infinity
+      for (const {b:ba,i:a} of heavy) for (const {b:bb,i:j} of heavy) {
+        if (j<=a) continue
+        const key=`${a}-${j}`; if (seen.has(key)) continue
+        const d=dist(ba,bb); if(d<bd){bd=d;bestA=a;bestB=j}
+      }
+      if (bestA>=0) add(bestA,bestB)
+    }
+  }
+  return bonds
+}
+
+const ZOOM_MIN = 0.6
+const ZOOM_MAX = 2.2
+
 /**
  * Lightweight canvas 3D ball model — drag to rotate. Schematic, not structure.
  * Sharpness (v7.26.0): the canvas backing store is sized to the CSS box ×
@@ -169,12 +218,20 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
   const dragging = useRef<{ px: number; py: number } | null>(null)
   const [zoom, setZoom] = useState(1)
   const zoomRef = useRef(1)
+  const [showBonds, setShowBonds] = useState(true)
+  const bondsRef = useRef(true)
+  const [highlight, setHighlight] = useState<string | null>(null)
+  const highlightRef = useRef<string | null>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const pinchDist = useRef(0)
   const [autoRotate, setAutoRotate] = useState(
     () => typeof window === 'undefined' || !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   )
   const autoRef = useRef(autoRotate)
   useEffect(() => { autoRef.current = autoRotate }, [autoRotate])
   const { balls, scaled } = useMemo(() => atomBalls(composition), [composition])
+  const bonds = useMemo(() => schematicBonds(balls), [balls])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -190,10 +247,11 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
       const rect = canvas.getBoundingClientRect()
       cssWidth = Math.max(1, Math.round(rect.width))
       cssHeight = Math.max(1, Math.round(rect.height))
-      const dpr = Math.min(window.devicePixelRatio || 1, 3)
+      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) // supersample: backing >=2x CSS, blur 0%
       canvas.width = Math.round(cssWidth * dpr)
       canvas.height = Math.round(cssHeight * dpr)
       canvas.dataset.dpr = String(dpr)
+      canvas.dataset.renderScale = String(dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
@@ -218,12 +276,49 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
         const z1 = -b.x * sinY + b.z * cosY
         const y2 = b.y * cosX - z1 * sinX
         const z2 = b.y * sinX + z1 * cosX
-        return { symbol: b.symbol, x: x1, y: y2, z: z2 }
+        return { symbol: b.symbol, x: x1, y: y2, z: z2, idx: balls.indexOf(b) }
       })
-      projected.sort((a, b) => a.z - b.z)
       const scale = Math.min(width, height) * 0.38 * zoomRef.current
+      const screen = projected.map((p) => ({ ...p, cx: width / 2 + p.x * scale, cy: height / 2 + p.y * scale }))
+      // Bounding frame around the model (fit box) with corner ticks.
+      if (screen.length) {
+        const pad = 26
+        const minX = Math.min(...screen.map((p) => p.cx)) - pad
+        const maxX = Math.max(...screen.map((p) => p.cx)) + pad
+        const minY = Math.min(...screen.map((p) => p.cy)) - pad
+        const maxY = Math.max(...screen.map((p) => p.cy)) + pad
+        ctx.save()
+        ctx.setLineDash([6, 6])
+        ctx.lineWidth = 1.5
+        ctx.strokeStyle = 'rgba(56,189,248,0.55)'
+        ctx.strokeRect(minX, minY, maxX - minX, maxY - minY)
+        ctx.setLineDash([])
+        ctx.lineWidth = 3
+        ctx.strokeStyle = 'rgba(56,189,248,0.95)'
+        const t = 14
+        for (const [cx0, cy0, dx, dy] of [[minX,minY,1,1],[maxX,minY,-1,1],[minX,maxY,1,-1],[maxX,maxY,-1,-1]] as const) {
+          ctx.beginPath(); ctx.moveTo(cx0 + dx * t, cy0); ctx.lineTo(cx0, cy0); ctx.lineTo(cx0, cy0 + dy * t); ctx.stroke()
+        }
+        ctx.restore()
+      }
+      // Bond sticks under the balls.
+      if (bondsRef.current) {
+        for (const [a, b] of bonds) {
+          const pa = screen[a]!, pb = screen[b]!
+          const depth = ((pa.z + pb.z) / 2 + 1) / 2
+          ctx.beginPath()
+          ctx.moveTo(pa.cx, pa.cy); ctx.lineTo(pb.cx, pb.cy)
+          ctx.lineWidth = Math.max(3, scale * 0.045 * (0.7 + depth * 0.6))
+          ctx.lineCap = 'round'
+          ctx.strokeStyle = `rgba(203,213,225,${0.35 + depth * 0.5})`
+          ctx.stroke()
+        }
+      }
+      projected.sort((a, b) => a.z - b.z)
       for (const p of projected) {
         const info = ELEMENT_INFO[p.symbol]!
+        const dimmed = highlightRef.current !== null && highlightRef.current !== p.symbol
+        ctx.globalAlpha = dimmed ? 0.18 : 1
         const depth = (p.z + 1) / 2
         const radius = Math.max(7, info.radius * scale * 0.17 * (0.78 + depth * 0.42))
         const cx = width / 2 + p.x * scale
@@ -261,6 +356,7 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
           ctx.fillStyle = dark ? '#1e293b' : '#ffffff'
           ctx.fillText(p.symbol, cx, cy + 0.5)
         }
+        ctx.globalAlpha = 1
       }
     }
 
@@ -297,18 +393,29 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
     }
-  }, [balls])
+  }, [balls, bonds])
 
   const redraw = () => {
     const canvas = canvasRef.current as (HTMLCanvasElement & { __redraw?: () => void }) | null
     canvas?.__redraw?.()
   }
   const changeZoom = (next: number) => {
-    const clamped = Math.min(1.8, Math.max(0.6, Math.round(next * 100) / 100))
+    const clamped = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next * 100) / 100))
     zoomRef.current = clamped
     setZoom(clamped)
     requestAnimationFrame(redraw)
   }
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const onWheel = (ev: WheelEvent) => {
+      ev.preventDefault()
+      changeZoom(zoomRef.current + (ev.deltaY < 0 ? 0.1 : -0.1))
+    }
+    canvas.addEventListener('wheel', onWheel, { passive: false })
+    return () => canvas.removeEventListener('wheel', onWheel)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const resetView = () => {
     rotation.current = { x: 0.5, y: 0.7 }
     changeZoom(1)
@@ -320,6 +427,13 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
     <div>
       <p className="font-semibold text-text">3D atom view — drag to rotate</p>
       <p className="mt-0.5 text-xs">Har ball ek atom hai. Ball par likha harf element ka symbol hai — jaise C = Carbon, H = Hydrogen, O = Oxygen.</p>
+      <div ref={wrapRef} className="relative">
+      <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full border border-accent/60 bg-ink/85 px-3 py-1 text-xs font-bold text-text" aria-live="polite">
+        Zoom {Math.round(zoom * 100)}% · {Math.round(ZOOM_MIN * 100)}–{Math.round(ZOOM_MAX * 100)}%
+      </span>
+      <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full border border-line bg-ink/85 px-3 py-1 text-xs font-semibold text-muted">
+        Drag ghumao · wheel / pinch zoom
+      </span>
       <canvas
         ref={canvasRef}
         role="img"
@@ -328,16 +442,36 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
           .join(', ')}`}
         className="mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing sm:h-[420px]"
         onPointerDown={(ev) => {
-          dragging.current = { px: ev.clientX, py: ev.clientY }
+          pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+          if (pointers.current.size === 2) {
+            const [a, b] = [...pointers.current.values()]
+            pinchDist.current = Math.hypot(a!.x - b!.x, a!.y - b!.y)
+            dragging.current = null
+          } else {
+            dragging.current = { px: ev.clientX, py: ev.clientY }
+          }
           ev.currentTarget.setPointerCapture?.(ev.pointerId)
         }}
+        onPointerMove={(ev) => {
+          if (!pointers.current.has(ev.pointerId)) return
+          pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+          if (pointers.current.size === 2) {
+            const [a, b] = [...pointers.current.values()]
+            const d = Math.hypot(a!.x - b!.x, a!.y - b!.y)
+            if (pinchDist.current > 0) changeZoom(zoomRef.current * (d / pinchDist.current))
+            pinchDist.current = d
+          }
+        }}
+        onPointerUp={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0 }}
+        onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0 }}
       />
+      </div>
       <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="3D view controls">
-        <button type="button" aria-label="Zoom out 3D view" disabled={zoom <= 0.6} onClick={() => changeZoom(zoom - 0.2)} className={controlClass}>
+        <button type="button" aria-label="Zoom out 3D view" disabled={zoom <= ZOOM_MIN} onClick={() => changeZoom(zoom - 0.2)} className={controlClass}>
           <Minus size={16} aria-hidden="true" /> Zoom
         </button>
         <span className="min-w-14 text-center text-sm font-bold text-text" aria-live="polite">{Math.round(zoom * 100)}%</span>
-        <button type="button" aria-label="Zoom in 3D view" disabled={zoom >= 1.8} onClick={() => changeZoom(zoom + 0.2)} className={controlClass}>
+        <button type="button" aria-label="Zoom in 3D view" disabled={zoom >= ZOOM_MAX} onClick={() => changeZoom(zoom + 0.2)} className={controlClass}>
           <Plus size={16} aria-hidden="true" /> Zoom
         </button>
         <button type="button" aria-label="Reset 3D view" onClick={resetView} className={controlClass}>
@@ -346,6 +480,12 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
         <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
           {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
           {autoRotate ? 'Pause' : 'Rotate'}
+        </button>
+        <button type="button" aria-label="Toggle bonds" aria-pressed={showBonds} onClick={() => { const v = !showBonds; setShowBonds(v); bondsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
+          Bonds {showBonds ? 'on' : 'off'}
+        </button>
+        <button type="button" aria-label="Fullscreen 3D view" onClick={() => { void wrapRef.current?.requestFullscreen?.().catch(() => undefined) }} className={controlClass}>
+          <Maximize2 size={16} aria-hidden="true" /> Fullscreen
         </button>
       </div>
       <p className="mt-2 text-xs">
@@ -356,9 +496,13 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
       </p>
       <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Element colour legend">
         {composition.rows.map((row) => (
-          <li
-            key={row.symbol}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2.5 py-1 text-xs font-semibold text-text"
+          <li key={row.symbol}>
+          <button
+            type="button"
+            aria-label={`Highlight ${row.name}`}
+            aria-pressed={highlight === row.symbol}
+            onClick={() => { const v = highlight === row.symbol ? null : row.symbol; setHighlight(v); highlightRef.current = v; requestAnimationFrame(redraw) }}
+            className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold text-text ${highlight === row.symbol ? 'border-accent bg-accent/20' : 'border-line bg-panel-2'}`}
           >
             <span
               className="h-3 w-3 rounded-full border border-black/30"
@@ -366,9 +510,41 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
               aria-hidden="true"
             />
             {row.symbol} · {row.name} × {row.count}
+          </button>
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+/** Electrons shared / transferred — beginner panel, approx. labelled. */
+function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
+  const composition = useMemo(
+    () => (entry.formula && !entry.isMixture ? compositionOf(entry.formula) : null),
+    [entry.formula, entry.isMixture],
+  )
+  const info = electronInfoOf(composition, entry.typeLabel, entry.isMixture ?? false)
+  return (
+    <div>
+      <p className="font-semibold text-text">Electrons — kitne share / transfer hote hain</p>
+      <p className="mt-1 text-xs leading-relaxed">{info.explanation}</p>
+      {info.rows.length > 0 && (
+        <ul className="mt-2 space-y-1 text-xs">
+          {info.rows.map((r) => (
+            <li key={r.symbol} className="flex justify-between gap-2">
+              <span className="font-semibold text-text">{r.symbol} · {r.name} × {r.count}</span>
+              <span>{r.valenceEach === null ? 'valence compound par depend karta hai' : `har atom ke ${r.valenceEach} outer electrons · kul ${r.valenceTotal}`}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {info.totalValence !== null && (
+        <p className="mt-2 text-xs">
+          Kul outer (valence) electrons: <strong className="text-text">{info.totalValence}</strong>
+          {info.sharedPairs !== null && <> · approx. <strong className="text-text">{info.sharedPairs} shared pairs</strong> ({info.sharedPairs * 2} shared electrons) — schematic estimate</>}
+        </p>
+      )}
     </div>
   )
 }
@@ -671,6 +847,9 @@ function DetailPage({
           <FormulaReading entry={entry} />
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             <CompositionDetail entry={entry} />
+          </section>
+          <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
+            <ElectronsPanel entry={entry} />
           </section>
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             <h4 className="font-bold text-text">What it is</h4>
