@@ -502,3 +502,8 @@ dialog.sheet::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(4
 @keyframes hatch-fade-in { from { opacity: 0 } to { opacity: 1 } }
 .animate-in { animation-name: hatch-fade-in; animation-timing-function: ease-out; animation-fill-mode: both; }
 .fade-in { --tw-enter-opacity: 0; }
+
+/* Chemicals 3D fullscreen (v7.29.0): canvas fills the fullscreen wrap,
+   model centred — no half-black. Beats the fixed sm: height. */
+.atom-wrap:fullscreen { background: #020617; }
+.atom-wrap:fullscreen .atom-canvas { height: calc(100% - 68px) !important; flex: 0 1 auto; min-height: 0; width: 100%; }
