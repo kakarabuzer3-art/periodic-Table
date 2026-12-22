@@ -1,23 +1,24 @@
 import { FlaskConical, Moon, Scale, Sun } from 'lucide-react'
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { datasetMeta } from './data/index.ts'
 import { ConfidenceLegend } from './features/detail/Confidence.tsx'
 import { ExploreScreen } from './features/explore/ExploreScreen.tsx'
 import { QuantumLaunchButton } from './features/explore/QuantumLaunchButton.tsx'
 import { GlossaryProvider } from './features/learn/GlossaryProvider.tsx'
 import { loadJson, saveJson } from './lib/storage.ts'
+import { lazyWithRetry, SectionErrorBoundary, SectionLoadingFallback } from './lib/lazyWithRetry.tsx'
 
 // Heavy modals load only when opened, not in the first bundle.
-const QuantumPeriodicTableModal = lazy(() =>
+const QuantumPeriodicTableModal = lazyWithRetry(() =>
   import('./features/explore/QuantumPeriodicTableModal.tsx').then((m) => ({ default: m.QuantumPeriodicTableModal })),
 )
-const ReactionSynthesisModal = lazy(() =>
+const ReactionSynthesisModal = lazyWithRetry(() =>
   import('./features/explore/ReactionSynthesisModal.tsx').then((m) => ({ default: m.ReactionSynthesisModal })),
 )
-const CompareExportModal = lazy(() =>
+const CompareExportModal = lazyWithRetry(() =>
   import('./features/explore/CompareExportModal.tsx').then((m) => ({ default: m.CompareExportModal })),
 )
-const ChemicalsModal = lazy(() =>
+const ChemicalsModal = lazyWithRetry(() =>
   import('./features/chemicals/ChemicalsModal.tsx').then((m) => ({ default: m.ChemicalsModal })),
 )
 
@@ -181,7 +182,7 @@ export default function App() {
         </footer>
 
         {isQuantumTableOpen && (
-          <Suspense fallback={null}>
+          <SectionErrorBoundary label="Quantum Table"><Suspense fallback={<SectionLoadingFallback label="Quantum Table" />}>
             <QuantumPeriodicTableModal
               isOpen={isQuantumTableOpen}
               onClose={() => {
@@ -197,22 +198,22 @@ export default function App() {
                 )
               }}
             />
-          </Suspense>
+          </Suspense></SectionErrorBoundary>
         )}
         {isCompareOpen && (
-          <Suspense fallback={null}>
+          <SectionErrorBoundary label="Compare & Export"><Suspense fallback={<SectionLoadingFallback label="Compare & Export" />}>
             <CompareExportModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
-          </Suspense>
+          </Suspense></SectionErrorBoundary>
         )}
         {isChemicalsOpen && (
-          <Suspense fallback={null}>
+          <SectionErrorBoundary label="Acids, Bases & Chemicals"><Suspense fallback={<SectionLoadingFallback label="Acids, Bases & Chemicals" />}>
             <ChemicalsModal isOpen={isChemicalsOpen} onClose={() => setIsChemicalsOpen(false)} />
-          </Suspense>
+          </Suspense></SectionErrorBoundary>
         )}
         {isReactionLabOpen && (
-          <Suspense fallback={null}>
+          <SectionErrorBoundary label="Reaction Lab"><Suspense fallback={<SectionLoadingFallback label="Reaction Lab" />}>
             <ReactionSynthesisModal isOpen={isReactionLabOpen} onClose={() => setIsReactionLabOpen(false)} />
-          </Suspense>
+          </Suspense></SectionErrorBoundary>
         )}
       </div>
     </GlossaryProvider>
