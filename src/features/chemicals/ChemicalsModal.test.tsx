@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ChemicalsModal } from './ChemicalsModal.tsx'
@@ -125,7 +125,9 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByRole('heading', { name: /Formula ko parho/i })).toBeVisible()
     expect(screen.getByText(/6 Carbon atoms/i)).toBeVisible()
     expect(screen.getByText(/12 Hydrogen atoms/i)).toBeVisible()
-    expect(screen.getByRole('button', { name: /Zoom in 3D view/i })).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Zoom in 3D view/i })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Drag ghumao/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/60–220%/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Reset 3D view/i })).toBeVisible()
     expect(screen.getByRole('button', { name: /Pause auto-rotate|Play auto-rotate/i })).toBeVisible()
     expect(screen.getByText(/not the exact molecular structure/i)).toBeVisible()
@@ -207,22 +209,27 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getByRole('button', { name: /Hydrochloric acid — view detail/i })).toBeVisible()
   })
 
-  it('glucose detail: zoom bounds chip, bonds toggle, electrons shared panel', async () => {
+  it('glucose detail: no circled zoom UI, bonds toggle, electrons shared panel, silent wheel zoom', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => undefined} />)
     await user.type(screen.getByLabelText(/Search acids/i), 'glucose')
     await user.click(screen.getByRole('button', { name: /Glucose \(blood sugar\) — view detail/i }))
-    expect(screen.getByText(/Zoom 100% · 60–220%/i)).toBeVisible()
+    expect(screen.queryByText(/Zoom 100%/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Drag ghumao/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Zoom in 3D view/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Zoom out 3D view/i })).not.toBeInTheDocument()
+    // Wheel zoom still works silently on the canvas.
+    const canvas = screen.getByRole('img', { name: /Schematic 3D atom-count model of Glucose/i })
+    fireEvent.wheel(canvas, { deltaY: -120 })
+    fireEvent.wheel(canvas, { deltaY: 120 })
+    expect(screen.getByRole('button', { name: /Reset 3D view/i })).toBeVisible()
+    expect(screen.getByRole('button', { name: /Fullscreen 3D view/i })).toBeVisible()
     const bonds = screen.getByRole('button', { name: /Toggle bonds/i })
     expect(bonds).toHaveAttribute('aria-pressed', 'true')
     await user.click(bonds)
     expect(bonds).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByText(/Electrons — kitne share/i)).toBeVisible()
     expect(screen.getAllByText(/24 shared pairs/i).length).toBeGreaterThan(0)
-    const zoomIn = screen.getByRole('button', { name: /Zoom in 3D view/i })
-    for (let i = 0; i < 6; i++) await user.click(zoomIn)
-    expect(screen.getByText(/Zoom 220%/i)).toBeVisible()
-    expect(zoomIn).toBeDisabled()
     const electrons = screen.getByRole('button', { name: /Toggle electrons/i })
     expect(electrons).toHaveAttribute('aria-pressed', 'true')
     await user.click(electrons)
@@ -244,5 +251,18 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getByText(/H δ\+ → Cl δ−/i)).toBeVisible()
     expect(screen.getAllByText(/Bond mein diye/i).length).toBeGreaterThan(0)
     expect(screen.getByText(/3D mein dots bhi kul 8 hi hain/i)).toBeVisible()
+  })
+
+  it('perchloric acid detail: Cl centre explanation, no circled zoom UI', async () => {
+    const user = userEvent.setup()
+    render(<ChemicalsModal isOpen onClose={() => undefined} />)
+    await user.type(screen.getByLabelText(/Search acids/i), 'perchloric')
+    await user.click(screen.getByRole('button', { name: /Perchloric acid — view detail/i }))
+    expect(screen.queryByText(/Drag ghumao/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/60–220%/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Zoom in 3D view/i })).not.toBeInTheDocument()
+    expect(screen.getAllByText(/Cl centre mein hai aur har oxygen se bound hai/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/O–O bond nahi hai/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/8 shared pairs/i).length).toBeGreaterThan(0)
   })
 })
