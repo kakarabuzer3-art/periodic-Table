@@ -271,6 +271,27 @@ export const VALENCE_ELECTRONS: Record<string, number | null> = {
 }
 const METALS = new Set(['Li','Be','Na','Mg','Al','K','Ca','Ti','Cr','Mn','Fe','Co','Ni','Cu','Zn','Rb','Sr','Ag','Sn','Cs','Ba','W','Hg','Tl','Pb'])
 
+const EXPANDED_OXYACID_CENTRES = new Set(['P', 'As', 'Sb', 'S', 'Se', 'Te', 'Cl', 'Br', 'I'])
+
+/**
+ * Oxyacid/oxo context: one expanded-valence centre bonded only to oxygens,
+ * with hydrogens on oxygens (HClO4 = Cl centre, 4 O, 1 OH; H2SO4 = S
+ * centre, 4 O, 2 OH; H3PO4 = P centre, 4 O, 3 OH). The centre is bonded
+ * to every oxygen — never Cl–H, never O–O.
+ */
+export function oxyacidContext(
+  rows: readonly { symbol: string; count: number }[],
+): { centre: string; oxygenCount: number; hydrogenCount: number; hydroxylCount: number } | null {
+  const centreRows = rows.filter((r) => EXPANDED_OXYACID_CENTRES.has(r.symbol) && r.count === 1)
+  if (centreRows.length !== 1) return null
+  const centre = centreRows[0]!.symbol
+  const oxygenCount = rows.find((r) => r.symbol === 'O')?.count ?? 0
+  const hydrogenCount = rows.find((r) => r.symbol === 'H')?.count ?? 0
+  const nonHydrogen = rows.filter((r) => r.symbol !== 'H')
+  if (oxygenCount < 2 || !nonHydrogen.every((r) => r.symbol === centre || r.symbol === 'O')) return null
+  return { centre, oxygenCount, hydrogenCount, hydroxylCount: Math.min(hydrogenCount, oxygenCount) }
+}
+
 export interface ElectronInfo {
   readonly kind: 'covalent' | 'ionic' | 'metallic' | 'mixture' | 'unknown'
   readonly totalValence: number | null
@@ -305,9 +326,17 @@ export function electronInfoOf(
   else if (hasMetal && hasNonMetal && composition.rows.length <= 3 && !/acid|organic|amine/.test(label)) kind = 'ionic'
   let sharedPairs: number | null = null
   if (kind === 'covalent' && rows.every((r) => r.valenceEach !== null)) {
-    // Octet/duet need: H needs 1 more, others need 8 - valence.
-    const need = rows.reduce((sum, r) => sum + r.count * (r.symbol === 'H' ? 1 : Math.max(0, 8 - (r.valenceEach ?? 8))), 0)
-    sharedPairs = Math.round(need / 2)
+    const oxy = oxyacidContext(rows)
+    if (oxy) {
+      // Expanded-valence Lewis model: terminal oxygens double-bonded to the
+      // centre, hydroxyl oxygens single-bonded centre–O and O–H.
+      // HClO4: 3 Cl=O + Cl–OH + O–H = 8 shared pairs (not the octet-need 5).
+      sharedPairs = 2 * (oxy.oxygenCount - oxy.hydroxylCount) + oxy.hydroxylCount + oxy.hydrogenCount
+    } else {
+      // Octet/duet need: H needs 1 more, others need 8 - valence.
+      const need = rows.reduce((sum, r) => sum + r.count * (r.symbol === 'H' ? 1 : Math.max(0, 8 - (r.valenceEach ?? 8))), 0)
+      sharedPairs = Math.round(need / 2)
+    }
   }
   const explanation =
     kind === 'covalent'
@@ -506,9 +535,23 @@ export function atomElectronRows(
       contributedEach = v
       role = `har ${r.symbol} atom ke ${v} outer electrons shared electron sea mein jate hain`
     } else {
-      contributedEach = bondContributionOf(r.symbol)
-      const lone = contributedEach === null ? null : v - contributedEach
-      role = `har ${r.symbol} atom ${contributedEach} electron${contributedEach === 1 ? '' : 's'} shared pairs mein deta hai, ${lone} lone rehte hain`
+      const oxy = oxyacidContext(info.rows)
+      if (oxy && r.symbol === oxy.centre) {
+        // Centre bonded to every oxygen: double bonds to terminal O,
+        // single bond to each OH oxygen. HClO4 Cl gives 7, lone 0.
+        contributedEach = 2 * (oxy.oxygenCount - oxy.hydroxylCount) + oxy.hydroxylCount
+        role = `${r.symbol} centre mein hai aur har oxygen se bound hai — ${oxy.oxygenCount - oxy.hydroxylCount} terminal O se double bond, ${oxy.hydroxylCount} OH oxygen se single bond; kul ${contributedEach} electrons shared pairs mein deta hai`
+      } else if (oxy && r.symbol === 'O') {
+        contributedEach = 2
+        role = 'har O centre se bound hai — terminal O double bond se 2 electrons share karta hai, OH wala O centre aur H dono se 1-1 share karta hai; O–O bond nahi hai'
+      } else if (oxy && r.symbol === 'H') {
+        contributedEach = 1
+        role = 'har H centre se nahi, ek oxygen se bound hai (OH group) aur apna 1 electron share karta hai'
+      } else {
+        contributedEach = bondContributionOf(r.symbol)
+        const lone = contributedEach === null ? null : v - contributedEach
+        role = `har ${r.symbol} atom ${contributedEach} electron${contributedEach === 1 ? '' : 's'} shared pairs mein deta hai, ${lone} lone rehte hain`
+      }
       charge = '0 (neutral)'
     }
     const loneEach = v === null || contributedEach === null ? null : v - contributedEach
@@ -534,7 +577,10 @@ export interface AtomBall {
 
 export const MAX_BALLS = 60
 
-/** Deterministic schematic atom positions (formula gives counts, not structure). */
+/** Deterministic schematic atom positions (formula gives counts, not structure).
+ * Small molecules use a graph layout: centre atom in the middle, its bonded
+ * neighbours around it, H outside its oxygen/heteroatom — so HClO4 reads as
+ * Cl centre with 4 O around and H on one O, not three separate groups. */
 export function atomBalls(composition: Composition): { balls: AtomBall[]; scaled: boolean } {
   const total = composition.totalAtoms
   const scaled = total > MAX_BALLS
@@ -547,6 +593,10 @@ export function atomBalls(composition: Composition): { balls: AtomBall[]; scaled
   }
   balls.sort((a, b) => (a.symbol === 'H' ? 1 : 0) - (b.symbol === 'H' ? 1 : 0))
   const n = balls.length
+  if (n > 1 && n <= 16 && !scaled) {
+    layoutFromBondGraph(balls)
+    return { balls, scaled }
+  }
   balls.forEach((ball, i) => {
     const t = n === 1 ? 0.5 : i / (n - 1)
     const phi = Math.acos(1 - 2 * t)
@@ -559,24 +609,152 @@ export function atomBalls(composition: Composition): { balls: AtomBall[]; scaled
   return { balls, scaled }
 }
 
-/** Max schematic sticks per atom so degrees never exceed valence:
- * O max 2, C max 4, H/halogen max 1 — glucose O degree 3/4 was a mistake. */
-function degreeCap(symbol: string, kind: ElectronInfo['kind']): number {
+type Vec = [number, number, number]
+const vNorm = (v: Vec): Vec => {
+  const len = Math.hypot(v[0], v[1], v[2]) || 1
+  return [v[0] / len, v[1] / len, v[2] / len]
+}
+const vAdd = (a: Vec, b: Vec, scale = 1): Vec => [a[0] + b[0] * scale, a[1] + b[1] * scale, a[2] + b[2] * scale]
+
+/** Neighbour directions around a centre: linear / trigonal / tetrahedral /
+ * trigonal-bipyramidal / octahedral, then Fibonacci sphere. */
+function centreDirections(count: number, bentWater = false): Vec[] {
+  if (count <= 0) return []
+  if (count === 1) return [[1, 0, 0]]
+  if (count === 2) {
+    if (bentWater) {
+      const a = (104.5 / 2) * (Math.PI / 180)
+      return [vNorm([-Math.sin(a), Math.cos(a), 0.25]), vNorm([Math.sin(a), Math.cos(a), 0.25])]
+    }
+    return [[-1, 0, 0], [1, 0, 0]]
+  }
+  if (count === 3) {
+    return [0, 1, 2].map((k) => {
+      const a = (k / 3) * Math.PI * 2 - Math.PI / 2
+      return vNorm([Math.cos(a), Math.sin(a), 0.38])
+    })
+  }
+  if (count === 4) {
+    return ([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]] as Vec[]).map(vNorm)
+  }
+  if (count === 5) {
+    return ([[0, -1, 0], [0, 1, 0], [1, 0, 0.3], [-0.5, 0, 0.87], [-0.5, 0, -0.87]] as Vec[]).map(vNorm)
+  }
+  if (count === 6) {
+    return ([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] as Vec[]).map(vNorm)
+  }
+  return Array.from({ length: count }, (_, k) => {
+    const t = count === 1 ? 0.5 : k / (count - 1)
+    const phi = Math.acos(1 - 2 * t)
+    const theta = Math.PI * (1 + Math.sqrt(5)) * k
+    return [Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta)] as Vec
+  })
+}
+
+function layoutFromBondGraph(balls: AtomBall[]): void {
+  const bonds = schematicBonds(balls, 'covalent')
+  const neighbours: number[][] = balls.map(() => [])
+  for (const [a, b] of bonds) {
+    neighbours[a]!.push(b)
+    neighbours[b]!.push(a)
+  }
+  if (balls.length === 2) {
+    balls[0]!.x = -0.55; balls[1]!.x = 0.55
+    return
+  }
+  const placed = new Set<number>()
+  let component = 0
+  while (placed.size < balls.length) {
+    const remaining = balls.map((b, i) => ({ b, i })).filter(({ i }) => !placed.has(i))
+    // Centre: highest-degree non-H non-O atom (Cl in HClO4, S in H2SO4,
+    // C in CO2/CH4); otherwise highest-degree heteroatom (O in KOH/H2O).
+    const root = [...remaining].sort((x, y) => {
+      const score = (idx: number, sym: string) =>
+        neighbours[idx]!.length * 10 + (sym !== 'H' && sym !== 'O' ? 5 : sym !== 'H' ? 2 : 0)
+      return score(y.i, y.b.symbol) - score(x.i, x.b.symbol) || x.i - y.i
+    })[0]!.i
+    const rootPos: Vec = [component === 0 ? 0 : (component % 2 === 0 ? -0.75 : 0.75), component > 1 ? 0.55 : 0, 0]
+    const queue: { idx: number; parent: number; pos: Vec }[] = [{ idx: root, parent: -1, pos: rootPos }]
+    placed.add(root)
+    while (queue.length) {
+      const { idx, parent, pos } = queue.shift()!
+      const ball = balls[idx]!
+      ball.x = pos[0]; ball.y = pos[1]; ball.z = pos[2]
+      const children = neighbours[idx]!.filter((nb) => nb !== parent && !placed.has(nb))
+      if (!children.length) continue
+      let directions: Vec[]
+      if (parent === -1) {
+        const bent = ball.symbol === 'O' && children.every((c) => balls[c]!.symbol === 'H')
+        directions = centreDirections(children.length, bent)
+      } else {
+        const parentPos: Vec = [balls[parent]!.x, balls[parent]!.y, balls[parent]!.z]
+        const outward = vNorm([pos[0] - parentPos[0], pos[1] - parentPos[1], pos[2] - parentPos[2]])
+        const helper: Vec = Math.abs(outward[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]
+        const u = vNorm([
+          outward[1] * helper[2] - outward[2] * helper[1],
+          outward[2] * helper[0] - outward[0] * helper[2],
+          outward[0] * helper[1] - outward[1] * helper[0],
+        ])
+        const v: Vec = [
+          outward[1] * u[2] - outward[2] * u[1],
+          outward[2] * u[0] - outward[0] * u[2],
+          outward[0] * u[1] - outward[1] * u[0],
+        ]
+        directions = children.map((child, k) => {
+          const cone = balls[child]!.symbol === 'H' ? 0.62 : 0.95
+          const azimuth = children.length === 1 ? 0.7 : (k / children.length) * Math.PI * 2
+          const ring = vNorm([
+            Math.cos(azimuth) * u[0] + Math.sin(azimuth) * v[0],
+            Math.cos(azimuth) * u[1] + Math.sin(azimuth) * v[1],
+            Math.cos(azimuth) * u[2] + Math.sin(azimuth) * v[2],
+          ])
+          return vNorm(vAdd(outward, ring, Math.tan(cone)))
+        })
+      }
+      children.forEach((child, k) => {
+        placed.add(child)
+        const step = balls[child]!.symbol === 'H' ? 0.52 : 0.62
+        queue.push({ idx: child, parent: idx, pos: vAdd(pos, directions[k]!, step) })
+      })
+    }
+    component++
+  }
+}
+
+const HALOGENS = new Set(['F', 'Cl', 'Br', 'I'])
+const OXY_CENTRES = new Set(['B', 'C', 'Si', 'N', 'P', 'As', 'Sb', 'S', 'Se', 'Te', 'Cl', 'Br', 'I'])
+
+/** Max schematic sticks per atom. Expanded oxyacid centres keep every
+ * oxygen: Cl in HClO4 has degree 4 (cap was 1 — the screenshot mistake),
+ * S in H2SO4 degree 4, P in H3PO4 degree 4. Terminal halogen stays 1. */
+function degreeCap(symbol: string, kind: ElectronInfo['kind'], counts: Map<string, number>): number {
   const v = VALENCE_ELECTRONS[symbol] ?? null
   if (v === null) return 6
   if (kind === 'ionic' && METALS.has(symbol)) return Math.max(1, v)
-  if (symbol === 'H') return 1
-  if (['P', 'As', 'Sb'].includes(symbol)) return 5
-  if (['S', 'Se', 'Te'].includes(symbol)) return 6
-  if (symbol === 'I') return 7
+  if (symbol === 'H' || symbol === 'F') return 1
+  if (symbol === 'O') return 2
+  const oxygenCount = counts.get('O') ?? 0
+  if (['P', 'As', 'Sb'].includes(symbol)) return oxygenCount > 0 ? Math.min(5, oxygenCount) : 5
+  if (['S', 'Se', 'Te'].includes(symbol)) return oxygenCount > 0 ? Math.min(6, oxygenCount) : 6
+  if (['Cl', 'Br', 'I'].includes(symbol)) {
+    const oxyCentre = (counts.get(symbol) ?? 0) === 1 && oxygenCount >= 2
+    return oxyCentre ? Math.min(7, oxygenCount) : 1
+  }
+  if (symbol === 'N') return 4
+  if (['B', 'C', 'Si'].includes(symbol)) return 4
+  if (METALS.has(symbol)) return Math.max(1, v)
   return Math.max(1, bondContributionOf(symbol) ?? 1)
 }
 
 /**
- * Schematic bonds with valence degree caps: H to nearest heavy atom that
- * still has bond capacity, heavy atoms nearest-first (Kruskal) plus one
- * ring-closing bond for 5+ heavy atoms. Honest schematic — formula alone
- * gives no exact structure, but degrees respect valence.
+ * Chemical-rule schematic bond graph — who is bound to whom.
+ * Heavy skeleton grows from the centre atom by chemical priority, not by
+ * nearest position: oxyacid centre–O bonds win, O–O and halogen–halogen
+ * are forbidden (except peroxide H2O2 / diatomic O2, Cl2), C–C skeleton
+ * before C–O leaves in glucose. H then attaches to oxygen in oxyacids
+ * (OH group), else heteroatom, else carbon. One connected graph for a
+ * single molecule; valence degree caps respected. Honest schematic —
+ * formula alone gives no exact structure, but connectivity is chemical.
  */
 export function schematicBonds(
   balls: AtomBall[],
@@ -585,7 +763,9 @@ export function schematicBonds(
   const bonds: [number, number][] = []
   const seen = new Set<string>()
   const degree = balls.map(() => 0)
-  const cap = balls.map((b) => degreeCap(b.symbol, kind))
+  const counts = new Map<string, number>()
+  for (const b of balls) counts.set(b.symbol, (counts.get(b.symbol) ?? 0) + 1)
+  const cap = balls.map((b) => degreeCap(b.symbol, kind, counts))
   const add = (a: number, b: number, force = false): boolean => {
     if (a === b) return false
     const key = a < b ? `${a}-${b}` : `${b}-${a}`
@@ -594,32 +774,155 @@ export function schematicBonds(
     seen.add(key); bonds.push([a, b]); degree[a]!++; degree[b]!++
     return true
   }
-  const dist = (a: AtomBall, b: AtomBall) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2
-  const heavy = balls.map((b, i) => ({ b, i })).filter(({ b }) => b.symbol !== 'H')
-  balls.forEach((ball, i) => {
-    if (ball.symbol === 'H' && heavy.length) {
-      const sorted = [...heavy].sort((x, y) => dist(ball, x.b) - dist(ball, y.b))
-      for (const h of sorted) if (add(i, h.i)) break
-      if (degree[i] === 0) add(i, sorted[0]!.i, true)
+  const heavy = balls.map((_, i) => i).filter((i) => balls[i]!.symbol !== 'H')
+  const hydrogenCount = counts.get('H') ?? 0
+  const isPeroxide = (counts.get('O') ?? 0) === 2 && hydrogenCount === 2 && heavy.length === 2
+  const onlyHeavySymbol = heavy.length > 0 && heavy.every((i) => balls[i]!.symbol === balls[heavy[0]!]!.symbol)
+
+  const pairScore = (a: number, b: number): number => {
+    const sa = balls[a]!.symbol
+    const sb = balls[b]!.symbol
+    if (sa === sb) {
+      if (sa === 'C') return 0
+      if (sa === 'Si') return 2
+      if (['S', 'P', 'N'].includes(sa)) return 3
+      if (sa === 'O') return isPeroxide || onlyHeavySymbol ? 1 : 100
+      if (HALOGENS.has(sa)) return onlyHeavySymbol ? 1 : 100
+      if (METALS.has(sa)) return 80
+      return 20
     }
-  })
+    if (sa === 'O' || sb === 'O') {
+      const other = sa === 'O' ? sb : sa
+      if (METALS.has(other)) return 0
+      if (other === 'C') return 2
+      if (OXY_CENTRES.has(other)) return 0
+      return 100
+    }
+    if (HALOGENS.has(sa) || HALOGENS.has(sb)) {
+      const other = HALOGENS.has(sa) ? sb : sa
+      if (HALOGENS.has(other)) return 100
+      if (METALS.has(other) || OXY_CENTRES.has(other)) return 1
+      return 5
+    }
+    if (METALS.has(sa) !== METALS.has(sb)) {
+      const other = METALS.has(sa) ? sb : sa
+      // Ionic metal binds the anion oxygen/halogen, never the polyatomic
+      // centre (Na2CO3: Na–O, C–O; not Na–C leaving an O to fake O–O).
+      if ((counts.get('O') ?? 0) > 0 && OXY_CENTRES.has(other)) return 50
+      return kind === 'ionic' ? 0 : 2
+    }
+    if (sa === 'C' || sb === 'C') return 1
+    if (METALS.has(sa) && METALS.has(sb)) return 80
+    return 3
+  }
+
+  // Heavy skeleton: Prim growth from the centre so oxygens attach to the
+  // centre (Cl/S/P/N) instead of chaining O–O among themselves.
   if (heavy.length > 1) {
-    const pairs: { d: number; a: number; b: number }[] = []
-    for (let x = 0; x < heavy.length; x++)
-      for (let y = x + 1; y < heavy.length; y++)
-        pairs.push({ d: dist(heavy[x]!.b, heavy[y]!.b), a: heavy[x]!.i, b: heavy[y]!.i })
-    pairs.sort((p, q) => p.d - q.d)
-    // Kruskal spanning forest respecting caps.
-    const parent = new Map<number, number>(heavy.map((h) => [h.i, h.i]))
-    const find = (x: number): number => (parent.get(x) === x ? x : (parent.set(x, find(parent.get(x)!)), parent.get(x)!))
-    for (const p of pairs) {
-      if (find(p.a) !== find(p.b) && add(p.a, p.b)) parent.set(find(p.a), find(p.b))
+    const rootScore = (i: number) => {
+      const sym = balls[i]!.symbol
+      const single = (counts.get(sym) ?? 0) === 1 ? 4 : 0
+      const centre = OXY_CENTRES.has(sym) && sym !== 'C' ? 6 : sym === 'C' ? 3 : METALS.has(sym) ? 2 : 0
+      return centre + single + cap[i]!
     }
-    // One ring-closing bond for 5+ heavy atoms (schematic ring hint).
-    if (heavy.length >= 5) {
-      for (const p of pairs) if (add(p.a, p.b)) break
+    const root = [...heavy].sort((a, b) => rootScore(b) - rootScore(a) || a - b)[0]!
+    const inTree = new Set<number>([root])
+    while (inTree.size < heavy.length) {
+      let best: { a: number; b: number; cost: number } | null = null
+      for (const a of inTree) {
+        for (const b of heavy) {
+          if (inTree.has(b)) continue
+          const score = pairScore(a, b)
+          if (score >= 100) continue
+          if (degree[a]! >= cap[a]! || degree[b]! >= cap[b]!) continue
+          const cost = score * 10 + degree[a]! + degree[b]!
+          if (!best || cost < best.cost) best = { a, b, cost }
+        }
+      }
+      if (!best) break
+      add(best.a, best.b)
+      inTree.add(best.b)
+    }
+    // Connect any remainder (diatomic O2/Cl2, salts) rather than leaving
+    // separate groups on screen.
+    for (const b of heavy) {
+      if (inTree.has(b)) continue
+      const candidates = [...inTree].sort((x, y) => pairScore(x, b) - pairScore(y, b) || degree[x]! - degree[y]!)
+      let joined = false
+      for (const a of candidates) {
+        if (pairScore(a, b) >= 100) continue
+        if (add(a, b)) { joined = true; break }
+      }
+      // Hydrate water oxygens stay their own unit rather than a fake O–O
+      // stick; their hydrogens attach below and complete H2O groups.
+      if (!joined && candidates.length && pairScore(candidates[0]!, b) < 100) {
+        add(candidates[0]!, b, true)
+      }
+      inTree.add(b)
+    }
+    // Ring closure only when electron need says a ring/extra bond exists
+    // (glucose ring, benzene) — never O–O, never in oxyacids.
+    const needPairs = Math.round(
+      balls.reduce((sum, b) => sum + (bondContributionOf(b.symbol) ?? 0), 0) / 2,
+    )
+    const oxy = oxyacidContext([...counts.entries()].map(([symbol, count]) => ({ symbol, count })))
+    if (!oxy && heavy.length >= 5 && needPairs > bonds.length + hydrogenCount) {
+      const maxRings = Math.min(heavy.length >= 10 ? 2 : 1, needPairs - bonds.length - hydrogenCount)
+      for (let ring = 0; ring < maxRings; ring++) {
+        let best: { a: number; b: number; cost: number } | null = null
+        for (let x = 0; x < heavy.length; x++) {
+          for (let y = x + 1; y < heavy.length; y++) {
+            const a = heavy[x]!, b = heavy[y]!
+            const key = a < b ? `${a}-${b}` : `${b}-${a}`
+            if (seen.has(key)) continue
+            const score = pairScore(a, b)
+            if (score >= 100) continue
+            if (degree[a]! >= cap[a]! || degree[b]! >= cap[b]!) continue
+            // Prefer a heteroatom ring closure (glucose pyranose C–O ring)
+            // over a carbon-only ring when oxygen is present.
+            const heteroRing =
+              (balls[a]!.symbol === 'C' && ['O', 'N'].includes(balls[b]!.symbol)) ||
+              (balls[b]!.symbol === 'C' && ['O', 'N'].includes(balls[a]!.symbol))
+            const cost = (heteroRing ? 0 : score * 10) + degree[a]! + degree[b]!
+            if (!best || cost < best.cost) best = { a, b, cost }
+          }
+        }
+        if (!best || !add(best.a, best.b)) break
+      }
     }
   }
+
+  // Hydrogen last: oxyacid H goes on oxygen (OH), never on the centre.
+  const oxy = oxyacidContext([...counts.entries()].map(([symbol, count]) => ({ symbol, count })))
+  const hPriority = (i: number): number => {
+    const sym = balls[i]!.symbol
+    if (oxy) return sym === 'O' ? 0 : sym === oxy.centre ? 90 : 10
+    if (isPeroxide) return sym === 'O' ? 0 : 10
+    if (sym === 'O' || sym === 'N') return 0
+    if (HALOGENS.has(sym) || sym === 'S') return 1
+    if (sym === 'C') return 2
+    if (OXY_CENTRES.has(sym)) return 3
+    if (METALS.has(sym)) return 4
+    return 5
+  }
+  balls.forEach((ball, i) => {
+    if (ball.symbol !== 'H') return
+    if (!heavy.length) {
+      if (i > 0) add(i, i - 1, true)
+      return
+    }
+    const hasHydrogen = (idx: number) =>
+      bonds.some(([a, b]) => (a === idx && balls[b]!.symbol === 'H') || (b === idx && balls[a]!.symbol === 'H'))
+    const sorted = [...heavy].sort(
+      (x, y) =>
+        hPriority(x) - hPriority(y) ||
+        Number(hasHydrogen(y) && degree[y] === 1) - Number(hasHydrogen(x) && degree[x] === 1) ||
+        degree[x]! - degree[y]! ||
+        x - y,
+    )
+    for (const h of sorted) if (add(i, h)) break
+    if (degree[i] === 0) add(i, sorted[0]!, true)
+  })
   return bonds
 }
 
@@ -685,20 +988,52 @@ export function electronAccounting(
       }
     })
   } else {
-    // Covalent: one pair per stick, extra pairs (double/triple bonds) where
-    // both atoms still have lone electrons to put in.
+    // Covalent: one pair per stick, extra pairs (double/triple bonds) first
+    // on terminal oxygens (Cl=O in HClO4, S=O in H2SO4, C=O), never by
+    // making an OH oxygen double-bonded or an oxygen contribute >2.
     const targetPairs = info.sharedPairs ?? bonds.length
     bonds.forEach(([a, b], bi) => {
       bondOrders[bi] = 1
       contributed[a]!++; contributed[b]!++; sharedPairDots += 2
     })
+    const degree = balls.map(() => 0)
+    const hasHydrogenNeighbour = balls.map(() => false)
+    for (const [a, b] of bonds) {
+      degree[a]!++; degree[b]!++
+      if (balls[a]!.symbol === 'H') hasHydrogenNeighbour[b] = true
+      if (balls[b]!.symbol === 'H') hasHydrogenNeighbour[a] = true
+    }
+    const contributionCap = (i: number): number => {
+      const sym = balls[i]!.symbol
+      if (sym === 'H' || sym === 'F') return 1
+      if (sym === 'O') return 2
+      if (['Cl', 'Br', 'I'].includes(sym)) return degree[i]! > 1 ? 7 : 1
+      if (['P', 'As', 'Sb'].includes(sym)) return 5
+      if (['S', 'Se', 'Te'].includes(sym)) return 6
+      if (sym === 'N') return 4
+      if (['B', 'C', 'Si'].includes(sym)) return 4
+      return valence[i]!
+    }
+    const extraPriority = (bi: number): number => {
+      const [a, b] = bonds[bi]!
+      const sa = balls[a]!.symbol
+      const sb = balls[b]!.symbol
+      if (sa === 'H' || sb === 'H') return 99
+      const terminalO = (idx: number) =>
+        balls[idx]!.symbol === 'O' && degree[idx] === 1 && !hasHydrogenNeighbour[idx]
+      if (terminalO(a) || terminalO(b)) return 0
+      if ((sa === 'O' && hasHydrogenNeighbour[a]) || (sb === 'O' && hasHydrogenNeighbour[b])) return 50
+      return 1
+    }
+    const order = bonds.map((_, bi) => bi).sort((x, y) => extraPriority(x) - extraPriority(y) || x - y)
     let pairs = bonds.length
     let guard = 0
     while (pairs < targetPairs && guard++ < 200) {
       let progressed = false
-      for (let bi = 0; bi < bonds.length && pairs < targetPairs; bi++) {
+      for (const bi of order) {
+        if (pairs >= targetPairs) break
         const [a, b] = bonds[bi]!
-        if (contributed[a]! < valence[a]! && contributed[b]! < valence[b]!) {
+        if (contributed[a]! < contributionCap(a) && contributed[b]! < contributionCap(b)) {
           bondOrders[bi]!++; contributed[a]!++; contributed[b]!++
           sharedPairDots += 2; pairs++; progressed = true
         }

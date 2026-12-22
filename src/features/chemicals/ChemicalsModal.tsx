@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Maximize2, Minus, Pause, Play, Plus, RotateCcw, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Maximize2, Pause, Play, RotateCcw, Search, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACID_BASE_CHEMICALS,
@@ -145,7 +145,6 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rotation = useRef({ x: 0.5, y: 0.7 })
   const dragging = useRef<{ px: number; py: number } | null>(null)
-  const [zoom, setZoom] = useState(1)
   const zoomRef = useRef(1)
   const [showBonds, setShowBonds] = useState(true)
   const bondsRef = useRef(true)
@@ -483,7 +482,6 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   const changeZoom = (next: number) => {
     const clamped = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next * 100) / 100))
     zoomRef.current = clamped
-    setZoom(clamped)
     requestAnimationFrame(redraw)
   }
   useEffect(() => {
@@ -509,12 +507,6 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       <p className="font-semibold text-text">3D atom view — drag to rotate</p>
       <p className="mt-0.5 text-xs">Har ball ek atom hai. Ball par likha harf element ka symbol hai — jaise C = Carbon, H = Hydrogen, O = Oxygen.</p>
       <div ref={wrapRef} className="atom-wrap relative fullscreen:flex fullscreen:h-full fullscreen:w-full fullscreen:flex-col fullscreen:bg-[#020617] fullscreen:p-4">
-      <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full border border-accent/60 bg-ink/85 px-3 py-1 text-xs font-bold text-text" aria-live="polite">
-        Zoom {Math.round(zoom * 100)}% · {Math.round(ZOOM_MIN * 100)}–{Math.round(ZOOM_MAX * 100)}%
-      </span>
-      <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full border border-line bg-ink/85 px-3 py-1 text-xs font-semibold text-muted">
-        Drag ghumao · wheel / pinch zoom
-      </span>
       <canvas
         ref={canvasRef}
         role="img"
@@ -547,13 +539,6 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0 }}
       />
       <div className="mt-2.5 flex flex-wrap items-center gap-2 fullscreen:shrink-0" aria-label="3D view controls">
-        <button type="button" aria-label="Zoom out 3D view" disabled={zoom <= ZOOM_MIN} onClick={() => changeZoom(zoom - 0.2)} className={controlClass}>
-          <Minus size={16} aria-hidden="true" /> Zoom
-        </button>
-        <span className="min-w-14 text-center text-sm font-bold text-text" aria-live="polite">{Math.round(zoom * 100)}%</span>
-        <button type="button" aria-label="Zoom in 3D view" disabled={zoom >= ZOOM_MAX} onClick={() => changeZoom(zoom + 0.2)} className={controlClass}>
-          <Plus size={16} aria-hidden="true" /> Zoom
-        </button>
         <button type="button" aria-label="Reset 3D view" onClick={resetView} className={controlClass}>
           <RotateCcw size={16} aria-hidden="true" /> Reset view
         </button>
