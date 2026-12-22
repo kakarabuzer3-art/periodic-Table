@@ -1,5 +1,5 @@
 /**
- * Detail helpers for Acids, Bases & Chemicals cards (v7.26.0):
+ * Detail helpers for Acids, Bases & Chemicals cards (v7.27.0):
  * element composition from the formula, approximate pH position, and a
  * plain strength word. Everything here is derived honestly:
  * - Composition is exact atom counting from the written formula; mass %
@@ -258,4 +258,64 @@ export function formulaParts(formula: string): { symbol: string; name: string; c
     parts.push({ symbol, name: info.name, count })
   }
   return parts
+}
+
+/** Outer-shell (valence) electrons for main-group elements. Transition
+ * metals are honestly null — their valence depends on the compound. */
+export const VALENCE_ELECTRONS: Record<string, number | null> = {
+  H: 1, He: 2, Li: 1, Be: 2, B: 3, C: 4, N: 5, O: 6, F: 7, Ne: 8,
+  Na: 1, Mg: 2, Al: 3, Si: 4, P: 5, S: 6, Cl: 7, Ar: 8,
+  K: 1, Ca: 2, Ti: null, Cr: null, Mn: null, Fe: null, Co: null, Ni: null,
+  Cu: null, Zn: 2, As: 5, Se: 6, Br: 7, Rb: 1, Sr: 2, Ag: 1, Sn: 4,
+  Sb: 5, Te: 6, I: 7, Cs: 1, Ba: 2, W: null, Hg: null, Tl: 3, Pb: 4,
+}
+const METALS = new Set(['Li','Be','Na','Mg','Al','K','Ca','Ti','Cr','Mn','Fe','Co','Ni','Cu','Zn','Rb','Sr','Ag','Sn','Cs','Ba','W','Hg','Tl','Pb'])
+
+export interface ElectronInfo {
+  readonly kind: 'covalent' | 'ionic' | 'metallic' | 'mixture' | 'unknown'
+  readonly totalValence: number | null
+  readonly rows: readonly { symbol: string; name: string; count: number; valenceEach: number | null; valenceTotal: number | null }[]
+  /** Approx. shared electron pairs (covalent) — schematic estimate. */
+  readonly sharedPairs: number | null
+  readonly explanation: string
+}
+
+/** Electrons shared/transferred, honestly labelled approximate. */
+export function electronInfoOf(
+  composition: Composition | null,
+  typeLabel: string,
+  isMixture: boolean,
+): ElectronInfo {
+  if (isMixture || !composition) {
+    return { kind: 'mixture', totalValence: null, rows: [], sharedPairs: null,
+      explanation: 'Mixture hai — ek molecule nahi, is liye ek fixed shared-electron count imaandari se nahi diya ja sakta. Har hisse ke apne bonds hote hain.' }
+  }
+  const rows = composition.rows.map((r) => {
+    const v = VALENCE_ELECTRONS[r.symbol] ?? null
+    return { symbol: r.symbol, name: r.name, count: r.count, valenceEach: v, valenceTotal: v === null ? null : v * r.count }
+  })
+  const totalValence = rows.every((r) => r.valenceTotal !== null)
+    ? rows.reduce((sum, r) => sum + (r.valenceTotal ?? 0), 0) : null
+  const label = typeLabel.toLowerCase()
+  const hasMetal = rows.some((r) => METALS.has(r.symbol))
+  const hasNonMetal = rows.some((r) => !METALS.has(r.symbol))
+  let kind: ElectronInfo['kind'] = 'covalent'
+  if (label.includes('alloy') || label.includes('metal') && !hasNonMetal) kind = 'metallic'
+  else if (hasMetal && hasNonMetal && /ionic|salt|hydroxide|oxide|carbonate|sulfate|chloride|nitrate|base/.test(label)) kind = 'ionic'
+  else if (hasMetal && hasNonMetal && composition.rows.length <= 3 && !/acid|organic|amine/.test(label)) kind = 'ionic'
+  let sharedPairs: number | null = null
+  if (kind === 'covalent' && rows.every((r) => r.valenceEach !== null)) {
+    // Octet/duet need: H needs 1 more, others need 8 - valence.
+    const need = rows.reduce((sum, r) => sum + r.count * (r.symbol === 'H' ? 1 : Math.max(0, 8 - (r.valenceEach ?? 8))), 0)
+    sharedPairs = Math.round(need / 2)
+  }
+  const explanation =
+    kind === 'covalent'
+      ? `Covalent bonding: atoms electrons SHARE karte hain joron (pairs) mein. Approx. ${sharedPairs ?? '—'} shared pairs (${(sharedPairs ?? 0) * 2} shared electrons) — schematic estimate octet rule se, exact structure har compound mein mukhtalif ho sakti hai.`
+      : kind === 'ionic'
+        ? 'Ionic bonding: electrons share nahi hote — metal atom apne outer electrons non-metal ko TRANSFER kar deta hai. Phir positive aur negative ions ek doosre ko kheench kar lattice banate hain.'
+        : kind === 'metallic'
+          ? 'Metallic bonding: outer electrons kisi ek atom ke paas nahi rehte — poori metal mein ek shared electron sea ki tarah ghoomte hain. Isi liye metal bijli conduct karta hai.'
+          : 'Bonding type formula se pakka nahi kaha ja sakta.'
+  return { kind, totalValence, rows, sharedPairs, explanation }
 }
