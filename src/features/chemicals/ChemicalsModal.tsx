@@ -9,7 +9,9 @@ import {
 } from '../../data/acidBaseChemicals.ts'
 import {
   ELEMENT_INFO,
+  atomElectronRows,
   compositionOf,
+  isMetalSymbol,
   electronInfoOf,
   formulaParts,
   phPositionOf,
@@ -212,7 +214,7 @@ const ZOOM_MAX = 2.2
  * devicePixelRatio (capped at 3) and redrawn on resize, so balls and symbol
  * labels stay crisp instead of a fixed 320×220 bitmap being stretched.
  */
-function AtomModel3D({ composition, name }: { composition: Composition; name: string }) {
+function AtomModel3D({ composition, name, typeLabel }: { composition: Composition; name: string; typeLabel: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rotation = useRef({ x: 0.5, y: 0.7 })
   const dragging = useRef<{ px: number; py: number } | null>(null)
@@ -220,6 +222,9 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
   const zoomRef = useRef(1)
   const [showBonds, setShowBonds] = useState(true)
   const bondsRef = useRef(true)
+  const [showElectrons, setShowElectrons] = useState(true)
+  const electronsRef = useRef(true)
+  const electronKind = useMemo(() => electronInfoOf(composition, typeLabel, false).kind, [composition, typeLabel])
   const [highlight, setHighlight] = useState<string | null>(null)
   const highlightRef = useRef<string | null>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -255,7 +260,7 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    const draw = () => {
+    const draw = (now = performance.now()) => {
       if (!cssWidth) resize()
       const width = cssWidth
       const height = cssHeight
@@ -315,6 +320,7 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
         }
       }
       projected.sort((a, b) => a.z - b.z)
+      const drawn = new Map<number, { cx: number; cy: number; radius: number; symbol: string }>()
       for (const p of projected) {
         const info = ELEMENT_INFO[p.symbol]!
         const dimmed = highlightRef.current !== null && highlightRef.current !== p.symbol
@@ -357,6 +363,74 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
           ctx.fillText(p.symbol, cx, cy + 0.5)
         }
         ctx.globalAlpha = 1
+        drawn.set(p.idx, { cx, cy, radius, symbol: p.symbol })
+      }
+      // --- Electrons: glowing yellow dots (v7.29.0) ---
+      if (electronsRef.current) {
+        const phase = now / 600
+        const dot = (x: number, y: number, r: number, label = false) => {
+          ctx.save()
+          ctx.shadowColor = 'rgba(253,224,71,0.95)'
+          ctx.shadowBlur = 12
+          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2)
+          ctx.fillStyle = '#fde047'; ctx.fill()
+          ctx.shadowBlur = 0
+          ctx.lineWidth = 1.5; ctx.strokeStyle = '#713f12'; ctx.stroke()
+          ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.35, 0, Math.PI * 2)
+          ctx.fillStyle = '#fffbeb'; ctx.fill()
+          if (label) {
+            ctx.font = '800 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+            ctx.fillStyle = '#713f12'; ctx.fillText('e−', x, y + 0.5)
+          }
+          ctx.restore()
+        }
+        const valenceOf = (sym: string) => ({ H:1, Li:1, Be:2, B:3, C:4, N:5, O:6, F:7, Na:1, Mg:2, Al:3, Si:4, P:5, S:6, Cl:7, K:1, Ca:2, Zn:2, Br:7, I:7 } as Record<string, number>)[sym] ?? 0
+        // Valence dots orbiting each atom (small models only, avoids clutter).
+        if (balls.length <= 16) {
+          for (const [idx, d] of drawn) {
+            const v = Math.min(8, valenceOf(d.symbol))
+            for (let k = 0; k < v; k++) {
+              const a = phase + idx + (k / Math.max(1, v)) * Math.PI * 2
+              dot(d.cx + Math.cos(a) * (d.radius + 9), d.cy + Math.sin(a) * (d.radius + 9) * 0.72, 3.2)
+            }
+          }
+        }
+        for (const [a, b] of bonds) {
+          const pa = drawn.get(a), pb = drawn.get(b)
+          if (!pa || !pb) continue
+          const aMetal = isMetalSymbol(pa.symbol), bMetal = isMetalSymbol(pb.symbol)
+          if (electronKind === 'ionic' && aMetal !== bMetal) {
+            // Transferred electron travels donor (metal) -> acceptor, with arrow.
+            const from = aMetal ? pa : pb, to = aMetal ? pb : pa
+            const t = (now % 2200) / 2200
+            const x = from.cx + (to.cx - from.cx) * t
+            const y = from.cy + (to.cy - from.cy) * t
+            const ang = Math.atan2(to.cy - from.cy, to.cx - from.cx)
+            ctx.save()
+            ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'
+            ctx.beginPath()
+            ctx.moveTo(x + Math.cos(ang) * 14, y + Math.sin(ang) * 14)
+            ctx.lineTo(x + Math.cos(ang) * 4 + Math.cos(ang + 2.6) * 8, y + Math.sin(ang) * 4 + Math.sin(ang + 2.6) * 8)
+            ctx.moveTo(x + Math.cos(ang) * 14, y + Math.sin(ang) * 14)
+            ctx.lineTo(x + Math.cos(ang) * 4 + Math.cos(ang - 2.6) * 8, y + Math.sin(ang) * 4 + Math.sin(ang - 2.6) * 8)
+            ctx.stroke(); ctx.restore()
+            dot(x, y, 7, true)
+          } else if (electronKind !== 'metallic') {
+            // Shared pair: two dots orbiting the bond midpoint.
+            const mx = (pa.cx + pb.cx) / 2, my = (pa.cy + pb.cy) / 2
+            const ang = Math.atan2(pb.cy - pa.cy, pb.cx - pa.cx) + Math.PI / 2
+            for (const sgn of [1, -1]) {
+              const off = Math.sin(phase * 1.6 + a + b) * 7 * sgn
+              dot(mx + Math.cos(ang) * off, my + Math.sin(ang) * off, 4.6)
+            }
+          }
+        }
+        if (electronKind === 'metallic') {
+          for (let k = 0; k < 14; k++) {
+            const a = phase * 0.7 + k * 2.4
+            dot(width / 2 + Math.cos(a) * scale * 0.85, height / 2 + Math.sin(a * 1.3) * scale * 0.7, 3.6)
+          }
+        }
       }
     }
 
@@ -365,7 +439,9 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
       last = now
       if (autoRef.current && !dragging.current) {
         rotation.current.y += dt * 0.00035
-        draw()
+        draw(now)
+      } else if (electronsRef.current && autoRef.current) {
+        draw(now)
       }
       raf = requestAnimationFrame(loop)
     }
@@ -375,6 +451,8 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
     raf = requestAnimationFrame(loop)
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { resize(); draw() }) : null
     observer?.observe(canvas)
+    const onFullscreen = () => { requestAnimationFrame(() => { resize(); draw() }) }
+    document.addEventListener('fullscreenchange', onFullscreen)
     const onMove = (ev: PointerEvent) => {
       if (!dragging.current) return
       rotation.current.y += (ev.clientX - dragging.current.px) * 0.012
@@ -390,10 +468,11 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
     return () => {
       cancelAnimationFrame(raf)
       observer?.disconnect()
+      document.removeEventListener('fullscreenchange', onFullscreen)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
     }
-  }, [balls, bonds])
+  }, [balls, bonds, electronKind])
 
   const redraw = () => {
     const canvas = canvasRef.current as (HTMLCanvasElement & { __redraw?: () => void }) | null
@@ -427,7 +506,7 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
     <div>
       <p className="font-semibold text-text">3D atom view — drag to rotate</p>
       <p className="mt-0.5 text-xs">Har ball ek atom hai. Ball par likha harf element ka symbol hai — jaise C = Carbon, H = Hydrogen, O = Oxygen.</p>
-      <div ref={wrapRef} className="relative">
+      <div ref={wrapRef} className="atom-wrap relative fullscreen:flex fullscreen:h-full fullscreen:w-full fullscreen:flex-col fullscreen:bg-[#020617] fullscreen:p-4">
       <span className="pointer-events-none absolute right-3 top-3 z-10 rounded-full border border-accent/60 bg-ink/85 px-3 py-1 text-xs font-bold text-text" aria-live="polite">
         Zoom {Math.round(zoom * 100)}% · {Math.round(ZOOM_MIN * 100)}–{Math.round(ZOOM_MAX * 100)}%
       </span>
@@ -440,7 +519,7 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
         aria-label={`Schematic 3D atom-count model of ${name}: ${composition.rows
           .map((r) => `${r.count} ${r.name}`)
           .join(', ')}`}
-        className="mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing sm:h-[420px]"
+        className="atom-canvas mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing fullscreen:mt-0 fullscreen:h-auto fullscreen:min-h-0 fullscreen:flex-1 sm:h-[420px]"
         onPointerDown={(ev) => {
           pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
           if (pointers.current.size === 2) {
@@ -465,8 +544,7 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
         onPointerUp={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0 }}
         onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0 }}
       />
-      </div>
-      <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="3D view controls">
+      <div className="mt-2.5 flex flex-wrap items-center gap-2 fullscreen:shrink-0" aria-label="3D view controls">
         <button type="button" aria-label="Zoom out 3D view" disabled={zoom <= ZOOM_MIN} onClick={() => changeZoom(zoom - 0.2)} className={controlClass}>
           <Minus size={16} aria-hidden="true" /> Zoom
         </button>
@@ -487,7 +565,12 @@ function AtomModel3D({ composition, name }: { composition: Composition; name: st
         <button type="button" aria-label="Fullscreen 3D view" onClick={() => { void wrapRef.current?.requestFullscreen?.().catch(() => undefined) }} className={controlClass}>
           <Maximize2 size={16} aria-hidden="true" /> Fullscreen
         </button>
+        <button type="button" aria-label="Toggle electrons" aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
+          Electrons {showElectrons ? 'on' : 'off'}
+        </button>
       </div>
+      </div>
+      <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 rounded-full border border-yellow-900 bg-yellow-300 shadow-[0_0_8px_rgba(253,224,71,0.9)]" aria-hidden="true" /> Peela dot = electron. Bond ke beech jora = shared pair; teer wala dot = transfer hota electron.</p>
       <p className="mt-2 text-xs">
         Schematic atom-count model — ball colours/sizes show which elements and how many. It is{' '}
         <strong className="font-semibold text-text">not the exact molecular structure</strong> (a
@@ -525,19 +608,37 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
     [entry.formula, entry.isMixture],
   )
   const info = electronInfoOf(composition, entry.typeLabel, entry.isMixture ?? false)
+  const atomRows = atomElectronRows(composition, entry.typeLabel, entry.isMixture ?? false)
   return (
     <div>
       <p className="font-semibold text-text">Electrons — kitne share / transfer hote hain</p>
       <p className="mt-1 text-xs leading-relaxed">{info.explanation}</p>
-      {info.rows.length > 0 && (
-        <ul className="mt-2 space-y-1 text-xs">
-          {info.rows.map((r) => (
-            <li key={r.symbol} className="flex justify-between gap-2">
-              <span className="font-semibold text-text">{r.symbol} · {r.name} × {r.count}</span>
-              <span>{r.valenceEach === null ? 'valence compound par depend karta hai' : `har atom ke ${r.valenceEach} outer electrons · kul ${r.valenceTotal}`}</span>
-            </li>
-          ))}
-        </ul>
+      {atomRows.length > 0 && (
+        <div className="mt-3 overflow-x-auto">
+          <p className="text-xs font-semibold text-text">Har atom ke electrons — pehla, doosra, teesra</p>
+          <table className="mt-1.5 w-full min-w-[520px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-line text-muted">
+                <th className="py-1.5 pr-2 font-semibold">Atom</th>
+                <th className="py-1.5 pr-2 font-semibold">Outer electrons</th>
+                <th className="py-1.5 pr-2 font-semibold">Kul</th>
+                <th className="py-1.5 pr-2 font-semibold">Kya karta hai</th>
+                <th className="py-1.5 font-semibold">Charge</th>
+              </tr>
+            </thead>
+            <tbody>
+              {atomRows.map((r) => (
+                <tr key={r.symbol} className="border-b border-line/50 align-top">
+                  <td className="py-1.5 pr-2 font-semibold text-text">{r.symbol} · {r.name} × {r.count}</td>
+                  <td className="py-1.5 pr-2">{r.valenceEach === null ? 'depend karta hai' : `har atom ke ${r.valenceEach}`}</td>
+                  <td className="py-1.5 pr-2">{r.valenceTotal ?? '—'}</td>
+                  <td className="py-1.5 pr-2">{r.role}</td>
+                  <td className="py-1.5 font-semibold text-text">{r.charge ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {info.totalValence !== null && (
         <p className="mt-2 text-xs">
@@ -821,7 +922,7 @@ function DetailPage({
         <div className="space-y-5">
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             {composition ? (
-              <AtomModel3D composition={composition} name={entry.name} />
+              <AtomModel3D composition={composition} name={entry.name} typeLabel={entry.typeLabel} />
             ) : (
               <>
                 <p className="font-semibold text-text">3D atom view</p>
