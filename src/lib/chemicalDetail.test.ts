@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { atomBalls, atomElectronRows, compositionOf, electronAccounting, electronInfoOf, electronegativityInfo, phPositionOf, schematicBonds, strengthOf } from './chemicalDetail.ts'
+import { ACID_BASE_CHEMICALS } from '../data/acidBaseChemicals.ts'
 
 describe('chemical detail helpers', () => {
   it('counts glucose composition: 6 carbon, 12 hydrogen, 6 oxygen with mass %', () => {
@@ -149,5 +150,102 @@ describe('chemical detail helpers', () => {
     const kb = atomBalls(koh)
     const kAcc = electronAccounting(koh, 'Hydroxides · Strong base', false, kb.balls, schematicBonds(kb.balls, 'ionic'), kb.scaled)
     expect(kAcc).toMatchObject({ totalDots: 8, transferredDots: 1, sharedPairDots: 2, loneDots: 5 })
+  })
+
+  it('bond graph: HClO4 Cl centre bonded to 4 O, H on one O, no O–O, no Cl–H', () => {
+    const graph = (formula: string, label: string) => {
+      const comp = compositionOf(formula)!
+      const info = electronInfoOf(comp, label, false)
+      const { balls, scaled } = atomBalls(comp)
+      const bonds = schematicBonds(balls, info.kind)
+      const acc = electronAccounting(comp, label, false, balls, bonds, scaled)
+      const pairNames = bonds.map(([a, b]) => [balls[a]!.symbol, balls[b]!.symbol].sort().join('-'))
+      const degreeOf = (sym: string) =>
+        balls.map((b, i) => (b.symbol === sym ? bonds.filter(([a, bb]) => a === i || bb === i).length : -1)).filter((d) => d >= 0)
+      // One connected component.
+      const adj = balls.map(() => [] as number[])
+      bonds.forEach(([a, b]) => { adj[a]!.push(b); adj[b]!.push(a) })
+      const seen = new Set([0]); const queue = [0]
+      while (queue.length) { const x = queue.pop()!; for (const y of adj[x]!) if (!seen.has(y)) { seen.add(y); queue.push(y) } }
+      return { balls, bonds, acc, pairNames, degreeOf, connected: seen.size === balls.length }
+    }
+
+    const perchloric = graph('HClO4', 'Inorganic · Strong acid')
+    expect(perchloric.connected).toBe(true)
+    expect(perchloric.pairNames.filter((p) => p === 'Cl-O')).toHaveLength(4)
+    expect(perchloric.pairNames.filter((p) => p === 'H-O')).toHaveLength(1)
+    expect(perchloric.pairNames).not.toContain('O-O')
+    expect(perchloric.pairNames).not.toContain('Cl-H')
+    expect(perchloric.degreeOf('Cl')).toEqual([4])
+    // Cl sits at the centre of the layout, oxygens around it.
+    const cl = perchloric.balls.find((b) => b.symbol === 'Cl')!
+    expect(Math.hypot(cl.x, cl.y, cl.z)).toBeLessThan(0.01)
+    expect(perchloric.acc).toMatchObject({ totalDots: 32, totalValence: 32, sharedPairDots: 16, loneDots: 16 })
+    expect([...perchloric.acc.bondOrders].sort()).toEqual([1, 1, 2, 2, 2])
+    const rows = Object.fromEntries(
+      atomElectronRows(compositionOf('HClO4'), 'Inorganic · Strong acid', false).map((r) => [r.symbol, r]),
+    )
+    expect(rows.Cl).toMatchObject({ contributedEach: 7, loneEach: 0 })
+    expect(rows.O).toMatchObject({ contributedEach: 2, loneEach: 4 })
+    expect(rows.H).toMatchObject({ contributedEach: 1, loneEach: 0 })
+
+    // Oxyacid audit: centre bonded to every O, H on oxygens only.
+    for (const [formula, centre, oxygens, hydrogens] of [
+      ['H2SO4', 'S', 4, 2],
+      ['HNO3', 'N', 3, 1],
+      ['H3PO4', 'P', 4, 3],
+    ] as const) {
+      const g = graph(formula, 'Inorganic · Strong acid')
+      expect(g.connected, formula).toBe(true)
+      expect(g.pairNames.filter((p) => p === [centre, 'O'].sort().join('-')), formula).toHaveLength(oxygens)
+      expect(g.pairNames.filter((p) => p === 'H-O'), formula).toHaveLength(hydrogens)
+      expect(g.pairNames, formula).not.toContain('O-O')
+      expect(g.acc.totalDots, formula).toBe(g.acc.totalValence)
+    }
+
+    // Neighbour audit: connected, exact electron totals.
+    for (const [formula, label] of [
+      ['C6H12O6', 'Food & kitchen · Sugar compound'],
+      ['CO2', 'Gases · Compound gas'],
+      ['NH3', 'Amines & organic · Weak base'],
+      ['CH4', 'Fuels & energy · Hydrocarbon gas'],
+      ['KOH', 'Hydroxides · Strong base'],
+      ['NaCl', 'Salts & minerals · Ionic salt'],
+      ['H2O2', 'Industry & lab · Compound'],
+    ] as const) {
+      const g = graph(formula, label)
+      expect(g.connected, formula).toBe(true)
+      expect(g.acc.totalDots, formula).toBe(g.acc.totalValence)
+      if (formula !== 'H2O2') expect(g.pairNames, formula).not.toContain('O-O')
+    }
+    // Peroxide is the honest O–O exception.
+    expect(graph('H2O2', 'Industry & lab · Compound').pairNames).toContain('O-O')
+    // Glucose pyranose-style ring: one ether O (degree 2), 5 OH oxygens.
+    const glucose = graph('C6H12O6', 'Food & kitchen · Sugar compound')
+    expect(glucose.pairNames.filter((p) => p === 'C-O')).toHaveLength(7)
+    expect(glucose.pairNames.filter((p) => p === 'H-O')).toHaveLength(5)
+    expect(glucose.acc).toMatchObject({ sharedPairDots: 48, loneDots: 24, totalDots: 72 })
+  })
+
+  it('bond graph audit: all 399 entries connected, O–O only where real', () => {
+    for (const entry of ACID_BASE_CHEMICALS) {
+      if (!entry.formula || entry.isMixture) continue
+      const comp = compositionOf(entry.formula)
+      if (!comp) continue
+      const info = electronInfoOf(comp, entry.typeLabel, false)
+      const { balls, scaled } = atomBalls(comp)
+      const bonds = schematicBonds(balls, info.kind)
+      const adj = balls.map(() => [] as number[])
+      bonds.forEach(([a, b]) => { adj[a]!.push(b); adj[b]!.push(a) })
+      const seen = new Set([0]); const queue = [0]
+      while (queue.length) { const x = queue.pop()!; for (const y of adj[x]!) if (!seen.has(y)) { seen.add(y); queue.push(y) } }
+      expect(seen.size, `${entry.name} ${entry.formula} connected`).toBe(balls.length)
+      const oo = bonds.filter(([a, b]) => balls[a]!.symbol === 'O' && balls[b]!.symbol === 'O').length
+      if (!['H2O2', 'O2', 'O3'].includes(entry.formula)) {
+        expect(oo, `${entry.name} ${entry.formula} no fake O-O`).toBe(0)
+      }
+      const acc = electronAccounting(comp, entry.typeLabel, false, balls, bonds, scaled)
+      if (acc.renderable) expect(acc.totalDots, entry.formula).toBe(acc.totalValence)
+    }
   })
 })
