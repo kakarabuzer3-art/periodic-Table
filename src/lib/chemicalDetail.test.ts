@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atomElectronRows, compositionOf, electronInfoOf, phPositionOf, strengthOf } from './chemicalDetail.ts'
+import { atomBalls, atomElectronRows, compositionOf, electronAccounting, electronInfoOf, electronegativityInfo, phPositionOf, schematicBonds, strengthOf } from './chemicalDetail.ts'
 
 describe('chemical detail helpers', () => {
   it('counts glucose composition: 6 carbon, 12 hydrogen, 6 oxygen with mass %', () => {
@@ -87,5 +87,67 @@ describe('chemical detail helpers', () => {
     expect(by.O!.charge).toMatch(/group par kul/)
     const nacl = atomElectronRows(compositionOf('NaCl'), 'Salts & minerals · Ionic salt', false)
     expect(Object.fromEntries(nacl.map((r) => [r.symbol, r.charge]))).toEqual({ Na: 'Na+', Cl: 'Cl−' })
+  })
+
+  it('HCl accounting: 8 dots = 2 shared + 6 Cl lone, H extra 0, Cl pulls δ−', () => {
+    const comp = compositionOf('HCl')
+    const { balls, scaled } = atomBalls(comp!)
+    const bonds = schematicBonds(balls, 'covalent')
+    const acc = electronAccounting(comp, 'Inorganic · Strong acid', false, balls, bonds, scaled)
+    expect(acc.renderable).toBe(true)
+    expect(acc.totalValence).toBe(8)
+    expect(acc.totalDots).toBe(8)
+    expect(acc.sharedPairDots).toBe(2)
+    expect(acc.loneDots).toBe(6)
+    const h = acc.perAtom.find((r) => r.symbol === 'H')!
+    expect(h.contributed).toBe(1)
+    expect(h.lone).toBe(0)
+    const cl = acc.perAtom.find((r) => r.symbol === 'Cl')!
+    expect(cl.contributed).toBe(1)
+    expect(cl.lone).toBe(6)
+    const en = electronegativityInfo(comp, 'Inorganic · Strong acid', false)
+    expect(en.pairs[0]).toMatchObject({ delta: 0.96, pulls: 'Cl', kind: 'polar covalent', deltaMinus: 'Cl', deltaPlus: 'H' })
+    const rows = atomElectronRows(comp, 'Inorganic · Strong acid', false)
+    const by = Object.fromEntries(rows.map((r) => [r.symbol, r]))
+    expect(by.H).toMatchObject({ contributedEach: 1, loneEach: 0, valenceEach: 1, electronegativity: 2.2 })
+    expect(by.Cl).toMatchObject({ contributedEach: 1, loneEach: 6, valenceEach: 7, electronegativity: 3.16 })
+  })
+
+  it('teacher audit: total dots = total valence, no double counting', () => {
+    const cases: [string, string][] = [
+      ['C6H12O6', 'Food & kitchen · Sugar compound'],
+      ['KOH', 'Hydroxides · Strong base'],
+      ['NaCl', 'Salts & minerals · Ionic salt'],
+      ['CO2', 'Gases · Compound gas'],
+      ['NH3', 'Amines & organic · Weak base'],
+      ['CH4', 'Fuels & energy · Hydrocarbon gas'],
+      ['H2O', 'Industry & lab · Compound'],
+    ]
+    for (const [formula, label] of cases) {
+      const comp = compositionOf(formula)!
+      const info = electronInfoOf(comp, label, false)
+      const { balls, scaled } = atomBalls(comp)
+      const bonds = schematicBonds(balls, info.kind)
+      const acc = electronAccounting(comp, label, false, balls, bonds, scaled)
+      expect(acc.renderable, formula).toBe(true)
+      expect(acc.totalDots, formula).toBe(acc.totalValence)
+      for (const r of acc.perAtom) {
+        expect(r.contributed + r.lone, `${formula} ${r.symbol}`).toBeGreaterThan(0)
+      }
+    }
+    // Glucose exact split and CO2 double bonds.
+    const g = compositionOf('C6H12O6')!
+    const gb = atomBalls(g)
+    const gAcc = electronAccounting(g, 'Food & kitchen · Sugar compound', false, gb.balls, schematicBonds(gb.balls, 'covalent'), gb.scaled)
+    expect(gAcc).toMatchObject({ totalDots: 72, sharedPairDots: 48, loneDots: 24 })
+    const co2 = compositionOf('CO2')!
+    const cb = atomBalls(co2)
+    const cAcc = electronAccounting(co2, 'Gases · Compound gas', false, cb.balls, schematicBonds(cb.balls, 'covalent'), cb.scaled)
+    expect(cAcc.totalDots).toBe(16)
+    expect(cAcc.bondOrders).toEqual([2, 2])
+    const koh = compositionOf('KOH')!
+    const kb = atomBalls(koh)
+    const kAcc = electronAccounting(koh, 'Hydroxides · Strong base', false, kb.balls, schematicBonds(kb.balls, 'ionic'), kb.scaled)
+    expect(kAcc).toMatchObject({ totalDots: 8, transferredDots: 1, sharedPairDots: 2, loneDots: 5 })
   })
 })
