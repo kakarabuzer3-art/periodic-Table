@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compositionOf, phPositionOf, strengthOf } from './chemicalDetail.ts'
+import { compositionOf, electronInfoOf, phPositionOf, strengthOf } from './chemicalDetail.ts'
 
 describe('chemical detail helpers', () => {
   it('counts glucose composition: 6 carbon, 12 hydrogen, 6 oxygen with mass %', () => {
@@ -61,5 +61,18 @@ describe('chemical detail helpers', () => {
     expect(strengthOf('bases', 'Amphoteric & special · Amphoteric base')).toBe('Amphoteric')
     expect(strengthOf('chemicals', 'Fuels & energy · Fuel mixture')).toBe('Not acid/base')
     expect(strengthOf('acids', 'Superacid & special · Nucleic acid polymer — no single formula')).not.toBe('Superacid')
+  })
+
+  it('electrons: glucose covalent 24 shared pairs, NaCl ionic transfer, petrol mixture none', () => {
+    const g = electronInfoOf(compositionOf('C6H12O6'), 'Food & kitchen · Sugar compound', false)
+    expect(g.kind).toBe('covalent')
+    expect(g.totalValence).toBe(72)
+    expect(g.sharedPairs).toBe(24)
+    const salt = electronInfoOf(compositionOf('NaCl'), 'Salts & minerals · Ionic salt', false)
+    expect(salt.kind).toBe('ionic')
+    expect(salt.sharedPairs).toBeNull()
+    const petrol = electronInfoOf(null, 'Fuels & energy · Fuel mixture', true)
+    expect(petrol.kind).toBe('mixture')
+    expect(petrol.sharedPairs).toBeNull()
   })
 })
