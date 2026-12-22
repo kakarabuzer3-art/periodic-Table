@@ -1,5 +1,5 @@
 /**
- * Detail helpers for Acids, Bases & Chemicals cards (v7.23.0):
+ * Detail helpers for Acids, Bases & Chemicals cards (v7.26.0):
  * element composition from the formula, approximate pH position, and a
  * plain strength word. Everything here is derived honestly:
  * - Composition is exact atom counting from the written formula; mass %
@@ -234,4 +234,28 @@ export function strengthOf(section: string, typeLabel: string, phText?: string):
     if (section === 'bases') return mid > 12 ? 'Strong' : mid > 9.5 ? 'Normal (moderate)' : 'Weak'
   }
   return section === 'acids' || section === 'bases' ? 'Weak' : 'Not acid/base'
+}
+
+/** Formula parts in written order, for "Formula ko parho" beginner text. */
+export function formulaParts(formula: string): { symbol: string; name: string; count: number }[] | null {
+  const counts = new Map<string, number>()
+  for (const segment of formula.split('·')) {
+    const seg = segment.trim()
+    if (!seg) continue
+    const match = seg.match(/^(\d+(?:\/\d+)?|x)?(.*)$/)
+    if (!match || match[1] === 'x') continue
+    const coeff = match[1]
+    const multiplier = coeff
+      ? coeff.includes('/') ? Number(coeff.split('/')[0]) / Number(coeff.split('/')[1]) : Number(coeff)
+      : 1
+    if (!match[2] || !countPart(match[2], counts, multiplier)) return null
+  }
+  if (counts.size === 0) return null
+  const parts = []
+  for (const [symbol, count] of counts) {
+    const info = ELEMENT_INFO[symbol]
+    if (!info) return null
+    parts.push({ symbol, name: info.name, count })
+  }
+  return parts
 }
