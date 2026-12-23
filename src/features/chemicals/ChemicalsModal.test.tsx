@@ -285,4 +285,26 @@ describe('performance paging + detail page mode', () => {
     // English only on the detail page.
     expect(screen.queryByText(/Asaan alfaaz|Formula ko parho|kitne share|Peela dot/i)).not.toBeInTheDocument()
   })
+
+  it('detail shows a real-world photo with credit, or an honest no-photo box', async () => {
+    const user = userEvent.setup()
+    render(<ChemicalsModal isOpen onClose={() => undefined} />)
+    await user.type(screen.getByLabelText(/Search acids/i), 'hydrochloric')
+    await user.click(screen.getByRole('button', { name: /Hydrochloric acid — view detail/i }))
+    expect(screen.getByText(/How it looks in the real world/i)).toBeVisible()
+    const img = screen.getByAltText(/Real-world photo: Hydrochloric acid/i)
+    expect(img).toHaveAttribute('src', expect.stringContaining('wikimedia.org'))
+    expect(screen.getByRole('link', { name: /Source and licence/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('commons.wikimedia.org'),
+    )
+    expect(screen.getByText(/Wikimedia Commons/i)).toBeVisible()
+    // An obscure superacid has no verified photo: honest box, no fake image.
+    await user.click(screen.getByRole('button', { name: /Back to list/i }))
+    await user.clear(screen.getByLabelText(/Search acids/i))
+    await user.type(screen.getByLabelText(/Search acids/i), 'fluoroantimonic')
+    await user.click(screen.getByRole('button', { name: /Fluoroantimonic acid — view detail/i }))
+    expect(screen.getByText(/No verified real photo yet/i)).toBeVisible()
+    expect(document.querySelector('img')).toBeNull()
+  })
 })

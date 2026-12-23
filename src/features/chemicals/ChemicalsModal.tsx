@@ -26,6 +26,7 @@ import {
   strengthOf,
   type Composition,
 } from '../../lib/chemicalDetail.ts'
+import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
 
 /**
  * Acids, Bases & Chemicals (v7.17.0) — new beginner section, built from
@@ -859,6 +860,49 @@ function FormulaReading({ entry }: { entry: ChemicalEntry }) {
  * replaces the grid with a clean two-column detail page. No drawer, no
  * inline expansion. Back returns to the list with filter/search/scroll kept.
  */
+/** Real-world photograph from Wikimedia Commons, or an honest no-photo box. */
+function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
+  const photo = CHEMICAL_PHOTOS[entry.id]
+  return (
+    <section className="overflow-hidden rounded-xl border border-line bg-panel text-sm leading-relaxed text-muted" aria-label="Real-world photo">
+      <div className="p-5 pb-3">
+        <h4 className="font-bold text-text">How it looks in the real world</h4>
+      </div>
+      {photo ? (
+        <figure>
+          <div className="aspect-[4/3] w-full overflow-hidden bg-panel-2">
+            <img
+              src={photo.thumbUrl}
+              alt={photo.caption}
+              loading="lazy"
+              className="h-full w-full object-contain"
+            />
+          </div>
+          <figcaption className="space-y-1 p-5 pt-3">
+            <p>{photo.caption}</p>
+            <p className="text-xs">
+              Photo: {photo.credit}.{' '}
+              <a
+                href={photo.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-accent underline underline-offset-2 hover:opacity-80"
+              >
+                Source and licence
+              </a>
+            </p>
+          </figcaption>
+        </figure>
+      ) : (
+        <p className="px-5 pb-5">
+          No verified real photo yet for this entry. We do not show a fake, generated or
+          wrong picture — when a reliable real photograph is found, it will appear here.
+        </p>
+      )}
+    </section>
+  )
+}
+
 function DetailPage({
   entry,
   positionLabel,
@@ -947,6 +991,7 @@ function DetailPage({
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
         <div className="space-y-5">
+          <RealWorldPhoto entry={entry} />
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             {composition ? (
               <AtomModel3D composition={composition} name={entry.name} typeLabel={entry.typeLabel} />
