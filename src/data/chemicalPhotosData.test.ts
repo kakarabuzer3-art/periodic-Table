@@ -3,13 +3,13 @@ import { ACID_BASE_CHEMICALS } from './acidBaseChemicals.ts'
 import { CHEMICAL_PHOTOS, CHEMICAL_PHOTO_COUNT } from './chemicalPhotosData.ts'
 
 describe('chemical real-world photos', () => {
-  it('covers 329 of 399 entries with honest gaps for the rest', () => {
+  it('covers 308 of 399 entries with honest gaps for the rest', () => {
     expect(ACID_BASE_CHEMICALS).toHaveLength(399)
-    expect(CHEMICAL_PHOTO_COUNT).toBe(329)
-    expect(Object.keys(CHEMICAL_PHOTOS)).toHaveLength(329)
+    expect(CHEMICAL_PHOTO_COUNT).toBe(308)
+    expect(Object.keys(CHEMICAL_PHOTOS)).toHaveLength(308)
     const bases = ACID_BASE_CHEMICALS.filter((e) => e.section === 'bases')
     expect(bases).toHaveLength(80)
-    expect(bases.filter((e) => CHEMICAL_PHOTOS[e.id])).toHaveLength(56)
+    expect(bases.filter((e) => CHEMICAL_PHOTOS[e.id])).toHaveLength(45)
   })
 
   it('every photo belongs to a real entry and carries credit + licence source', () => {
@@ -64,5 +64,27 @@ describe('chemical real-world photos', () => {
     for (const id of ['butyric-acid', 'biotin', 'oleic-acid', 'xylene', 'ethylene', 'serotonin']) {
       expect(CHEMICAL_PHOTOS[id], id).toBeUndefined()
     }
+  })
+
+  it('v7.37.0 photo audit: wrong photos removed, exact replacements in', () => {
+    // Removed in the honest audit (diagram, wrong substance/form, or
+    // unverifiable provenance) — honest no-photo box instead.
+    for (const id of [
+      'hypochlorous-acid', 'chromic-acid', 'sorbic-acid', 'pectic-acid', 'arsenic-acid',
+      'keratin', 'vitamin-e', 'haemoglobin', 'plaster-of-paris', 'detergent',
+      'ammonium-hydroxide', 'calcium-hydride', 'codeine', 'morphine',
+      'potassium-tert-butoxide', 'quinine', 'silver-hydroxide',
+      'tetraethylammonium-hydroxide', 'tin-hydroxide', 'potassium-bicarbonate',
+      'potassium-oxide',
+    ]) {
+      expect(CHEMICAL_PHOTOS[id], id).toBeUndefined()
+    }
+    // Exact verified replacements.
+    expect(CHEMICAL_PHOTOS['nitrous-oxide']!.caption).toMatch(/cylinders/i)
+    expect(CHEMICAL_PHOTOS['diamond']!.caption).toMatch(/diamond crystal/i)
+    expect(CHEMICAL_PHOTOS['penicillin']!.caption).toMatch(/vial of benzylpenicillin/i)
+    expect(CHEMICAL_PHOTOS['cement']!.caption).toMatch(/bags of Portland cement/i)
+    expect(CHEMICAL_PHOTOS['potassium-carbonate']!.caption).toMatch(/anhydrous potassium carbonate/i)
+    expect(CHEMICAL_PHOTOS['sodium-methoxide']!.caption).toMatch(/sodium methoxide powder/i)
   })
 })

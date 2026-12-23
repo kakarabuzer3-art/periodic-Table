@@ -307,4 +307,20 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getByText(/No verified real photo yet/i)).toBeVisible()
     expect(document.querySelector('img')).toBeNull()
   })
+
+  it('Learn button opens basic-to-advanced lessons and example opens its entry', async () => {
+    const user = userEvent.setup()
+    render(<ChemicalsModal isOpen onClose={() => undefined} />)
+    await user.click(screen.getByRole('button', { name: /Learn: acids, bases & bonding/i }))
+    expect(screen.getByRole('heading', { name: /Learn: acids, bases & bonding/i })).toBeVisible()
+    expect(screen.getByText(/What is an atom\?/i)).toBeVisible()
+    await user.type(screen.getByLabelText(/Search lessons/i), 'pH scale')
+    await user.click(screen.getByRole('button', { name: /The pH scale/i }))
+    expect(screen.getByText(/10 times/i)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /Open Acetic acid/i }))
+    expect(screen.getByRole('heading', { name: /Acetic acid/i })).toBeVisible()
+    // Back returns to the list, Learn button still there.
+    await user.click(screen.getByRole('button', { name: /Back to list/i }))
+    expect(screen.getByRole('button', { name: /Learn: acids, bases & bonding/i })).toBeVisible()
+  })
 })

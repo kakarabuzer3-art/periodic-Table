@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Maximize2, Pause, Play, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, FlaskConical, Maximize2, Pause, Play, Search, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACID_BASE_CHEMICALS,
@@ -27,6 +27,8 @@ import {
   type Composition,
 } from '../../lib/chemicalDetail.ts'
 import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
+import { LearnSection } from './LearnSection.tsx'
+import { LEARN_LESSONS } from './learnLessons.ts'
 
 /**
  * Acids, Bases & Chemicals (v7.17.0) — new beginner section, built from
@@ -1057,6 +1059,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const [showTop, setShowTop] = useState(false)
   const [page, setPage] = useState<{ key: string; count: number }>({ key: '', count: PAGE_SIZE })
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [showLearn, setShowLearn] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const listScrollTop = useRef(0)
@@ -1069,14 +1072,14 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
-    const onKey = (ev: KeyboardEvent) => { if (ev.key !== 'Escape') return; if (selectedId) { setSelectedId(null); requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) } else onClose() }
+    const onKey = (ev: KeyboardEvent) => { if (ev.key !== 'Escape') return; if (selectedId) { setSelectedId(null); requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) } else if (showLearn) { setShowLearn(false); requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) } else onClose() }
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus?.()
     }
-  }, [isOpen, onClose, selectedId])
+  }, [isOpen, onClose, selectedId, showLearn])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -1105,6 +1108,22 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current })
   }, [])
   const goToEntry = useCallback((id: string) => {
+    setSelectedId(id)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
+  }, [])
+  const openLearn = useCallback(() => {
+    listScrollTop.current = scrollRef.current?.scrollTop ?? 0
+    setShowLearn(true)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
+  }, [])
+  const backFromLearn = useCallback(() => {
+    setShowLearn(false)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current })
+  }, [])
+  const openEntryFromLearn = useCallback((id: string) => {
+    // Clear filters so the example entry is in the visible list, then open it.
+    setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery('')
+    setShowLearn(false)
     setSelectedId(id)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
   }, [])
@@ -1163,6 +1182,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             onPrev={selectedIndex > 0 ? () => goToEntry(visible[selectedIndex - 1]!.id) : null}
             onNext={selectedIndex < visible.length - 1 ? () => goToEntry(visible[selectedIndex + 1]!.id) : null}
           />
+        ) : showLearn ? (
+          <LearnSection onBack={backFromLearn} onOpenEntry={openEntryFromLearn} />
         ) : (
         <div className="mx-auto w-full max-w-[1600px] px-4 pb-10 sm:px-6">
         {/* Simple pH scale for beginners */}
@@ -1233,6 +1254,25 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             )
           })}
         </div>
+
+        {/* Learn: basic to advanced lessons */}
+        <button
+          type="button"
+          onClick={openLearn}
+          className="mt-4 flex min-h-11 w-full items-center gap-3 rounded-xl border-2 border-accent/60 bg-accent/10 p-4 text-left transition-colors hover:bg-accent/15 focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <BookOpen size={24} aria-hidden="true" className="flex-none text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-bold text-text">Learn: acids, bases &amp; bonding</span>
+            <span className="mt-0.5 block text-sm leading-relaxed text-muted">
+              {LEARN_LESSONS.length} lessons from basic to advanced — atoms, shells, bonding types, pH and
+              safety, in simple words with real examples.
+            </span>
+          </span>
+          <span className="flex-none rounded-full border border-accent/60 bg-panel-2 px-2.5 py-0.5 text-xs font-bold text-accent">
+            Start learning
+          </span>
+        </button>
 
         <div className="sticky top-0 z-20 -mx-4 mt-4 border-b border-line/70 bg-ink/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
