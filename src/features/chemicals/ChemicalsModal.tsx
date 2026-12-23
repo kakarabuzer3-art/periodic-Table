@@ -8,8 +8,10 @@ import {
   type ChemicalSection,
 } from '../../data/acidBaseChemicals.ts'
 import {
+  ATOMIC_NUMBER,
   ELEMENT_INFO,
   ELECTRONEGATIVITY,
+  VALENCE_ELECTRONS,
   MAX_BALLS,
   atomBalls,
   atomElectronRows,
@@ -302,7 +304,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       // valence-orbit dots on top — that double-counted H in HCl.
       if (electronsRef.current && accounting.renderable) {
         const phase = now / 600
-        const dotR = balls.length > 16 ? 3.4 : 4.6
+        const dotR = balls.length > 16 ? 3.4 : 5
         const dot = (x: number, y: number, r: number, ring: string, label = false) => {
           ctx.save()
           ctx.shadowColor = 'rgba(253,224,71,0.95)'
@@ -337,7 +339,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
           const groups = Math.ceil(row.lone / 2)
           for (let g = 0; g < groups; g++) {
             const ang = base + (groups === 1 ? 0 : (g / groups) * Math.PI * 2)
-            const orbit = d.radius + 11
+            const orbit = d.radius + 13
             const gx = d.cx + Math.cos(ang) * orbit
             const gy = d.cy + Math.sin(ang) * orbit * 0.82
             const inGroup = Math.min(2, row.lone - g * 2)
@@ -365,7 +367,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
           const ang = Math.atan2(pb.cy - pa.cy, pb.cx - pa.cx)
           const px = Math.cos(ang + Math.PI / 2), py = Math.sin(ang + Math.PI / 2)
           for (let k = 0; k < order; k++) {
-            const lane = (k - (order - 1) / 2) * 14
+            const lane = (k - (order - 1) / 2) * 19
             const wobble = Math.sin(phase * 1.6 + a + b + k) * 1.6
             dot(mx + px * (lane - 5.5 + wobble), my + py * (lane - 5.5 + wobble), dotR, ringOf(pa.symbol))
             dot(mx + px * (lane + 5.5 - wobble), my + py * (lane + 5.5 - wobble), dotR, ringOf(pb.symbol))
@@ -505,7 +507,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   return (
     <div>
       <p className="font-semibold text-text">3D atom view — drag to rotate</p>
-      <p className="mt-0.5 text-xs">Har ball ek atom hai. Ball par likha harf element ka symbol hai — jaise C = Carbon, H = Hydrogen, O = Oxygen.</p>
+      <p className="mt-0.5 text-xs">Each ball is one atom. The letter on the ball is the element symbol — for example C = Carbon, H = Hydrogen, O = Oxygen. Yellow dots are electrons: a dot with a red ring belongs to oxygen, a dot with a green ring belongs to chlorine. In a double bond there are two shared pairs, so oxygen puts one of its own electrons into each pair.</p>
       <div ref={wrapRef} className="atom-wrap relative fullscreen:flex fullscreen:h-full fullscreen:w-full fullscreen:flex-col fullscreen:bg-[#020617] fullscreen:p-4">
       <canvas
         ref={canvasRef}
@@ -557,14 +559,16 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         </button>
       </div>
       </div>
-      <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 rounded-full border border-yellow-900 bg-yellow-300 shadow-[0_0_8px_rgba(253,224,71,0.9)]" aria-hidden="true" /> Peela dot = electron, ring ka rang = kis atom se aaya. Shared pair mein 1 electron ek atom se, 1 doosre se; atom ke gird joray = lone pairs; teer wala dot = transfer hota electron. Har electron sirf ek dafa ginna gaya hai.</p>
+      <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 rounded-full border border-yellow-900 bg-yellow-300 shadow-[0_0_8px_rgba(253,224,71,0.9)]" aria-hidden="true" /> Yellow dot = electron; the ring colour shows which atom it came from. In every shared pair, 1 electron comes from one atom and 1 from the other. Pairs around an atom are lone pairs; a dot with an arrow is a transferred electron. Every electron is counted exactly once.</p>
       <p className="mt-2 text-xs">
         Schematic atom-count model — ball colours/sizes show which elements and how many. It is{' '}
         <strong className="font-semibold text-text">not the exact molecular structure</strong> (a
         formula alone does not tell bond positions).
         {scaled && ` Large formula: balls scaled down to ${MAX_BALLS} in proportion.`}
       </p>
-      <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Element colour legend">
+      <p className="mt-3 font-semibold text-text">Atom basics</p>
+      <p className="mt-0.5 text-xs">Z is the atomic number. One neutral atom has Z electrons in total; only the outer electrons take part in bonds. Tap a chip to highlight that element in the model.</p>
+      <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Element colour legend and atom basics">
         {composition.rows.map((row) => (
           <li key={row.symbol}>
           <button
@@ -579,7 +583,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
               style={{ background: ELEMENT_INFO[row.symbol]!.color }}
               aria-hidden="true"
             />
-            {row.symbol} · {row.name} × {row.count}
+            {row.symbol} · {row.name} × {row.count} · Z {ATOMIC_NUMBER[row.symbol] ?? '—'} · {ATOMIC_NUMBER[row.symbol] ?? '—'} e⁻ total · {VALENCE_ELECTRONS[row.symbol] ?? '—'} outer
           </button>
           </li>
         ))}
@@ -599,21 +603,24 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
   const en = electronegativityInfo(composition, entry.typeLabel, entry.isMixture ?? false)
   return (
     <div>
-      <p className="font-semibold text-text">Electrons — kitne share / transfer hote hain</p>
+      <p className="font-semibold text-text">Electrons — how many are shared or transferred</p>
       <p className="mt-1 text-xs leading-relaxed">{info.explanation}</p>
       {atomRows.length > 0 && (
         <div className="mt-3 overflow-x-auto">
-          <p className="text-xs font-semibold text-text">Har atom ke electrons — pehla, doosra, teesra</p>
-          <p className="mt-0.5 text-xs">Hisab saaf hai: bond mein diye + lone (bachay hue) = kul apne outer electrons. Koi electron do dafa nahi ginna gaya.</p>
-          <table className="mt-1.5 w-full min-w-[680px] text-left text-xs">
+          <p className="text-xs font-semibold text-text">Electrons of every atom — first, second, third</p>
+          <p className="mt-0.5 text-xs">The count is exact: electrons put into bonds + lone electrons left over = the atom's own outer electrons. No electron is counted twice. Atomic number Z also equals the total electrons in one neutral atom.</p>
+          <table className="mt-1.5 w-full min-w-[920px] text-left text-xs">
             <thead>
               <tr className="border-b border-line text-muted">
                 <th className="py-1.5 pr-2 font-semibold">Atom</th>
-                <th className="py-1.5 pr-2 font-semibold">Bond mein diye (har atom)</th>
-                <th className="py-1.5 pr-2 font-semibold">Lone (har atom)</th>
-                <th className="py-1.5 pr-2 font-semibold">Kul apne</th>
+                <th className="py-1.5 pr-2 font-semibold">Atomic number (Z)</th>
+                <th className="py-1.5 pr-2 font-semibold">Total electrons (neutral atom)</th>
+                <th className="py-1.5 pr-2 font-semibold">Outer electrons (each atom)</th>
+                <th className="py-1.5 pr-2 font-semibold">In bonds (each atom)</th>
+                <th className="py-1.5 pr-2 font-semibold">Lone (each atom)</th>
+                <th className="py-1.5 pr-2 font-semibold">Own outer total</th>
                 <th className="py-1.5 pr-2 font-semibold">Electronegativity</th>
-                <th className="py-1.5 pr-2 font-semibold">Kya karta hai</th>
+                <th className="py-1.5 pr-2 font-semibold">What it does</th>
                 <th className="py-1.5 font-semibold">Charge</th>
               </tr>
             </thead>
@@ -621,10 +628,13 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
               {atomRows.map((r) => (
                 <tr key={r.symbol} className="border-b border-line/50 align-top">
                   <td className="py-1.5 pr-2 font-semibold text-text">{r.symbol} · {r.name} × {r.count}</td>
-                  <td className="py-1.5 pr-2">{r.contributedEach === null ? 'depend karta hai' : `${r.contributedEach} (kul ${r.contributedTotal})`}</td>
-                  <td className="py-1.5 pr-2">{r.loneEach === null ? '—' : `${r.loneEach} (kul ${r.loneTotal})`}</td>
-                  <td className="py-1.5 pr-2">{r.valenceEach === null ? '—' : `${r.valenceEach} (kul ${r.valenceTotal})`}</td>
-                  <td className="py-1.5 pr-2">{r.electronegativity === null ? 'value nahi' : r.electronegativity.toFixed(2)}</td>
+                  <td className="py-1.5 pr-2">{r.atomicNumber ?? '—'}</td>
+                  <td className="py-1.5 pr-2">{r.totalElectronsEach ?? '—'}</td>
+                  <td className="py-1.5 pr-2">{r.valenceEach === null ? 'depends on compound' : r.valenceEach}</td>
+                  <td className="py-1.5 pr-2">{r.contributedEach === null ? 'depends on compound' : `${r.contributedEach} (total ${r.contributedTotal})`}</td>
+                  <td className="py-1.5 pr-2">{r.loneEach === null ? '—' : `${r.loneEach} (total ${r.loneTotal})`}</td>
+                  <td className="py-1.5 pr-2">{r.valenceEach === null ? '—' : `${r.valenceEach} (total ${r.valenceTotal})`}</td>
+                  <td className="py-1.5 pr-2">{r.electronegativity === null ? 'no value' : r.electronegativity.toFixed(2)}</td>
                   <td className="py-1.5 pr-2">{r.role}</td>
                   <td className="py-1.5 font-semibold text-text">{r.charge ?? '—'}</td>
                 </tr>
@@ -635,22 +645,36 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
       )}
       {info.totalValence !== null && (
         <p className="mt-2 text-xs">
-          Kul outer (valence) electrons: <strong className="text-text">{info.totalValence}</strong>
+          Total outer (valence) electrons: <strong className="text-text">{info.totalValence}</strong>
           {info.sharedPairs !== null && <> · approx. <strong className="text-text">{info.sharedPairs} shared pairs</strong> ({info.sharedPairs * 2} shared electrons) — schematic Lewis estimate</>}
-          {' '}· 3D mein dots bhi kul {info.totalValence} hi hain, zyada nahi.
+          {' '}· The 3D model also shows exactly {info.totalValence} electron dots, no more.
         </p>
+      )}
+      {atomRows.some((r) => r.symbol === 'O') && (
+        <div className="mt-3 rounded-lg border border-red-400/40 bg-red-400/10 p-3 text-xs leading-relaxed">
+          <p className="font-semibold text-text">Where are oxygen's 6 outer electrons?</p>
+          <p className="mt-1">
+            Oxygen has atomic number 8, so one neutral oxygen atom has 8 electrons in total and
+            6 in its outer shell. None is missing: a terminal oxygen in a double bond puts
+            <strong className="text-text"> 2 of its own electrons into the two shared pairs</strong> (one electron in
+            each pair — look for the two red-ring dots on the bond) and keeps
+            <strong className="text-text"> 4 lone electrons</strong> around itself: 2 + 4 = 6. An OH oxygen puts
+            1 electron into its bond to the centre atom and 1 into its bond to hydrogen, and also
+            keeps 4 lone electrons: 1 + 1 + 4 = 6.
+          </p>
+        </div>
       )}
       {en.rows.length > 0 && (
         <div className="mt-3">
-          <p className="text-xs font-semibold text-text">Electronegativity — kaun electrons ko apni taraf kheenchta hai?</p>
+          <p className="text-xs font-semibold text-text">Electronegativity — who pulls the electrons?</p>
           <p className="mt-1 text-xs leading-relaxed">
-            Electronegativity matlab atom ki shared electrons ko apni taraf kheenchne ki taqat.
-            Zyada number = zyada taqat se kheenchta hai.
+            Electronegativity is how strongly an atom pulls shared electrons toward itself.
+            A higher number means a stronger pull.
           </p>
           <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Electronegativity values">
             {en.rows.map((r) => (
               <li key={r.symbol} className="rounded-full border border-line bg-panel-2 px-2.5 py-1 text-xs font-semibold text-text">
-                {r.symbol} · {r.name}: {r.en === null ? 'value nahi' : r.en.toFixed(2)}
+                {r.symbol} · {r.name}: {r.en === null ? 'no value' : r.en.toFixed(2)}
               </li>
             ))}
           </ul>
@@ -662,10 +686,10 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
                   <span>ΔEN {pair.delta.toFixed(2)}</span>
                   <span className="rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 font-semibold text-text">{pair.kind}</span>
                   {pair.deltaMinus && pair.deltaPlus && (
-                    <span>{pair.deltaPlus} δ+ → {pair.deltaMinus} δ− ({pair.deltaMinus} pair ko apni taraf kheenchta hai)</span>
+                    <span>{pair.deltaPlus} δ+ → {pair.deltaMinus} δ− ({pair.deltaMinus} pulls the pair toward itself)</span>
                   )}
-                  {pair.kind === 'ionic' && pair.pulls && <span>electron {pair.pulls} ki taraf transfer hota hai</span>}
-                  {pair.kind === 'nonpolar covalent' && <span>pair taqreeban beech mein rehta hai</span>}
+                  {pair.kind === 'ionic' && pair.pulls && <span>the electron transfers to {pair.pulls}</span>}
+                  {pair.kind === 'nonpolar covalent' && <span>the pair stays near the middle</span>}
                 </li>
               ))}
             </ul>
@@ -805,34 +829,34 @@ const ChemicalCard = memo(function ChemicalCard({
 /** One plain line explaining strength/pH for a student. No invented values. */
 function strengthExplanation(entry: ChemicalEntry): string {
   const strength = strengthOf(entry.section, entry.typeLabel, entry.ph)
-  if (strength === 'Amphoteric') return 'Amphoteric ka matlab hai: ye acid ke saath base jaisa aur base ke saath acid jaisa behave kar sakta hai.'
+  if (strength === 'Amphoteric') return 'Amphoteric means it can behave like a base with an acid and like an acid with a base.'
   if (entry.section === 'acids') {
-    if (strength === 'Superacid' || strength === 'Very strong') return 'Ye bahut taqatwar acid hai — pH line par sab se left taraf. Skin aur aankhon ke liye khatarnak, sirf trained log handle karte hain.'
-    if (strength === 'Strong') return 'Strong acid ka matlab hai paani mein zyada tar toot kar H+ deta hai, is liye pH line par left (0 ke qareeb) hota hai.'
-    if (strength === 'Normal (moderate)') return 'Normal (moderate) acid — na bahut kamzor, na sab se taqatwar. pH line par left taraf, lekin 0 se kuch door.'
-    return 'Weak acid ka matlab hai paani mein thoda sa hi tootta hai, is liye pH 7 se neeche lekin 0 se door hota hai. Weak ka matlab safe nahi hota — phir bhi ehtiyaat zaroori hai.'
+    if (strength === 'Superacid' || strength === 'Very strong') return 'This is a very strong acid — at the far left of the pH line. It is dangerous to skin and eyes; only trained people handle it.'
+    if (strength === 'Strong') return 'A strong acid mostly splits apart in water and gives H+, so it sits on the left of the pH line, near 0.'
+    if (strength === 'Normal (moderate)') return 'A normal (moderate) acid — neither very weak nor the strongest. It sits on the left of the pH line, some distance from 0.'
+    return 'A weak acid splits apart only a little in water, so its pH is below 7 but far from 0. Weak does not mean safe — care is still needed.'
   }
   if (entry.section === 'bases') {
-    if (strength === 'Superbase' || strength === 'Very strong') return 'Ye bahut taqatwar base hai — pH line par sab se right taraf, kuch paani ke saath bhi tez react karte hain.'
-    if (strength === 'Strong') return 'Strong base ka matlab hai paani mein zyada tar OH- deta hai, is liye pH line par right (14 ke qareeb) hota hai.'
-    if (strength === 'Normal (moderate)') return 'Normal (moderate) base — pH line par right taraf, lekin 14 se kuch door.'
-    return 'Weak base ka matlab hai paani mein thoda sa hi asar dikhata hai, is liye pH 7 se upar lekin 14 se door hota hai.'
+    if (strength === 'Superbase' || strength === 'Very strong') return 'This is a very strong base — at the far right of the pH line; some react strongly even with water.'
+    if (strength === 'Strong') return 'A strong base mostly gives OH- in water, so it sits on the right of the pH line, near 14.'
+    if (strength === 'Normal (moderate)') return 'A normal (moderate) base — on the right of the pH line, some distance from 14.'
+    return 'A weak base has only a small effect in water, so its pH is above 7 but far from 14.'
   }
-  return 'Ye aam chemical hai, acid ya base nahi — is liye is ka apna pH nahi hota. pH sirf paani wale solution ka hota hai.'
+  return 'This is an ordinary chemical, not an acid or base, so it has no pH of its own. pH belongs to a solution in water.'
 }
 
-/** "Formula ko parho" — read the formula aloud in simple words. */
+/** Read the formula aloud in simple words. */
 function FormulaReading({ entry }: { entry: ChemicalEntry }) {
   const parts = entry.formula && !entry.isMixture ? formulaParts(entry.formula) : null
   return (
     <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
-      <h4 className="font-bold text-text">Formula ko parho</h4>
+      <h4 className="font-bold text-text">Read the formula</h4>
       {parts && entry.formula ? (
         <>
           <p className="mt-1">
-            <FormulaText formula={entry.formula} /> ko is tarah parho: har harf ek element hai, aur
-            harf ke neeche wala number batata hai ke us element ke kitne atoms hain. Number na ho to
-            matlab 1 atom.
+            Read <FormulaText formula={entry.formula} /> like this: each letter is an element, and
+            the small number after it tells how many atoms of that element there are. No number
+            means 1 atom.
           </p>
           <ul className="mt-2 space-y-1">
             {parts.map((part) => (
@@ -845,9 +869,8 @@ function FormulaReading({ entry }: { entry: ChemicalEntry }) {
         </>
       ) : (
         <p className="mt-1">
-          Is ka ek fixed formula nahi hai kyun ke ye mixture/class hai — is mein kai cheezein mili
-          hoti hain aur mix har source par thoda badal sakta hai. Is liye yahan fake formula nahi
-          likha gaya.
+          This has no single fixed formula because it is a mixture or class — several things are
+          mixed together and the mix can change a little by source. So no fake formula is shown here.
         </p>
       )}
     </section>
@@ -931,16 +954,16 @@ function DetailPage({
           )}
         </p>
         {badges}
-        <section className="mt-5 rounded-xl border border-accent/40 bg-accent/10 p-5 text-sm leading-relaxed text-muted" aria-label="Asaan alfaaz mein">
-          <h4 className="font-bold text-text">Asaan alfaaz mein</h4>
+        <section className="mt-5 rounded-xl border border-accent/40 bg-accent/10 p-5 text-sm leading-relaxed text-muted" aria-label="In simple words">
+          <h4 className="font-bold text-text">In simple words</h4>
           <p className="mt-1">
-            {entry.name} ek {entry.section === 'acids' ? 'acid' : entry.section === 'bases' ? 'base' : 'chemical'} hai. {entry.what}{' '}
-            Aap isay yahan dekhte hain: {entry.where}. Is ka kaam: {entry.uses}
+            {entry.name} is {entry.section === 'acids' ? 'an acid' : entry.section === 'bases' ? 'a base' : 'a chemical'}. {entry.what}{' '}
+            You meet it here: {entry.where}. What it does: {entry.uses}
           </p>
           <ul className="mt-3 list-disc space-y-1 pl-5">
-            <li>{entry.isMixture || !entry.formula ? 'Ye mixture hai — ek fixed formula nahi hota.' : <>Formula <FormulaText formula={entry.formula} /> atoms ki ginti batata hai.</>}</li>
+            <li>{entry.isMixture || !entry.formula ? 'This is a mixture — it has no single fixed formula.' : <>The formula <FormulaText formula={entry.formula} /> tells the count of each atom.</>}</li>
             <li>Strength: {strengthOf(entry.section, entry.typeLabel, entry.ph)}.</li>
-            <li>Safety yaad rakho: {entry.safety}</li>
+            <li>Remember the safety note: {entry.safety}</li>
           </ul>
         </section>
       </header>
@@ -967,7 +990,7 @@ function DetailPage({
               {strengthOf(entry.section, entry.typeLabel, entry.ph)} — judged from its type and approximate pH range, not a fake exact number.
             </p>
             <p className="mt-2">{strengthExplanation(entry)}</p>
-            <p className="mt-2 text-xs">pH line parho: 0 = sab se taqatwar acid, 7 = neutral (na acid na base), 14 = sab se taqatwar base. Marker jahan hai, ye chemical wahan khada hai.</p>
+            <p className="mt-2 text-xs">Read the pH line like this: 0 = strongest acid, 7 = neutral (neither acid nor base), 14 = strongest base. The marker shows where this chemical stands.</p>
           </section>
         </div>
 
@@ -1142,20 +1165,18 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
         </div>
 
         <p className="mt-3 rounded-lg border border-rose-400/40 bg-rose-400/10 p-3 text-xs leading-relaxed text-muted">
-          <strong className="font-semibold text-text">Major known acids:</strong> chemistry mein hazaron
-          organic acids hain — literally all acids list karna mumkin nahi. Ye section sab se mashhoor
-          aur important acids ka hai (inorganic, organic, fatty, amino aur superacids).
-          <strong className="font-semibold text-text"> Major known bases:</strong> isi tarah hazaron
-          organic bases bhi hain — literally all bases list karna mumkin nahi. Bases section mein
-          hydroxides, oxides/carbonates, amines, superbases aur amphoteric bases ke sab se mashhoor
-          aur important naam hain.
-          <strong className="font-semibold text-text"> Major known chemicals:</strong> sources ke
-          mutabiq PubChem par approx. 119 million compounds aur CAS registry mein approx. 300
-          million substances hain, aur market mein 350,000 se zyada registered chemicals hain —
-          natural aur artificial, literally sab list karna mumkin nahi. Chemicals section mein har
-          subject se sab se mashhoor aur important chemicals hain: salts/minerals, gases, fuels,
-          metals/alloys, fertilizers, medicine, plastics, food, cleaning, industry/lab aur
-          natural/body.
+          <strong className="font-semibold text-text">Major known acids:</strong> chemistry has thousands
+          of organic acids, so literally listing every acid is impossible. This section covers the
+          best-known and most important acids (inorganic, organic, fatty, amino and superacids).
+          <strong className="font-semibold text-text"> Major known bases:</strong> likewise, there are
+          thousands of organic bases, so literally listing every base is impossible. The Bases section
+          covers the best-known hydroxides, oxides/carbonates, amines, superbases and amphoteric bases.
+          <strong className="font-semibold text-text"> Major known chemicals:</strong> sources report
+          about 119 million compounds in PubChem and about 300 million substances in the CAS registry,
+          with more than 350,000 registered chemicals on the market — natural and artificial. Literally
+          listing them all is impossible. The Chemicals section covers the best-known chemicals from
+          every subject: salts/minerals, gases, fuels, metals/alloys, fertilizers, medicine, plastics,
+          food, cleaning, industry/lab and natural/body.
         </p>
 
         {/* Three big option cards */}

@@ -34,8 +34,8 @@ export function SectionLoadingFallback({ label }: { label: string }) {
     >
       <div>
         <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-line border-t-accent" />
-        <p className="font-semibold text-text">{label} load ho raha hai…</p>
-        <p className="mt-1 text-sm text-muted">Ek lamha rukain, section khul raha hai.</p>
+        <p className="font-semibold text-text">Loading {label}…</p>
+        <p className="mt-1 text-sm text-muted">Please wait a moment — the section is opening.</p>
       </div>
     </div>
   )
@@ -63,9 +63,9 @@ export class SectionErrorBoundary extends Component<BoundaryProps, BoundaryState
     return (
       <div role="alert" className="fixed inset-0 z-[70] grid place-items-center bg-bg/95 p-6 text-center">
         <div className="max-w-md rounded-2xl border border-line bg-panel p-6">
-          <p className="text-lg font-bold text-text">{this.props.label} load nahi ho saka</p>
+          <p className="text-lg font-bold text-text">{this.props.label} could not load</p>
           <p className="mt-2 text-sm text-muted">
-            Shayad naya version deploy hua hai aur purani file cache mein hai. Reload karne se theek ho jayega.
+            A new version may have been deployed while an old file is still in the cache. Reloading should fix it.
           </p>
           <div className="mt-5 flex justify-center gap-3">
             <button
@@ -73,7 +73,7 @@ export class SectionErrorBoundary extends Component<BoundaryProps, BoundaryState
               onClick={() => window.location.reload()}
               className="rounded-xl bg-accent px-5 py-3 font-semibold text-white"
             >
-              Reload karo
+              Reload
             </button>
             {this.props.onClose && (
               <button
@@ -81,7 +81,7 @@ export class SectionErrorBoundary extends Component<BoundaryProps, BoundaryState
                 onClick={this.props.onClose}
                 className="rounded-xl border border-line px-5 py-3 font-semibold text-text"
               >
-                Band karo
+                Close
               </button>
             )}
           </div>

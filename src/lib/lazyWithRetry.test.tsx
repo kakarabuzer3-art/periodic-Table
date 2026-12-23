@@ -12,14 +12,14 @@ describe('lazyWithRetry blank-section fix', () => {
   })
   it('loading fallback is visible, never blank', () => {
     render(<SectionLoadingFallback label="Acids, Bases & Chemicals" />)
-    expect(screen.getByRole('status')).toHaveTextContent(/load ho raha hai/)
+    expect(screen.getByRole('status')).toHaveTextContent(/Loading/)
   })
   it('error boundary shows reload instead of blank screen', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
     function Boom(): never { throw new Error('chunk failed') }
     render(<SectionErrorBoundary label="Chemicals"><Boom /></SectionErrorBoundary>)
-    expect(screen.getByRole('alert')).toHaveTextContent(/load nahi ho saka/)
-    expect(screen.getByRole('button', { name: /Reload karo/ })).toBeVisible()
+    expect(screen.getByRole('alert')).toHaveTextContent(/could not load/)
+    expect(screen.getByRole('button', { name: /^Reload$/ })).toBeVisible()
     spy.mockRestore()
   })
 })
