@@ -299,11 +299,11 @@ describe('performance paging + detail page mode', () => {
       expect.stringContaining('commons.wikimedia.org'),
     )
     expect(screen.getByText(/Wikimedia Commons/i)).toBeVisible()
-    // An obscure superacid has no verified photo: honest box, no fake image.
+    // Magic acid still has no verified photo: honest box, no fake image.
     await user.click(screen.getByRole('button', { name: /Back to list/i }))
     await user.clear(screen.getByLabelText(/Search acids/i))
-    await user.type(screen.getByLabelText(/Search acids/i), 'fluoroantimonic')
-    await user.click(screen.getByRole('button', { name: /Fluoroantimonic acid — view detail/i }))
+    await user.type(screen.getByLabelText(/Search acids/i), 'magic acid')
+    await user.click(screen.getByRole('button', { name: /Magic acid — view detail/i }))
     expect(screen.getByText(/No verified real photo yet/i)).toBeVisible()
     expect(document.querySelector('img')).toBeNull()
   })
