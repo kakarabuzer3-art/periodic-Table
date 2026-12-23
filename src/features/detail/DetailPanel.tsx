@@ -15,6 +15,7 @@ import { Term } from '../learn/Term.tsx'
 import { IonizationLadder } from './IonizationLadder.tsx'
 import { IsotopeExplorer } from './IsotopeExplorer.tsx'
 import { RealWorldVault } from './RealWorldVault.tsx'
+import { ShellCapacity } from './ShellCapacity.tsx'
 import { FullScreenDetailModal } from './FullScreenDetailModal.tsx'
 
 function Missing({ el }: { el: ElementRecord }) {
@@ -274,7 +275,8 @@ export function DetailPanel({
         <Row label={<Term id="block">Block</Term>}>{e.block}-block</Row>
       </Section>
 
-      <Section id={`${idPrefix}sec-structure`} title="Atomic structure">
+      <Section id={`${idPrefix}sec-structure`} title="Atomic structure" prose>
+        <dl>
         <Row label={<Term id="proton">Protons</Term>}>{e.number}</Row>
         <Row label={<Term id="electron">Electrons (neutral)</Term>}>{e.number}</Row>
         <Row label={<Term id="neutron">Neutrons</Term>}>{formatNeutrons(e)}</Row>
@@ -284,6 +286,8 @@ export function DetailPanel({
           <Marker el={e} prop="electronConfiguration" />
           <span className="mt-0.5 block font-mono text-xs text-muted">{e.electronConfiguration}</span>
         </Row>
+        </dl>
+        <ShellCapacity symbol={e.symbol} shells={e.shells} />
       </Section>
 
       <Section id={`${idPrefix}sec-isotopes`} title="Isotopes" prose>
