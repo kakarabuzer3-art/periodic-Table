@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Maximize2, Pause, Play, RotateCcw, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, FlaskConical, Maximize2, Pause, Play, Search, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACID_BASE_CHEMICALS,
@@ -145,7 +145,7 @@ const ZOOM_MAX = 2.2
  */
 function AtomModel3D({ composition, name, typeLabel }: { composition: Composition; name: string; typeLabel: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const rotation = useRef({ x: 0.5, y: 0.7 })
+  const rotation = useRef({ x: 0.32, y: 0.45 })
   const dragging = useRef<{ px: number; py: number } | null>(null)
   const zoomRef = useRef(1)
   const [showBonds, setShowBonds] = useState(true)
@@ -158,9 +158,9 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   const wrapRef = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const pinchDist = useRef(0)
-  const [autoRotate, setAutoRotate] = useState(
-    () => typeof window === 'undefined' || !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-  )
+  // Motion is OFF by default (Abuzer 2026-12-23): the model sits still and
+  // every electron dot stays visible until the user presses Rotate.
+  const [autoRotate, setAutoRotate] = useState(false)
   const autoRef = useRef(autoRotate)
   useEffect(() => { autoRef.current = autoRotate }, [autoRotate])
   const { balls, scaled } = useMemo(() => atomBalls(composition), [composition])
@@ -192,7 +192,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    const draw = (now = performance.now()) => {
+    const draw = () => {
       if (!cssWidth) resize()
       const width = cssWidth
       const height = cssHeight
@@ -215,29 +215,13 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         const z2 = b.y * sinX + z1 * cosX
         return { symbol: b.symbol, x: x1, y: y2, z: z2, idx: balls.indexOf(b) }
       })
-      const scale = Math.min(width, height) * 0.38 * zoomRef.current
+      // Fit the whole molecule inside the canvas with clear margin, so
+      // atoms never crowd the edges or overlap each other.
+      const spanX = Math.max(0.001, Math.max(...projected.map((p) => p.x)) - Math.min(...projected.map((p) => p.x)))
+      const spanY = Math.max(0.001, Math.max(...projected.map((p) => p.y)) - Math.min(...projected.map((p) => p.y)))
+      const fit = Math.min(Math.min(width, height) * 0.42, (width - 150) / spanX, (height - 150) / spanY)
+      const scale = Math.max(40, fit) * zoomRef.current
       const screen = projected.map((p) => ({ ...p, cx: width / 2 + p.x * scale, cy: height / 2 + p.y * scale }))
-      // Bounding frame around the model (fit box) with corner ticks.
-      if (screen.length) {
-        const pad = 26
-        const minX = Math.min(...screen.map((p) => p.cx)) - pad
-        const maxX = Math.max(...screen.map((p) => p.cx)) + pad
-        const minY = Math.min(...screen.map((p) => p.cy)) - pad
-        const maxY = Math.max(...screen.map((p) => p.cy)) + pad
-        ctx.save()
-        ctx.setLineDash([6, 6])
-        ctx.lineWidth = 1.5
-        ctx.strokeStyle = 'rgba(56,189,248,0.55)'
-        ctx.strokeRect(minX, minY, maxX - minX, maxY - minY)
-        ctx.setLineDash([])
-        ctx.lineWidth = 3
-        ctx.strokeStyle = 'rgba(56,189,248,0.95)'
-        const t = 14
-        for (const [cx0, cy0, dx, dy] of [[minX,minY,1,1],[maxX,minY,-1,1],[minX,maxY,1,-1],[maxX,maxY,-1,-1]] as const) {
-          ctx.beginPath(); ctx.moveTo(cx0 + dx * t, cy0); ctx.lineTo(cx0, cy0); ctx.lineTo(cx0, cy0 + dy * t); ctx.stroke()
-        }
-        ctx.restore()
-      }
       // Bond sticks under the balls.
       if (bondsRef.current) {
         for (const [a, b] of bonds) {
@@ -245,9 +229,9 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
           const depth = ((pa.z + pb.z) / 2 + 1) / 2
           ctx.beginPath()
           ctx.moveTo(pa.cx, pa.cy); ctx.lineTo(pb.cx, pb.cy)
-          ctx.lineWidth = Math.max(3, scale * 0.045 * (0.7 + depth * 0.6))
+          ctx.lineWidth = Math.max(2, scale * 0.026 * (0.7 + depth * 0.6))
           ctx.lineCap = 'round'
-          ctx.strokeStyle = `rgba(203,213,225,${0.35 + depth * 0.5})`
+          ctx.strokeStyle = `rgba(203,213,225,${0.45 + depth * 0.45})`
           ctx.stroke()
         }
       }
@@ -258,7 +242,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         const dimmed = highlightRef.current !== null && highlightRef.current !== p.symbol
         ctx.globalAlpha = dimmed ? 0.18 : 1
         const depth = (p.z + 1) / 2
-        const radius = Math.max(7, info.radius * scale * 0.17 * (0.78 + depth * 0.42))
+        const radius = Math.min(36, Math.max(8, info.radius * scale * 0.15 * (0.82 + depth * 0.36)))
         const cx = width / 2 + p.x * scale
         const cy = height / 2 + p.y * scale
         // Ground shadow for depth.
@@ -303,8 +287,9 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       // atom, transferred dot metal -> non-metal, metallic sea. No extra
       // valence-orbit dots on top — that double-counted H in HCl.
       if (electronsRef.current && accounting.renderable) {
-        const phase = now / 600
-        const dotR = balls.length > 16 ? 3.4 : 5
+        // Electron dots are STATIC: fixed positions, always visible.
+        // No wobble, no orbiting, no pulsing — nothing appears/disappears.
+        const dotR = balls.length > 16 ? 3.6 : 5.5
         const dot = (x: number, y: number, r: number, ring: string, label = false) => {
           ctx.save()
           ctx.shadowColor = 'rgba(253,224,71,0.95)'
@@ -339,12 +324,12 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
           const groups = Math.ceil(row.lone / 2)
           for (let g = 0; g < groups; g++) {
             const ang = base + (groups === 1 ? 0 : (g / groups) * Math.PI * 2)
-            const orbit = d.radius + 13
+            const orbit = d.radius + 16
             const gx = d.cx + Math.cos(ang) * orbit
             const gy = d.cy + Math.sin(ang) * orbit * 0.82
             const inGroup = Math.min(2, row.lone - g * 2)
             for (let k = 0; k < inGroup; k++) {
-              const off = inGroup === 1 ? 0 : (k === 0 ? -5 : 5)
+              const off = inGroup === 1 ? 0 : (k === 0 ? -6 : 6)
               dot(gx + Math.cos(ang + Math.PI / 2) * off, gy + Math.sin(ang + Math.PI / 2) * off, dotR, ringOf(row.symbol))
             }
           }
@@ -367,10 +352,9 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
           const ang = Math.atan2(pb.cy - pa.cy, pb.cx - pa.cx)
           const px = Math.cos(ang + Math.PI / 2), py = Math.sin(ang + Math.PI / 2)
           for (let k = 0; k < order; k++) {
-            const lane = (k - (order - 1) / 2) * 19
-            const wobble = Math.sin(phase * 1.6 + a + b + k) * 1.6
-            dot(mx + px * (lane - 5.5 + wobble), my + py * (lane - 5.5 + wobble), dotR, ringOf(pa.symbol))
-            dot(mx + px * (lane + 5.5 - wobble), my + py * (lane + 5.5 - wobble), dotR, ringOf(pb.symbol))
+            const lane = (k - (order - 1) / 2) * 22
+            dot(mx + px * (lane - 6.5), my + py * (lane - 6.5), dotR, ringOf(pa.symbol))
+            dot(mx + px * (lane + 6.5), my + py * (lane + 6.5), dotR, ringOf(pb.symbol))
           }
           // δ+/δ− + pull arrow on small models so HCl/CO2/NH3 read clearly.
           if (balls.length <= 4 && enA !== undefined && enB !== undefined && Math.abs(enA - enB) >= 0.4) {
@@ -412,11 +396,14 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
               ((x[1].cx - from.cx) ** 2 + (x[1].cy - from.cy) ** 2) -
               ((y[1].cx - from.cx) ** 2 + (y[1].cy - from.cy) ** 2))[0]![1]
             for (let k = 0; k < row.contributed; k++) {
-              const t = ((now + slot * 700) % 2200) / 2200
+              // Static: the transferred electron rests halfway, arrow shows
+              // the direction. It never travels, loops or disappears.
+              const t = 0.5
+              const side = (slot - (row.contributed - 1) / 2) * 20
               slot++
-              const x = from.cx + (to.cx - from.cx) * t
-              const y = from.cy + (to.cy - from.cy) * t
               const ang = Math.atan2(to.cy - from.cy, to.cx - from.cx)
+              const x = from.cx + (to.cx - from.cx) * t + Math.cos(ang + Math.PI / 2) * side
+              const y = from.cy + (to.cy - from.cy) * t + Math.sin(ang + Math.PI / 2) * side
               ctx.save()
               ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'
               ctx.beginPath()
@@ -431,7 +418,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         }
         // Metallic sea: exactly the valence electrons, no invented count.
         for (let k = 0; k < accounting.seaDots; k++) {
-          const a = phase * 0.7 + k * 2.4
+          const a = k * 2.4
           dot(width / 2 + Math.cos(a) * scale * 0.85, height / 2 + Math.sin(a * 1.3) * scale * 0.7, 3.6, '#fde047')
         }
       }
@@ -442,9 +429,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       last = now
       if (autoRef.current && !dragging.current) {
         rotation.current.y += dt * 0.00035
-        draw(now)
-      } else if (electronsRef.current && autoRef.current) {
-        draw(now)
+        draw()
       }
       raf = requestAnimationFrame(loop)
     }
@@ -497,17 +482,12 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
     return () => canvas.removeEventListener('wheel', onWheel)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const resetView = () => {
-    rotation.current = { x: 0.5, y: 0.7 }
-    changeZoom(1)
-    requestAnimationFrame(redraw)
-  }
   const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
 
   return (
     <div>
       <p className="font-semibold text-text">3D atom view — drag to rotate</p>
-      <p className="mt-0.5 text-xs">Each ball is one atom. The letter on the ball is the element symbol — for example C = Carbon, H = Hydrogen, O = Oxygen. Yellow dots are electrons: a dot with a red ring belongs to oxygen, a dot with a green ring belongs to chlorine. In a double bond there are two shared pairs, so oxygen puts one of its own electrons into each pair.</p>
+      <p className="mt-0.5 text-xs">Each ball is one atom, and the letter is its element symbol (C = Carbon, H = Hydrogen, O = Oxygen). A stick between two balls is a bond. Yellow dots are electrons and they stay still — motion is off until you press Rotate. Drag to turn the model yourself.</p>
       <div ref={wrapRef} className="atom-wrap relative fullscreen:flex fullscreen:h-full fullscreen:w-full fullscreen:flex-col fullscreen:bg-[#020617] fullscreen:p-4">
       <canvas
         ref={canvasRef}
@@ -541,9 +521,6 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0 }}
       />
       <div className="mt-2.5 flex flex-wrap items-center gap-2 fullscreen:shrink-0" aria-label="3D view controls">
-        <button type="button" aria-label="Reset 3D view" onClick={resetView} className={controlClass}>
-          <RotateCcw size={16} aria-hidden="true" /> Reset view
-        </button>
         <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
           {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
           {autoRotate ? 'Pause' : 'Rotate'}
