@@ -18,7 +18,7 @@ export interface ChemicalPhoto {
   readonly credit: string
 }
 
-export const CHEMICAL_PHOTO_COUNT = 329
+export const CHEMICAL_PHOTO_COUNT = 308
 
 export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'acetic-acid': {
@@ -36,7 +36,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'acetylene': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/a5/Carbide_lamp_lit.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Carbide_lamp_lit.jpg',
-    caption: 'Brass carbide lamp by Justrite.',
+    caption: 'A lit carbide lamp: calcium carbide plus water makes acetylene gas, and the flame you see is acetylene burning.',
     credit: 'Scott Ehardt · Public domain · Wikimedia Commons',
   },
   'acetylsalicylic-acid': {
@@ -78,7 +78,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'alum': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Kaaliumi_maarjase_monikristallid2.JPG/960px-Kaaliumi_maarjase_monikristallid2.JPG',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kaaliumi_maarjase_monikristallid2.JPG',
-    caption: 'Alumiiniumkaaliumsulfaati monokristallid. Kristallid olid kasvatatud koduses umbes kolm kuud.',
+    caption: 'Single crystals of potassium alum (aluminium potassium sulfate).',
     credit: 'Maxim Bilovitskiy · CC BY-SA 3.0 ee · Wikimedia Commons',
   },
   'aluminium-bromide': {
@@ -126,20 +126,14 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'ammonia': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Liquid_ammonia_bottle.jpg/960px-Liquid_ammonia_bottle.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Liquid_ammonia_bottle.jpg',
-    caption: 'A bottle of liquid ammonia',
-    credit: 'real name: Nadina Wiórkiewicz pl.wiki: Nadine90 commons: Nadine90 · CC BY-SA 3.0 · Wikimedia Commons',
+    caption: 'A pressure bottle of liquid ammonia — ammonia gas liquefied under pressure. At room temperature ammonia is a gas (it boils at about -33 °C).',
+    credit: 'Nadina Wiórkiewicz · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'ammonium-chloride': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Ammoniumchlorid_Kristalle.jpg/960px-Ammoniumchlorid_Kristalle.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ammoniumchlorid_Kristalle.jpg',
-    caption: 'Real-world photo: Ammoniumchlorid Kristalle.',
+    caption: 'Ammonium chloride crystals.',
     credit: 'Ichwarsnur · CC BY-SA 4.0 · Wikimedia Commons',
-  },
-  'ammonium-hydroxide': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Ammonia_smoke.JPG/960px-Ammonia_smoke.JPG',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ammonia_smoke.JPG',
-    caption: 'A test tube filled with ammonium chloride smoke made by reacting ammonia with hydrochloric acid.',
-    credit: 'Chemicalinterest · Public domain · Wikimedia Commons',
   },
   'ammonium-nitrate': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Ammonium_Nitrate.jpg/960px-Ammonium_Nitrate.jpg',
@@ -150,20 +144,20 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'ammonium-sulfate': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/e3/Mascagnite-90398.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Mascagnite-90398.jpg',
-    caption: 'Mascagnite Locality: former Ravat Village, Yagnob River, joint of Zeravshan and Gissar Range, Viloyati Sogd (Viloyati Sughd), Tajikistan ( Locality at mindat.org ) Acicular xls and flakes of Mascagnite. Field of view 6…',
+    caption: 'Mascagnite mineral — the natural mineral form of ammonium sulfate.',
     credit: 'Leon Hupperichs · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'amoxicillin': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Amoxicillin.JPG/960px-Amoxicillin.JPG',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Amoxicillin.JPG',
-    caption: 'Box and capsule of Amoxicillin',
+    caption: 'A box of amoxicillin capsules (the capsule pictured is printed on the box).',
     credit: 'Smile a While · CC BY 3.0 · Wikimedia Commons',
   },
   'antiseptic-dettol-type': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Dettol_aerosol_disinfectant_sold_out_Tesco%2C_Finchley%2C_north_London_1_March_2020_during_Coronavirus_outbreak.jpg/960px-Dettol_aerosol_disinfectant_sold_out_Tesco%2C_Finchley%2C_north_London_1_March_2020_during_Coronavirus_outbreak.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Dettol_aerosol_disinfectant_sold_out_Tesco%2C_Finchley%2C_north_London_1_March_2020_during_Coronavirus_outbreak.jpg',
-    caption: 'Real-world photo: Dettol antiseptic disinfectant cans on a shop shelf',
-    credit: 'Philafrenzy · CC BY-SA 4.0 · Wikimedia Commons',
+    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Half-gallon_Dettol_tin_-_Southern_Moreton_Bay_Islands_Museum%2C_Russell_Island%2C_Moreton_Bay%2C_Queensland%2C_2012.jpg/960px-Half-gallon_Dettol_tin_-_Southern_Moreton_Bay_Islands_Museum%2C_Russell_Island%2C_Moreton_Bay%2C_Queensland%2C_2012.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Half-gallon_Dettol_tin_-_Southern_Moreton_Bay_Islands_Museum,_Russell_Island,_Moreton_Bay,_Queensland,_2012.jpg',
+    caption: 'A half-gallon tin of Dettol antiseptic liquid (museum exhibit) — the chloroxylenol antiseptic this entry describes.',
+    credit: 'David Jackmanson · CC BY 2.0 · Wikimedia Commons',
   },
   'aqua-regia': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Dissolution_of_gold_in_aqua_regia_%28III%29.JPG/960px-Dissolution_of_gold_in_aqua_regia_%28III%29.JPG',
@@ -176,12 +170,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Argon_discharge_tube.jpg',
     caption: 'Argon glowing in a discharge tube. Argon gas itself is colourless.',
     credit: 'Alchemist-hp ( talk ) ( www.pse-mendelejew.de ) · GFDL 1.2 · Wikimedia Commons',
-  },
-  'arsenic-acid': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Arseniksyrlighet%2C_prov.jpg/960px-Arseniksyrlighet%2C_prov.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Arseniksyrlighet,_prov.jpg',
-    caption: 'Real-world photo: historic bottles of arsenic acid shown at the Great Exhibition in London, 1851',
-    credit: 'Petter Häll · CC BY 4.0 · Wikimedia Commons',
   },
   'asbestos': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/5a/Asbestos_with_muscovite.png',
@@ -216,7 +204,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'barbituric-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Barbiturov%C3%A1_kyselina.jpg/960px-Barbiturov%C3%A1_kyselina.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Barbiturov%C3%A1_kyselina.jpg',
-    caption: 'Čistá kyselina barbiturová; Fotografováno na SPŠCHGBr, Pionýrská',
+    caption: 'Pure barbituric acid.',
     credit: 'Milda 444 · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'barium-chloride': {
@@ -252,7 +240,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'beryllium-hydroxide': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/09/Clinobehoite.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Clinobehoite.jpg',
-    caption: 'Real-world photo: clinobehoite, the rare natural mineral form of beryllium hydroxide — white crystal aggregates, not a reagent sample.',
+    caption: 'Clinobehoite, the rare natural mineral form of beryllium hydroxide — a mineral specimen, not a reagent sample.',
     credit: 'David Hospital · CC BY 4.0 · Wikimedia Commons',
   },
   'biodiesel': {
@@ -295,12 +283,12 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/4/44/Boric_acid.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Boric_acid.jpg',
     caption: 'Real-world photo: Boric acid.',
-    credit: 'Wikimedia Commons contributor · Public domain · Wikimedia Commons',
+    credit: 'Walkerma · Public domain · Wikimedia Commons',
   },
   'brass': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/e5/BrassSCC1.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:BrassSCC1.jpg',
-    caption: 'Real-world photo: BrassSCC1.',
+    caption: 'Brass cups — brass is an alloy of copper and zinc.',
     credit: 'No machine-readable author provided. CommonsHelper2 Bot assumed (based on copyri… · Public domain · Wikimedia Commons',
   },
   'bromine': {
@@ -357,12 +345,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'Real-world photo: Calcium chloride CaCl2.',
     credit: 'No machine-readable author provided. Firetwister assumed (based on copyright cla… · CC BY-SA 3.0 · Wikimedia Commons',
   },
-  'calcium-hydride': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/86/Calcium_Hydride_%28CaH2%29.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Calcium_Hydride_(CaH2).jpg',
-    caption: 'Crystal structure of calcium hydride , CaH 2 .',
-    credit: 'Xhmikos . Original uploader was Xhmikos at el.wikipedia · Public domain · Wikimedia Commons',
-  },
   'calcium-hydroxide': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/6e/Calcium_hydroxide.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Calcium_hydroxide.jpg',
@@ -378,13 +360,13 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'calcium-phosphate': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/f8/Hydroxylapatite-338779.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hydroxylapatite-338779.jpg',
-    caption: 'Hydroxylapatit from Bolivia Locality: Cerro Huañaquino, Potosí Department, Bolivia Size: 1.3 x 0.5 x 0.4 cm. The area around Cerro Huanaquino is best known for its excellent Magnetite specimens, but a close second…',
+    caption: 'A hydroxylapatite crystal from Bolivia — hydroxylapatite is a calcium phosphate mineral, also found in bones and teeth.',
     credit: 'Robert M. Lavinsky · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'caproic-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Kapronov%C3%A1_kyselina.jpg/960px-Kapronov%C3%A1_kyselina.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kapronov%C3%A1_kyselina.jpg',
-    caption: 'Dvěstěgramová lahev s čistou kyselinou kapronovou; Vyrobeno společností Reachim; Vyfotografováno Matějem Osičkou na SPŠCHBr',
+    caption: 'A 200 g bottle of pure caproic (hexanoic) acid.',
     credit: 'Milda 444 · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'carbon-dioxide': {
@@ -418,10 +400,10 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     credit: 'KoS · Public domain · Wikimedia Commons',
   },
   'cement': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/27/LDClinkerScaled.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:LDClinkerScaled.jpg',
-    caption: 'Picture showing the shape and size of nodules of Portland cement clinker.',
-    credit: 'LinguisticDemographer at English Wikipedia · Public domain · Wikimedia Commons',
+    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Portland_Cement_Bags.jpg/960px-Portland_Cement_Bags.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Portland_Cement_Bags.jpg',
+    caption: 'Bags of Portland cement powder, ready for building work.',
+    credit: 'KVDP · Public domain · Wikimedia Commons',
   },
   'chlorhexidine': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/d1/Perichlor%2C_0.12%25_chlorhexidine_glucomate_solution_medication.jpg',
@@ -459,12 +441,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'Real-world photo: Sample of Cholesterol.',
     credit: 'LHcheM · CC BY-SA 3.0 · Wikimedia Commons',
   },
-  'chromic-acid': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/6c/ChromicAcid.png',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:ChromicAcid.png',
-    caption: 'structure of chromic acid',
-    credit: 'Wikimedia Commons contributor · Public domain · Wikimedia Commons',
-  },
   'chromium-hydroxide': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Chromium%28III%29_hydroxide.jpg/960px-Chromium%28III%29_hydroxide.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Chromium(III)_hydroxide.jpg',
@@ -494,12 +470,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Red_cobalt_hydroxide.JPG',
     caption: 'Red cobalt hydroxide made by heating blue cobalt hydroxide',
     credit: 'Chemicalinterest at en.wikipedia · Public domain · Wikimedia Commons',
-  },
-  'codeine': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Coughsyrup-promethcode.jpg/960px-Coughsyrup-promethcode.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Coughsyrup-promethcode.jpg',
-    caption: 'Promethazine-codeine cough syrup',
-    credit: 'Stickpen · Public domain · Wikimedia Commons',
   },
   'collagen': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Collagen_casing_from_a_sausage.jpg/960px-Collagen_casing_from_a_sausage.jpg',
@@ -558,20 +528,14 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'ddt': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/DDT_Powder.jpg/960px-DDT_Powder.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:DDT_Powder.jpg',
-    caption: '50% Dichloro Diphenyl Trichloroethane (DDT) insecticide powder container, circa early 1960s.',
+    caption: 'A tin of insect spray containing 50% DDT, from the early 1960s. DDT is now banned in most countries.',
     credit: 'Xanthis · CC0 · Wikimedia Commons',
   },
-  'detergent': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Diskflaskor.JPG/960px-Diskflaskor.JPG',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Diskflaskor.JPG',
-    caption: 'Real-world photo: Diskflaskor.',
-    credit: 'Nordelch · CC BY 3.0 · Wikimedia Commons',
-  },
   'diamond': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Diamant_gisements.jpg/960px-Diamant_gisements.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Diamant_gisements.jpg',
-    caption: 'Carte des principaux pays producteurs de diamants dans le monde',
-    credit: 'Aurelienreys · CC BY-SA 3.0 · Wikimedia Commons',
+    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/6b/Raw_light_brown_diamond_crystal_cut_in_half_1.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Raw_light_brown_diamond_crystal_cut_in_half_1.jpg',
+    caption: 'Raw light-brown diamond crystal, cut in half — diamond is pure carbon in a very hard crystal form.',
+    credit: 'W.carter · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'diesel': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Essodiesel.jpg',
@@ -636,7 +600,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'epsom-salt': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Epsomita_01.jpg/960px-Epsomita_01.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Epsomita_01.jpg',
-    caption: 'Cristales aciculares de epsomita - Cueva de la Llave de Calatayud (Zaragoza, España).',
+    caption: 'Epsomite mineral crystals — the natural mineral form of Epsom salt (magnesium sulfate).',
     credit: 'Manuel Pina L · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'ethane': {
@@ -648,7 +612,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'ethanol': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Ethyl_alcohol_usp_grade.jpg/960px-Ethyl_alcohol_usp_grade.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ethyl_alcohol_usp_grade.jpg',
-    caption: 'Title: Technology: Lab Description: Bottles in a lab. Subjects (names): Topics/Categories: Technology -- Lab Type: Digital Color Source: National Cancer Institute Author: Diane A. Reid, Photographer Date Created:…',
+    caption: 'A bottle of ethyl alcohol (ethanol), USP grade.',
     credit: 'Diane A. Reid, Photographer · Public domain · Wikimedia Commons',
   },
   'ethanolamine': {
@@ -660,7 +624,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'fabric-softener': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/DEDRA_Hypnotique_aviv%C3%A1%C5%BE.jpg/960px-DEDRA_Hypnotique_aviv%C3%A1%C5%BE.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:DEDRA_Hypnotique_aviv%C3%A1%C5%BE.jpg',
-    caption: 'Real-world photo: a bottle of fabric softener',
+    caption: 'DEDRA household products; the tall bottle is fabric softener (avivaz).',
     credit: 'Bearcubcz · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'fehling-solution': {
@@ -726,7 +690,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'glass': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Crystal_glass.jpg/960px-Crystal_glass.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Crystal_glass.jpg',
-    caption: 'Image title: Crystal glass Image from Public domain images website, http://www.public-domain-image.com/full-image/objects-public-domain-images-pictures/glass-public-domain-images-pictures/crystal-glass.jpg.html',
+    caption: 'A cut crystal glass goblet. Crystal glass contains lead oxide and is not the same as ordinary soda-lime window glass.',
     credit: 'Paolo Neo · Public domain · Wikimedia Commons',
   },
   'glass-cleaner': {
@@ -768,13 +732,13 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'glyphosate': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/31/Roundup-in-apple-orchard.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Roundup-in-apple-orchard.jpg',
-    caption: 'Glyphosate weedkiller being sprayed in an orchard.',
+    caption: 'Apple orchard after Roundup (glyphosate) treatment — the brown strip is where weeds were killed.',
     credit: 'Mnolf · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'graphene': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/19/Graphene_visible.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Graphene_visible.jpg',
-    caption: 'Photograph of a suspended w:graphene membrane in transmitted light. This one-atom-thick material can be seen with the naked eye because it absorbs approximately 2.3% of light.',
+    caption: 'Annotated microscope image of a graphene membrane (labels added by the researchers).',
     credit: 'w:User:Carbophiliac / Rahul Nair · Public domain · Wikimedia Commons',
   },
   'graphite': {
@@ -795,16 +759,10 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'Gypsum Locality : Carresse-Cassaber , Pyrénées-Atlantiques - France Size 27 × 22 cm',
     credit: 'Didier Descouens · CC BY-SA 4.0 · Wikimedia Commons',
   },
-  'haemoglobin': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Hemoglobin_Test_American_Red_Cross.jpg/960px-Hemoglobin_Test_American_Red_Cross.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hemoglobin_Test_American_Red_Cross.jpg',
-    caption: 'A haemoglobin blood test — haemoglobin is the red protein inside red blood cells.',
-    credit: 'Whoisjohngalt · CC BY-SA 3.0 · Wikimedia Commons',
-  },
   'hand-sanitizer': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/8c/COVID-19_au_B%C3%A9nin_flacons_de_gel_hydroalcoolique_sur_une_table1.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:COVID-19_au_B%C3%A9nin_flacons_de_gel_hydroalcoolique_sur_une_table1.jpg',
-    caption: 'COVID-19 au Bénin_flacons de gel hydroalcoolique posé sur une table',
+    caption: 'A pump bottle of alcohol-based hand sanitizer gel.',
     credit: 'Adoscam · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'helium': {
@@ -828,7 +786,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'hydrazine': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Sample_of_hydrazine_hydrate.jpg/960px-Sample_of_hydrazine_hydrate.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sample_of_hydrazine_hydrate.jpg',
-    caption: 'Sample of hydrazine hydrate.jpg',
+    caption: 'A sample of hydrazine hydrate — hydrazine is usually stored and sold as this hydrate, not as the pure liquid.',
     credit: 'LHcheM · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'hydrobromic-acid': {
@@ -885,12 +843,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'Real-world photo: hydrogen telluride (hydrotelluric acid) in a test tube, darkening as tellurium forms in light',
     credit: 'ChemicalForce · CC BY-SA 4.0 · Wikimedia Commons',
   },
-  'hypochlorous-acid': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/1a/Hypochlorous_Acid_as_a_Potential_Wound_Care_Agent.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Hypochlorous_Acid_as_a_Potential_Wound_Care_Agent.jpg',
-    caption: 'A schematic representation of hypochlorous acid (HOCl) production during the oxidative burst process.',
-    credit: 'Wang L, Bassiri M, Najafi R · CC BY 4.0 · Wikimedia Commons',
-  },
   'ibuprofen': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Bottle_of_Ibuprofen_tablets_with_cap_removed_and_tablets_in_front.jpg/960px-Bottle_of_Ibuprofen_tablets_with_cap_removed_and_tablets_in_front.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bottle_of_Ibuprofen_tablets_with_cap_removed_and_tablets_in_front.jpg',
@@ -912,7 +864,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'iodic-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Iodic_acid_%28GeoMuseum_Cologne%29.JPG/960px-Iodic_acid_%28GeoMuseum_Cologne%29.JPG',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Iodic_acid_(GeoMuseum_Cologne).JPG',
-    caption: 'Iodsäure HIO 3 , blassgelber Zuchtkristall – ausgestellt im GeoMuseum der Universität zu Köln',
+    caption: 'A large pale-yellow crystal of iodic acid (HIO3), exhibited at the GeoMuseum, University of Cologne.',
     credit: 'Ra\'ike (Wikipedia) · CC BY-SA 3.0 de · Wikimedia Commons',
   },
   'iodine-element': {
@@ -924,7 +876,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'iodine-tincture': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/ea/Iod1.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Iod1.jpg',
-    caption: 'Real-world photo: Iod1.',
+    caption: 'Bottles of iodine tincture (iodine dissolved in alcohol).',
     credit: 'http://malahov-plus.com/ · FAL · Wikimedia Commons',
   },
   'iron-ii-hydroxide': {
@@ -962,12 +914,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Rubbing_alcohol.JPG',
     caption: 'A bottle of 70% rubbing alcohol.',
     credit: 'Craig Spurrier · CC BY 2.5 · Wikimedia Commons',
-  },
-  'keratin': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/85/Keratin.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Keratin.jpg',
-    caption: 'Hair — made mostly of the protein keratin.',
-    credit: 'Wikimedia Commons contributor · Public domain · Wikimedia Commons',
   },
   'kerosene': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/27/Kerosene_bottle.jpg',
@@ -1026,7 +972,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'lysine': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/L-lysine_for_cats.jpg/960px-L-lysine_for_cats.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:L-lysine_for_cats.jpg',
-    caption: 'L-lysine, sold in the United States by Now Pets as a nutritional supplement for cats.',
+    caption: 'Granules of an L-lysine nutritional supplement.',
     credit: 'Mx. Granger · CC0 · Wikimedia Commons',
   },
   'magnesium-carbonate': {
@@ -1044,14 +990,14 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'magnesium-hydroxide': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/02/Brucite-169935.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Brucite-169935.jpg',
-    caption: 'Brucite, the natural mineral form of magnesium hydroxide.',
+    caption: 'Brucite, the natural mineral form of magnesium hydroxide. The medicine form is a white suspension called milk of magnesia.',
     credit: 'Robert M. Lavinsky · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'magnesium-oxide': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/13/Magnesium_oxide.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Magnesium_oxide.jpg',
     caption: 'A sample of magnesium oxide . Picture taken by User:Walkerma , March 2006.',
-    credit: 'No machine-readable author provided. Walkerma assumed (based on copyright claims… · Public domain · Wikimedia Commons',
+    credit: 'Walkerma · Public domain · Wikimedia Commons',
   },
   'maleic-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Sample_of_maleic_acid.jpg/960px-Sample_of_maleic_acid.jpg',
@@ -1068,7 +1014,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'mandelic-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Mandlov%C3%A1_kyselina.jpg/960px-Mandlov%C3%A1_kyselina.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Mandlov%C3%A1_kyselina.jpg',
-    caption: 'Racemická směs kyseliny mandlové; Čistota 98+ %; Fotografováno na SPŠCHBR',
+    caption: 'Mandelic acid, racemic mixture, over 98% pure.',
     credit: 'Milda 444 · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'manganese-hydroxide': {
@@ -1136,12 +1082,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Reflections_in_a_flask_of_Methylene_Blue.jpg',
     caption: 'A volumetric flask filled with methylene blue',
     credit: 'Amanda Slater, Flickr user amandabhslater · CC BY-SA 2.0 · Wikimedia Commons',
-  },
-  'morphine': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Morphine_Ampoule_For_Veterinary_Use.jpg/960px-Morphine_Ampoule_For_Veterinary_Use.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Morphine_Ampoule_For_Veterinary_Use.jpg',
-    caption: 'A morphine hydrochloride ampoule, with a strength of 10mg per ml, containing 1ml (10mg), used for veterinary medicine.',
-    credit: 'DanielTahar · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'morpholine': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Distillation_MB.jpg/960px-Distillation_MB.jpg',
@@ -1212,7 +1152,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'nitroglycerin': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Nitro.JPG/960px-Nitro.JPG',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Nitro.JPG',
-    caption: 'Three different forms of nitroglycerin, intravenous, sublingual spray, and the nitroglycerin patch.',
+    caption: 'Medical forms of nitroglycerin — intravenous bottle, sublingual spray and patch. Pure nitroglycerin itself is a dangerous explosive and is not shown.',
     credit: 'James Heilman, MD · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'nitrous-acid': {
@@ -1222,10 +1162,10 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     credit: 'The mad scientistwiki assumed (based on copyright claims). · Public domain · Wikimedia Commons',
   },
   'nitrous-oxide': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Nitrous_oxide.jpg/960px-Nitrous_oxide.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Nitrous_oxide.jpg',
-    caption: 'Real-world photo: Nitrous oxide.',
-    credit: 'Keresluna · CC BY 4.0 · Wikimedia Commons',
+    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Sahnefix_nitrous_oxide_cylinders_refillable.jpg/960px-Sahnefix_nitrous_oxide_cylinders_refillable.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sahnefix_nitrous_oxide_cylinders_refillable.jpg',
+    caption: 'Refillable nitrous oxide cylinders. Nitrous oxide is a colourless gas at room temperature, so it is stored under pressure in cylinders like these.',
+    credit: 'Hubert Berberich (HubiB) · Public domain · Wikimedia Commons',
   },
   'npk-fertilizer': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/NPK_19-19-19_Fertilizer_in_1_KG_Commercial_Packing_%281%29.jpg/960px-NPK_19-19-19_Fertilizer_in_1_KG_Commercial_Packing_%281%29.jpg',
@@ -1278,7 +1218,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'palmitic-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Kyselina_palmitov%C3%A1.jpg/960px-Kyselina_palmitov%C3%A1.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kyselina_palmitov%C3%A1.jpg',
-    caption: 'Kyselina palmitová; mírně znečištěná (světle nažloutlá); Fotografováno na SPŠCHBR',
+    caption: 'Palmitic acid, slightly impure — note the pale yellow colour.',
     credit: 'Milda 444 · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'paracetamol': {
@@ -1293,12 +1233,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'Real-world photo: Paraffin.',
     credit: 'Gmhofmann · CC BY-SA 3.0 · Wikimedia Commons',
   },
-  'pectic-acid': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Pectin_from_Seville_oranges.jpg/960px-Pectin_from_Seville_oranges.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pectin_from_Seville_oranges.jpg',
-    caption: 'Real-world photo: pectin (pectic acid) oozing from Seville orange pips and pith during marmalade making',
-    credit: 'Tehmina Goskar · CC BY-SA 4.0 · Wikimedia Commons',
-  },
   'pectin': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/dd/Pectin.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pectin.jpg',
@@ -1306,10 +1240,10 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     credit: 'FrozenMan at English Wikipedia · Public domain · Wikimedia Commons',
   },
   'penicillin': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Sample_of_penicillin_mould_presented_by_Alexander_Fleming_to_Douglas_Macleod%2C_1935_%289672239344%29.jpg/960px-Sample_of_penicillin_mould_presented_by_Alexander_Fleming_to_Douglas_Macleod%2C_1935_%289672239344%29.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sample_of_penicillin_mould_presented_by_Alexander_Fleming_to_Douglas_Macleod,_1935_(9672239344).jpg',
-    caption: 'Sample of penicillin mould presented by Alexander Fleming in 1935.',
-    credit: 'Science Museum London / Science and Society Picture Library · CC BY-SA 4.0 · Wikimedia Commons',
+    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Benzylpenicillin_vial.jpg/960px-Benzylpenicillin_vial.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Benzylpenicillin_vial.jpg',
+    caption: 'A vial of benzylpenicillin (penicillin G) — the antibiotic medicine itself.',
+    credit: 'Whispyhistory · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'perchloric-acid': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/d2/Perchloric_acid_60_percent.jpg',
@@ -1326,7 +1260,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'permanganic-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/%D0%9C%D0%B0%D1%80%D0%B3%D0%B0%D0%BD%D1%86%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BA%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%B0.jpg/960px-%D0%9C%D0%B0%D1%80%D0%B3%D0%B0%D0%BD%D1%86%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BA%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%B0.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D1%80%D0%B3%D0%B0%D0%BD%D1%86%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BA%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%B0.jpg',
-    caption: 'Real-world photo: Марганцовая кислота.',
+    caption: 'Permanganic acid solution — the purple colour comes from permanganate.',
     credit: 'Arpolend · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'pet-plastic': {
@@ -1362,7 +1296,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'phosphoric-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Melted_Phosphoric_acid.jpg/960px-Melted_Phosphoric_acid.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Melted_Phosphoric_acid.jpg',
-    caption: 'The image contains melted Phosphoric acid in a 50 ml beaker. The white solid is phosphoric acid crystallizing. The phosphoric acid was produced by water and phosphorus pentoxide reaction, with phosphorus pentoxide…',
+    caption: 'Melted phosphoric acid in a 50 ml beaker, crystallising as it cools.',
     credit: 'Keresluna · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'phosphorous-acid': {
@@ -1374,7 +1308,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'phosphorus': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/cd/Phosphor_rot.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Phosphor_rot.jpg',
-    caption: 'Real-world photo: Phosphor rot.',
+    caption: 'Red phosphorus powder in a tube. The white form of phosphorus is not shown — it is far more dangerous.',
     credit: 'Tomihahndorf · Public domain · Wikimedia Commons',
   },
   'phthalic-acid': {
@@ -1388,12 +1322,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Picric_acid.JPG',
     caption: 'Real-world photo: a bottle of picric acid',
     credit: 'Choij · Public domain · Wikimedia Commons',
-  },
-  'plaster-of-paris': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Face_plaster_cast_application.jpg/960px-Face_plaster_cast_application.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Face_plaster_cast_application.jpg',
-    caption: 'Application of impregnated and wet bandage for artistic face plaster cast, by Eduardo Luogo, at Zona Blu, Milano, Italy',
-    credit: 'Mattia Luigi Nappi · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'polycarbonate': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Polycarbonate_water_bottle.JPG/960px-Polycarbonate_water_bottle.JPG',
@@ -1419,17 +1347,11 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'Polystyrene packaging material',
     credit: 'User:Acdx · CC BY-SA 3.0 · Wikimedia Commons',
   },
-  'potassium-bicarbonate': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/a8/Potassium_bicarbonate_purple-K.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Potassium_bicarbonate_purple-K.jpg',
-    caption: 'An 18 lb (8.2 kg) US Navy cartridge-operated purple-K dry chemical (potassium bicarbonate) extinguisher.',
-    credit: 'U.S. Navy · Public domain · Wikimedia Commons',
-  },
   'potassium-carbonate': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/e/e7/PotashUSGOV.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:PotashUSGOV.jpg',
-    caption: 'Potash with a US penny for color and scale.',
-    credit: 'Wikimedia Commons contributor · Public domain · Wikimedia Commons',
+    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/d4/Potassium_carbonate.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Potassium_carbonate.jpg',
+    caption: 'A sample of anhydrous potassium carbonate powder.',
+    credit: 'Walkerma · Public domain · Wikimedia Commons',
   },
   'potassium-chloride': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/7b/Potassium_chloride.jpg',
@@ -1447,7 +1369,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/33/Potassium_hydroxide.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Potassium_hydroxide.jpg',
     caption: 'A sample of potassium hydroxide pellets. Picture taken by User:Walkerma , March 2006.',
-    credit: 'No machine-readable author provided. Walkerma assumed (based on copyright claims… · Public domain · Wikimedia Commons',
+    credit: 'Walkerma · Public domain · Wikimedia Commons',
   },
   'potassium-iodide': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/63/Potassium_iodide.jpg',
@@ -1461,12 +1383,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'A sample of Potassium nitrate . Picture taken by w:User:Walkerma in June 2005.',
     credit: 'w:User:Walkerma · Public domain · Wikimedia Commons',
   },
-  'potassium-oxide': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/f6/Potassium-oxide-powder.png',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Potassium-oxide-powder.png',
-    caption: 'Real-world photo: Potassium oxide powder.',
-    credit: 'N.barzjan · CC BY-SA 4.0 · Wikimedia Commons',
-  },
   'potassium-permanganate': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Potassium-permanganate-sample.jpg/960px-Potassium-permanganate-sample.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Potassium-permanganate-sample.jpg',
@@ -1476,14 +1392,8 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'potassium-sulfate': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/5b/Arcanite.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Arcanite.jpg',
-    caption: 'Arcanite Close view. Mineral collection of Brigham Young University Department of Geology, Provo, Utah. Photograph by Andrew Silver. BYU index 10-7018.',
+    caption: 'Arcanite mineral — the natural mineral form of potassium sulfate (K2SO4).',
     credit: 'Andrew Silver · Public domain · Wikimedia Commons',
-  },
-  'potassium-tert-butoxide': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/5d/Potassium_tert-butoxide.png',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Potassium_tert-butoxide.png',
-    caption: 'chemical structure of potassium tert-butoxide',
-    credit: 'Edgar181 · Public domain · Wikimedia Commons',
   },
   'propane': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Propane_tank_20lb.jpg/960px-Propane_tank_20lb.jpg',
@@ -1521,22 +1431,16 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'Real-world photo: Pyridine sample.',
     credit: 'LHcheM · CC BY-SA 3.0 · Wikimedia Commons',
   },
-  'quinine': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Tonic_water_uv.jpg/960px-Tonic_water_uv.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Tonic_water_uv.jpg',
-    caption: 'Bottle of tonic water, under regular and UV light (shows fluorescence of quinine).',
-    credit: 'User:Splarka from en:wp · Public domain · Wikimedia Commons',
-  },
   'rdx': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/9/93/RDX_crystal.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:RDX_crystal.jpg',
-    caption: 'A typical prismatic RDX crystal, exhibiting the principal formation of (210), (111), and (102) facets, with (210) facets dominant.',
+    caption: 'A single RDX crystal under a microscope, with crystal-face labels and a 1 mm scale added by the researchers.',
     credit: 'Zhonghua Yan et al. · CC BY 4.0 · Wikimedia Commons',
   },
   'rna': {
     thumbUrl: 'https://cdn.ncbi.nlm.nih.gov/pmc/blobs/fb26/7311625/007791986229/43141_2020_39_Fig1_HTML.jpg',
     sourceUrl: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7311625/',
-    caption: 'Real-world photo: total RNA pellets extracted from strawberry leaves in a laboratory',
+    caption: 'Total RNA extracted from strawberry leaves: the small pale pellets at the bottom of the tubes are RNA (journal figure comparing two extraction methods).',
     credit: 'Mohamed Hazman, Farida Kabil, Shrouk Abd Elhamid, Peter Nick · CC BY 4.0 · PubMed Central',
   },
   'rust': {
@@ -1585,7 +1489,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/9/9c/Silicic_acid.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Silicic_acid.jpg',
     caption: 'Real-world photo: silicic acid as a white powder in a dish',
-    credit: 'Unknown author · Public domain · Wikimedia Commons',
+    credit: 'Walkerma · Public domain · Wikimedia Commons',
   },
   'silicon-carbide': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/SiC_p1390066.jpg/960px-SiC_p1390066.jpg',
@@ -1598,12 +1502,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Caulking.jpg',
     caption: 'Silicone caulking extruded from a caulking gun',
     credit: 'Achim Hering · CC BY 3.0 · Wikimedia Commons',
-  },
-  'silver-hydroxide': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/31/Silver%28I%29_oxide.JPG',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Silver(I)_oxide.JPG',
-    caption: 'Silver(I) oxide — silver hydroxide is unstable and quickly turns into this dark oxide and water, so this is what you really see.',
-    credit: 'Chemicalinterest · Public domain · Wikimedia Commons',
   },
   'silver-nitrate': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/3b/Silver_nitrate_crystals.jpg',
@@ -1620,7 +1518,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'sodium-acetate': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Sodium_acetate_trihydrate_crystal_-_2009-01-28.jpg/960px-Sodium_acetate_trihydrate_crystal_-_2009-01-28.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sodium_acetate_trihydrate_crystal_-_2009-01-28.jpg',
-    caption: 'a crystal of sodium acetate trihydrate (length 1.7 centimeter)',
+    caption: 'A crystal of sodium acetate trihydrate (the water-containing form; the formula above is the anhydrous salt).',
     credit: 'Henry Mühlfpordt · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'sodium-benzoate': {
@@ -1644,7 +1542,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'sodium-chloride': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Selpologne.jpg/960px-Selpologne.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Selpologne.jpg',
-    caption: 'Halite Location: Wieliczka Salt Mine , UNESCO World Heritage Site , Wieliczka, Małopolskie, Poland Size: 16×15×13 cm',
+    caption: 'Halite crystal from Wieliczka Salt Mine, Poland — halite is the mineral form of sodium chloride (table salt).',
     credit: 'Didier Descouens · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'sodium-citrate': {
@@ -1668,7 +1566,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'sodium-fluoride': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Sodium_fluoride.jpg/960px-Sodium_fluoride.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sodium_fluoride.jpg',
-    caption: '​新开封的氟化钠试剂的样品，纯度为分析纯（AR），含量≥98.0%.',
+    caption: 'A freshly opened sample of sodium fluoride reagent, analytical grade (at least 98% pure).',
     credit: 'Leiem · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'sodium-hydride': {
@@ -1684,10 +1582,10 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     credit: 'Walkerma · Public domain · Wikimedia Commons',
   },
   'sodium-methoxide': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/ce/Sodium_methoxide.png',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sodium_methoxide.png',
-    caption: 'chemical structure of sodium methoxide',
-    credit: 'Edgar181 · Public domain · Wikimedia Commons',
+    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Sodium_methoxide.jpg/960px-Sodium_methoxide.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sodium_methoxide.jpg',
+    caption: 'Sodium methoxide powder (chemically pure, at least 98.5%).',
+    credit: 'Leiem · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'sodium-oxide': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Na2O.jpg/960px-Na2O.jpg',
@@ -1698,7 +1596,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'sodium-silicate': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/1e/K%C5%99emi%C4%8Ditan_sodn%C3%BD.PNG',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:K%C5%99emi%C4%8Ditan_sodn%C3%BD.PNG',
-    caption: 'Křemičitan sodný - Na 2 SiO 3',
+    caption: 'Solid sodium silicate granules. Dissolved in water it is known as water glass.',
     credit: 'Ondřej Mangl · Public domain · Wikimedia Commons',
   },
   'sodium-thiosulfate': {
@@ -1713,16 +1611,10 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'Spool of lead-free solder wire.',
     credit: 'Wikideas1 · CC0 · Wikimedia Commons',
   },
-  'sorbic-acid': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Sorbic_acid.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Sorbic_acid.jpg',
-    caption: 'Real-world photo: Sorbic acid.',
-    credit: 'indiamart · CC BY-SA 4.0 · Wikimedia Commons',
-  },
   'stainless-steel': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/7f/316L_Stainless_Steel_Unpolished.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:316L_Stainless_Steel_Unpolished.jpg',
-    caption: 'Photographer: William Rafti of the William Rafti Institute',
+    caption: 'An unpolished sheet of 316L stainless steel.',
     credit: 'The original uploader was Rafti Institute at English Wikipedia . · CC BY 2.5 · Wikimedia Commons',
   },
   'starch': {
@@ -1813,12 +1705,12 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Bottle_of_tannic_acid.jpg/960px-Bottle_of_tannic_acid.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bottle_of_tannic_acid.jpg',
     caption: 'Real-world photo: Bottle of tannic acid.',
-    credit: 'Wikimedia Commons contributor · Public domain · Wikimedia Commons',
+    credit: 'Ambush Commander · Public domain · Wikimedia Commons',
   },
   'tartaric-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/CommercialTartaric.jpg/960px-CommercialTartaric.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:CommercialTartaric.jpg',
-    caption: 'Photo taken by me in September, 2006.',
+    caption: 'Commercial tartaric acid crystals.',
     credit: 'Rei at English Wikipedia · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'telluric-acid': {
@@ -1833,29 +1725,17 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     caption: 'Real-world photo: a container of testosterone gel',
     credit: 'Lupus in Saxonia · CC BY-SA 4.0 · Wikimedia Commons',
   },
-  'tetraethylammonium-hydroxide': {
-    thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/ba/Et4NOH.png',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Et4NOH.png',
-    caption: 'Tetraethylammonium hydroxide structure',
-    credit: 'Smokefoot · Public domain · Wikimedia Commons',
-  },
   'thiocyanic-acid': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/%D0%A0%D0%BE%D0%B4%D0%B0%D0%BD%D0%B8%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B4%D0%BE%D1%80%D0%BE%D0%B4%D0%BD%D0%B0%D1%8F_%D0%BA%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%B0_.jpg/960px-%D0%A0%D0%BE%D0%B4%D0%B0%D0%BD%D0%B8%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B4%D0%BE%D1%80%D0%BE%D0%B4%D0%BD%D0%B0%D1%8F_%D0%BA%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%B0_.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:%D0%A0%D0%BE%D0%B4%D0%B0%D0%BD%D0%B8%D1%81%D1%82%D0%BE%D0%B2%D0%BE%D0%B4%D0%BE%D1%80%D0%BE%D0%B4%D0%BD%D0%B0%D1%8F_%D0%BA%D0%B8%D1%81%D0%BB%D0%BE%D1%82%D0%B0_.jpg',
     caption: 'Real-world photo: a vial of thiocyanic acid',
     credit: 'Markpanzeron · CC BY-SA 4.0 · Wikimedia Commons',
   },
-  'tin-hydroxide': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Tin%28II%29_hydroxide.JPG/960px-Tin%28II%29_hydroxide.JPG',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Tin(II)_hydroxide.JPG',
-    caption: 'Hydrated w:tin(II) oxide formed by reaction of w:ammonium hydroxide with w:tin(II) sulfate . This can be heated to produce the black anhydrous tin(II) oxide.',
-    credit: 'Chemicalinterest ( talk ) · Public domain · Wikimedia Commons',
-  },
   'tin-iv-chloride': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/3e/Tin%28IV%29_chloride.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Tin(IV)_chloride.jpg',
-    caption: 'Anhydrous tin(IV) chloride (stannic chloride) Picture taken ca.',
-    credit: 'January 2005 by User:Walkerma · Public domain · Wikimedia Commons',
+    caption: 'Anhydrous tin(IV) chloride (stannic chloride), a colourless liquid.',
+    credit: 'Walkerma · Public domain · Wikimedia Commons',
   },
   'titanium-dioxide': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/bc/TiO2crystals.JPG',
@@ -1878,7 +1758,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'toothpaste': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Toothpasteonbrush.jpg/960px-Toothpasteonbrush.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Toothpasteonbrush.jpg',
-    caption: 'Putting toothpaste on a toothbrush. The toothpaste is Crest Pro-Health Clean Cinnamon, 0.454% stannous fluoride, 0.16% w/v fluoride ion.',
+    caption: 'Toothpaste being put on a toothbrush.',
     credit: 'Thegreenj · CC BY-SA 3.0 · Wikimedia Commons',
   },
   'trichloroacetic-acid': {
@@ -1902,8 +1782,8 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'trisodium-phosphate': {
     thumbUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/0e/Trisodium_phosphate_hydrate.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Trisodium_phosphate_hydrate.jpg',
-    caption: 'Real-world photo: Trisodium phosphate hydrate.',
-    credit: 'Wikimedia Commons contributor · Public domain · Wikimedia Commons',
+    caption: 'Trisodium phosphate hydrate crystals — the water-containing form sold as TSP cleaner.',
+    credit: 'Unknown author · Public domain · Wikimedia Commons',
   },
   'tungsten-carbide': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Tungsten_carbide_inserts.jpg/960px-Tungsten_carbide_inserts.jpg',
@@ -1938,7 +1818,7 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
   'vitamin-b12': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Methylcobalamin_tablets.jpg/960px-Methylcobalamin_tablets.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Methylcobalamin_tablets.jpg',
-    caption: 'Real-world photo: Methylcobalamin tablets.',
+    caption: 'Methylcobalamin tablets — another form of vitamin B12. The formula above is cyanocobalamin, the common supplement form.',
     credit: 'Togabi · CC BY-SA 4.0 · Wikimedia Commons',
   },
   'vitamin-d3': {
@@ -1946,12 +1826,6 @@ export const CHEMICAL_PHOTOS: Readonly<Record<string, ChemicalPhoto>> = {
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Vigantol.jpg',
     caption: 'Real-world photo: a vitamin D3 (cholecalciferol) medicine bottle and box',
     credit: 'Mvejr · CC BY 4.0 · Wikimedia Commons',
-  },
-  'vitamin-e': {
-    thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Codliveroilcapsules.jpg/960px-Codliveroilcapsules.jpg',
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Codliveroilcapsules.jpg',
-    caption: 'Photograph of Cod Liver Oil capsules.',
-    credit: 'Adrian Wold - Woldo · CC BY 2.5 · Wikimedia Commons',
   },
   'vitamin-k1': {
     thumbUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Phytomenadione_%28vitamin_K1%29.jpg/960px-Phytomenadione_%28vitamin_K1%29.jpg',
