@@ -81,11 +81,11 @@ describe('chemical detail helpers', () => {
     const rows = atomElectronRows(compositionOf('KOH'), 'Hydroxides · Strong base', false)
     const by = Object.fromEntries(rows.map((r) => [r.symbol, r]))
     expect(by.K!.valenceEach).toBe(1)
-    expect(by.K!.role).toMatch(/deta hai/)
+    expect(by.K!.role).toMatch(/gives away/)
     expect(by.K!.charge).toBe('K+')
     expect(by.O!.valenceEach).toBe(6)
     expect(by.H!.valenceEach).toBe(1)
-    expect(by.O!.charge).toMatch(/group par kul/)
+    expect(by.O!.charge).toMatch(/group total/)
     const nacl = atomElectronRows(compositionOf('NaCl'), 'Salts & minerals · Ionic salt', false)
     expect(Object.fromEntries(nacl.map((r) => [r.symbol, r.charge]))).toEqual({ Na: 'Na+', Cl: 'Cl−' })
   })
@@ -185,9 +185,12 @@ describe('chemical detail helpers', () => {
     const rows = Object.fromEntries(
       atomElectronRows(compositionOf('HClO4'), 'Inorganic · Strong acid', false).map((r) => [r.symbol, r]),
     )
-    expect(rows.Cl).toMatchObject({ contributedEach: 7, loneEach: 0 })
-    expect(rows.O).toMatchObject({ contributedEach: 2, loneEach: 4 })
-    expect(rows.H).toMatchObject({ contributedEach: 1, loneEach: 0 })
+    expect(rows.Cl).toMatchObject({ contributedEach: 7, loneEach: 0, atomicNumber: 17, totalElectronsEach: 17, valenceEach: 7 })
+    // Oxygen: 6 outer = 2 in shared pairs + 4 lone. None missing.
+    expect(rows.O).toMatchObject({ contributedEach: 2, loneEach: 4, atomicNumber: 8, totalElectronsEach: 8, valenceEach: 6 })
+    expect(rows.O!.role).toMatch(/2 of its own electrons in the double bond/)
+    expect(rows.O!.role).toMatch(/4 lone electrons/)
+    expect(rows.H).toMatchObject({ contributedEach: 1, loneEach: 0, atomicNumber: 1, totalElectronsEach: 1, valenceEach: 1 })
 
     // Oxyacid audit: centre bonded to every O, H on oxygens only.
     for (const [formula, centre, oxygens, hydrogens] of [

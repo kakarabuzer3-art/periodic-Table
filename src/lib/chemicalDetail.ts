@@ -1,5 +1,5 @@
 /**
- * Detail helpers for Acids, Bases & Chemicals cards (v7.27.0):
+ * Detail helpers for Acids, Bases & Chemicals cards (v7.32.0):
  * element composition from the formula, approximate pH position, and a
  * plain strength word. Everything here is derived honestly:
  * - Composition is exact atom counting from the written formula; mass %
@@ -64,6 +64,16 @@ export const ELEMENT_INFO: Record<string, ElementInfo> = {
   Hg: { name: 'Mercury', weight: 200.592, color: '#c7d2e0', radius: 1.3 },
   Tl: { name: 'Thallium', weight: 204.38, color: '#a89bb0', radius: 1.35 },
   Pb: { name: 'Lead', weight: 207.2, color: '#6b7280', radius: 1.4 },
+}
+
+/** Atomic number (Z) for every element used in this section. A neutral atom
+ * has exactly Z electrons in total; outer (valence) electrons are separate. */
+export const ATOMIC_NUMBER: Record<string, number> = {
+  H: 1, He: 2, Li: 3, Be: 4, B: 5, C: 6, N: 7, O: 8, F: 9, Ne: 10,
+  Na: 11, Mg: 12, Al: 13, Si: 14, P: 15, S: 16, Cl: 17, Ar: 18, K: 19,
+  Ca: 20, Ti: 22, Cr: 24, Mn: 25, Fe: 26, Co: 27, Ni: 28, Cu: 29, Zn: 30,
+  As: 33, Se: 34, Br: 35, Rb: 37, Sr: 38, Ag: 47, Sn: 50, Sb: 51, Te: 52,
+  I: 53, Cs: 55, Ba: 56, W: 74, Hg: 80, Tl: 81, Pb: 82,
 }
 
 export interface CompositionRow {
@@ -236,7 +246,7 @@ export function strengthOf(section: string, typeLabel: string, phText?: string):
   return section === 'acids' || section === 'bases' ? 'Weak' : 'Not acid/base'
 }
 
-/** Formula parts in written order, for "Formula ko parho" beginner text. */
+/** Formula parts in written order, for the "Read the formula" beginner text. */
 export function formulaParts(formula: string): { symbol: string; name: string; count: number }[] | null {
   const counts = new Map<string, number>()
   for (const segment of formula.split('·')) {
@@ -309,7 +319,7 @@ export function electronInfoOf(
 ): ElectronInfo {
   if (isMixture || !composition) {
     return { kind: 'mixture', totalValence: null, rows: [], sharedPairs: null,
-      explanation: 'Mixture hai — ek molecule nahi, is liye ek fixed shared-electron count imaandari se nahi diya ja sakta. Har hisse ke apne bonds hote hain.' }
+      explanation: 'This is a mixture, not one molecule, so no single fixed shared-electron count can honestly be given. Each part has its own bonds.' }
   }
   const rows = composition.rows.map((r) => {
     const v = VALENCE_ELECTRONS[r.symbol] ?? null
@@ -340,12 +350,12 @@ export function electronInfoOf(
   }
   const explanation =
     kind === 'covalent'
-      ? `Covalent bonding: atoms electrons SHARE karte hain joron (pairs) mein. Approx. ${sharedPairs ?? '—'} shared pairs (${(sharedPairs ?? 0) * 2} shared electrons) — schematic estimate octet rule se, exact structure har compound mein mukhtalif ho sakti hai.`
+      ? `Covalent bonding: atoms SHARE electrons in pairs. Approx. ${sharedPairs ?? '—'} shared pairs (${(sharedPairs ?? 0) * 2} shared electrons) — a schematic Lewis estimate; the exact structure can differ by compound.`
       : kind === 'ionic'
-        ? 'Ionic bonding: electrons share nahi hote — metal atom apne outer electrons non-metal ko TRANSFER kar deta hai. Phir positive aur negative ions ek doosre ko kheench kar lattice banate hain.'
+        ? 'Ionic bonding: electrons are not shared — the metal atom TRANSFERS its outer electrons to the non-metal. The positive and negative ions then attract each other and form a lattice.'
         : kind === 'metallic'
-          ? 'Metallic bonding: outer electrons kisi ek atom ke paas nahi rehte — poori metal mein ek shared electron sea ki tarah ghoomte hain. Isi liye metal bijli conduct karta hai.'
-          : 'Bonding type formula se pakka nahi kaha ja sakta.'
+          ? 'Metallic bonding: outer electrons do not stay with one atom — they move through the whole metal as a shared electron sea. That is why metals conduct electricity.'
+          : 'The bonding type cannot be stated reliably from the formula alone.'
   return { kind, totalValence, rows, sharedPairs, explanation }
 }
 
@@ -394,7 +404,7 @@ export function electronegativityInfo(
   isMixture: boolean,
 ): ElectronegativityInfo {
   if (isMixture || !composition) {
-    return { rows: [], pairs: [], explanation: 'Mixture hai — ek molecule nahi, is liye ek electronegativity pull imaandari se nahi diya ja sakta.' }
+    return { rows: [], pairs: [], explanation: 'This is a mixture, not one molecule, so no single electronegativity pull can honestly be given.' }
   }
   const kind = electronInfoOf(composition, typeLabel, isMixture).kind
   const rows = composition.rows
@@ -426,12 +436,12 @@ export function electronegativityInfo(
   pairs.sort((x, y) => y.delta - x.delta)
   const top = pairs[0]
   const explanation = !top
-    ? 'Ek hi element hai ya electronegativity value available nahi — pull ka muqabla nahi banta.'
+    ? 'Only one element is present, or no electronegativity value is available, so no pull comparison can be made.'
     : top.kind === 'ionic'
-      ? `${top.pulls} ki electronegativity zyada hai, lekin yahan electron share nahi hota — transfer hota hai (ionic). ΔEN ${top.delta.toFixed(2)} (school rule, approximate).`
+      ? `${top.pulls} has the higher electronegativity, but here the electron is transferred, not shared (ionic). ΔEN ${top.delta.toFixed(2)} (school rule, approximate).`
       : top.deltaMinus
-        ? `${top.deltaMinus} shared pair ko apni taraf zyada kheenchta hai kyunke uski electronegativity zyada hai. Is liye ${top.deltaMinus} par halka negative charge (δ−) aur ${top.deltaPlus} par halka positive charge (δ+) aata hai. ΔEN ${top.delta.toFixed(2)} → ${top.kind} (school rule, approximate).`
-        : `Dono ki electronegativity qareeb hai (ΔEN ${top.delta.toFixed(2)}), shared pair taqreeban beech mein rehta hai — ${top.kind}.`
+        ? `${top.deltaMinus} pulls the shared pair more strongly because its electronegativity is higher. So ${top.deltaMinus} carries a slight negative charge (δ−) and ${top.deltaPlus} a slight positive charge (δ+). ΔEN ${top.delta.toFixed(2)} → ${top.kind} (school rule, approximate).`
+        : `Their electronegativities are close (ΔEN ${top.delta.toFixed(2)}), so the shared pair stays near the middle — ${top.kind}.`
   return { rows, pairs, explanation }
 }
 
@@ -439,6 +449,10 @@ export interface AtomElectronRow {
   readonly symbol: string
   readonly name: string
   readonly count: number
+  /** Atomic number Z. */
+  readonly atomicNumber: number | null
+  /** Total electrons in one neutral atom (= Z). */
+  readonly totalElectronsEach: number | null
   readonly valenceEach: number | null
   readonly valenceTotal: number | null
   /** Own electrons put into bonds (shared pairs / transfer / sea), per atom. */
@@ -465,8 +479,8 @@ export function bondContributionOf(symbol: string): number | null {
 }
 
 /**
- * Per-atom electron detail with exact accounting: har atom ke apne outer
- * electrons = bond mein diye + lone (bachay hue). No double counting —
+ * Per-atom electron detail with exact accounting: each atom's own outer
+ * electrons = electrons put into bonds + lone electrons left over. No double counting —
  * H in HCl contributes its only electron to the shared pair, lone = 0.
  * Ionic received electrons are NOT counted as the receiver's own; the role
  * text says how many arrive (KOH: O own lone 5 + 1 received = 6 around O).
@@ -504,10 +518,10 @@ export function atomElectronRows(
     let charge: string | null = null
     let contributedEach: number | null = null
     if (v === null) {
-      role = 'outer electrons compound par depend karte hain — fixed number imaandari se nahi diya'
+      role = 'outer electrons depend on the compound — no fixed number is honestly given'
     } else if (info.kind === 'ionic' && METALS.has(r.symbol)) {
       contributedEach = v
-      role = `har ${r.symbol} atom apna ${v} outer electron${v === 1 ? '' : 's'} deta hai (transfer)`
+      role = `each ${r.symbol} atom gives away its ${v} outer electron${v === 1 ? '' : 's'} (transfer)`
       charge = `${r.symbol}${v === 1 ? '+' : `${v}+`}`
     } else if (info.kind === 'ionic') {
       const received = receivedBy.get(r.symbol) ?? 0
@@ -516,47 +530,49 @@ export function atomElectronRows(
         // NaCl: Cl puts none of its own into a shared pair; the transferred
         // electron joins its 7 lone electrons to complete the octet.
         contributedEach = 0
-        role = `share nahi karta — metal se ${receivedEach} electron leta hai, jo iske ${v} lone electrons ke saath mil kar octet poora karta hai`
+        role = `does not share — it receives ${receivedEach} electron from the metal, which joins its ${v} lone electrons to complete the octet`
       } else {
         // Polyatomic group (OH in KOH): internal covalent bond still shares.
         const need = bondContributionOf(r.symbol) ?? 0
         contributedEach = Math.max(0, need - receivedEach)
         role = received > 0
-          ? `group ke andar ${contributedEach} electron share karta hai aur metal se ${receivedEach} electron leta hai — kul group ${transferred} leta hai`
-          : `group ke andar ${contributedEach} electron share karta hai`
+          ? `shares ${contributedEach} electron inside the group and receives ${receivedEach} electron from the metal — the group receives ${transferred} in total`
+          : `shares ${contributedEach} electron inside the group`
       }
       if (nonMetalCount === r.count && r.count > 0 && transferred % r.count === 0) {
         const per = transferred / r.count
         charge = `${r.symbol}${per === 1 ? '−' : `${per}−`}`
       } else if (transferred > 0) {
-        charge = `group par kul ${transferred === 1 ? '−' : `${transferred}−`}`
+        charge = `group total ${transferred === 1 ? '−' : `${transferred}−`}`
       }
     } else if (info.kind === 'metallic') {
       contributedEach = v
-      role = `har ${r.symbol} atom ke ${v} outer electrons shared electron sea mein jate hain`
+      role = `each ${r.symbol} atom puts its ${v} outer electrons into the shared electron sea`
     } else {
       const oxy = oxyacidContext(info.rows)
       if (oxy && r.symbol === oxy.centre) {
         // Centre bonded to every oxygen: double bonds to terminal O,
         // single bond to each OH oxygen. HClO4 Cl gives 7, lone 0.
         contributedEach = 2 * (oxy.oxygenCount - oxy.hydroxylCount) + oxy.hydroxylCount
-        role = `${r.symbol} centre mein hai aur har oxygen se bound hai — ${oxy.oxygenCount - oxy.hydroxylCount} terminal O se double bond, ${oxy.hydroxylCount} OH oxygen se single bond; kul ${contributedEach} electrons shared pairs mein deta hai`
+        role = `${r.symbol} is the centre and is bonded to every oxygen — double bonds to ${oxy.oxygenCount - oxy.hydroxylCount} terminal O atoms, single bond to ${oxy.hydroxylCount} OH oxygen; it puts ${contributedEach} electrons into shared pairs in total`
       } else if (oxy && r.symbol === 'O') {
         contributedEach = 2
-        role = 'har O centre se bound hai — terminal O double bond se 2 electrons share karta hai, OH wala O centre aur H dono se 1-1 share karta hai; O–O bond nahi hai'
+        role = 'every O is bonded to the centre — a terminal O shares 2 of its own electrons in the double bond (one in each shared pair) and keeps 4 lone electrons; the OH oxygen shares 1 electron with the centre and 1 with H, and also keeps 4 lone electrons. There is no O–O bond'
       } else if (oxy && r.symbol === 'H') {
         contributedEach = 1
-        role = 'har H centre se nahi, ek oxygen se bound hai (OH group) aur apna 1 electron share karta hai'
+        role = 'each H is bonded to an oxygen (OH group), not to the centre, and shares its 1 electron'
       } else {
         contributedEach = bondContributionOf(r.symbol)
         const lone = contributedEach === null ? null : v - contributedEach
-        role = `har ${r.symbol} atom ${contributedEach} electron${contributedEach === 1 ? '' : 's'} shared pairs mein deta hai, ${lone} lone rehte hain`
+        role = `each ${r.symbol} atom puts ${contributedEach} electron${contributedEach === 1 ? '' : 's'} into shared pairs and keeps ${lone} lone`
       }
       charge = '0 (neutral)'
     }
     const loneEach = v === null || contributedEach === null ? null : v - contributedEach
     return {
       symbol: r.symbol, name: r.name, count: r.count,
+      atomicNumber: ATOMIC_NUMBER[r.symbol] ?? null,
+      totalElectronsEach: ATOMIC_NUMBER[r.symbol] ?? null,
       valenceEach: v, valenceTotal: r.valenceTotal,
       contributedEach,
       contributedTotal: contributedEach === null ? null : contributedEach * r.count,
