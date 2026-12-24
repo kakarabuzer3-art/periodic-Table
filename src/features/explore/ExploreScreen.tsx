@@ -66,6 +66,7 @@ export function ExploreScreen({ filterRightSlot, tempRightSlot }: ExploreScreenP
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        if (document.querySelector('[aria-modal="true"], dialog[open]')) return // modal owns the keyboard
         e.preventDefault()
         searchRef.current?.focus()
         searchRef.current?.select()

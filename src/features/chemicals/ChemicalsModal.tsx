@@ -155,7 +155,7 @@ const ORDER_WORD = ['', 'single', 'double', 'triple'] as const
  * wheel/pinch zoom silently, motion off until Rotate is pressed.
  * No bounding frame, no Reset, no zoom chips.
  */
-function AtomModel3D({ composition, name, typeLabel }: { composition: Composition; name: string; typeLabel: string }) {
+function AtomModel3D({ composition, name, typeLabel, formula }: { composition: Composition; name: string; typeLabel: string; formula?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rotation = useRef({ x: 0.22, y: 0.38 })
   const drag = useRef<{ startX: number; startY: number; px: number; py: number; moved: boolean } | null>(null)
@@ -177,6 +177,13 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   const suppressHoverRef = useRef<string | null>(null)
   const [prevName, setPrevName] = useState(name)
   if (prevName !== name) { setPrevName(name); setSelectedAtom(null); setHighlight(null); setSelectedBondKey(null); setHoverBonds(null) }
+  // Stale highlight refs must not survive an entry change (Kakar audit):
+  // state resets above, refs reset here so the canvas cannot redraw the
+  // previous entry's amber bonds on the new entry.
+  useEffect(() => {
+    selectedRef.current = null; highlightRef.current = null; selectedBondsRef.current = null
+    hoverRef.current = null; suppressHoverRef.current = null; pulseUntilRef.current = 0
+  }, [name])
   const drawnRef = useRef(new Map<number, { cx: number; cy: number; radius: number; symbol: string }>())
   const wrapRef = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
@@ -185,21 +192,41 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   const [autoRotate, setAutoRotate] = useState(false)
   const autoRef = useRef(autoRotate)
   useEffect(() => { autoRef.current = autoRotate }, [autoRotate])
-  const { balls, scaled } = useMemo(() => atomBalls(composition), [composition])
-  const bonds = useMemo(() => schematicBonds(balls, electronKind), [balls, electronKind])
+  const { balls, scaled } = useMemo(() => atomBalls(composition, formula, electronKind), [composition, formula, electronKind])
+  const bonds = useMemo(() => schematicBonds(balls, electronKind, formula), [balls, electronKind, formula])
   const accounting = useMemo(
     () => electronAccounting(composition, typeLabel, false, balls, bonds, scaled),
     [composition, typeLabel, balls, bonds, scaled],
   )
 
-  /** Bond sentences in plain words, grouped by the two elements. */
+  /** Bond sentences in plain words, grouped by the two elements.
+   * Centre element first (never hydrogen first), real atom counts, and
+   * the tap result stated: every stick in the group highlights together.
+   * Ionic contact counts are schematic — a real lattice has many
+   * neighbours, so the sentence says so instead of claiming exactness. */
   const bondSentences = useMemo(() => {
-    const groups = new Map<string, { a: string; b: string; indices: number[]; orders: Map<number, number> }>()
+    // Centre = element whose single most-connected atom has most bonds
+    // (Cl degree 4 in HClO4, not oxygen's element-total degree).
+    const atomDegree = balls.map(() => 0)
+    for (const [x, y] of bonds) { atomDegree[x]!++; atomDegree[y]!++ }
+    const degreeOf = new Map<string, number>()
+    balls.forEach((ball, i) => {
+      degreeOf.set(ball.symbol, Math.max(degreeOf.get(ball.symbol) ?? 0, atomDegree[i]!))
+    })
+    const groups = new Map<string, { a: string; b: string; indices: number[]; orders: Map<number, number>; aAtoms: Set<number>; bAtoms: Set<number> }>()
     bonds.forEach(([x, y], bi) => {
-      const [a, b] = [balls[x]!.symbol, balls[y]!.symbol].sort()
-      const key = `${a}-${b}`
-      const group = groups.get(key) ?? { a: a!, b: b!, indices: [], orders: new Map<number, number>() }
+      let [a, b] = [balls[x]!.symbol, balls[y]!.symbol]
+      let [ai, bidx] = [x, y]
+      // Centre first: hydrogen never leads; otherwise the element with
+      // more connections in this model leads (Cl before O in HClO4).
+      if (a === 'H' || (b !== 'H' && (degreeOf.get(b!) ?? 0) > (degreeOf.get(a!) ?? 0))) {
+        ;[a, b] = [b, a];[ai, bidx] = [bidx, ai]
+      }
+      const key = [a, b].sort().join('-')
+      const group = groups.get(key) ?? { a: a!, b: b!, indices: [], orders: new Map<number, number>(), aAtoms: new Set<number>(), bAtoms: new Set<number>() }
+      if (group.a !== a) { ai = y; bidx = x }
       group.indices.push(bi)
+      group.aAtoms.add(ai); group.bAtoms.add(bidx)
       const order = accounting.bondOrders[bi] ?? 0
       group.orders.set(order, (group.orders.get(order) ?? 0) + 1)
       groups.set(key, group)
@@ -208,27 +235,27 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       const nameA = ELEMENT_INFO[g.a]!.name
       const nameB = ELEMENT_INFO[g.b]!.name
       const total = g.indices.length
+      const ionicOnly = electronKind === 'ionic' && [...g.orders.keys()].every((o) => o === 0)
       const parts = [...g.orders.entries()]
         .sort((x, y) => y[0] - x[0])
         .map(([order, count]) =>
           order === 0
             ? electronKind === 'ionic'
-              ? `${count} ionic attraction${count === 1 ? '' : 's'} (electrons transferred, not shared)`
+              ? `${count} schematic ionic contact${count === 1 ? '' : 's'} (attraction, not a shared pair — the count shown is schematic, a real lattice has many neighbours)`
               : `${count} connection${count === 1 ? '' : 's'} shown — bond order not stated for this entry`
             : `${count} ${ORDER_WORD[order] ?? 'single'} bond${count === 1 ? '' : 's'}`,
         )
-      const text =
-        g.a === g.b
-          ? `${nameA} atoms connect to each other with ${parts.join(' and ')}.`
-          : total === 1 && g.orders.size === 1
-            ? `${nameA} connects to ${nameB} with ${parts[0]!.replace(/^1 /, 'one ')}.`
-            : `${nameA} connects to ${nameB} with ${parts.join(' and ')}.`
-      const labelParts = [...g.orders.entries()].sort((x,y)=>y[0]-x[0]).map(([order,count])=> order===0 ? (electronKind==='ionic' ? `${count} ionic attraction${count===1?'':'s'}` : `${g.a}–${g.b} connections, bond order not stated (${count})`) : `${g.a}–${g.b} ${ORDER_WORD[order] ?? 'single'} bond${count===1?'':'s'} (${count})`)
-      return { key: `${g.a}-${g.b}`, text, indices: g.indices, label: labelParts.join(' and ') }
+      const bCount = g.bAtoms.size
+      const text = ionicOnly
+        ? `${nameA} and ${nameB} ions attract each other — ${parts.join(' and ')}. Tap to highlight all ${total} shown.`
+        : g.a === g.b
+          ? `${nameA} atoms connect to each other with ${parts.join(' and ')}. Tap to highlight all ${total}.`
+          : `${nameA} connects to ${bCount} ${nameB.toLowerCase()} atom${bCount === 1 ? '' : 's'} with ${parts.join(' and ')}. Tap to highlight all ${total}.`
+      const labelParts = [...g.orders.entries()].sort((x,y)=>y[0]-x[0]).map(([order,count])=> order===0 ? (electronKind==='ionic' ? `${count} schematic ionic contact${count===1?'':'s'}` : `${g.a}–${g.b} connections, bond order not stated (${count})`) : `${g.a}–${g.b} ${ORDER_WORD[order] ?? 'single'} bond${count===1?'':'s'} (${count})`)
+      return { key: [g.a, g.b].sort().join('-'), text, indices: g.indices, label: labelParts.join(' and ') }
     })
   }, [balls, bonds, accounting, electronKind])
 
-  /** Strongest electron pull among the bonds, in one plain line. */
   const polarLine = useMemo(() => {
     if (electronKind === 'ionic') return 'Here electrons are transferred to form ions, not shared in a polar bond, so δ+ / δ− partial charges do not apply to the ionic attraction.'
     if (electronKind === 'metallic') return 'In a metal the outer electrons form a shared sea, so δ+ / δ− bond-end labels do not apply.'
@@ -776,6 +803,16 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         <li className="inline-flex items-center gap-1.5 text-slate-200">{stickMark([7])}<span className="text-muted">single bond</span></li>
         <li className="inline-flex items-center gap-1.5 text-slate-200">{stickMark([4, 10])}<span className="text-muted">double bond</span></li>
         <li className="inline-flex items-center gap-1.5 text-slate-200">{stickMark([2.5, 7, 11.5])}<span className="text-muted">triple bond</span></li>
+        {electronKind === 'ionic' && (
+          <li className="inline-flex items-center gap-1.5">
+            <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true" className="flex-none"><line x1="2" y1="7" x2="32" y2="7" stroke="#94a3b8" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" /></svg>
+            <span className="text-muted">dashed = ionic attraction (schematic contact, not a shared pair)</span>
+          </li>
+        )}
+        <li className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-8 flex-none rounded-full bg-amber-400" aria-hidden="true" />
+          <span className="text-muted">amber = highlighted bond</span>
+        </li>
         {showElectrons && (
           <>
             <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on a bond = shared electrons</li>
@@ -870,7 +907,7 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
   )
   const info = electronInfoOf(composition, entry.typeLabel, entry.isMixture ?? false)
   const atomRows = atomElectronRows(composition, entry.typeLabel, entry.isMixture ?? false)
-  const en = electronegativityInfo(composition, entry.typeLabel, entry.isMixture ?? false)
+  const en = electronegativityInfo(composition, entry.typeLabel, entry.isMixture ?? false, entry.formula ?? undefined)
   return (
     <div>
       <p className="font-semibold text-text">Electrons — how many are shared or transferred</p>
@@ -879,28 +916,28 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
         <div className="mt-3 overflow-x-auto">
           <p className="text-xs font-semibold text-text">Electrons of every atom — first, second, third</p>
           <p className="mt-0.5 text-xs">Where a whole-number count is shown: electrons the atom itself puts into bonds + its lone electrons = its own outer electrons. Where the formula alone cannot fix that split, the table says so instead of inventing fractions. Atomic number Z also equals the total electrons in one neutral atom.</p>
-          <table className="mt-1.5 w-full min-w-[640px] text-left text-xs">
+          <table className="mt-1.5 w-full text-left text-xs">
             <thead>
               <tr className="border-b border-line text-muted">
                 <th className="py-1.5 pr-2 font-semibold">Atom</th>
-                <th className="py-1.5 pr-2 font-semibold">Z = total electrons (neutral atom)</th>
+                <th className="hidden py-1.5 pr-2 font-semibold sm:table-cell">Z = total electrons (neutral atom)</th>
                 <th className="py-1.5 pr-2 font-semibold">Outer electrons (each atom)</th>
                 <th className="py-1.5 pr-2 font-semibold">In bonds (each atom)</th>
                 <th className="py-1.5 pr-2 font-semibold">Lone (each atom)</th>
-                <th className="py-1.5 pr-2 font-semibold">Electronegativity</th>
-                <th className="py-1.5 font-semibold">What it does · charge</th>
+                <th className="hidden py-1.5 pr-2 font-semibold md:table-cell">Electronegativity</th>
+                <th className="hidden py-1.5 font-semibold lg:table-cell">What it does · charge</th>
               </tr>
             </thead>
             <tbody>
               {atomRows.map((r) => (
                 <tr key={r.symbol} className="border-b border-line/50 align-top">
                   <td className="py-1.5 pr-2 font-semibold text-text">{r.symbol} · {r.name} × {r.count}</td>
-                  <td className="py-1.5 pr-2">{r.atomicNumber ?? '—'}</td>
+                  <td className="hidden py-1.5 pr-2 sm:table-cell">{r.atomicNumber ?? '—'}</td>
                   <td className="py-1.5 pr-2">{r.valenceEach === null ? 'depends on compound' : r.valenceEach}</td>
                   <td className="py-1.5 pr-2">{r.contributedEach === null ? 'not fixed by formula alone' : `${r.contributedEach} (total ${r.contributedTotal})`}</td>
                   <td className="py-1.5 pr-2">{r.loneEach === null ? '—' : `${r.loneEach} (total ${r.loneTotal})`}</td>
-                  <td className="py-1.5 pr-2">{r.electronegativity === null ? 'no value' : r.electronegativity.toFixed(2)}</td>
-                  <td className="py-1.5">{r.role}{r.charge ? <> · <strong className="text-text">{r.charge}</strong></> : null}</td>
+                  <td className="hidden py-1.5 pr-2 md:table-cell">{r.electronegativity === null ? 'no value' : r.electronegativity.toFixed(2)}</td>
+                  <td className="hidden py-1.5 lg:table-cell">{r.role}{r.charge ? <> · <strong className="text-text">{r.charge}</strong></> : null}</td>
                 </tr>
               ))}
             </tbody>
@@ -909,15 +946,15 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
       )}
       {info.totalValence !== null && (
         <p className="mt-2 text-xs">
-          Total outer (valence) electrons: <strong className="text-text">{info.totalValence}</strong>
-          {info.sharedPairs !== null && <> · approx. <strong className="text-text">{info.sharedPairs} shared pairs</strong> ({info.sharedPairs * 2} shared electrons) — schematic Lewis estimate</>}
+          Exact from the formula — total outer (valence) electrons: <strong className="text-text">{info.totalValence}</strong>
+          {info.sharedPairs !== null && <> · estimate: approx. <strong className="text-text">{info.sharedPairs} shared pairs</strong> ({info.sharedPairs * 2} shared electrons) — schematic Lewis estimate, not an exact count</>}
           {' '}· Press Show electrons in the 3D view to see the valence-electron dots where the model can draw them exactly; inner electrons are not shown, and very large or unknown-valence formulas are not drawn with invented dots.
         </p>
       )}
       {atomRows.some((r) => r.symbol === 'O') && (
         <div className="mt-3 rounded-lg border border-red-400/40 bg-red-400/10 p-3 text-xs leading-relaxed">
           <p className="font-semibold text-text">Where are oxygen's 6 outer electrons?</p>
-          <p className="mt-1">Oxygen has atomic number 8: 8 electrons in total, 6 outer. How the 6 split between bonds and lone pairs depends on the compound — see the oxygen row in the table for this entry. Examples: in a terminal C=O / Cl=O double bond, 2 are in shared pairs and 4 are lone (2 + 4 = 6); in an OH group, 1 + 1 are in bonds and 4 are lone (1 + 1 + 4 = 6); in water each oxygen has 2 bond electrons and 4 lone; in peroxide (O–O) and oxide ions (O2−) the split is different again. No electron is missing or counted twice.</p>
+          <p className="mt-1">Oxygen has atomic number 8: 8 electrons in total, 6 outer. How the 6 split between bonds and lone pairs depends on the compound — see the oxygen row in the table for this entry. Examples: in a terminal C=O / Cl=O double bond, 2 are in shared pairs and 4 are lone (2 + 4 = 6); in an OH group, 1 + 1 are in bonds and 4 are lone (1 + 1 + 4 = 6); in water each oxygen has 2 bond electrons and 4 lone; in peroxide (O–O) each oxygen still has 6 outer electrons of its own (1 in the O–O bond, 1 in the O–H or other bond, 4 lone); an oxide ion O2− is different — it has gained 2 electrons, so it has 8 outer electrons, all lone. A neutral oxygen atom always starts with 6; ions gain or lose. No electron is missing or counted twice.</p>
         </div>
       )}
       {en.rows.length > 0 && (
@@ -925,7 +962,9 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
           <p className="text-xs font-semibold text-text">Electronegativity — who pulls the electrons?</p>
           <p className="mt-1 text-xs leading-relaxed">
             Electronegativity is how strongly an atom pulls shared electrons toward itself.
-            A higher number means a stronger pull.
+            A higher number means a stronger pull. Values are on the Pauling scale, which runs
+            from about 0.7 (caesium, weakest pull) to about 4.0 (fluorine, strongest pull) —
+            so 3.44 for oxygen is near the strong end, and 2.20 for hydrogen is in the middle.
           </p>
           <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Electronegativity values">
             {en.rows.map((r) => (
@@ -1151,8 +1190,9 @@ function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
           <div className="aspect-[4/3] w-full overflow-hidden bg-panel-2">
             <img
               src={photo.thumbUrl}
-              alt=""
+              alt={`Real-world photo of ${entry.name}: ${photo.caption}`}
               loading="eager"
+              decoding="async"
               onError={() => setFailed(true)}
               className="h-full w-full object-contain"
             />
@@ -1283,7 +1323,7 @@ function DetailPage({
           <RealWorldPhoto key={entry.id} entry={entry} />
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             {composition ? (
-              <AtomModel3D composition={composition} name={entry.name} typeLabel={entry.typeLabel} />
+              <AtomModel3D composition={composition} name={entry.name} typeLabel={entry.typeLabel} formula={entry.formula ?? undefined} />
             ) : (
               <>
                 <p className="font-semibold text-text">3D atom view</p>
@@ -1496,7 +1536,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             positionLabel={selectedIndex >= 0 ? `${selectedIndex + 1} of ${visible.length} in current list` : 'Opened from Learn'}
             onBack={backToList}
             onPrev={selectedIndex > 0 ? () => goToEntry(visible[selectedIndex - 1]!.id) : null}
-            onNext={selectedIndex < visible.length - 1 ? () => goToEntry(visible[selectedIndex + 1]!.id) : null}
+            onNext={selectedIndex >= 0 && selectedIndex < visible.length - 1 ? () => goToEntry(visible[selectedIndex + 1]!.id) : null}
           />
         ) : showLearn ? (
           <LearnSection onBack={backFromLearn} onOpenEntry={openEntryFromLearn} />

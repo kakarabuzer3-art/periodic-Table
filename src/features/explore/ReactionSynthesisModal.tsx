@@ -398,14 +398,14 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
   useEffect(() => {
     if (!isOpen) return
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') {
+      if (ev.key === 'Escape' && !phase2Open) {
         ev.preventDefault()
         onClose()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [isOpen, onClose])
+  }, [isOpen, onClose, phase2Open])
 
   const analysis = useMemo(() => analyzeReaction(reactants), [reactants])
   const ieSorted = useMemo(

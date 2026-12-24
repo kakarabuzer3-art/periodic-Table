@@ -176,6 +176,8 @@ export function HeatDimmer({
               commitText()
               ;(ev.target as HTMLInputElement).blur()
             } else if (ev.key === 'Escape') {
+              ev.preventDefault()
+              ev.stopPropagation()
               setText(null)
               ;(ev.target as HTMLInputElement).blur()
             }

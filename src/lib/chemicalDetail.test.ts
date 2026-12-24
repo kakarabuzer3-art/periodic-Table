@@ -49,6 +49,8 @@ describe('chemical detail helpers', () => {
       offScale: 'above',
     })
     expect(phPositionOf(undefined)).toBeNull()
+    // Text that refuses a range must not become a pH 2-5 marker (v7.41.0).
+    expect(phPositionOf('No single range is stated here (many weak-acid solutions fall roughly in pH 2–5).')).toBeNull()
   })
 
   it('normalises strength words from type labels', () => {
@@ -259,14 +261,57 @@ describe('chemical detail helpers', () => {
     expect(spanY).toBeGreaterThan(1.8)
   })
 
+  it('teacher-audit bond mistakes fixed (v7.41.0): acetic, chloroacetic, TCA, chlorosulfonic, hypophosphorous, ammonium hydroxides, DAP, copper sulfate', () => {
+    const pairsOf = (id: string) => {
+      const entry = ACID_BASE_CHEMICALS.find((e) => e.id === id)!
+      const comp = compositionOf(entry.formula!)!
+      const info = electronInfoOf(comp, entry.typeLabel, false)
+      const { balls } = atomBalls(comp, entry.formula!, info.kind)
+      const bonds = schematicBonds(balls, info.kind, entry.formula!)
+      const pairs: Record<string, number> = {}
+      for (const [a, b] of bonds) {
+        const k = [balls[a]!.symbol, balls[b]!.symbol].sort().join('-')
+        pairs[k] = (pairs[k] ?? 0) + 1
+      }
+      return { pairs, info, bonds, balls, entry, comp }
+    }
+    // Acetic acid CH3COOH: 3x C-H + 1x O-H, never 2x O-H.
+    expect(pairsOf('acetic-acid').pairs).toMatchObject({ 'C-H': 3, 'H-O': 1, 'C-C': 1, 'C-O': 2 })
+    // Chloroacetic / trichloroacetic: C-Cl bonds, no Cl-O.
+    expect(pairsOf('chloroacetic-acid').pairs).toMatchObject({ 'C-Cl': 1, 'C-H': 2, 'H-O': 1 })
+    expect(pairsOf('chloroacetic-acid').pairs['Cl-O']).toBeUndefined()
+    expect(pairsOf('trichloroacetic-acid').pairs).toMatchObject({ 'C-Cl': 3, 'H-O': 1 })
+    expect(pairsOf('trichloroacetic-acid').pairs['Cl-O']).toBeUndefined()
+    // Chlorosulfonic acid: S-Cl + 3x S-O + O-H.
+    expect(pairsOf('chlorosulfonic-acid').pairs).toMatchObject({ 'Cl-S': 1, 'O-S': 3, 'H-O': 1 })
+    // Hypophosphorous acid: 2x P-H + 1x O-H.
+    expect(pairsOf('hypophosphorous-acid').pairs).toMatchObject({ 'H-P': 2, 'H-O': 1, 'O-P': 2 })
+    // Ammonium / quaternary hydroxides: ionic, N-H or C-N, OH separate.
+    const nh4oh = pairsOf('ammonium-hydroxide')
+    expect(nh4oh.info.kind).toBe('ionic')
+    expect(nh4oh.pairs).toMatchObject({ 'H-N': 4, 'H-O': 1 })
+    const tmah = pairsOf('tetramethylammonium-hydroxide')
+    expect(tmah.info.kind).toBe('ionic')
+    expect(tmah.pairs).toMatchObject({ 'C-N': 4, 'C-H': 12, 'H-O': 1 })
+    // DAP: 2x NH4+ + HPO4, P-O x4, no P-H, no covalent N-O.
+    const dap = pairsOf('dap-fertilizer')
+    expect(dap.pairs).toMatchObject({ 'O-P': 4, 'H-N': 8, 'H-O': 1 })
+    expect(dap.pairs['H-P']).toBeUndefined()
+    // Copper sulfate hydrate: S-O x4, water O-H x10, no Cu-H / H-S.
+    const cu = pairsOf('copper-sulfate')
+    expect(cu.pairs).toMatchObject({ 'O-S': 4, 'H-O': 10 })
+    expect(cu.pairs['Cu-H']).toBeUndefined()
+    expect(cu.pairs['H-S']).toBeUndefined()
+  })
+
   it('bond graph audit: all 399 entries connected, O–O only where real', () => {
     for (const entry of ACID_BASE_CHEMICALS) {
       if (!entry.formula || entry.isMixture) continue
       const comp = compositionOf(entry.formula)
       if (!comp) continue
       const info = electronInfoOf(comp, entry.typeLabel, false)
-      const { balls, scaled } = atomBalls(comp)
-      const bonds = schematicBonds(balls, info.kind)
+      const { balls, scaled } = atomBalls(comp, entry.formula, info.kind)
+      const bonds = schematicBonds(balls, info.kind, entry.formula)
       const adj = balls.map(() => [] as number[])
       bonds.forEach(([a, b]) => { adj[a]!.push(b); adj[b]!.push(a) })
       const seen = new Set([0]); const queue = [0]

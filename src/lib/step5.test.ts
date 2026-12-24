@@ -60,6 +60,9 @@ describe('compare mode', () => {
     expect(highlightIndices(z.numeric)).toEqual({ max: [1], min: [0] })
     expect(highlightIndices([null, 5])).toEqual({ max: [], min: [] })
     expect(highlightIndices([5, 5])).toEqual({ max: [], min: [] })
+    // Density highlight compares one unit: Rn 9.73 g/L is far less dense than Li 0.534 g/cm3.
+    const density = compareRows([el('Rn'), el('Li')]).find((r) => r.label === 'Density')!
+    expect(highlightIndices(density.numeric).max).toEqual([1])
   })
 })
 

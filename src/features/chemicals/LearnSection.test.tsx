@@ -90,7 +90,7 @@ describe('LearnSection', () => {
 
     await user.type(screen.getByLabelText(/Search Learn sections/i), 'bleach mixing')
     expect(screen.getByText(/Showing 1 of 4 sections/)).toBeVisible()
-    await user.click(screen.getByRole('button', { name: /Safety and honest limits/i }))
+    // Search auto-opens the matched section (no extra tap needed).
     expect(screen.getByText(/poisonous chlorine gas/i)).toBeVisible()
     await user.click(screen.getByRole('button', { name: /Open Bleach/i }))
     expect(onOpenEntry).toHaveBeenCalledWith('bleach')
