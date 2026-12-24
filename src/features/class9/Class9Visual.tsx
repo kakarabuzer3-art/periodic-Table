@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import type { VisualKind } from './class9Lessons'
+import type { Class9Family } from './class9Families'
+import { classify } from '../../domain/classification'
+import { positionOf } from '../../domain/layout'
+import { CANONICAL_ELEMENTS } from '../../domain/canonical'
 
 /**
  * Lightweight canvas 3D-style visuals for Class 9 lessons (v7.47.0).
  * Motion is OFF until the student presses Play. Drag rotates the
  * atom / bonding / organic models. Zoom buttons scale every visual.
  */
-export function Class9Visual({ kind, caption }: { kind: VisualKind; caption: string }) {
+export function Class9Visual({ kind, caption, family }: { kind: VisualKind; caption: string; family?: Class9Family }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [playing, setPlaying] = useState(false)
   const [zoom, setZoom] = useState(1)
@@ -20,7 +24,7 @@ export function Class9Visual({ kind, caption }: { kind: VisualKind; caption: str
     setZoom(1)
     stateRef.current.angle = 0.6
     stateRef.current.t = 0
-  }, [kind])
+  }, [kind, family?.id])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -69,7 +73,7 @@ export function Class9Visual({ kind, caption }: { kind: VisualKind; caption: str
       const cx = w / 2, cy = h / 2, t = st.t
 
       const atomModel = (ox: number, protons: number, neutrons: number, shells: number[], symbol: string) => {
-        const R = [58, 102, 146]
+        const R = shells.map((_, i) => 58 + i * 44)
         shells.forEach((n, si) => {
           ctx.beginPath()
           ctx.ellipse(ox, cy, R[si]!, R[si]! * Math.cos(st.tilt), st.angle * 0.3, 0, Math.PI * 2)
@@ -137,6 +141,40 @@ export function Class9Visual({ kind, caption }: { kind: VisualKind; caption: str
           text('Groups ↓  ·  Periods →', cx, y0 + rows * chh + 26, 15, '#7dd3fc', true)
           text('Group 1', x0 + cw / 2, y0 - 20, 12, '#fbbf24', true)
           text('Noble gases', x0 + 8.5 * cw, y0 - 20, 12, '#c4b5fd', true)
+          break
+        }
+        case 'family': {
+          if (!family) break
+          // Mini periodic table (all 118, real positions) with this family lit up,
+          // plus a representative atom with its electron shells on the right.
+          const cell = Math.min(25, (w * 0.6) / 18)
+          const x0 = Math.max(14, cx - w * 0.47)
+          const y0 = cy - cell * 4.9
+          for (let z = 1; z <= 118; z++) {
+            const pos = positionOf(z)
+            const row = pos.row <= 7 ? pos.row - 1 : pos.row - 1.5
+            const x = x0 + (pos.col - 1) * cell
+            const y = y0 + row * cell
+            const mine = classify(z).category === family.id
+            ctx.fillStyle = mine ? family.color : 'rgba(100,116,139,0.22)'
+            ctx.strokeStyle = mine ? 'rgba(255,255,255,0.75)' : 'rgba(148,163,184,0.18)'
+            ctx.lineWidth = mine ? 1.4 : 1
+            ctx.beginPath(); ctx.roundRect(x + 1, y + 1, cell - 2, cell - 2, 4); ctx.fill(); ctx.stroke()
+            if (mine && cell >= 19) {
+              text(CANONICAL_ELEMENTS[z - 1]![0], x + cell / 2, y + cell / 2, Math.min(11, cell * 0.44), '#0f172a', true)
+            }
+          }
+          text(`${family.label} · ${family.count} elements`, x0 + cell * 9, y0 - 20, 15, family.color, true)
+          const rep = family.representative
+          const ax = cx + w * 0.31
+          const scale = rep.shells.length > 3 ? 0.52 : 0.78
+          ctx.save()
+          ctx.translate(ax, cy - 14); ctx.scale(scale, scale); ctx.translate(-ax, -(cy - 14))
+          atomModel(ax, rep.protons, rep.neutrons, rep.shells, '')
+          ctx.restore()
+          ball(ax, cy - 14, 26, family.color, rep.symbol)
+          text(`${rep.name} atom`, ax, cy + 118, 15, '#e2e8f0', true)
+          text(`shells ${rep.shells.join(', ')}`, ax, cy + 140, 13, '#94a3b8')
           break
         }
         case 'metals': {
@@ -298,7 +336,7 @@ export function Class9Visual({ kind, caption }: { kind: VisualKind; caption: str
     }
     raf = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(raf)
-  }, [kind])
+  }, [kind, family])
 
   const dragRef = useRef<{ x: number; y: number } | null>(null)
   return (

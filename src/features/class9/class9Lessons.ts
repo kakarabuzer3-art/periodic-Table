@@ -1,5 +1,5 @@
 export type VisualKind =
-  | 'states' | 'atom' | 'isotopes' | 'shells' | 'table' | 'metals' | 'ions'
+  | 'states' | 'atom' | 'isotopes' | 'shells' | 'table' | 'metals' | 'family' | 'ions'
   | 'bonding' | 'formula' | 'equation' | 'ph' | 'mole' | 'solution' | 'electro' | 'organic'
 
 export interface Class9Chapter {
@@ -260,6 +260,8 @@ export const CLASS9_CHAPTERS: Class9Chapter[] = [
       'Group 1: alkali metals (Li, Na, K) — very reactive, 1 outer electron.',
       'Group 17: halogens (F, Cl, Br) — reactive non-metals, 7 outer electrons.',
       'Group 18: noble gases (He, Ne, Ar) — full outer shells, almost no reactions.',
+      'The table has 10 families in all: alkali metals, alkaline earth metals, transition metals, post-transition metals, metalloids, reactive nonmetals, halogens, noble gases, lanthanoids and actinoids. Explore each family below.',
+      'Exam line: hydrogen sits in group 1 but is NOT an alkali metal. The lanthanoid and actinoid rows are drawn below only to keep the table narrow.',
       'Moving across a period, properties change gradually; the pattern repeats each period — that is why it is called periodic.',
     ],
     example:
@@ -268,7 +270,7 @@ export const CLASS9_CHAPTERS: Class9Chapter[] = [
       'Group number is not the number of shells — that is the period. Group tells outer electrons; period tells shells.',
     visual: 'table',
     visualCaption: 'A small map of the table: groups go down, periods go across.',
-    keywords: 'periodic table groups periods families alkali halogens noble gases columns rows',
+    keywords: 'periodic table groups periods families alkali alkaline earth transition post-transition metalloids reactive nonmetals halogens noble gases lanthanoids actinoids columns rows',
   },
   {
     id: 'read-element-box',
@@ -305,6 +307,7 @@ export const CLASS9_CHAPTERS: Class9Chapter[] = [
       'Metalloids (B, Si, Ge, As, Sb, Te): semi-conductors — silicon is the heart of computer chips.',
       'Metal oxides are usually basic; non-metal oxides are usually acidic.',
       'Metals tend to lose electrons in reactions; non-metals tend to gain or share them.',
+      'The 10 families split this way: alkali, alkaline earth, transition, post-transition, lanthanoid and actinoid families are metals; reactive nonmetals, halogens and noble gases are non-metals; metalloids sit between. Explore each family below.',
     ],
     example:
       'Copper wire carries electricity because copper is a metal. The plastic coating does not, because it is made of non-metal compounds — that is why the wire is safe to touch.',

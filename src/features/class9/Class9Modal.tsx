@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Check, Lightbulb, Search, TriangleAlert, X } from 'lucide-react'
 import { CLASS9_CHAPTERS, CLASS9_PARTS } from './class9Lessons'
 import { Class9Visual } from './Class9Visual'
+import { Class9FamilyExplorer } from './Class9FamilyExplorer'
 import { loadJson, saveJson } from '../../lib/storage'
 
 const DONE_KEY = 'pt-class9-done-v1'
@@ -198,6 +199,10 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
                 </li>
               ))}
             </ul>
+
+            {(chapter.id === 'periodic-table' || chapter.id === 'metals-nonmetals') && (
+              <Class9FamilyExplorer />
+            )}
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-line bg-panel/70 p-4">
