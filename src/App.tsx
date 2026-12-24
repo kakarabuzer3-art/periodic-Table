@@ -1,4 +1,4 @@
-import { FlaskConical, Moon, Scale, Sun } from 'lucide-react'
+import { BookOpen, FlaskConical, Moon, Scale, Sun } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { datasetMeta } from './data/index.ts'
 import { ConfidenceLegend } from './features/detail/Confidence.tsx'
@@ -27,6 +27,10 @@ const QuantumPeriodicTableModal = quantumSection.Component
 const ReactionSynthesisModal = reactionSection.Component
 const CompareExportModal = compareSection.Component
 const ChemicalsModal = chemicalsSection.Component
+const class9Section = createLazySection(() =>
+  import('./features/class9/Class9Modal.tsx').then((m) => ({ default: m.Class9Modal })),
+)
+const Class9Modal = class9Section.Component
 
 type ThemeMode = 'dark' | 'light'
 
@@ -61,6 +65,7 @@ export default function App() {
   const [isReactionLabOpen, setIsReactionLabOpen] = useState(false)
   const [isCompareOpen, setIsCompareOpen] = useState(false)
   const [isChemicalsOpen, setIsChemicalsOpen] = useState(false)
+  const [isClass9Open, setIsClass9Open] = useState(false)
 
   // Once opened, a section stays mounted (hidden) so reopening is instant
   // and its place/state is kept.
@@ -75,6 +80,7 @@ export default function App() {
         quantumSection.preload,
         reactionSection.preload,
         compareSection.preload,
+        class9Section.preload,
       ]),
     [],
   )
@@ -209,6 +215,27 @@ export default function App() {
                 Hover for instant real-world photos or slide temperatures from 0 K to 6,000 K to watch solid-liquid-gas transitions.
               </p>
             </button>
+            <button
+              type="button"
+              onClick={() => { markOpened('class9'); setIsClass9Open(true) }}
+              onMouseEnter={() => void class9Section.preload()}
+              onFocus={() => void class9Section.preload()}
+              onTouchStart={() => void class9Section.preload()}
+              title="Open Learn Chemistry — Class 9, step by step in simple words with 3D examples"
+              className="group rounded-xl border border-accent/60 bg-accent/10 p-3.5 text-left motion-safe:transition hover:border-accent hover:bg-accent/20"
+            >
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-accent">
+                  <BookOpen size={13} aria-hidden="true" /> Learn Chemistry
+                </span>
+                <span className="text-[0.65rem] text-muted group-hover:text-accent">Open &rarr;</span>
+              </div>
+              <p className="mt-1 font-semibold text-text">Class 9 — Chemistry A to Z, Step by Step</p>
+              <p className="mt-0.5 text-[0.7rem] text-muted">
+                Start from what chemistry is, then atom, electrons and the periodic table — 22 simple
+                steps with 3D examples for Class 9 students.
+              </p>
+            </button>
           </div>
         </footer>
 
@@ -239,6 +266,11 @@ export default function App() {
         {everOpened.has('chemicals') && (
           <SectionErrorBoundary label="Acids, Bases & Chemicals" onClose={() => setIsChemicalsOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Acids, Bases & Chemicals" />}>
             <ChemicalsModal isOpen={isChemicalsOpen} onClose={() => setIsChemicalsOpen(false)} />
+          </Suspense></SectionErrorBoundary>
+        )}
+        {everOpened.has('class9') && (
+          <SectionErrorBoundary label="Learn Chemistry — Class 9" onClose={() => setIsClass9Open(false)}><Suspense fallback={<SectionLoadingFallback label="Learn Chemistry — Class 9" />}>
+            <Class9Modal isOpen={isClass9Open} onClose={() => setIsClass9Open(false)} />
           </Suspense></SectionErrorBoundary>
         )}
         {everOpened.has('reaction') && (
