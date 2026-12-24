@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
 import { elements } from './data/index.ts'
+import { APP_VERSION } from './lib/appVersion.ts'
 
 function mockMedia({ wide, small }: { wide: boolean; small: boolean }) {
   window.matchMedia = ((query: string) => ({
@@ -30,6 +31,13 @@ beforeEach(() => {
 afterEach(() => {
   localStorage.clear()
   history.replaceState(null, '', '/')
+})
+
+describe('footer version (v7.51.0)', () => {
+  it('shows the app version small in the footer', () => {
+    render(<App />)
+    expect(screen.getByText(`v${APP_VERSION}`)).toBeInTheDocument()
+  })
 })
 
 describe('colour modes', () => {
