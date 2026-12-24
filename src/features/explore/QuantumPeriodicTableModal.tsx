@@ -27,6 +27,7 @@ import {
 import { kelvinToCelsiusRounded, phaseAtTemperature } from '../../lib/temperature.ts'
 import { TemperatureBar } from '../table/TemperatureBar.tsx'
 import { HeatDimmer } from '../table/HeatDimmer.tsx'
+import { useFocusTrap } from '../../hooks/useFocusTrap.ts'
 
 const PHASE_BADGE: Record<LabPhase, string> = {
   Solid: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
@@ -119,6 +120,8 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   const [labUnit, setLabUnit] = useState<LabUnit>(() => { const u = urlParams().get('unit'); return u && Object.hasOwn(LAB_UNIT_LABELS, u) ? (u as LabUnit) : 'g' })
   const lastTriggerRef = useRef<HTMLElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(rootRef, isOpen && !clickedElement)
   const [currencyOverride, setCurrencyOverride] = useState<string>('AUTO')
   // One heat setting for the whole Quantum Table: tiles, preview and the
   // Lab Measure section all read the phase at this temperature.
@@ -209,7 +212,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
     if (!isOpen) return
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape' && document.querySelector('dialog[open], [aria-label^="High-resolution macro photo"]')) return
-      if (ev.key === 'Escape') {
+      if (ev.key === 'Escape' && !(ev.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName))) {
         ev.preventDefault()
         if (clickedElement) {
           closeElementModal()
@@ -225,7 +228,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
 
   // Focus the element dialog when it opens and keep Tab inside it.
   useEffect(() => {
-    if (!clickedElement) return
+    if (!isOpen || !clickedElement) return
     const node = dialogRef.current
     node?.querySelector<HTMLElement>('button, input, select')?.focus()
     const onKey = (ev: KeyboardEvent) => {
@@ -246,7 +249,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [clickedElement])
+  }, [isOpen, clickedElement])
 
   // Shareable state: ?quantum=1&element=Fe&temp=2000&section=lab&amount=10&unit=g&pressure=1
   // (initial state above reads it; this effect writes it back as it changes)
@@ -302,6 +305,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
 
   return (
     <div
+      ref={rootRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby={headingId}
@@ -424,7 +428,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
                   if (!delta || ev.altKey || ev.ctrlKey || ev.metaKey) return
                   const next = elements.find((e) => e.number === hoveredElement.number + delta) ?? elements[delta > 0 ? elements.length - 1 : 0]!
                   ev.preventDefault(); hoverElement(next)
-                  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-z="${next.number}"]`)?.focus())
+                  const grid = ev.currentTarget; requestAnimationFrame(() => grid.querySelector<HTMLElement>(`[data-z="${next.number}"]`)?.focus())
                 }}
                 className="grid gap-1.5 min-w-[680px]"
                 style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))' }}

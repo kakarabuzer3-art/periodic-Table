@@ -26,6 +26,8 @@ export function CompareExportModal({ isOpen, onClose }: { isOpen: boolean; onClo
             (el) => el.offsetParent !== null,
           )
         : []
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     focusables()[0]?.focus()
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
@@ -49,6 +51,7 @@ export function CompareExportModal({ isOpen, onClose }: { isOpen: boolean; onClo
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
       previouslyFocused?.focus?.()
     }
   }, [isOpen, onClose])
@@ -67,7 +70,7 @@ export function CompareExportModal({ isOpen, onClose }: { isOpen: boolean; onClo
   if (!isOpen) return null
 
   return (
-    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Compare elements and export data">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Compare elements and export data">
       <div className="w-full max-w-4xl rounded-2xl border border-line bg-panel p-4 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
