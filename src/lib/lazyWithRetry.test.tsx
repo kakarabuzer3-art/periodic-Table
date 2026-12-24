@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { importWithRetry, SectionErrorBoundary, SectionLoadingFallback } from './lazyWithRetry.tsx'
 
@@ -10,9 +10,13 @@ describe('lazyWithRetry blank-section fix', () => {
     await expect(importWithRetry(loader)).resolves.toEqual({ ok: true })
     expect(loader).toHaveBeenCalledTimes(2)
   })
-  it('loading fallback is visible, never blank', () => {
+  it('loading fallback is delayed (no flash), then visible, never blank', () => {
+    vi.useFakeTimers()
     render(<SectionLoadingFallback label="Acids, Bases & Chemicals" />)
+    expect(screen.queryByRole('status')).toBeNull()
+    act(() => { vi.advanceTimersByTime(400) })
     expect(screen.getByRole('status')).toHaveTextContent(/Loading/)
+    vi.useRealTimers()
   })
   it('error boundary shows reload instead of blank screen', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
