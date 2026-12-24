@@ -64,6 +64,8 @@ const QuantumTile = memo(function QuantumTile({ el, phase, estimated, isActive, 
   return (
     <button
       type="button"
+      tabIndex={isActive ? 0 : -1}
+      data-z={el.number}
       onMouseEnter={() => onHover(el)}
       onFocus={() => onHover(el)}
       onClick={() => onOpen(el)}
@@ -113,7 +115,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   const [modalSection, setModalSection] = useState<'price' | 'lab'>(() =>
     urlParams().get('section') === 'lab' ? 'lab' : 'price',
   )
-  const [labAmount, setLabAmount] = useState<string>(() => urlParams().get('amount') ?? '10')
+  const [labAmount, setLabAmount] = useState<string>(() => { const a = Number(urlParams().get('amount')); return Number.isFinite(a) && a > 0 && a <= 1e9 ? String(a) : '10' })
   const [labUnit, setLabUnit] = useState<LabUnit>(() => { const u = urlParams().get('unit'); return u && Object.hasOwn(LAB_UNIT_LABELS, u) ? (u as LabUnit) : 'g' })
   const lastTriggerRef = useRef<HTMLElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
@@ -124,7 +126,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
     const t = Number(urlParams().get('temp'))
     return Number.isFinite(t) && t >= 0 && t <= 6000 && urlParams().get('temp') ? Math.round(t) : 298
   })
-  const [pressureAtm, setPressureAtm] = useState<string>(() => urlParams().get('pressure') ?? '1')
+  const [pressureAtm, setPressureAtm] = useState<string>(() => { const pr = Number(urlParams().get('pressure')); return Number.isFinite(pr) && pr >= 0.001 && pr <= 100 ? String(pr) : '1' })
   // Drag-and-drop specimen: the measured element becomes a draggable object,
   // like lab equipment. The tray below is the test drop target; Chemistry Lab
   // will read the same drag data when this section lives inside the Lab.
@@ -206,6 +208,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   useEffect(() => {
     if (!isOpen) return
     const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && document.querySelector('dialog[open], [aria-label^="High-resolution macro photo"]')) return
       if (ev.key === 'Escape') {
         ev.preventDefault()
         if (clickedElement) {
@@ -415,6 +418,14 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
               </div>
 
               <div
+                role="group" aria-label="Quantum periodic table. Use arrow keys to move between elements."
+                onKeyDown={(ev) => {
+                  const delta = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : ev.key === 'ArrowDown' ? 18 : ev.key === 'ArrowUp' ? -18 : 0
+                  if (!delta || ev.altKey || ev.ctrlKey || ev.metaKey) return
+                  const next = elements.find((e) => e.number === hoveredElement.number + delta) ?? elements[delta > 0 ? elements.length - 1 : 0]!
+                  ev.preventDefault(); hoverElement(next)
+                  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-z="${next.number}"]`)?.focus())
+                }}
                 className="grid gap-1.5 min-w-[680px]"
                 style={{ gridTemplateColumns: 'repeat(18, minmax(0, 1fr))' }}
               >

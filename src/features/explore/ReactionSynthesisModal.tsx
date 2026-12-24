@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   ArrowLeft,
   Atom,
@@ -24,6 +24,7 @@ import {
   lowestIe1,
   type LabView,
 } from '../../lib/reactionLab.ts'
+import { useFocusTrap } from '../../hooks/useFocusTrap.ts'
 import { DigitalScale } from './DigitalScale.tsx'
 import { EquationBalancerPanel } from './EquationBalancerPanel.tsx'
 import { RealWorldPanel } from './RealWorldPanel.tsx'
@@ -127,16 +128,21 @@ const BLOCK_STYLE: Record<string, string> = {
 /* ------------------------------------------------------------------ */
 interface TileProps {
   el: ElementRecord
+  tabbable: boolean
+  onFocusTile: (z: number) => void
   selectedCount: number
   onAdd: (el: ElementRecord) => void
   style: CSSProperties
 }
 
-const TableTile = memo(function TableTile({ el, selectedCount, onAdd, style }: TileProps) {
+const TableTile = memo(function TableTile({ el, tabbable, onFocusTile, selectedCount, onAdd, style }: TileProps) {
   return (
     <button
       type="button"
       style={style}
+      tabIndex={tabbable ? 0 : -1}
+      data-z={el.number}
+      onFocus={() => onFocusTile(el.number)}
       onClick={() => onAdd(el)}
       aria-pressed={selectedCount > 0}
       aria-label={`${el.number} ${el.name} (${el.symbol})${selectedCount > 0 ? `, selected ${selectedCount}` : ''}`}
@@ -179,6 +185,7 @@ function TablePicker({
   onAdd: (el: ElementRecord) => void
   selectedTotal: number
 }) {
+  const [focusZ, setFocusZ] = useState(1)
   const [rotateDeg, setRotateDeg] = useState(0)
   const [zoom, setZoom] = useState(1)
 
@@ -191,6 +198,8 @@ function TablePicker({
       <TableTile
         key={el.number}
         el={el}
+        tabbable={focusZ === el.number}
+        onFocusTile={setFocusZ}
         selectedCount={selectedCounts.get(el.number) ?? 0}
         onAdd={onAdd}
         style={{ gridRow: el.position.row - rowOffset, gridColumn: el.position.col }}
@@ -198,7 +207,14 @@ function TablePicker({
     ))
 
   return (
-    <section aria-label="Step 1 — pick elements" className="rounded-2xl border border-emerald-500/25 bg-panel p-3.5 sm:p-4">
+    <section aria-label="Step 1 — pick elements. Use arrow keys to move between elements."
+      onKeyDown={(ev) => {
+        const delta = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : ev.key === 'ArrowDown' ? 18 : ev.key === 'ArrowUp' ? -18 : 0
+        if (!delta || ev.altKey || ev.ctrlKey || ev.metaKey) return
+        const next = Math.min(118, Math.max(1, focusZ + delta))
+        ev.preventDefault(); setFocusZ(next)
+        requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-z="${next}"]`)?.focus())
+      }} className="rounded-2xl border border-emerald-500/25 bg-panel p-3.5 sm:p-4">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span>
           <span className="font-bold text-text">Step 1 — Pick 2 to 10 elements.</span> This is the periodic table
@@ -385,6 +401,8 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
   const [labView, setLabView] = useState<LabView>('all')
   const [phase2Open, setPhase2Open] = useState(false)
   const headingId = useId()
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(dialogRef, isOpen && !phase2Open)
 
   useEffect(() => {
     if (!isOpen) return
@@ -457,7 +475,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby={headingId} className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink text-text">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={headingId} className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink text-text">
       <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-panel px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
           <button
