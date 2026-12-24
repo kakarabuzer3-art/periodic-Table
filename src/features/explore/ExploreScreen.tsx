@@ -1,5 +1,5 @@
 import { LayoutGrid, List, Search, X } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { elements, getElementBySlug, getElementBySymbol } from '../../data/index.ts'
 import { CATEGORY_IDS, type CategoryId } from '../../domain/classification.ts'
 import { useElementNavigation } from '../../hooks/useElementNavigation.ts'
@@ -7,7 +7,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery.ts'
 import { describeFilterStatus } from '../../lib/filterStatus.ts'
 import { availableStates, isFiltering, matchingNumbers } from '../../lib/filters.ts'
 import { searchElements } from '../../lib/search.ts'
-import { buildModeView } from '../../lib/tableModes.ts'
+import { buildModeView, stabilizeTones, type Tone } from '../../lib/tableModes.ts'
 import { initialState, reducer } from '../../state/explorer.ts'
 import { parseElementHash } from '../../state/navigation.ts'
 import { DetailContainer } from '../detail/DetailContainer.tsx'
@@ -43,12 +43,21 @@ export function ExploreScreen({ filterRightSlot, tempRightSlot }: ExploreScreenP
   const prevModeBeforeTempRef = useRef<typeof mode | null>(null)
 
   const modeView = useMemo(() => buildModeView(mode, elements, tempK), [mode, tempK])
-  const tones = useMemo(() => elements.map((e) => modeView.tone(e)), [modeView])
+  // Stable tone identity: unchanged tiles keep their old Tone object, so the
+  // memoised tiles do not re-render while the dimmer scrubs (v7.45.0).
+  const prevTonesRef = useRef<(Tone | null)[] | null>(null)
+  const tones = useMemo(() => {
+    const next = stabilizeTones(prevTonesRef.current, elements.map((e) => modeView.tone(e)))
+    prevTonesRef.current = next
+    return next
+  }, [modeView])
   const searchRef = useRef<HTMLInputElement>(null)
 
   const handleTempChange = useCallback(
     (nextK: number) => {
-      setTempK(nextK)
+      // Transition: the thumb/number (urgent, local) never wait for the
+      // 118-tile table repaint (interruptible) — that wait was the hang.
+      startTransition(() => setTempK(nextK))
       const isRoom = Math.abs(nextK - 298) < 0.5
       if (!isRoom && mode !== 'state') {
         prevModeBeforeTempRef.current = mode
@@ -193,6 +202,7 @@ export function ExploreScreen({ filterRightSlot, tempRightSlot }: ExploreScreenP
               <PeriodicTable
                 elements={elements}
                 matches={matches}
+                viewKind={modeView.kind}
                 view={modeView}
                 tones={tones}
                 filtering={filtering}
