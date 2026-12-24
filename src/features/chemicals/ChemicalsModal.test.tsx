@@ -334,19 +334,19 @@ describe('performance paging + detail page mode', () => {
     expect(document.querySelector('img')).toBeNull()
   })
 
-  it('Learn button opens the ordered lessons and example opens its entry', async () => {
+  it('Learn button opens the 4 sections and example opens its entry', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => undefined} />)
-    await user.click(screen.getByRole('button', { name: /Learn: acids, bases & bonding/i }))
-    expect(screen.getByRole('heading', { name: /Learn: acids, bases & bonding/i })).toBeVisible()
-    expect(screen.getByText(/What is an atom\?/i)).toBeVisible()
-    await user.type(screen.getByLabelText(/Search lessons/i), 'pH scale')
-    await user.click(screen.getByRole('button', { name: /The pH scale/i }))
+    await user.click(screen.getByRole('button', { name: /Learn: acids, bases & chemicals/i }))
+    expect(screen.getByRole('heading', { name: /Learn: acids, bases & chemicals/i })).toBeVisible()
+    expect(screen.getByText(/Showing 4 of 4 sections/i)).toBeVisible()
+    expect(screen.queryByText(/What is an atom/i)).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText(/Search Learn sections/i), 'pH')
     expect(screen.getByText(/10 times/i)).toBeVisible()
     await user.click(screen.getByRole('button', { name: /Open Acetic acid/i }))
     expect(screen.getByRole('heading', { name: /Acetic acid/i })).toBeVisible()
-    // Back returns to the lesson it came from, not a wiped list.
+    // Back returns to the Learn section it came from, not a wiped list.
     await user.click(screen.getByRole('button', { name: /Back to list/i }))
-    expect(screen.getByRole('heading', { name: /Learn: acids, bases & bonding/i })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /Learn: acids, bases & chemicals/i })).toBeVisible()
   })
 })

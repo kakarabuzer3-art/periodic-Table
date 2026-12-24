@@ -28,7 +28,7 @@ import {
 } from '../../lib/chemicalDetail.ts'
 import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
 import { LearnSection } from './LearnSection.tsx'
-import { LEARN_LESSONS } from './learnLessons.ts'
+import { LEARN_SECTIONS } from './learnLessons.ts'
 
 /**
  * Acids, Bases & Chemicals (v7.17.0) — new beginner section, built from
@@ -1569,7 +1569,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           })}
         </div>
 
-        {/* Learn: basic to advanced lessons */}
+        {/* Learn: acids, bases and chemicals in daily life */}
         <button
           type="button"
           onClick={openLearn}
@@ -1577,10 +1577,10 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
         >
           <BookOpen size={24} aria-hidden="true" className="flex-none text-accent" />
           <span className="min-w-0 flex-1">
-            <span className="block text-lg font-bold text-text">Learn: acids, bases &amp; bonding</span>
+            <span className="block text-lg font-bold text-text">Learn: acids, bases &amp; chemicals</span>
             <span className="mt-0.5 block text-sm leading-relaxed text-muted">
-              {LEARN_LESSONS.length} lessons in order — atoms, shells, bonding types, pH and
-              safety, in simple words with real examples.
+              {LEARN_SECTIONS.length} sections — acids and bases in daily life, pH, salts,
+              mixtures, labels and safety, in simple words with real examples.
             </span>
           </span>
           <span className="flex-none rounded-full border border-accent/60 bg-panel-2 px-2.5 py-0.5 text-xs font-bold text-accent">
