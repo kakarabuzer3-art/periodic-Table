@@ -104,6 +104,7 @@ export function useElementNavigation({ selected, onChange }: Options) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented || selectedRef.current === null) return
       if (document.querySelector('dialog[open]')) return // a dialog handles its own Escape first
+      if (document.querySelector('[aria-modal="true"]')) return // top modal closes first; element stays
       e.preventDefault()
       back()
     }
