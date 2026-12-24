@@ -114,7 +114,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
     urlParams().get('section') === 'lab' ? 'lab' : 'price',
   )
   const [labAmount, setLabAmount] = useState<string>(() => urlParams().get('amount') ?? '10')
-  const [labUnit, setLabUnit] = useState<LabUnit>(() => { const u = urlParams().get('unit'); return u && u in LAB_UNIT_LABELS ? (u as LabUnit) : 'g' })
+  const [labUnit, setLabUnit] = useState<LabUnit>(() => { const u = urlParams().get('unit'); return u && Object.hasOwn(LAB_UNIT_LABELS, u) ? (u as LabUnit) : 'g' })
   const lastTriggerRef = useRef<HTMLElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
   const [currencyOverride, setCurrencyOverride] = useState<string>('AUTO')
