@@ -3,7 +3,7 @@ import { CATEGORIES } from '../domain/classification.ts'
 import type { ElementRecord, PropertyKey } from '../domain/schema.ts'
 import { safetyFor } from './safety.ts'
 
-export const EXPORT_VERSION = '7.14.0'
+export const EXPORT_VERSION = '7.42.0'
 
 export interface ExportRow {
   [key: string]: string | number | null
@@ -110,9 +110,9 @@ export function downloadText(filename: string, text: string, mime: string): void
 }
 
 export function downloadCsv(): void {
-  downloadText('periodic-table-elements-v7.14.0.csv', buildCsv(), 'text/csv')
+  downloadText('periodic-table-elements-v7.42.0.csv', buildCsv(), 'text/csv')
 }
 
 export function downloadJson(): void {
-  downloadText('periodic-table-elements-v7.14.0.json', buildJson(), 'application/json')
+  downloadText('periodic-table-elements-v7.42.0.json', buildJson(), 'application/json')
 }

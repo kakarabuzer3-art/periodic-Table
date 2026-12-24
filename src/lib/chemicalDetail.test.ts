@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atomBalls, atomElectronRows, compositionOf, electronAccounting, electronInfoOf, electronegativityInfo, phPositionOf, schematicBonds, strengthOf } from './chemicalDetail.ts'
+import { atomBalls, atomElectronRows, compositionOf, electronAccounting, electronInfoOf, electronegativityInfo, isComplexStructure, phPositionOf, schematicBonds, strengthOf } from './chemicalDetail.ts'
 import { ACID_BASE_CHEMICALS } from '../data/acidBaseChemicals.ts'
 
 describe('chemical detail helpers', () => {
@@ -304,7 +304,7 @@ describe('chemical detail helpers', () => {
     expect(cu.pairs['H-S']).toBeUndefined()
   })
 
-  it('bond graph audit: all 399 entries connected, O–O only where real', () => {
+  it('bond graph audit: all 400 entries connected, O–O only where real', () => {
     for (const entry of ACID_BASE_CHEMICALS) {
       if (!entry.formula || entry.isMixture) continue
       const comp = compositionOf(entry.formula)
@@ -312,6 +312,7 @@ describe('chemical detail helpers', () => {
       const info = electronInfoOf(comp, entry.typeLabel, false)
       const { balls, scaled } = atomBalls(comp, entry.formula, info.kind)
       const bonds = schematicBonds(balls, info.kind, entry.formula)
+      if (isComplexStructure(entry.formula)) { expect(bonds, `${entry.name} complex: no invented sticks`).toEqual([]); continue }
       const adj = balls.map(() => [] as number[])
       bonds.forEach(([a, b]) => { adj[a]!.push(b); adj[b]!.push(a) })
       const seen = new Set([0]); const queue = [0]

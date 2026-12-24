@@ -29,12 +29,23 @@ interface Props {
   list: readonly Isotope[]
   selected: Isotope | undefined
   onSelect: (massNumber: number) => void
+  onRetry?: () => void
 }
 
-export function IsotopeExplorer({ element, file, failed, list, selected, onSelect }: Props) {
+export function IsotopeExplorer({ element, file, failed, list, selected, onSelect, onRetry }: Props) {
   const average = useMemo(() => weightedAtomicMass(list), [list])
 
-  if (failed) return <p role="alert" className="py-2 text-sm text-warn">Isotope data could not be loaded. The rest of this panel still works.</p>
+  if (failed)
+    return (
+      <div role="alert" className="py-2 text-sm text-warn">
+        <p>Isotope data could not be loaded. The rest of this panel still works.</p>
+        {onRetry && (
+          <button type="button" onClick={onRetry} className="mt-2 min-h-9 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold text-text hover:border-accent">
+            Retry loading isotope data
+          </button>
+        )}
+      </div>
+    )
   if (!file) return <p role="status" className="py-2 text-sm text-muted">Loading isotope data&hellip;</p>
   if (!selected) return <p className="py-2 text-sm italic text-muted">No isotope data for this element.</p>
 

@@ -224,7 +224,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Weak acid by dissociation, but uniquely dangerous: fluoride goes deep into tissue and bone. Concentrated HF still has a low pH.',
     uses: 'Etching glass, metal pickling, making fluorides.',
     safety: 'Extremely dangerous — even small skin contact can be fatal; specialist handling only.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'perchloric-acid',
@@ -260,7 +260,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Unstable acid; its salt sodium chlorite is used to make chlorine dioxide disinfectant.',
     uses: 'Water treatment via chlorite salts.',
     safety: 'Oxidizing and irritating; unstable.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'hypochlorous-acid',
@@ -272,7 +272,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'A disinfecting acid form related to bleach: in alkaline bleach most is hypochlorite (OCl−); HOCl becomes the main form around pH 5–7. Immune cells also make it.',
     uses: 'Disinfection of water and surfaces.',
     safety: 'Irritates eyes and lungs; never mix bleach with acids.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'sulfurous-acid',
@@ -284,7 +284,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Forms when sulfur dioxide dissolves in water; easily breaks back down.',
     uses: 'Preserving dried fruit and wine as sulfite salts.',
     safety: 'Irritating gas former; sulfites trouble some asthma patients.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'nitrous-acid',
@@ -296,7 +296,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Unstable acid; its nitrite salts preserve cured meats.',
     uses: 'Making dyes (diazotization), cured meat via nitrites.',
     safety: 'Toxic nitrite chemistry; never ingest lab material.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'phosphorous-acid',
@@ -308,7 +308,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Phosphorus acid with one hydrogen directly on phosphorus, so only two protons are acidic.',
     uses: 'Phosphite fertilizers and fungicides, reducing agent.',
     safety: 'Corrosive in concentrated form.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'hypophosphorous-acid',
@@ -320,7 +320,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Strong reducing acid used to deposit nickel without electricity.',
     uses: 'Metal plating, making hypophosphite salts.',
     safety: 'Corrosive; can release toxic phosphine when heated.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'boric-acid',
@@ -392,7 +392,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Sulfur cousin of cyanic acid; thiocyanate appears naturally in saliva.',
     uses: 'Lab reagents and iron testing (red colour).',
     safety: 'Toxic and irritating in concentrated form.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'selenic-acid',
@@ -416,7 +416,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Tellurium acid with six OH groups, unusual structure.',
     uses: 'Making tellurates for research.',
     safety: 'Toxic tellurium compound.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'arsenic-acid',
@@ -428,7 +428,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Arsenic(V) acid, phosphate-like but poisonous.',
     uses: 'Historically wood preservation; now restricted.',
     safety: 'Very toxic and carcinogenic.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'arsenous-acid',
@@ -452,7 +452,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Iodine(VII) acid that cuts sugar-like molecules at specific bonds.',
     uses: 'Biochemistry and organic analysis.',
     safety: 'Oxidizer; irritates skin and eyes.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'iodic-acid',
@@ -548,7 +548,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Three-carbon carboxylic acid that stops mould in bread.',
     uses: 'Food preservative, animal feed.',
     safety: 'Concentrated form is corrosive.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'butyric-acid',
@@ -560,7 +560,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Four-carbon acid; gut microbes produce it and it feeds colon cells.',
     uses: 'Flavours, gut-health research.',
     safety: 'Strong rancid smell; irritates skin concentrated.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'valeric-acid',
@@ -572,7 +572,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Five-carbon fatty-ish acid with sweaty smell.',
     uses: 'Flavours and medicines (valproate relative).',
     safety: 'Irritant concentrated.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'caproic-acid',
@@ -584,7 +584,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Six-carbon acid named from goat (caper) smell.',
     uses: 'Flavours, making esters.',
     safety: 'Irritant; strong goat-like odour.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'oxalic-acid',
@@ -596,7 +596,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Two carboxylic groups; binds calcium into kidney-stone crystals.',
     uses: 'Rust and stain removal, wood bleach.',
     safety: 'Toxic if swallowed; kidney stone risk in excess.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'malonic-acid',
@@ -608,7 +608,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Three-carbon dicarboxylic acid used to build bigger molecules.',
     uses: 'Making medicines and vitamins.',
     safety: 'Irritant powder.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'succinic-acid',
@@ -620,7 +620,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Energy-cycle intermediate in every aerobic cell.',
     uses: 'Food acidity, biodegradable plastics.',
     safety: 'Low hazard; dust irritates.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'fumaric-acid',
@@ -632,7 +632,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Trans form of butenedioic acid; also a cell energy intermediate.',
     uses: 'Food acidulant, resins, psoriasis medicine (ester).',
     safety: 'Irritates skin and eyes as powder.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'maleic-acid',
@@ -644,7 +644,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Cis twin of fumaric acid — same formula, different shape and properties.',
     uses: 'Polyester resins, coatings.',
     safety: 'Corrosive/irritant; more toxic than fumaric.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'tartaric-acid',
@@ -656,7 +656,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Grape acid; cream of tartar is its potassium salt.',
     uses: 'Baking powder, wine making, food.',
     safety: 'Food-safe amounts; powder irritates.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'malic-acid',
@@ -668,7 +668,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Apple sourness acid, also in cell energy cycle.',
     uses: 'Food flavour, cosmetics.',
     safety: 'Food-safe; irritates eyes as powder.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'benzoic-acid',
@@ -680,7 +680,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Benzene-ring carboxylic acid; benzoate stops microbes in acidic drinks.',
     uses: 'Food preservative, medicines.',
     safety: 'Low toxicity in food amounts.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'salicylic-acid',
@@ -692,7 +692,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Beta-hydroxy acid that loosens dead skin; parent of aspirin.',
     uses: 'Acne and wart treatment, dandruff shampoo.',
     safety: 'Irritates skin; toxic if swallowed in quantity.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'acetylsalicylic-acid',
@@ -704,7 +704,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Salicylic acid modified to be gentler; blocks pain/inflammation signals.',
     uses: 'Pain, fever, blood-thinning at low dose.',
     safety: 'Can irritate stomach and cause bleeding; follow label.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'phthalic-acid',
@@ -716,7 +716,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Benzene dicarboxylic acid; its esters soften PVC (health debate).',
     uses: 'Dyes, resins, plasticizers.',
     safety: 'Irritant; phthalate esters under health scrutiny.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'adipic-acid',
@@ -728,7 +728,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Six-carbon dicarboxylic acid, key nylon-6,6 ingredient.',
     uses: 'Nylon, food acidity, plasticizers.',
     safety: 'Low hazard; dust irritates.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'acrylic-acid',
@@ -740,7 +740,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Unsaturated acid that polymerizes into acrylic plastics and gels.',
     uses: 'Acrylic polymers, coatings, diapers gel.',
     safety: 'Corrosive and flammable monomer.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'methacrylic-acid',
@@ -752,7 +752,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Methyl version of acrylic acid, route to Perspex/acrylic sheet.',
     uses: 'PMMA plastic, coatings, dental resins.',
     safety: 'Corrosive monomer.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'uric-acid',
@@ -776,7 +776,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Vitamin needed to make DNA and red blood cells; prevents birth defects.',
     uses: 'Nutrition, pregnancy supplements.',
     safety: 'Safe at supplement doses; excess can mask B12 deficiency.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'pantothenic-acid',
@@ -788,7 +788,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Part of coenzyme A, central to energy metabolism.',
     uses: 'Nutrition, cosmetics (panthenol).',
     safety: 'Very low toxicity.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'biotin',
@@ -800,7 +800,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Sulfur-containing vitamin acid for fat and sugar metabolism.',
     uses: 'Nutrition, lab tagging technology.',
     safety: 'Low toxicity; can disturb some blood tests.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'nicotinic-acid',
@@ -812,7 +812,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Pyridine carboxylic acid; vitamin, unrelated in effect to nicotine despite name.',
     uses: 'Nutrition, cholesterol medicine at high dose.',
     safety: 'High doses cause flushing; follow label.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'picric-acid',
@@ -848,7 +848,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Key energy intermediate between glycolysis and mitochondria.',
     uses: 'Biochemistry research, supplements.',
     safety: 'Irritant concentrated.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'sorbic-acid',
@@ -860,7 +860,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Unsaturated acid that stops mould and yeast.',
     uses: 'Food preservative.',
     safety: 'Low toxicity in food amounts.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'gluconic-acid',
@@ -872,7 +872,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Glucose oxidized; binds metal ions gently.',
     uses: 'Cleaning, food, calcium supplements (gluconate).',
     safety: 'Low hazard.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'glycolic-acid',
@@ -884,7 +884,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Smallest alpha-hydroxy acid, used for chemical skin peels.',
     uses: 'Skin care, cleaning.',
     safety: 'Irritates/burns skin at peel strength.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'mandelic-acid',
@@ -896,7 +896,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Gentler alpha-hydroxy acid for sensitive skin.',
     uses: 'Skin care, urinary antiseptic (salt).',
     safety: 'Irritates eyes and skin concentrated.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'cinnamic-acid',
@@ -908,7 +908,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Aromatic acid behind cinnamon chemistry.',
     uses: 'Flavours, perfumes, sunscreens.',
     safety: 'Low hazard; irritant powder.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'acetoacetic-acid',
@@ -920,7 +920,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'One of the ketone bodies; excess signals diabetic ketoacidosis.',
     uses: 'Body chemistry marker.',
     safety: 'High levels in blood are a medical emergency sign.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'oleic-acid',
@@ -932,7 +932,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: '18-carbon monounsaturated fatty acid; liquid oils are rich in it.',
     uses: 'Food oils, soaps, cosmetics.',
     safety: 'Food-safe; rancid oil irritates.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'stearic-acid',
@@ -944,7 +944,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Saturated 18-carbon fatty acid; hardens soaps and candles.',
     uses: 'Soap, candles, cosmetics, food.',
     safety: 'Low hazard.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'palmitic-acid',
@@ -956,7 +956,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Most common saturated fatty acid in body and food.',
     uses: 'Food, soap, cosmetics.',
     safety: 'Excess saturated fat harms heart health.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'linoleic-acid',
@@ -968,7 +968,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Essential omega-6 your body cannot make.',
     uses: 'Nutrition, paints (drying oils).',
     safety: 'Food-safe; oxidizes rancid in air.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'linolenic-acid',
@@ -980,7 +980,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'Essential plant omega-3 fatty acid.',
     uses: 'Nutrition, linseed oil paints.',
     safety: 'Food-safe; goes rancid quickly.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'lauric-acid',
@@ -992,7 +992,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: '12-carbon saturated fatty acid, makes soap lather well.',
     uses: 'Soap, detergents, food.',
     safety: 'Low hazard.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'myristic-acid',
@@ -1004,7 +1004,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: '14-carbon saturated fatty acid.',
     uses: 'Cosmetics, soap, food.',
     safety: 'Low hazard in food amounts.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'arachidonic-acid',
@@ -1016,7 +1016,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: '20-carbon omega-6 that becomes inflammation signal molecules.',
     uses: 'Body signalling; research.',
     safety: 'Normal body molecule; balance matters.',
-    ph: 'Approx. pH depends strongly on concentration; no single range is stated here (many weak-acid solutions fall roughly in pH 2–5, but concentration decides) (depends on concentration).',
+    ph: 'Approx. pH depends on concentration; no single range is stated here.',
   },
   {
     id: 'glycine',
@@ -1092,12 +1092,12 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
   },
   {
     id: 'glutamic-acid',
-    name: 'Glutamic acid (glutamate / MSG)',
+    name: 'Glutamic acid',
     section: 'acids',
     formula: 'C5H9NO4',
     typeLabel: 'Amino acid · Amino acid',
     where: 'Protein, tomatoes, MSG seasoning',
-    what: 'Umami taste amino acid; MSG is its sodium salt.',
+    what: 'Umami taste amino acid. MSG (monosodium glutamate) is a different substance — its sodium salt, not glutamic acid itself.',
     uses: 'Protein building, flavouring.',
     safety: 'Food-safe in normal amounts.',
     ph: 'Approx. pH: acidic amino acid; solution pH depends on concentration and form. Isoelectric point approx. 3.2.',
@@ -1203,11 +1203,11 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     section: 'acids',
     formula: null,
     isMixture: true,
-    typeLabel: 'Superacid & special · Nucleic acid polymer — no single formula',
+    typeLabel: 'Special · Nucleic acid polymer — no single formula',
     where: 'Every cell nucleus',
     what: 'Long polymer molecule carrying genetic instructions; acidic phosphate backbone, no single small formula.',
     uses: 'Genetics, medicine, forensics.',
-    safety: 'Harmless as a molecule; it is information, not a corrosive acid.',
+    safety: 'Low hazard in normal biology; it is information, not a corrosive acid. Form and dose still matter for any chemical.',
   },
   {
     id: 'rna',
@@ -1215,11 +1215,11 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     section: 'acids',
     formula: null,
     isMixture: true,
-    typeLabel: 'Superacid & special · Nucleic acid polymer — no single formula',
+    typeLabel: 'Special · Nucleic acid polymer — no single formula',
     where: 'Cells, mRNA vaccines',
     what: 'Working copy of genetic instructions; polymer with acidic phosphate backbone, no single small formula.',
     uses: 'Protein making, mRNA medicines.',
-    safety: 'Harmless as a molecule in normal biology.',
+    safety: 'Low hazard in normal biology; form and dose still matter for any chemical.',
   },
 
   {
@@ -1528,7 +1528,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     formula: 'NH3',
     typeLabel: 'Amines & organic · Weak alkali in water',
     where: 'Fertilizers, glass and floor cleaners, smelling salts',
-    what: 'A sharp-smelling gas. Dissolved in water it forms a weak alkaline solution. Most of it goes into fertilizer.',
+    what: 'A sharp-smelling gas. Dissolved in water it forms a weak alkaline solution — that solution is what bottles call ammonium hydroxide (see that entry); they are not two different chemicals. Most ammonia goes into fertilizer.',
     uses: 'Urea and other fertilizers, cleaning products, refrigeration.',
     safety: 'The gas burns eyes and lungs. Never mix ammonia cleaners with bleach — poisonous gases form.',
     ph: 'Approx. pH 11–12 for household ammonia solution (depends on concentration).',
@@ -1759,7 +1759,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     name: 'Sodium methoxide',
     section: 'bases',
     formula: 'CH3NaO',
-    typeLabel: 'Hydroxides · Strong base (alkoxide)',
+    typeLabel: 'Superbases · Strong base (alkoxide, not a hydroxide)',
     where: 'Biodiesel making catalyst',
     what: 'The sodium salt of methanol; a strong base that drives biodiesel production from oils.',
     uses: 'Biodiesel catalyst, organic synthesis.',
@@ -1771,7 +1771,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     name: 'Potassium tert-butoxide',
     section: 'bases',
     formula: 'C4H9KO',
-    typeLabel: 'Hydroxides · Strong base (alkoxide)',
+    typeLabel: 'Superbases · Strong base (alkoxide, not a hydroxide)',
     where: 'Organic chemistry labs',
     what: 'A bulky strong base that pulls protons off molecules without attacking them much.',
     uses: 'Organic synthesis, polymerisation.',
@@ -2376,6 +2376,19 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
 
   // ------------------------------------------------------------ Chemicals
   {
+    id: 'water',
+    name: 'Water',
+    section: 'chemicals',
+    formula: 'H2O',
+    typeLabel: 'Natural & body · Neutral compound',
+    where: 'Rain, rivers, sea, your body (about 60% water)',
+    what: 'Two hydrogen atoms bonded to one oxygen. Pure water is neutral — neither acid nor base — and it dissolves more substances than almost any other liquid.',
+    uses: 'Drinking, farming, industry, cooling, making steam and electricity.',
+    safety: 'Safe to drink when clean; contaminated water spreads disease, so source and treatment matter.',
+    ph: 'Approx. pH 7 for pure water at 25 °C (neutral); rain and tap water vary with dissolved CO2 and minerals.',
+    reaction: '2H2 + O2 → 2H2O (burning hydrogen)',
+  },
+  {
     id: 'sodium-chloride',
     name: 'Sodium chloride (table salt)',
     section: 'chemicals',
@@ -2445,6 +2458,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     what: 'The active chemical is sodium hypochlorite, sold dissolved in water. It destroys colours and germs by oxidation.',
     uses: 'Whitening clothes, disinfecting water and surfaces.',
     safety: 'Never mix with acid or ammonia cleaners — poisonous gases form. Burns skin and eyes.',
+    ph: 'Approx. pH 11–13 for household bleach solution (depends on concentration).',
   },
   {
     id: 'methane',
@@ -4204,9 +4218,9 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     name: 'Fullerene (buckyball C60)',
     section: 'chemicals',
     formula: 'C60',
-    typeLabel: 'Natural & body · Carbon cage compound',
+    typeLabel: 'Industry & lab · Carbon allotrope (cage molecule)',
     where: 'Research labs, advanced materials',
-    what: '60 carbon atoms in a football-shaped cage.',
+    what: 'An allotrope of carbon: 60 carbon atoms joined in a football-shaped cage molecule (C60). Diamond and graphite are other carbon allotropes.',
     uses: 'Research, electronics, medicine studies.',
     safety: 'Fine particles should not be inhaled; long-term effects studied.',
   },
@@ -4343,7 +4357,7 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     name: 'Sodium ethoxide',
     section: 'bases',
     formula: 'C2H5NaO',
-    typeLabel: 'Hydroxides · Strong base (alkoxide)',
+    typeLabel: 'Superbases · Strong base (alkoxide, not a hydroxide)',
     where: 'Biodiesel, pharma lab',
     what: 'Sodium salt of ethanol; strong base and nucleophile.',
     uses: 'Biodiesel catalyst, drug synthesis.',
@@ -4491,9 +4505,9 @@ export const ACID_BASE_CHEMICALS: readonly ChemicalEntry[] = [
     name: 'Calcium phosphate',
     section: 'chemicals',
     formula: 'Ca3(PO4)2',
-    typeLabel: 'Salts & minerals · Bone mineral',
+    typeLabel: 'Salts & minerals · Tricalcium phosphate',
     where: 'Bones, teeth, fertilizer rock',
-    what: 'Main mineral of bone and phosphate rock.',
+    what: 'Tricalcium phosphate, a calcium phosphate salt in phosphate rock. Bone and teeth mineral is mainly hydroxyapatite, Ca10(PO4)6(OH)2 — related, but not this exact compound.',
     uses: 'Fertilizer, food additive, dental materials.',
     safety: 'Low toxicity as mineral; dust irritates.',
   },

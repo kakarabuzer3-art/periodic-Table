@@ -178,7 +178,13 @@ export function hazardNoteFor(element: ElementRecord, phase: SimulatedPhase): st
   const notes: string[] = []
   if (element.noStableIsotope) notes.push('radioactive — every isotope decays; trained people and regulatory controls only')
   if (TOXIC_SYMBOLS.has(element.symbol)) notes.push('toxic — do not breathe, touch or ingest')
-  if (REACTIVE_SYMBOLS.has(element.symbol)) notes.push('reacts violently with water/air')
+  if (REACTIVE_SYMBOLS.has(element.symbol)) {
+    notes.push(['Na', 'K', 'Rb', 'Cs'].includes(element.symbol)
+      ? 'reacts violently with water/air'
+      : element.symbol === 'Fr'
+        ? 'radioactive; bulk behaviour with water/air is not known'
+        : 'reacts with water and releases flammable hydrogen')
+  }
   if (phase === 'Gas' && element.symbol !== 'O') notes.push('gas can displace air and suffocate in a closed space')
   if (notes.length === 0) return null
   return `Safety: ${element.name} is ${notes.join('; ')}. This is a measurement model, not a handling instruction.`

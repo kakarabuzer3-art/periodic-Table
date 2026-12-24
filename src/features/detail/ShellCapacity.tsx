@@ -11,7 +11,7 @@ export function ShellCapacity({ symbol, shells }: { symbol: string; shells: read
       <ul className="mt-2.5 space-y-1.5" aria-label={`Electron shell capacity and ${symbol} electrons per shell`}>
         {SHELL_CAPACITIES.map((shell) => {
           const actual = shells[shell.n - 1] ?? 0
-          const status = shellStatus(actual, shell.knownMax)
+          const status = shellStatus(actual, shell.knownMax, shell.theoretical)
           const pct = Math.min(100, Math.round((actual / shell.knownMax) * 100))
           return (
             <li key={shell.n} className="grid grid-cols-[3.4rem_1fr_7.5rem] items-center gap-2 text-xs">
@@ -23,7 +23,7 @@ export function ShellCapacity({ symbol, shells }: { symbol: string; shells: read
                 aria-valuenow={actual}
                 aria-valuemin={0}
                 aria-valuemax={shell.knownMax}
-                aria-label={`${shell.ordinal} shell ${shell.letter}: ${actual} of ${shell.knownMax} electrons, ${status}`}
+                aria-label={`${shell.ordinal} shell ${shell.letter}: ${actual} of ${shell.knownMax} most seen in known elements, ${status}; 2n squared allows ${shell.theoretical}`}
                 className="h-2 overflow-hidden rounded-full bg-line/50"
               >
                 <span

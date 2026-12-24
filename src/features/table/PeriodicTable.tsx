@@ -1,4 +1,4 @@
-import { useCallback, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useState, type KeyboardEvent } from 'react'
 import type { CategoryId } from '../../domain/classification.ts'
 import type { ElementRecord } from '../../domain/schema.ts'
 import { neighbor, type Direction } from '../../lib/gridNav.ts'
@@ -37,9 +37,16 @@ export function PeriodicTable(props: Props) {
   const { elements, matches, filtering, selected, onSelect } = props
   // Roving tabindex: exactly one tile is in the tab order, so Tab skips the other 117.
   const [focusZ, setFocusZ] = useState<number>(selected ?? 1)
+  // Roving tabindex must follow external selection (search, deep link, filter),
+  // otherwise Tab lands on a stale tile that is not the selected element.
+  useEffect(() => {
+    if (selected !== null) setFocusZ(selected)
+  }, [selected])
   const handleFocus = useCallback((z: number) => setFocusZ(z), [])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Never hijack browser/OS shortcuts: Alt/Ctrl/Meta/Shift + arrows keep their meaning.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     const dir = KEY_TO_DIR[event.key]
     const z = Number((event.target as HTMLElement).closest<HTMLElement>('[data-z]')?.dataset.z)
     if (!dir || !Number.isInteger(z)) return

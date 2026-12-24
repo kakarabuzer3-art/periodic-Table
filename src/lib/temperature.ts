@@ -92,6 +92,14 @@ export function phaseAtTemperature(
   if (sublimationPointK !== null && pressureAtm <= 1.5) {
     return { ...base, phase: tempK >= sublimationPointK ? 'Gas' : 'Solid' }
   }
+  // Helium never solidifies at 1 atm, even at 0 K (needs ~25 atm):
+  // below its boiling point it is liquid (superfluid below ~2.17 K).
+  if (el.number === 2 && pressureAtm < 25) {
+    return { ...base, phase: bpAtP !== null && tempK >= bpAtP ? 'Gas' : 'Liquid' }
+  }
+  // Very low pressure: boiling point can drop below melting point, so
+  // above it the element is gas (sublimation), not solid.
+  if (bpAtP !== null && mp !== null && bpAtP < mp && tempK >= bpAtP) return { ...base, phase: 'Gas' }
   if (mp !== null && tempK < mp) return { ...base, phase: 'Solid' }
   if (bpAtP !== null && tempK >= bpAtP) return { ...base, phase: 'Gas' }
   if (mp !== null && bpAtP !== null && tempK >= mp && tempK < bpAtP) {

@@ -132,9 +132,16 @@ export interface AtomModel {
  * per element here: protons, neutrons, electrons and shells all come
  * from the element record passed in.
  */
+/** Mass number of the most abundant natural isotope per Z (from the bundled
+ * isotope dataset; longest-lived where none is stable). Neutrons must come
+ * from one chosen isotope, never a rounded average weight — that drew
+ * radioactive Br-80/Cu-64 instead of natural Br-79/Cu-63. */
+export const MOST_ABUNDANT_MASS_NUMBER: readonly number[] = [1,4,7,9,11,12,14,16,19,20,23,24,27,28,31,32,35,40,39,40,45,48,51,52,55,56,59,58,63,64,69,74,75,80,79,84,85,88,89,90,93,98,97,102,103,106,107,114,115,120,121,130,127,132,133,138,139,140,141,142,145,152,153,158,159,164,165,166,169,174,175,180,181,184,187,192,193,195,197,202,205,208,209,209,210,222,223,228,227,232,231,238,235,238,241,243,249,251,252,257,258,259,266,267,268,269,270,269,277,282,282,285,286,290,290,293,294,295]
+
 export function atomModel(el: ElementRecord, count: number, chargeAfter = ''): AtomModel {
   const protons = el.number
-  const neutrons = Math.max(0, Math.round(el.atomicMass.value) - el.number)
+  const massNumber = MOST_ABUNDANT_MASS_NUMBER[el.number - 1] ?? Math.round(el.atomicMass.value)
+  const neutrons = Math.max(0, massNumber - el.number)
   const shells = [...el.shells]
   const totalNucleons = protons + neutrons
   const drawnNucleons = Math.min(MAX_DRAWN_NUCLEONS, totalNucleons)
@@ -152,6 +159,8 @@ export function atomModel(el: ElementRecord, count: number, chargeAfter = ''): A
     neutronApproximate: el.atomicMass.kind === 'massNumber',
     electrons: protons,
     shells,
+    // Highest occupied shell count; for Pd that is 18 (4s2 4p6 4d10) —
+    // the UI must not call that valence, see Phase2FullScreen wording.
     valence: shells[shells.length - 1] ?? 1,
     configShort: el.electronConfigurationShort,
     chargeAfter,

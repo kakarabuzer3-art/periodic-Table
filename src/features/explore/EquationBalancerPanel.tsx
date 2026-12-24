@@ -40,7 +40,7 @@ export function EquationBalancerPanel() {
     <section aria-label="Equation Balancer" className="rounded-xl border border-emerald-500/35 bg-panel p-3.5">
       <h3 className="text-sm font-bold text-text">Equation Balancer &amp; Stoichiometry</h3>
       <p className="mt-1 text-xs leading-relaxed text-muted">
-        Type formulas with + and an arrow. Brackets work too, like Ca(OH)2. The balancer finds the smallest
+        Type formulas with + and an arrow. Brackets, ions (Ag+ + Cl-), hydrates (CuSO4·5H2O) and states (aq) work too. The balancer finds the smallest
         whole-number coefficients — atoms are never created or destroyed.
       </p>
       <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Example equations">
@@ -81,9 +81,14 @@ export function EquationBalancerPanel() {
             <ul className="mt-1 flex flex-wrap gap-1.5">
               {result.atomChecks.map((c) => (
                 <li key={c.symbol} className="rounded-md border border-line bg-panel-2 px-2 py-1 font-mono text-xs text-text">
-                  {c.symbol}: {c.left} = {c.right} ✓
+                  {c.symbol}: {c.left} {c.left === c.right ? '=' : '≠'} {c.right} {c.left === c.right ? '✓' : '✗'}
                 </li>
               ))}
+              {result.chargeCheck && (
+                <li className="rounded-md border border-line bg-panel-2 px-2 py-1 font-mono text-xs text-text">
+                  charge: {result.chargeCheck.left} {result.chargeCheck.left === result.chargeCheck.right ? '=' : '≠'} {result.chargeCheck.right} {result.chargeCheck.left === result.chargeCheck.right ? '✓' : '✗'}
+                </li>
+              )}
             </ul>
           </div>
           <ol className="space-y-1 text-xs leading-relaxed text-muted">
@@ -122,10 +127,10 @@ export function EquationBalancerPanel() {
               </label>
               <label className="text-xs font-semibold text-muted">
                 Of
-                <select value={Math.min(secondIndex, result.species.length - 1)} onChange={(e) => setSecondIndex(Number(e.target.value))} aria-label="Second reactant" className={`${inputCls} mt-1 block`}>
-                  {result.species.map((s, idx) => (
+                <select value={secondIndex} onChange={(e) => setSecondIndex(Number(e.target.value))} aria-label="Second reactant" className={`${inputCls} mt-1 block`}>
+                  {result.species.map((s, idx) => s.side === 'reactant' ? (
                     <option key={`second-${s.side}-${s.formula}`} value={idx}>{prettyFormula(s.formula)} ({s.side})</option>
-                  ))}
+                  ) : null)}
                 </select>
               </label>
             </div>

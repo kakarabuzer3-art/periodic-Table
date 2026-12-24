@@ -137,8 +137,8 @@ export interface AnimationModel {
 const DONOR_COLOR = '#f87171'
 const ACCEPTOR_COLOR = '#34d399'
 
-function animAtom(symbol: string, name: string, valence: number, chargeAfter: string, color: string): AnimAtom {
-  return { symbol, name, valence: Math.max(1, Math.min(8, valence)), chargeAfter, color }
+function animAtom(symbol: string, name: string, valence: number | null, chargeAfter: string, color: string): AnimAtom {
+  return { symbol, name, valence: Math.max(1, Math.min(8, valence ?? 2)), chargeAfter, color }
 }
 
 /**

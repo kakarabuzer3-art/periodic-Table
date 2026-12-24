@@ -1,12 +1,13 @@
 import { Download, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { elements, getElementBySymbol } from '../../data/index.ts'
 import { COMPARE_MAX, COMPARE_MIN, compareRows, highlightIndices, toggleCompare } from '../../lib/compare.ts'
 import { downloadCsv, downloadJson } from '../../lib/dataExport.ts'
+import { searchElements } from '../../lib/search.ts'
 import { SAFETY_DISCLAIMER } from '../../lib/safety.ts'
 
 /**
- * Compare + Export (v7.14.0, roadmap Step 5).
+ * Compare + Export (roadmap Step 5).
  * Compare 2-4 elements side by side (max/min highlighted), and download the
  * full 118-element dataset as CSV/JSON with provenance columns. Client-side only.
  */
@@ -14,11 +15,42 @@ export function CompareExportModal({ isOpen, onClose }: { isOpen: boolean; onClo
   const [selected, setSelected] = useState<string[]>(['Fe', 'Cu'])
   const [query, setQuery] = useState('')
 
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   useEffect(() => {
     if (!isOpen) return
-    const onKey = (ev: KeyboardEvent) => ev.key === 'Escape' && onClose()
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    const root = dialogRef.current
+    const focusables = () =>
+      root
+        ? [...root.querySelectorAll<HTMLElement>('button:not([disabled]), input, select, [tabindex]:not([tabindex="-1"])')].filter(
+            (el) => el.offsetParent !== null,
+          )
+        : []
+    focusables()[0]?.focus()
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (ev.key !== 'Tab') return
+      const items = focusables()
+      if (items.length === 0) return
+      const first = items[0]!
+      const last = items[items.length - 1]!
+      const active = document.activeElement
+      if (ev.shiftKey && (active === first || !root?.contains(active))) {
+        ev.preventDefault()
+        last.focus()
+      } else if (!ev.shiftKey && (active === last || !root?.contains(active))) {
+        ev.preventDefault()
+        first.focus()
+      }
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      previouslyFocused?.focus?.()
+    }
   }, [isOpen, onClose])
 
   const chosen = useMemo(
@@ -29,13 +61,13 @@ export function CompareExportModal({ isOpen, onClose }: { isOpen: boolean; onClo
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return []
-    return elements.filter((e) => e.symbol.toLowerCase() === q || e.name.toLowerCase().includes(q)).slice(0, 8)
+    return searchElements(query, elements).slice(0, 8)
   }, [query])
 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Compare elements and export data">
+    <div ref={dialogRef} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Compare elements and export data">
       <div className="w-full max-w-4xl rounded-2xl border border-line bg-panel p-4 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>

@@ -19,9 +19,9 @@ describe('shell capacity', () => {
   it('shows Iron actual electrons per shell with bars', () => {
     render(<ShellCapacity symbol="Fe" shells={[2, 8, 14, 2]} />)
     expect(screen.getByText(/How many electrons can each shell hold/)).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: /1st shell K: 2 of 2 electrons, Full/ })).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: /3rd shell M: 14 of 18 electrons, Partly filled/ })).toBeInTheDocument()
-    expect(screen.getByRole('progressbar', { name: /7th shell Q: 0 of 8 electrons, Empty/ })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: /1st shell K: 2 of 2 most seen in known elements, Full/ })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: /3rd shell M: 14 of 18 most seen in known elements, Partly filled/ })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: /7th shell Q: 0 of 8 most seen in known elements, Empty/ })).toBeInTheDocument()
     expect(screen.getByText(/50, 72, 98/)).toBeInTheDocument()
   })
 })
