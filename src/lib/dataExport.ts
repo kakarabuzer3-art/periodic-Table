@@ -1,9 +1,10 @@
 import { datasetMeta, elements } from '../data/index.ts'
 import { CATEGORIES } from '../domain/classification.ts'
 import type { ElementRecord, PropertyKey } from '../domain/schema.ts'
+import { APP_VERSION } from './appVersion.ts'
 import { safetyFor } from './safety.ts'
 
-export const EXPORT_VERSION = '7.50.0'
+export const EXPORT_VERSION = APP_VERSION
 
 export interface ExportRow {
   [key: string]: string | number | null
@@ -111,9 +112,9 @@ export function downloadText(filename: string, text: string, mime: string): void
 }
 
 export function downloadCsv(): void {
-  downloadText('periodic-table-elements-v7.50.0.csv', buildCsv(), 'text/csv')
+  downloadText(`periodic-table-elements-v${APP_VERSION}.csv`, buildCsv(), 'text/csv')
 }
 
 export function downloadJson(): void {
-  downloadText('periodic-table-elements-v7.50.0.json', buildJson(), 'application/json')
+  downloadText(`periodic-table-elements-v${APP_VERSION}.json`, buildJson(), 'application/json')
 }
