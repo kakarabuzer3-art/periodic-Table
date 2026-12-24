@@ -28,7 +28,7 @@ import {
   type Composition,
 } from '../../lib/chemicalDetail.ts'
 import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
-import { ATOM_ZOOM_MAX, ATOM_ZOOM_MIN, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, atomZoomPercent, clampAtomZoom } from '../../lib/atomZoom.ts'
+import { ATOM_ZOOM_MAX, ATOM_ZOOM_MIN, atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, atomZoomPercent, clampAtomZoom } from '../../lib/atomZoom.ts'
 import { LearnSection } from './LearnSection.tsx'
 import { LEARN_SECTIONS } from './learnLessons.ts'
 
@@ -189,6 +189,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
   const [zoom, setZoom] = useState(1)
   const lastTapRef = useRef<{ t: number; x: number; y: number } | null>(null)
   const panRef = useRef({ x: 0, y: 0 })
+  const panLimitsRef = useRef({ x: 0, y: 0 })
   const [showBonds, setShowBonds] = useState(true)
   const bondsRef = useRef(true)
   const [showElectrons, setShowElectrons] = useState(false)
@@ -404,9 +405,18 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       const spanY = Math.max(0.001, Math.max(...projected.map((p) => p.y)) - Math.min(...projected.map((p) => p.y)))
       const midX = (Math.max(...projected.map((p) => p.x)) + Math.min(...projected.map((p) => p.x))) / 2
       const midY = (Math.max(...projected.map((p) => p.y)) + Math.min(...projected.map((p) => p.y))) / 2
-      const fit = Math.min(Math.min(width, height) * 0.44, (width - 96) / spanX, (height - 96) / spanY)
-      const scale = Math.max(36, fit) * zoomRef.current
       const radiusFactor = balls.length > 16 ? 0.118 : balls.length > 8 ? 0.132 : 0.15
+      // Fit includes ball radius (+badge/orbit margin): whole model at
+      // 100% and still whole at 125% (Kakar live finding v7.51.0).
+      const maxRadiusUnits = Math.max(...balls.map((b) => ELEMENT_INFO[b.symbol]!.radius)) * radiusFactor * 1.1 + 0.06
+      const fit = atomFitScale(width, height, spanX, spanY, maxRadiusUnits)
+      const scale = fit * zoomRef.current
+      panLimitsRef.current = {
+        x: atomPanLimit(width, (spanX / 2 + maxRadiusUnits) * scale),
+        y: atomPanLimit(height, (spanY / 2 + maxRadiusUnits) * scale),
+      }
+      panRef.current.x = clampAtomPan(panRef.current.x, panLimitsRef.current.x)
+      panRef.current.y = clampAtomPan(panRef.current.y, panLimitsRef.current.y)
       const screen = new Map<number, { cx: number; cy: number; radius: number; symbol: string; z: number }>()
       for (const p of projected) {
         const info = ELEMENT_INFO[p.symbol]!
@@ -789,9 +799,10 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       if (!d.moved && Math.hypot(ev.clientX - d.startX, ev.clientY - d.startY) < 6) return
       d.moved = true
       if (zoomTargetRef.current > 1.05) {
-        const maxPan = Math.min((zoomTargetRef.current - 1) * 320, Math.max(canvas.clientWidth, canvas.clientHeight) * 0.45)
-        panRef.current.x = Math.max(-maxPan, Math.min(maxPan, panRef.current.x + (ev.clientX - d.px)))
-        panRef.current.y = Math.max(-maxPan, Math.min(maxPan, panRef.current.y + (ev.clientY - d.py)))
+        // Pan bound = actual overflow per axis (from draw), so any
+        // clipped edge can be dragged back into view (v7.51.0).
+        panRef.current.x = clampAtomPan(panRef.current.x + (ev.clientX - d.px), panLimitsRef.current.x)
+        panRef.current.y = clampAtomPan(panRef.current.y + (ev.clientY - d.py), panLimitsRef.current.y)
       } else {
         rotation.current.y += (ev.clientX - d.px) * 0.012
         rotation.current.x += (ev.clientY - d.py) * 0.012
