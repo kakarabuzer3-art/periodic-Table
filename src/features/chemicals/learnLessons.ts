@@ -41,6 +41,7 @@ export const LEARN_SECTIONS: readonly LearnSectionData[] = [
     definition: 'An acid gives hydrogen ions (H+) in water. A base neutralises an acid, and an alkali is a base that dissolves in water.',
     points: [
       'Acids in daily life: acetic acid in vinegar, citric acid in lemons, lactic acid in yoghurt, hydrochloric acid in stomach fluid.',
+      'Sodium hydroxide (NaOH) is a strong base — in water it splits almost completely into Na+ and OH− ions. Strong is not the same as concentrated: a dilute NaOH solution is still a strong base, just with fewer ions in each litre, so its pH is lower.',
       'Bases in daily life: sodium hydroxide for soap, calcium hydroxide for cement and soil, magnesium hydroxide in antacids, ammonia in some cleaners.',
       'Every alkali is a base, but not every base is an alkali: copper oxide neutralises acids yet does not dissolve in water.',
       'Indicators show acid or alkali by colour. Blue litmus turns red in acid; red litmus turns blue in alkali. Universal indicator changes colour across the whole pH scale, so it estimates pH, not only the side.',
@@ -113,7 +114,7 @@ export const LEARN_SECTIONS: readonly LearnSectionData[] = [
   {
     id: 'chemicals-in-real-life',
     title: 'Chemicals in real life',
-    definition: 'A compound has one exact formula. A mixture contains several substances in changing amounts, so it honestly has no single formula.',
+    definition: 'A pure compound has a fixed formula — the same ratio every time (some solids vary slightly, so treat the formula as the ideal ratio). A mixture contains several substances in changing amounts, so it honestly has no single formula.',
     points: [
       'Glucose is always C6H12O6. Petrol, air, steel, soap and detergent are mixtures, so this app shows "Mixture — no single formula" instead of inventing one.',
       'Reading a formula: each capital letter starts an element symbol, and the small number after it counts how many of that part are present. H2O means two hydrogen parts and one oxygen part; Ca(OH)2 means the OH group appears twice.',
@@ -137,7 +138,7 @@ export const LEARN_SECTIONS: readonly LearnSectionData[] = [
       ],
     },
     examples: [
-      { entryId: 'glucose', text: 'Glucose has one exact formula, C6H12O6, whether it comes from grapes or a factory. The small numbers are counts, not decoration.' },
+      { entryId: 'glucose', text: 'Glucose has one fixed formula, C6H12O6, whether it comes from grapes or a factory. The small numbers are counts, not decoration.' },
       { entryId: 'petrol', text: 'Petrol is a mixture of many hydrocarbons. Its recipe changes with grade and season, so no single formula is honest.' },
       { entryId: 'bleach', text: 'Household bleach is a solution of sodium hypochlorite. The label concentration matters: stronger is not simply better.' },
       { entryId: 'copper-sulfate', text: 'Copper sulfate is a blue salt used in farming and labs. Its name tells the family — sulfate — and being a salt says nothing about safety.' },

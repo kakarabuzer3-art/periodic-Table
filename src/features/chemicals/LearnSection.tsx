@@ -77,7 +77,19 @@ export function LearnSection({
           <input
             type="search"
             value={query}
-            onChange={(ev) => setQuery(ev.target.value)}
+            onChange={(ev) => {
+              const value = ev.target.value
+              setQuery(value)
+              // Auto-open the first matching section so search results are
+              // readable immediately, not hidden behind a closed accordion.
+              const q = value.trim().toLowerCase()
+              if (q) {
+                const match = LEARN_SECTIONS.find((section) =>
+                  [section.title, section.definition, section.points.join(' '), section.keywords]
+                    .join(' ').toLowerCase().includes(q.split(/\s+/)[0]!))
+                if (match) setOpenId(match.id)
+              }
+            }}
             placeholder="Search Learn — e.g. pH, vinegar, bleach, salts"
             aria-label="Search Learn sections"
             className="min-h-11 w-full rounded-lg border border-line bg-panel-2 pl-9 pr-3 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none"
