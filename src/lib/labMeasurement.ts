@@ -220,7 +220,9 @@ export function computeLabMeasurement(
   const phase = reading.phase
   const roomPhase = phaseAtTemperature(element, STANDARD_TEMP_K).phase
 
-  const diatomic = phase === 'Gas' && DIATOMIC_GAS_SYMBOLS.has(element.symbol)
+  // Diatomic elements are two-atom molecules in every phase (liquid Br2,
+  // solid I2, liquid O2), not only as gas.
+  const diatomic = DIATOMIC_GAS_SYMBOLS.has(element.symbol)
   const atomsPerParticle = diatomic ? 2 : 1
   const particleFormula = diatomic ? `${element.symbol}₂` : element.symbol
   const atomicMass = element.atomicMass.value

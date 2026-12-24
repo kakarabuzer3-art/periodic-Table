@@ -72,6 +72,9 @@ export function inferLocaleCurrency(): { code: string; country: string } {
       return { code: 'EUR', country: 'Eurozone' }
     }
     const lang = typeof navigator !== 'undefined' ? navigator.language : ''
+    const US_ZONES = ['America/New_York','America/Chicago','America/Denver','America/Phoenix','America/Los_Angeles','America/Anchorage','Pacific/Honolulu','America/Detroit','America/Indiana/Indianapolis','America/Kentucky/Louisville','America/Boise','America/Juneau','America/Nome','America/Sitka','America/Yakutat','America/Menominee','America/North_Dakota/Center']
+    if (tz && US_ZONES.includes(tz)) return { code: 'USD', country: 'United States' }
+    if (lang.endsWith('-US')) return { code: 'USD', country: 'United States' }
     if (lang.endsWith('-PK')) return { code: 'PKR', country: 'Pakistan' }
     if (lang.endsWith('-IN')) return { code: 'INR', country: 'India' }
     if (lang.endsWith('-GB')) return { code: 'GBP', country: 'United Kingdom' }

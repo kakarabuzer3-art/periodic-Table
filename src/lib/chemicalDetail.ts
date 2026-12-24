@@ -191,6 +191,8 @@ export interface PhPosition {
 export function phPositionOf(phText: string | undefined): PhPosition | null {
   if (!phText) return null
   const text = phText.toLowerCase()
+  // "no single range is stated here" must not become a marker range.
+  if (text.includes('no single range')) return null
   if (/above 14/.test(text)) return { low: 14, high: 14, offScale: 'above' }
   const below = text.match(/below\s+(\d+(?:\.\d+)?)/)
   if (below) return { low: 0, high: Math.min(14, Number(below[1])), offScale: Number(below[1]) <= 0 ? 'below' : null }
@@ -234,6 +236,7 @@ export function strengthOf(section: string, typeLabel: string, phText?: string):
   if (label.includes('very weak')) return 'Very weak'
   if (label.includes('weak-to-medium') || label.includes('weak-to-moderate') || label.includes('medium') || label.includes('moderate') || label.includes('strong-ish')) return 'Normal (moderate)'
   if (label.includes('strong')) return 'Strong'
+  if (label.includes('basic salt')) return 'Weak'
   if (label.includes('weak') || label.includes('mild')) return 'Weak'
   if (label.includes('lewis acid') || label.includes('amino acid') || label.includes('nucleic')) return 'Not rated'
   if (section === 'chemicals') return 'Not acid/base'
@@ -330,6 +333,14 @@ export function electronInfoOf(
   if (hasMetal && (descriptor.includes('alloy') || descriptor.includes('metal')) && !/oxide|hydroxide|salt|carbonate|sulfate|chloride/.test(descriptor)) kind = 'metallic'
   else if (hasMetal && hasNonMetal && /ionic|salt|hydroxide|oxide|carbonate|sulfate|chloride|nitrate|base/.test(label)) kind = 'ionic'
   else if (hasMetal && hasNonMetal && composition.rows.length <= 3 && !/acid|organic|amine/.test(label)) kind = 'ionic'
+  // Ammonium and quaternary ammonium salts/hydroxides are ionic too:
+  // NH4+ / R4N+ cation next to an anion, no N–O covalent bond.
+  const rowCount = (sym: string) => rows.find((r) => r.symbol === sym)?.count ?? 0
+  const ammoniumLike =
+    rowCount('N') >= 1 && /hydroxide|alkali|salt/.test(label) &&
+    (rowCount('H') >= 4 || rowCount('C') >= 4) &&
+    (rowCount('O') >= 1 || rowCount('Cl') >= 1 || rowCount('S') >= 1 || rowCount('P') >= 1)
+  if (ammoniumLike) kind = 'ionic'
   let sharedPairs: number | null = null
   const electronDeficient = rows.some((r) => r.symbol === 'B' || r.symbol === 'Al') && rows.some((r) => ['F','Cl','Br'].includes(r.symbol))
   const singleAtom = composition.totalAtoms <= 1
@@ -350,7 +361,9 @@ export function electronInfoOf(
     kind === 'covalent'
       ? sharedPairs === null ? 'Covalent bonding: atoms share electrons in pairs, but a shared-pair count is not stated here — the formula alone does not fix the structure (for example electron-deficient or single-atom cases).' : `Covalent bonding: atoms SHARE electrons in pairs. Approx. ${sharedPairs} shared pairs (${sharedPairs * 2} shared electrons) — a schematic Lewis estimate; the exact structure can differ by compound.`
       : kind === 'ionic'
-        ? rows.length > 2 ? 'Mixed bonding: positive metal ions and negative polyatomic ions attract each other (ionic), while atoms inside the polyatomic ion (for example OH− or CO3 2−) share electrons covalently. It is not true that no electrons are shared.' : 'Ionic bonding: the metal transfers outer electrons to the non-metal; the positive and negative ions then attract each other and form a lattice.'
+        ? ammoniumLike
+          ? 'Mixed bonding: a positive ammonium-type cation (NH4+ or an organic R4N+ group) and a negative anion attract each other (ionic). Inside each ion, atoms such as N–H, C–N and O–H share electrons covalently. There is no covalent N–O bond between the cation and hydroxide.'
+          : rows.length > 2 ? 'Mixed bonding: positive metal ions and negative polyatomic ions attract each other (ionic), while atoms inside the polyatomic ion (for example OH− or CO3 2−) share electrons covalently. It is not true that no electrons are shared.' : 'Ionic bonding: the metal transfers outer electrons to the non-metal; the positive and negative ions then attract each other and form a lattice.'
         : kind === 'metallic'
           ? 'Metallic bonding: outer electrons do not stay with one atom — they move through the whole metal as a shared electron sea. That is why metals conduct electricity.'
           : 'The bonding type cannot be stated reliably from the formula alone.'
@@ -400,6 +413,7 @@ export function electronegativityInfo(
   composition: Composition | null,
   typeLabel: string,
   isMixture: boolean,
+  formula?: string,
 ): ElectronegativityInfo {
   if (isMixture || !composition) {
     return { rows: [], pairs: [], explanation: 'This is a mixture, not one molecule, so no single electronegativity pull can honestly be given.' }
@@ -410,7 +424,7 @@ export function electronegativityInfo(
     .sort((x, y) => (y.en ?? -1) - (x.en ?? -1))
   const pairs: ElectronegativityPair[] = []
   const { balls } = atomBalls(composition)
-  const bondedPairs = [...new Set(schematicBonds(balls, kind).map(([x, y]) => [balls[x]!.symbol, balls[y]!.symbol].sort().join('-')))]
+  const bondedPairs = [...new Set(schematicBonds(balls, kind, formula).map(([x, y]) => [balls[x]!.symbol, balls[y]!.symbol].sort().join('-')))]
     .map((k) => k.split('-') as [string, string])
     .filter(([a, b]) => a !== b)
   for (const [a, b] of bondedPairs) {
@@ -600,7 +614,7 @@ export const MAX_BALLS = 60
  * Small molecules use a graph layout: centre atom in the middle, its bonded
  * neighbours around it, H outside its oxygen/heteroatom — so HClO4 reads as
  * Cl centre with 4 O around and H on one O, not three separate groups. */
-export function atomBalls(composition: Composition): { balls: AtomBall[]; scaled: boolean } {
+export function atomBalls(composition: Composition, formula?: string, kind: ElectronInfo['kind'] = 'covalent'): { balls: AtomBall[]; scaled: boolean } {
   const total = composition.totalAtoms
   const scaled = total > MAX_BALLS
   const balls: AtomBall[] = []
@@ -617,8 +631,8 @@ export function atomBalls(composition: Composition): { balls: AtomBall[]; scaled
     // scatter. Glucose (24 atoms) used to fall into a Fibonacci ball where
     // bonded atoms sat far apart and unrelated atoms overlapped, so the
     // sticks crossed everywhere and a beginner could not follow any bond.
-    layoutFromBondGraph(balls)
-    if (n > 12) relaxLayout(balls)
+    layoutFromBondGraph(balls, kind, formula)
+    if (n > 12) relaxLayout(balls, kind, formula)
     return { balls, scaled }
   }
   return { balls, scaled }
@@ -666,8 +680,8 @@ function centreDirections(count: number, bentWater = false): Vec[] {
   })
 }
 
-function layoutFromBondGraph(balls: AtomBall[]): void {
-  const bonds = schematicBonds(balls, 'covalent')
+function layoutFromBondGraph(balls: AtomBall[], kind: ElectronInfo['kind'] = 'covalent', formula?: string): void {
+  const bonds = schematicBonds(balls, kind, formula)
   const neighbours: number[][] = balls.map(() => [])
   for (const [a, b] of bonds) {
     neighbours[a]!.push(b)
@@ -743,8 +757,8 @@ function layoutFromBondGraph(balls: AtomBall[]): void {
  * 3D depth) so the default view reads like a clean ball-and-stick diagram.
  * Same input always gives the same layout — no randomness, no motion.
  */
-function relaxLayout(balls: AtomBall[]): void {
-  const bonds = schematicBonds(balls, 'covalent')
+function relaxLayout(balls: AtomBall[], kind: ElectronInfo['kind'] = 'covalent', formula?: string): void {
+  const bonds = schematicBonds(balls, kind, formula)
   const n = balls.length
   const bonded = new Set(bonds.map(([a, b]) => Math.min(a, b) * 1000 + Math.max(a, b)))
   const isH = balls.map((b) => b.symbol === 'H')
@@ -813,10 +827,19 @@ function degreeCap(symbol: string, kind: ElectronInfo['kind'], counts: Map<strin
   if (symbol === 'H' || symbol === 'F') return 1
   if (symbol === 'O') return 2
   const oxygenCount = counts.get('O') ?? 0
-  if (['P', 'As', 'Sb'].includes(symbol)) return oxygenCount > 0 ? Math.min(5, oxygenCount) : 5
-  if (['S', 'Se', 'Te'].includes(symbol)) return oxygenCount > 0 ? Math.min(6, oxygenCount) : 6
+  // P in H3PO2 bonds to 2 H + 2 O (degree 4) — cap by valence, not by O count.
+  if (['P', 'As', 'Sb'].includes(symbol)) return 5
+  if (['S', 'Se', 'Te'].includes(symbol)) {
+    // Sulfate S bonds to exactly 4 O; extra O are hydrate waters, not S–O.
+    const sulfate = symbol === 'S' && oxygenCount >= 4 && [...counts.keys()].some((s) => METALS.has(s))
+    return sulfate ? 4 : 6
+  }
   if (['Cl', 'Br', 'I'].includes(symbol)) {
-    const oxyCentre = (counts.get(symbol) ?? 0) === 1 && oxygenCount >= 2
+    // Halogen is an oxyacid centre only when nothing else can be the centre:
+    // in chloroacetic acid Cl bonds to carbon, in chlorosulfonic acid to S.
+    const oxyCentre =
+      (counts.get(symbol) ?? 0) === 1 && oxygenCount >= 2 &&
+      !counts.has('C') && !counts.has('S') && !counts.has('P') && !counts.has('N')
     return oxyCentre ? Math.min(7, oxygenCount) : 1
   }
   if (symbol === 'N') return 4
@@ -838,6 +861,7 @@ function degreeCap(symbol: string, kind: ElectronInfo['kind'], counts: Map<strin
 export function schematicBonds(
   balls: AtomBall[],
   kind: ElectronInfo['kind'] = 'covalent',
+  formula?: string,
 ): [number, number][] {
   const bonds: [number, number][] = []
   const seen = new Set<string>()
@@ -855,15 +879,84 @@ export function schematicBonds(
   }
   const heavy = balls.map((_, i) => i).filter((i) => balls[i]!.symbol !== 'H')
   const hydrogenCount = counts.get('H') ?? 0
-  const isPeroxide = (counts.get('O') ?? 0) === 2 && hydrogenCount === 2 && heavy.length === 2
+  const carbonCount = counts.get('C') ?? 0
+  const nitrogenCount = counts.get('N') ?? 0
+  const oxygenCount = counts.get('O') ?? 0
+  const isPeroxide = oxygenCount === 2 && hydrogenCount === 2 && heavy.length === 2
   const onlyHeavySymbol = heavy.length > 0 && heavy.every((i) => balls[i]!.symbol === balls[heavy[0]!]!.symbol)
+
+  // ---- Structural groups the formula itself declares ---------------------
+  // NH4OH / (NH4)2HPO4 / NH4NO3: ammonium N carries 4 H and NO heavy-atom
+  // covalent bond — it is a cation next to an anion (ionic contact stick).
+  // CuSO4·5H2O: the ·5H2O oxygens are water, never bonded to sulfur.
+  // Quaternary ammonium hydroxides (TMAH/TBAH/choline): N bonds 4 carbons,
+  // the OH oxygen is a separate hydroxide ion, never an N–O covalent bond.
+  const ammoniumCount = formula
+    ? (formula.match(/\(NH4\)(\d*)/)?.[1] ? Number(formula.match(/\(NH4\)(\d*)/)![1]) : formula.includes('(NH4)') ? 1 : /^NH4/.test(formula) ? 1 : 0)
+    : 0
+  const waterCount = formula
+    ? formula.split('·').slice(1).reduce((sum, seg) => {
+        const m = seg.trim().match(/^(\d+(?:\/\d+)?)H2O$/)
+        if (!m) return sum
+        return sum + (m[1]!.includes('/') ? Number(m[1]!.split('/')[0]) / Number(m[1]!.split('/')[1]) : Number(m[1]))
+      }, 0)
+    : 0
+  const quaternaryHydroxide =
+    nitrogenCount === 1 && carbonCount >= 4 && oxygenCount >= 1 && hydrogenCount >= 13 &&
+    /hydroxide|alkali/i.test(formula ?? '') === false && kind === 'ionic'
+  const nitrogenIdx = heavy.filter((i) => balls[i]!.symbol === 'N')
+  const oxygenIdx = heavy.filter((i) => balls[i]!.symbol === 'O')
+  const ammoniumN = new Set(nitrogenIdx.slice(0, ammoniumCount))
+  const waterO = new Set(oxygenIdx.slice(Math.max(0, oxygenIdx.length - Math.round(waterCount))))
+  if (waterCount === 0) waterO.clear()
+  // Hydroxide oxygen of NH4OH / quaternary hydroxide: one O is OH− alone.
+  const hydroxideO = new Set<number>()
+  if ((ammoniumCount > 0 && /^NH4OH$/.test(formula ?? '')) || quaternaryHydroxide) {
+    const free = oxygenIdx.find((i) => !waterO.has(i))
+    if (free !== undefined) hydroxideO.add(free)
+  }
+  const reserved = new Set([...ammoniumN, ...waterO, ...hydroxideO])
+  // Nitrogen heavy-degree by pattern: amine N bonds up to 3 carbons,
+  // amino-acid/amide N only 1-2, aniline N 1, pyridine ring N 2.
+  const halogenCount = [...counts.entries()].filter(([s]) => HALOGENS.has(s)).reduce((n, [, c]) => n + c, 0)
+  const dbe = carbonCount > 0 ? carbonCount - (hydrogenCount + halogenCount) / 2 + nitrogenCount / 2 + 1 : 0
+  for (const i of nitrogenIdx) {
+    if (ammoniumN.has(i) || quaternaryHydroxide) cap[i] = 4
+    else if (nitrogenCount === 1 && oxygenCount === 0 && dbe === 0) cap[i] = Math.min(3, Math.max(1, carbonCount))
+    else if (nitrogenCount === 1 && oxygenCount >= 2 && carbonCount >= 2 && hydrogenCount >= 5) cap[i] = 1
+    else if (nitrogenCount === 1 && carbonCount >= 6 && dbe >= 4) cap[i] = 1
+    else if (nitrogenCount === 1 && carbonCount === 5 && dbe >= 4) cap[i] = 2
+    else if (nitrogenCount === 1 && carbonCount >= 4 && dbe === 1) cap[i] = 2
+  }
+
+  // N–O covalent bonds are real only in hydroxylamine, nitro groups and
+  // nitrate/nitrite. In amino acids, amides, urea, caffeine, morpholine and
+  // ammonium salts there is NO N–O bond (teacher-audit class of mistake).
+  const nitroLike =
+    (nitrogenCount >= 1 && oxygenCount >= 2 * nitrogenCount && hydrogenCount <= 5 &&
+    !(carbonCount >= 2 && nitrogenCount === 1 && hydrogenCount >= 5)) ||
+    // Ammonium nitrate: the non-ammonium N is the nitrate centre.
+    (ammoniumCount > 0 && nitrogenCount > ammoniumCount && oxygenCount >= 3)
+  const hydroxylamine = nitrogenCount === 1 && oxygenCount === 1 && hydrogenCount === 3 && carbonCount === 0
+  const allowNO = nitroLike || hydroxylamine ||
+    // Nitrogen oxides NO / NO2 / N2O: N–O is the whole molecule.
+    (carbonCount === 0 && hydrogenCount === 0 && nitrogenCount >= 1 && oxygenCount >= 1 && heavy.length === nitrogenCount + oxygenCount)
 
   const pairScore = (a: number, b: number): number => {
     const sa = balls[a]!.symbol
     const sb = balls[b]!.symbol
+    // Reserved ion/water groups: no covalent heavy bonds, except water
+    // oxygen coordinating a metal (CuSO4·5H2O) as an ionic contact.
+    if (ammoniumN.has(a) || ammoniumN.has(b)) return 100
+    if (hydroxideO.has(a) || hydroxideO.has(b)) return 100
+    if (waterO.has(a) || waterO.has(b)) {
+      const other = waterO.has(a) ? sb : sa
+      return METALS.has(other) ? 2 : 100
+    }
     if (sa === sb) {
       if (sa === 'C') return 0
       if (sa === 'Si') return 2
+      if (sa === 'N' && nitrogenCount === 2 && oxygenCount === 1 && carbonCount === 0) return 0
       if (['S', 'P', 'N'].includes(sa)) return 3
       if (sa === 'O') return isPeroxide || onlyHeavySymbol ? 1 : 100
       if (HALOGENS.has(sa)) return onlyHeavySymbol ? 1 : 100
@@ -873,13 +966,23 @@ export function schematicBonds(
     if (sa === 'O' || sb === 'O') {
       const other = sa === 'O' ? sb : sa
       if (METALS.has(other)) return 0
+      if (other === 'N') return allowNO && !(counts.has('S') && carbonCount === 0) ? 0 : 100
+      if (HALOGENS.has(other)) {
+        // Cl–O only in true halogen oxyacids/hypochlorites. With carbon or
+        // sulfur present the halogen bonds there instead (chloroacetic
+        // acid C–Cl, chlorosulfonic acid S–Cl — never Cl–O).
+        return carbonCount > 0 || counts.has('S') || counts.has('P') ? 100 : 0
+      }
       if (other === 'C') return 2
-      if (OXY_CENTRES.has(other)) return 0
+      // Centre–O bonds form before metal···O contacts, so sulfate keeps
+      // all 4 S–O bonds instead of losing one oxygen to the metal.
+      if (OXY_CENTRES.has(other)) return -1
       return 100
     }
     if (HALOGENS.has(sa) || HALOGENS.has(sb)) {
       const other = HALOGENS.has(sa) ? sb : sa
       if (HALOGENS.has(other)) return 100
+      if (other === 'C') return 0
       if (METALS.has(other) || OXY_CENTRES.has(other)) return 1
       return 5
     }
@@ -887,34 +990,41 @@ export function schematicBonds(
       const other = METALS.has(sa) ? sb : sa
       // Ionic metal binds the anion oxygen/halogen, never the polyatomic
       // centre (Na2CO3: Na–O, C–O; not Na–C leaving an O to fake O–O).
-      if ((counts.get('O') ?? 0) > 0 && OXY_CENTRES.has(other)) return 50
+      if (oxygenCount > 0 && OXY_CENTRES.has(other)) return 50
       return kind === 'ionic' ? 0 : 2
     }
-    if (sa === 'C' || sb === 'C') return 1
+    if (sa === 'C' || sb === 'C') {
+      const other = sa === 'C' ? sb : sa
+      // Amine/amide nitrogen bonds carbon before carbon chains grow past
+      // it (triethylamine N–C x3, urea C–N x2, glycine C–N).
+      if (other === 'N') return 0
+      return 1
+    }
     if (METALS.has(sa) && METALS.has(sb)) return 80
     return 3
   }
 
   // Heavy skeleton: Prim growth from the centre so oxygens attach to the
   // centre (Cl/S/P/N) instead of chaining O–O among themselves.
-  if (heavy.length > 1) {
+  const skeleton = heavy.filter((i) => !reserved.has(i))
+  if (skeleton.length > 1) {
     const rootScore = (i: number) => {
       const sym = balls[i]!.symbol
       const single = (counts.get(sym) ?? 0) === 1 ? 4 : 0
       const centre = OXY_CENTRES.has(sym) && sym !== 'C' ? 6 : sym === 'C' ? 3 : METALS.has(sym) ? 2 : 0
       return centre + single + cap[i]!
     }
-    const root = [...heavy].sort((a, b) => rootScore(b) - rootScore(a) || a - b)[0]!
+    const root = [...skeleton].sort((a, b) => rootScore(b) - rootScore(a) || a - b)[0]!
     const inTree = new Set<number>([root])
-    while (inTree.size < heavy.length) {
+    while (inTree.size < skeleton.length) {
       let best: { a: number; b: number; cost: number } | null = null
       for (const a of inTree) {
-        for (const b of heavy) {
+        for (const b of skeleton) {
           if (inTree.has(b)) continue
           const score = pairScore(a, b)
           if (score >= 100) continue
           if (degree[a]! >= cap[a]! || degree[b]! >= cap[b]!) continue
-          const cost = score * 10 + degree[a]! + degree[b]!
+          const cost = score * 10 + (balls[a]!.symbol === 'N' ? 0 : degree[a]!) + degree[b]!
           if (!best || cost < best.cost) best = { a, b, cost }
         }
       }
@@ -922,9 +1032,8 @@ export function schematicBonds(
       add(best.a, best.b)
       inTree.add(best.b)
     }
-    // Connect any remainder (diatomic O2/Cl2, salts) rather than leaving
-    // separate groups on screen.
-    for (const b of heavy) {
+    // Connect any remainder rather than leaving separate groups on screen.
+    for (const b of skeleton) {
       if (inTree.has(b)) continue
       const candidates = [...inTree].sort((x, y) => pairScore(x, b) - pairScore(y, b) || degree[x]! - degree[y]!)
       let joined = false
@@ -932,37 +1041,41 @@ export function schematicBonds(
         if (pairScore(a, b) >= 100) continue
         if (add(a, b)) { joined = true; break }
       }
-      // Hydrate water oxygens stay their own unit rather than a fake O–O
-      // stick; their hydrogens attach below and complete H2O groups.
       if (!joined && candidates.length && pairScore(candidates[0]!, b) < 100) {
         add(candidates[0]!, b, true)
       }
       inTree.add(b)
     }
     // Ring closure only when electron need says a ring/extra bond exists
-    // (glucose ring, benzene) — never O–O, never in oxyacids.
+    // (glucose ring, benzene) — never O–O, never in oxyacids. Unsaturated
+    // rings close C–C/C–N (phenol, pyridine); saturated sugar rings close
+    // through the ring oxygen (glucose pyranose C–O).
     const needPairs = Math.round(
       balls.reduce((sum, b) => sum + (bondContributionOf(b.symbol) ?? 0), 0) / 2,
     )
     const oxy = oxyacidContext([...counts.entries()].map(([symbol, count]) => ({ symbol, count })))
-    if (!oxy && heavy.length >= 5 && needPairs > bonds.length + hydrogenCount) {
-      const maxRings = Math.min(heavy.length >= 10 ? 2 : 1, needPairs - bonds.length - hydrogenCount)
+    const ringDiff = needPairs - bonds.length - hydrogenCount
+    const terminalOxygens = skeleton.filter((i) => balls[i]!.symbol === 'O' && degree[i] === 1).length
+    const saturatedRing = ringDiff === 1 && carbonCount >= 4 && hydrogenCount >= 2 * carbonCount
+    const unsaturatedRing = ringDiff >= 3 && carbonCount >= 5 && terminalOxygens <= 3
+    if (!oxy && skeleton.length >= 5 && (saturatedRing || unsaturatedRing)) {
+      const maxRings = Math.min(skeleton.length >= 10 ? 2 : 1, ringDiff)
+      const unsaturated = hydrogenCount < 2 * carbonCount
       for (let ring = 0; ring < maxRings; ring++) {
         let best: { a: number; b: number; cost: number } | null = null
-        for (let x = 0; x < heavy.length; x++) {
-          for (let y = x + 1; y < heavy.length; y++) {
-            const a = heavy[x]!, b = heavy[y]!
+        for (let x = 0; x < skeleton.length; x++) {
+          for (let y = x + 1; y < skeleton.length; y++) {
+            const a = skeleton[x]!, b = skeleton[y]!
             const key = a < b ? `${a}-${b}` : `${b}-${a}`
             if (seen.has(key)) continue
             const score = pairScore(a, b)
             if (score >= 100) continue
             if (degree[a]! >= cap[a]! || degree[b]! >= cap[b]!) continue
-            // Prefer a heteroatom ring closure (glucose pyranose C–O ring)
-            // over a carbon-only ring when oxygen is present.
-            const heteroRing =
-              (balls[a]!.symbol === 'C' && ['O', 'N'].includes(balls[b]!.symbol)) ||
-              (balls[b]!.symbol === 'C' && ['O', 'N'].includes(balls[a]!.symbol))
-            const cost = (heteroRing ? 0 : score * 10) + degree[a]! + degree[b]!
+            const pair = [balls[a]!.symbol, balls[b]!.symbol].sort().join('-')
+            const ringBonus = unsaturated
+              ? pair === 'C-C' || pair === 'C-N' ? -20 : pair === 'C-O' ? 20 : 0
+              : pair === 'C-O' ? -20 : 0
+            const cost = ringBonus + score * 10 + degree[a]! + degree[b]!
             if (!best || cost < best.cost) best = { a, b, cost }
           }
         }
@@ -971,37 +1084,148 @@ export function schematicBonds(
     }
   }
 
-  // Hydrogen last: oxyacid H goes on oxygen (OH), never on the centre.
-  const oxy = oxyacidContext([...counts.entries()].map(([symbol, count]) => ({ symbol, count })))
-  const hPriority = (i: number): number => {
-    const sym = balls[i]!.symbol
-    if (oxy) return sym === 'O' ? 0 : sym === oxy.centre ? 90 : 10
-    if (isPeroxide) return sym === 'O' ? 0 : 10
-    if (sym === 'O' || sym === 'N') return 0
-    if (HALOGENS.has(sym) || sym === 'S') return 1
-    if (sym === 'C') return 2
-    if (OXY_CENTRES.has(sym)) return 3
-    if (METALS.has(sym)) return 4
-    return 5
+  // Ionic contact sticks between ion groups (order 0 in accounting):
+  // ammonium/quaternary cation centre to anion oxygen/halogen, water
+  // oxygen to its metal. These show attraction, not a shared pair.
+  const contactTargets = heavy.filter((i) => !reserved.has(i) && ['O', 'Cl', 'Br', 'F', 'I'].includes(balls[i]!.symbol))
+  for (const n of ammoniumN) {
+    const target = contactTargets.sort((x, y) => degree[x]! - degree[y]!)[0]
+    if (target !== undefined) add(n, target, true)
   }
-  balls.forEach((ball, i) => {
-    if (ball.symbol !== 'H') return
-    if (!heavy.length) {
-      if (i > 0) add(i, i - 1, true)
-      return
+  if (quaternaryHydroxide && nitrogenIdx.length && hydroxideO.size) {
+    add(nitrogenIdx[0]!, [...hydroxideO][0]!, true)
+  }
+  if (ammoniumCount > 0 && hydroxideO.size && ammoniumN.size) {
+    add([...ammoniumN][0]!, [...hydroxideO][0]!, true)
+  }
+  for (const w of waterO) {
+    const metal = heavy.find((i) => METALS.has(balls[i]!.symbol))
+    if (metal !== undefined) add(w, metal, true)
+  }
+
+  // ---- Hydrogen placement by valence slots -------------------------------
+  // Each heavy atom can hold a fixed number of bond-order units (C 4, N 3,
+  // O 2, P 5 with oxygen...). Heavy bond orders are estimated first
+  // (terminal O double bonds, ring doubles), then H fills the remaining
+  // slots. This is what puts acetic acid's H as 3x C–H + 1x O–H instead
+  // of 2x C–H + 2x O–H, and phenol's as 5x C–H + 1x O–H.
+  const hydrogenIdx = balls.map((_, i) => i).filter((i) => balls[i]!.symbol === 'H')
+  if (heavy.length === 0 && hydrogenIdx.length === 2) add(hydrogenIdx[0]!, hydrogenIdx[1]!, true)
+  let hCursor = 0
+  const placeH = (target: number, count: number) => {
+    for (let k = 0; k < count && hCursor < hydrogenIdx.length; k++) {
+      add(hydrogenIdx[hCursor++]!, target, true)
     }
-    const hasHydrogen = (idx: number) =>
-      bonds.some(([a, b]) => (a === idx && balls[b]!.symbol === 'H') || (b === idx && balls[a]!.symbol === 'H'))
-    const sorted = [...heavy].sort(
-      (x, y) =>
-        hPriority(x) - hPriority(y) ||
-        Number(hasHydrogen(y) && degree[y] === 1) - Number(hasHydrogen(x) && degree[x] === 1) ||
-        degree[x]! - degree[y]! ||
-        x - y,
+  }
+  for (const n of ammoniumN) placeH(n, 4)
+  for (const w of waterO) placeH(w, 2)
+  for (const o of hydroxideO) placeH(o, 1)
+
+  const contributionTarget = (i: number): number => {
+    const sym = balls[i]!.symbol
+    if (sym === 'C' || sym === 'Si') return 4
+    if (sym === 'N') return 3
+    if (sym === 'O') return 2
+    if (sym === 'B') return 3
+    if (['P', 'As', 'Sb'].includes(sym)) return oxygenCount > 0 ? 5 : 3
+    if (['S', 'Se', 'Te'].includes(sym)) return oxygenCount >= 2 ? 6 : 2
+    if (HALOGENS.has(sym)) return cap[i]! > 1 ? 7 : 1
+    return 0
+  }
+  const heavyBonds = bonds.filter(([a, b]) => balls[a]!.symbol !== 'H' && balls[b]!.symbol !== 'H')
+  const orderSum = balls.map(() => 0)
+  for (const [a, b] of heavyBonds) { orderSum[a]!++; orderSum[b]!++ }
+  if (kind === 'covalent' && hydrogenIdx.length > hCursor) {
+    const valenceKnown = balls.every((b) => (VALENCE_ELECTRONS[b.symbol] ?? null) !== null)
+    if (valenceKnown) {
+      const need = balls.reduce(
+        (sum, b) => sum + (b.symbol === 'H' ? 1 : Math.max(0, 8 - (VALENCE_ELECTRONS[b.symbol] ?? 8))),
+        0,
+      )
+      const oxy = oxyacidContext([...counts.entries()].map(([symbol, count]) => ({ symbol, count })))
+      let targetPairs = Math.round(need / 2)
+      if (oxy) targetPairs = 2 * (oxy.oxygenCount - oxy.hydroxylCount) + oxy.hydroxylCount + oxy.hydrogenCount
+      // Phosphate centre carries one P=O double bond beyond octet need.
+      if ((counts.get('P') ?? 0) === 1 && oxygenCount >= 4 && nitrogenCount > 0) targetPairs += 1
+      let extra = targetPairs - heavyBonds.length - hydrogenCount
+      const extraPriority = ([a, b]: [number, number]): number => {
+        const sa = balls[a]!.symbol, sb = balls[b]!.symbol
+        const terminalO = (idx: number) => balls[idx]!.symbol === 'O' && degree[idx] === 1 && !reserved.has(idx)
+        // Phenol OH oxygen is single-bonded; the extra pairs belong to the ring.
+        const phenolLike = oxygenCount === 1 && carbonCount >= 6 && dbe >= 4
+        if ((terminalO(a) || terminalO(b)) && !phenolLike) return 0
+        if (sa === 'C' && sb === 'C') return 1
+        if ([sa, sb].sort().join('-') === 'C-N') return 2
+        return 3
+      }
+      // Spread extra pairs (ring doubles alternate) instead of stacking
+      // them on the first bonds — pyridine/phenol H slots depend on it.
+      let guard = 0
+      while (extra > 0 && guard++ < 200) {
+        const feasible = heavyBonds.filter(([a, b]) =>
+          orderSum[a]! < contributionTarget(a) && orderSum[b]! < contributionTarget(b))
+        if (!feasible.length) break
+        feasible.sort((x, y) =>
+          Math.max(orderSum[x[0]]!, orderSum[x[1]]!) - Math.max(orderSum[y[0]]!, orderSum[y[1]]!) ||
+          extraPriority(x) - extraPriority(y))
+        const [a, b] = feasible[0]!
+        orderSum[a]!++; orderSum[b]!++; extra--
+      }
+    }
+  }
+  const slots = heavy
+    .filter((i) => !reserved.has(i))
+    .map((i) => {
+      let slot = Math.max(0, contributionTarget(i) - orderSum[i]!)
+      // Nitro/nitrate oxygen never carries H; oxyanion O only via slots left.
+      if (balls[i]!.symbol === 'O' && bonds.some(([a, b]) =>
+        (a === i && balls[b]!.symbol === 'N') || (b === i && balls[a]!.symbol === 'N'))) slot = 0
+      return { i, slot }
+    })
+    .filter((s) => s.slot > 0)
+    // Carbon slots first, then heteroatom OH/NH — when slots exceed the H
+    // count (resonance cases) the carbon skeleton keeps its hydrogens.
+    .sort((x, y) => {
+      const rank = (sym: string) => (sym === 'C' ? 0 : sym === 'N' ? 1 : sym === 'O' ? 2 : 3)
+      return rank(balls[x.i]!.symbol) - rank(balls[y.i]!.symbol) || x.i - y.i
+    })
+  // Oxyacid OH count from centre valence: H3PO2 has 1 OH + 2 P–H, not 2 OH.
+  const oxyCtx = oxyacidContext([...counts.entries()].map(([symbol, count]) => ({ symbol, count })))
+  let ohLeft = oxyCtx
+    ? Math.max(0, Math.min(hydrogenCount, Math.round((2 * oxyCtx.oxygenCount + hydrogenCount - (VALENCE_ELECTRONS[oxyCtx.centre] ?? 0)) / 2)))
+    : Infinity
+  if (oxyCtx && oxyCtx.centre === 'Cl' && oxyCtx.oxygenCount === 1) ohLeft = hydrogenCount
+  for (const s of slots) {
+    if (hCursor >= hydrogenIdx.length) break
+    let n = Math.min(s.slot, hydrogenIdx.length - hCursor)
+    if (oxyCtx && balls[s.i]!.symbol === 'O') { n = Math.min(n, ohLeft); ohLeft -= n }
+    placeH(s.i, n)
+  }
+  // Fallback for anything the slot model cannot place (metal hydrides,
+  // ionic hydroxides/bicarbonates): oxygen first, then nitrogen, carbon.
+  if (hCursor < hydrogenIdx.length) {
+    const oxy = oxyacidContext([...counts.entries()].map(([symbol, count]) => ({ symbol, count })))
+    const hPriority = (i: number): number => {
+      const sym = balls[i]!.symbol
+      if (oxy) return sym === 'O' ? 0 : sym === oxy.centre ? 90 : 10
+      if (isPeroxide) return sym === 'O' ? 0 : 10
+      if (sym === 'O' || sym === 'N') return 0
+      if (HALOGENS.has(sym) || sym === 'S') return 1
+      if (sym === 'C') return 2
+      if (OXY_CENTRES.has(sym)) return 3
+      if (METALS.has(sym)) return 4
+      return 5
+    }
+    const sorted = [...heavy].filter((i) => !reserved.has(i)).sort(
+      (x, y) => hPriority(x) - hPriority(y) || degree[x]! - degree[y]! || x - y,
     )
-    for (const h of sorted) if (add(i, h)) break
-    if (degree[i] === 0) add(i, sorted[0]!, true)
-  })
+    while (hCursor < hydrogenIdx.length && sorted.length) {
+      const h = hydrogenIdx[hCursor++]!
+      let placed = false
+      for (const t of sorted) if (add(h, t)) { placed = true; break }
+      if (!placed) add(h, sorted[0]!, true)
+    }
+  }
   return bonds
 }
 
@@ -1057,15 +1281,53 @@ export function electronAccounting(
     balls.forEach((_, i) => { contributed[i] = valence[i]! })
   } else if (info.kind === 'ionic') {
     // Metal valence electrons transfer; non-metal internal bonds share.
+    // Ion-group contact sticks (metal···anion, ammonium N···O/Cl) are
+    // attraction only: order 0, no shared pair, no contributed electrons.
     balls.forEach((b, i) => {
       if (METALS.has(b.symbol)) { contributed[i] = valence[i]!; transferredDots += valence[i]! }
     })
+    const neighbours = balls.map(() => [] as number[])
+    for (const [a, b] of bonds) { neighbours[a]!.push(b); neighbours[b]!.push(a) }
+    const isContact = (a: number, b: number): boolean => {
+      if (METALS.has(balls[a]!.symbol) || METALS.has(balls[b]!.symbol)) return true
+      const pair = [balls[a]!.symbol, balls[b]!.symbol].sort().join('-')
+      if (pair === 'N-O' || pair === 'Cl-N' || pair === 'Br-N') {
+        const n = balls[a]!.symbol === 'N' ? a : b
+        const hNeighbours = neighbours[n]!.filter((x) => balls[x]!.symbol === 'H').length
+        const cNeighbours = neighbours[n]!.filter((x) => balls[x]!.symbol === 'C').length
+        return hNeighbours >= 3 || cNeighbours >= 4
+      }
+      return false
+    }
     bonds.forEach(([a, b], bi) => {
-      if (!METALS.has(balls[a]!.symbol) && !METALS.has(balls[b]!.symbol)) {
+      if (!isContact(a, b)) {
         bondOrders[bi] = 1
         contributed[a]!++; contributed[b]!++; sharedPairDots += 2
       }
     })
+    // Polyatomic centre double bonds (sulfate S=O x2, carbonate C=O,
+    // nitrate N=O, phosphate P=O) — resonance schematic, counts exact.
+    const centreCap = (sym: string): number =>
+      sym === 'S' || sym === 'Se' ? 6 : sym === 'P' || sym === 'As' ? 5
+      : ['Cl', 'Br', 'I'].includes(sym) ? 7 : sym === 'N' || sym === 'C' ? 4 : 0
+    let guard = 0
+    while (guard++ < 50) {
+      let progressed = false
+      bonds.forEach(([a, b], bi) => {
+        if (bondOrders[bi] !== 1) return
+        const oIdx = balls[a]!.symbol === 'O' ? a : balls[b]!.symbol === 'O' ? b : -1
+        if (oIdx < 0) return
+        const centre = oIdx === a ? b : a
+        const oHasH = neighbours[oIdx]!.some((x) => balls[x]!.symbol === 'H')
+        if (oHasH || contributed[oIdx]! >= 2) return
+        if (contributed[centre]! < centreCap(balls[centre]!.symbol)) {
+          bondOrders[bi] = 2
+          contributed[a]!++; contributed[b]!++; sharedPairDots += 2
+          progressed = true
+        }
+      })
+      if (!progressed) break
+    }
   } else {
     // Covalent: one pair per stick, extra pairs (double/triple bonds) first
     // on terminal oxygens (Cl=O in HClO4, S=O in H2SO4, C=O), never by
@@ -1100,7 +1362,9 @@ export function electronAccounting(
       if (sa === 'H' || sb === 'H') return 99
       const terminalO = (idx: number) =>
         balls[idx]!.symbol === 'O' && degree[idx] === 1 && !hasHydrogenNeighbour[idx]
-      if (terminalO(a) || terminalO(b)) return 0
+      const phenolLike = balls.filter((x) => x.symbol === 'O').length === 1 &&
+        balls.filter((x) => x.symbol === 'C').length >= 6
+      if ((terminalO(a) || terminalO(b)) && !phenolLike) return 0
       if ((sa === 'O' && hasHydrogenNeighbour[a]) || (sb === 'O' && hasHydrogenNeighbour[b])) return 50
       return 1
     }

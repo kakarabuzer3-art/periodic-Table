@@ -41,7 +41,13 @@ export function compareRows(list: readonly ElementRecord[]): CompareRow[] {
     text('Phase at 298 K', (e) => e.phase),
     num('Melting point', (e) => e.meltingPointK, 'K'),
     num('Boiling point', (e) => e.boilingPointK, 'K'),
-    num('Density', (e) => e.density?.value ?? null, 'see unit in detail'),
+    // Highlight must compare one unit: gas densities are g/L, solids g/cm3.
+    {
+      label: 'Density',
+      values: list.map((e) => (e.density ? `${e.density.value} ${e.density.unit}` : null)),
+      numeric: list.map((e) => (e.density ? (e.density.unit === 'g/L' ? e.density.value / 1000 : e.density.value) : null)),
+      unit: 'highlight in g/cm³',
+    },
     text('Density unit', (e) => e.density?.unit ?? null),
     num('Electronegativity (Pauling)', (e) => e.electronegativityPauling),
     num('1st ionization energy', (e) => e.ionizationEnergy1?.kJPerMol ?? null, 'kJ/mol'),
