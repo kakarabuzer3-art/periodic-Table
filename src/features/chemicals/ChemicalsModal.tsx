@@ -40,6 +40,15 @@ import { LEARN_SECTIONS } from './learnLessons.ts'
 
 type Filter = ChemicalSection | 'all'
 
+/** Honest form label: a polymer/class/material is not a mixture. */
+export function formLabelOf(entry: ChemicalEntry): string | null {
+  if (entry.isMixture) return 'Mixture'
+  if (entry.formKind === 'polymer') return 'Polymer'
+  if (entry.formKind === 'class') return 'Class of compounds'
+  if (entry.formKind === 'material') return 'Material'
+  return null
+}
+
 /** Render in pages so opening the section never mounts all 400 cards at once. */
 const PAGE_SIZE = 48
 
@@ -1017,8 +1026,7 @@ function CompositionDetail({ entry }: { entry: ChemicalEntry }) {
       <div>
         <p className="font-semibold text-text">Element composition</p>
         <p className="mt-1 text-xs leading-relaxed">
-          Mixture / class — no single formula, so no honest fixed composition or molar mass. Main
-          parts are described in “What it is” above; the exact mix changes by source and brand.
+          {formLabelOf(entry) ?? 'No single formula'} — no single formula, so no honest fixed composition or molar mass. Main parts are described in “What it is” above.
         </p>
       </div>
     )
@@ -1091,7 +1099,7 @@ const ChemicalCard = memo(function ChemicalCard({
         <span className="block text-base font-bold text-text">{entry.name}</span>
         <span className="mt-0.5 block text-sm text-muted">
           {entry.isMixture || entry.formula === null ? (
-            <span className="font-semibold">Mixture — no single formula</span>
+            <span className="font-semibold">{formLabelOf(entry) ?? 'No single formula'} — no single formula</span>
           ) : (
             <FormulaText formula={entry.formula} />
           )}
@@ -1107,9 +1115,9 @@ const ChemicalCard = memo(function ChemicalCard({
           <span className="rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 text-[0.68rem] font-bold text-text">
             Strength: {strengthOf(entry.section, entry.typeLabel, entry.ph)}
           </span>
-          {entry.isMixture && (
+          {formLabelOf(entry) && (
             <span className="rounded-full border border-amber-400/60 bg-amber-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">
-              Mixture
+              {formLabelOf(entry)}
             </span>
           )}
         </span>
@@ -1173,8 +1181,7 @@ function FormulaReading({ entry }: { entry: ChemicalEntry }) {
         </>
       ) : (
         <p className="mt-1">
-          This has no single fixed formula because it is a mixture or class — several things are
-          mixed together and the mix can change a little by source. So no fake formula is shown here.
+          This has no single fixed formula ({(formLabelOf(entry) ?? 'no single formula').toLowerCase()}), so no fake formula is shown here.
         </p>
       )}
     </section>
@@ -1274,8 +1281,8 @@ function DetailPage({
       <span className="rounded-full border border-accent/50 bg-accent/10 px-2 py-0.5 text-[0.68rem] font-bold text-text">
         Strength: {strengthOf(entry.section, entry.typeLabel, entry.ph)}
       </span>
-      {entry.isMixture && (
-        <span className="rounded-full border border-amber-400/60 bg-amber-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">Mixture</span>
+      {formLabelOf(entry) && (
+        <span className="rounded-full border border-amber-400/60 bg-amber-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">{formLabelOf(entry)}</span>
       )}
     </div>
   )
@@ -1309,7 +1316,7 @@ function DetailPage({
         <h3 className="text-3xl font-bold text-text sm:text-4xl">{entry.name}</h3>
         <p className="mt-1 text-lg text-muted">
           {entry.isMixture || entry.formula === null ? (
-            <span className="font-semibold">Mixture — no single formula</span>
+            <span className="font-semibold">{formLabelOf(entry) ?? 'No single formula'} — no single formula</span>
           ) : (
             <FormulaText formula={entry.formula} />
           )}
@@ -1322,7 +1329,7 @@ function DetailPage({
             You meet it here: {entry.where}. What it does: {entry.uses}
           </p>
           <ul className="mt-3 list-disc space-y-1 pl-5">
-            <li>{entry.isMixture || !entry.formula ? 'This is a mixture — it has no single fixed formula.' : <>The formula <FormulaText formula={entry.formula} /> tells the count of each atom.</>}</li>
+            <li>{entry.isMixture || !entry.formula ? `This is a ${(formLabelOf(entry) ?? 'substance').toLowerCase()} — it has no single fixed formula.` : <>The formula <FormulaText formula={entry.formula} /> tells the count of each atom.</>}</li>
             <li>Strength: {strengthOf(entry.section, entry.typeLabel, entry.ph)}.</li>
             <li>Remember the safety note: {entry.safety}</li>
           </ul>
