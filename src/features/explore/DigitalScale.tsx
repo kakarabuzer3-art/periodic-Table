@@ -56,6 +56,7 @@ export function DigitalScale({ reactants, isKnown, productFormula, productName }
   const [step, setStep] = useState<number>(1)
   const [displayUnit, setDisplayUnit] = useState<MassUnit>('g')
   const [tareSnapshot, setTareSnapshot] = useState<Record<number, number> | null>(null)
+  const [drafts, setDrafts] = useState<Record<number, string>>({})
   const [rotateDeg, setRotateDeg] = useState(0)
   const [zoom, setZoom] = useState(1)
 
@@ -233,18 +234,35 @@ export function DigitalScale({ reactants, isKnown, productFormula, productName }
                       type="number"
                       min={0}
                       step="any"
-                      value={Math.round(shown * 1000) / 1000}
+                      value={drafts[row.element.number] ?? String(Math.round(shown * 1000) / 1000)}
                       onChange={(e) => {
+                        // Keep the raw draft so clearing the field and typing
+                        // "0.5" works; only a parseable number updates mol.
+                        setDrafts((prev) => ({ ...prev, [row.element.number]: e.target.value }))
                         const v = e.target.valueAsNumber
                         if (Number.isNaN(v)) return
                         setMol(row.element.number, gramsForAmount(v, unit, m) / m)
                       }}
+                      onBlur={() =>
+                        setDrafts((prev) => {
+                          const next = { ...prev }
+                          delete next[row.element.number]
+                          return next
+                        })
+                      }
                       aria-label={`Amount of ${row.element.name} in ${unit}`}
                       className="h-8 w-24 rounded-lg border border-line bg-panel px-2 text-right font-mono text-sm font-bold text-text"
                     />
                     <select
                       value={unit}
-                      onChange={(e) => setUnits((prev) => ({ ...prev, [row.element.number]: e.target.value as MassUnit }))}
+                      onChange={(e) => {
+                          setDrafts((prev) => {
+                            const next = { ...prev }
+                            delete next[row.element.number]
+                            return next
+                          })
+                          setUnits((prev) => ({ ...prev, [row.element.number]: e.target.value as MassUnit }))
+                        }}
                       aria-label={`Unit for ${row.element.name}`}
                       className="h-8 rounded-lg border border-line bg-panel px-1.5 text-xs font-semibold text-text"
                     >

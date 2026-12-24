@@ -439,9 +439,10 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
 
   const show = (view: LabView): boolean => labView === 'all' || labView === view
 
+  const MAX_COUNT_PER_ELEMENT = 10
   const updateCount = (z: number, delta: number) => {
     setReactants((prev) =>
-      prev.map((r) => (r.element.number === z ? { ...r, count: r.count + delta } : r)).filter((r) => r.count > 0),
+      prev.map((r) => (r.element.number === z ? { ...r, count: Math.min(MAX_COUNT_PER_ELEMENT, r.count + delta) } : r)).filter((r) => r.count > 0),
     )
   }
 
@@ -587,9 +588,11 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                       <span className="min-w-[1rem] text-center font-mono font-bold text-text">{r.count}</span>
                       <button
                         type="button"
+                        disabled={r.count >= 10}
+                        title={r.count >= 10 ? 'Maximum 10 of one element in this lab' : undefined}
                         onClick={() => updateCount(r.element.number, 1)}
                         aria-label={`Increase ${r.element.name} count`}
-                        className="grid h-5 w-5 place-items-center rounded bg-panel hover:text-emerald-300"
+                        className="grid h-5 w-5 place-items-center rounded bg-panel hover:text-emerald-300 disabled:opacity-40"
                       >
                         <Plus size={11} aria-hidden="true" />
                       </button>
@@ -684,7 +687,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                         {row.symbol} · {row.name} ×{row.count}
                       </span>
                       <span className="text-muted">
-                        Outer electrons: {row.valenceElectrons} · Room state: {row.phaseAtRoom ?? 'Unknown'}
+                        Outer electrons: {row.valenceElectrons === null ? 'depends on compound' : row.valenceElectrons} · Room state: {row.phaseAtRoom ?? 'Unknown'}
                       </span>
                       <span className="font-mono text-muted">
                         EN {row.electronegativity ?? '—'} · IE₁ {row.ie1KJPerMol ?? '—'} · EA {row.electronAffinityKJPerMol ?? '—'}
