@@ -182,7 +182,7 @@ export default function App() {
         </footer>
 
         {isQuantumTableOpen && (
-          <SectionErrorBoundary label="Quantum Table"><Suspense fallback={<SectionLoadingFallback label="Quantum Table" />}>
+          <SectionErrorBoundary label="Quantum Table" onClose={() => setIsQuantumTableOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Quantum Table" />}>
             <QuantumPeriodicTableModal
               isOpen={isQuantumTableOpen}
               onClose={() => {
@@ -201,17 +201,17 @@ export default function App() {
           </Suspense></SectionErrorBoundary>
         )}
         {isCompareOpen && (
-          <SectionErrorBoundary label="Compare & Export"><Suspense fallback={<SectionLoadingFallback label="Compare & Export" />}>
+          <SectionErrorBoundary label="Compare & Export" onClose={() => setIsCompareOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Compare & Export" />}>
             <CompareExportModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
           </Suspense></SectionErrorBoundary>
         )}
         {isChemicalsOpen && (
-          <SectionErrorBoundary label="Acids, Bases & Chemicals"><Suspense fallback={<SectionLoadingFallback label="Acids, Bases & Chemicals" />}>
+          <SectionErrorBoundary label="Acids, Bases & Chemicals" onClose={() => setIsChemicalsOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Acids, Bases & Chemicals" />}>
             <ChemicalsModal isOpen={isChemicalsOpen} onClose={() => setIsChemicalsOpen(false)} />
           </Suspense></SectionErrorBoundary>
         )}
         {isReactionLabOpen && (
-          <SectionErrorBoundary label="Reaction Lab"><Suspense fallback={<SectionLoadingFallback label="Reaction Lab" />}>
+          <SectionErrorBoundary label="Reaction Lab" onClose={() => setIsReactionLabOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Reaction Lab" />}>
             <ReactionSynthesisModal isOpen={isReactionLabOpen} onClose={() => setIsReactionLabOpen(false)} />
           </Suspense></SectionErrorBoundary>
         )}
