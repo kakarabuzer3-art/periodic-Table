@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, FlaskConical, Maximize2, Pause, Play, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, FlaskConical, Maximize2, Minus, Pause, Play, Plus, Search, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACID_BASE_CHEMICALS,
@@ -28,6 +28,7 @@ import {
   type Composition,
 } from '../../lib/chemicalDetail.ts'
 import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
+import { ATOM_ZOOM_MAX, ATOM_ZOOM_MIN, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, atomZoomPercent, clampAtomZoom } from '../../lib/atomZoom.ts'
 import { LearnSection } from './LearnSection.tsx'
 import { LEARN_SECTIONS } from './learnLessons.ts'
 
@@ -146,8 +147,6 @@ function PhLine({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean 
   )
 }
 
-const ZOOM_MIN = 0.6
-const ZOOM_MAX = 2.2
 
 const ORDER_WORD = ['', 'single', 'double', 'triple'] as const
 
@@ -162,14 +161,20 @@ const ORDER_WORD = ['', 'single', 'double', 'triple'] as const
  *    their atom. Counts stay exact (electronAccounting) — nothing invented.
  * Tap an atom to highlight its bonds; tap/hover a bond sentence below the
  * canvas to highlight those bonds. Drag rotates (a tap is not a drag),
- * wheel/pinch zoom silently, motion off until Rotate is pressed.
- * No bounding frame, no Reset, no zoom chips.
+ * Full zoom (v7.44.0, Abuzer: zoom was not working): visible − / +
+ * buttons, plain wheel over the canvas, pinch, double-click/tap and
+ * keyboard +/−, 30%–500%. Motion off until Rotate is pressed.
+ * No bounding frame, no Reset button.
  */
 function AtomModel3D({ composition, name, typeLabel, formula }: { composition: Composition; name: string; typeLabel: string; formula?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rotation = useRef({ x: 0.22, y: 0.38 })
   const drag = useRef<{ startX: number; startY: number; px: number; py: number; moved: boolean } | null>(null)
   const zoomRef = useRef(1)
+  const zoomTargetRef = useRef(1)
+  const [zoom, setZoom] = useState(1)
+  const lastTapRef = useRef<{ t: number; x: number; y: number } | null>(null)
+  const panRef = useRef({ x: 0, y: 0 })
   const [showBonds, setShowBonds] = useState(true)
   const bondsRef = useRef(true)
   const [showElectrons, setShowElectrons] = useState(false)
@@ -187,12 +192,13 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
   const pulseUntilRef = useRef(0)
   const suppressHoverRef = useRef<string | null>(null)
   const [prevName, setPrevName] = useState(name)
-  if (prevName !== name) { setPrevName(name); setSelectedAtom(null); setHighlight(null); setSelectedBondKey(null); setHoverBonds(null) }
+  if (prevName !== name) { setPrevName(name); setSelectedAtom(null); setHighlight(null); setSelectedBondKey(null); setHoverBonds(null); setZoom(1) }
   // Stale highlight refs must not survive an entry change (Kakar audit):
   // state resets above, refs reset here so the canvas cannot redraw the
   // previous entry's amber bonds on the new entry.
   useEffect(() => {
     selectedRef.current = null; highlightRef.current = null; selectedBondsRef.current = null
+    zoomRef.current = 1; zoomTargetRef.current = 1; lastTapRef.current = null; panRef.current = { x: 0, y: 0 }
     hoverRef.current = null; suppressHoverRef.current = null; pulseUntilRef.current = 0
   }, [name])
   const drawnRef = useRef(new Map<number, { cx: number; cy: number; radius: number; symbol: string }>())
@@ -366,10 +372,10 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       for (const p of projected) {
         const info = ELEMENT_INFO[p.symbol]!
         const depth = Math.max(0, Math.min(1, (p.z + 1) / 2))
-        const radius = Math.min(34, Math.max(8, info.radius * scale * radiusFactor * (0.9 + depth * 0.2)))
+        const radius = Math.min(110, Math.max(5, info.radius * scale * radiusFactor * (0.9 + depth * 0.2)))
         screen.set(p.idx, {
-          cx: width / 2 + (p.x - midX) * scale,
-          cy: height / 2 + (p.y - midY) * scale,
+          cx: width / 2 + panRef.current.x + (p.x - midX) * scale,
+          cy: height / 2 + panRef.current.y + (p.y - midY) * scale,
           radius,
           symbol: p.symbol,
           z: p.z,
@@ -642,7 +648,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
           const a = k * 2.4
           ctx.save()
           ctx.beginPath()
-          ctx.arc(width / 2 + Math.cos(a) * scale * 0.8, height / 2 + Math.sin(a * 1.3) * scale * 0.65, 3, 0, Math.PI * 2)
+          ctx.arc(width / 2 + panRef.current.x + Math.cos(a) * scale * 0.8, height / 2 + panRef.current.y + Math.sin(a * 1.3) * scale * 0.65, 3, 0, Math.PI * 2)
           ctx.fillStyle = '#fde047'
           ctx.fill()
           ctx.restore()
@@ -654,7 +660,11 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       const dt = Math.min(50, now - last)
       last = now
       if (autoRef.current && !drag.current?.moved) rotation.current.y += dt * 0.00035
-      if ((autoRef.current && !drag.current?.moved) || performance.now() < pulseUntilRef.current) draw()
+      const zoomDiff = zoomTargetRef.current - zoomRef.current
+      const zooming = Math.abs(zoomDiff) > 0.001
+      if (zooming) zoomRef.current += zoomDiff * 0.22
+      else zoomRef.current = zoomTargetRef.current
+      if (zooming || (autoRef.current && !drag.current?.moved) || performance.now() < pulseUntilRef.current) draw()
       raf = requestAnimationFrame(loop)
     }
 
@@ -670,8 +680,14 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       if (!d) return
       if (!d.moved && Math.hypot(ev.clientX - d.startX, ev.clientY - d.startY) < 6) return
       d.moved = true
-      rotation.current.y += (ev.clientX - d.px) * 0.012
-      rotation.current.x += (ev.clientY - d.py) * 0.012
+      if (zoomTargetRef.current > 1.05) {
+        const maxPan = (zoomTargetRef.current - 1) * 320
+        panRef.current.x = Math.max(-maxPan, Math.min(maxPan, panRef.current.x + (ev.clientX - d.px)))
+        panRef.current.y = Math.max(-maxPan, Math.min(maxPan, panRef.current.y + (ev.clientY - d.py)))
+      } else {
+        rotation.current.y += (ev.clientX - d.px) * 0.012
+        rotation.current.x += (ev.clientY - d.py) * 0.012
+      }
       d.px = ev.clientX
       d.py = ev.clientY
       draw()
@@ -694,16 +710,20 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
     canvas?.__redraw?.()
   }
   const changeZoom = (next: number) => {
-    zoomRef.current = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next * 100) / 100))
+    const clamped = clampAtomZoom(next)
+    zoomTargetRef.current = clamped
+    if (clamped <= 1) panRef.current = { x: 0, y: 0 }
+    setZoom(clamped)
     requestAnimationFrame(redraw)
   }
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const onWheel = (ev: WheelEvent) => {
-      if (!ev.ctrlKey && !ev.metaKey) return
+      // Plain wheel over the canvas zooms (Abuzer v7.44.0); page scroll
+      // is prevented only while the pointer is over the canvas itself.
       ev.preventDefault()
-      changeZoom(zoomRef.current + (ev.deltaY < 0 ? 0.1 : -0.1))
+      changeZoom(atomZoomFromWheel(zoomTargetRef.current, ev.deltaY, ev.deltaMode))
     }
     canvas.addEventListener('wheel', onWheel, { passive: false })
     return () => canvas.removeEventListener('wheel', onWheel)
@@ -747,15 +767,21 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
   return (
     <div>
       <p className="font-semibold text-text">3D atom view — drag to rotate, tap an atom</p>
-      <p className="mt-0.5 text-xs">Each ball is one atom and the letter is its element symbol (C = Carbon, H = Hydrogen, O = Oxygen). One stick is a single bond, two sticks a double bond, three sticks a triple bond. Motion is off until you press Rotate. Press Show electrons when you want to see the electron pairs.</p>
+      <p className="mt-0.5 text-xs">Each ball is one atom and the letter is its element symbol (C = Carbon, H = Hydrogen, O = Oxygen). One stick is a single bond, two sticks a double bond, three sticks a triple bond. Motion is off until you press Rotate. Zoom with the − and + buttons, mouse wheel, pinch, or double-tap (30%–500%). When zoomed in, drag to move around; press 100% to fit again. Press Show electrons when you want to see the electron pairs.</p>
       <div ref={wrapRef} className="atom-wrap relative fullscreen:flex fullscreen:h-full fullscreen:w-full fullscreen:flex-col fullscreen:bg-[#020617] fullscreen:p-4">
       <canvas
         ref={canvasRef}
         role="img"
+        tabIndex={0}
         aria-label={`Schematic 3D atom-count model of ${name}: ${composition.rows
           .map((r) => `${r.count} ${r.name}`)
-          .join(', ')}. Tap an atom to see what it bonds to.`}
-        className="atom-canvas mt-2 block h-[340px] w-full cursor-grab touch-pan-y rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing fullscreen:mt-0 fullscreen:h-auto fullscreen:min-h-0 fullscreen:flex-1 sm:h-[420px]"
+          .join(', ')}. Tap an atom to see what it bonds to. Press plus or minus keys to zoom.`}
+        onKeyDown={(ev) => {
+          if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); changeZoom(atomZoomIn(zoomTargetRef.current)) }
+          else if (ev.key === '-' || ev.key === '_') { ev.preventDefault(); changeZoom(atomZoomOut(zoomTargetRef.current)) }
+        }}
+        onDoubleClick={() => changeZoom(atomZoomDoubleTap(zoomTargetRef.current))}
+        className="atom-canvas mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing fullscreen:mt-0 fullscreen:h-auto fullscreen:min-h-0 fullscreen:flex-1 sm:h-[420px]"
         onPointerDown={(ev) => {
           pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
           if (pointers.current.size === 2) {
@@ -773,7 +799,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
           if (pointers.current.size === 2) {
             const [a, b] = [...pointers.current.values()]
             const d = Math.hypot(a!.x - b!.x, a!.y - b!.y)
-            if (pinchDist.current > 0) changeZoom(zoomRef.current * (d / pinchDist.current))
+            if (pinchDist.current > 0) changeZoom(zoomTargetRef.current * (d / pinchDist.current))
             pinchDist.current = d
           }
         }}
@@ -784,6 +810,14 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
           drag.current = null
           // A tap (not a drag) selects the nearest atom, or clears on empty space.
           if (!d || d.moved || pointers.current.size > 0) return
+          const now = performance.now()
+          const lastTap = lastTapRef.current
+          if (lastTap && now - lastTap.t < 350 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 48) {
+            lastTapRef.current = null
+            changeZoom(atomZoomDoubleTap(zoomTargetRef.current))
+            return
+          }
+          lastTapRef.current = { t: now, x: ev.clientX, y: ev.clientY }
           const rect = ev.currentTarget.getBoundingClientRect()
           const x = ev.clientX - rect.left
           const y = ev.clientY - rect.top
@@ -832,6 +866,14 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
         )}
       </ul>
       <div className="mt-2.5 flex flex-wrap items-center gap-2 fullscreen:shrink-0" aria-label="3D view controls">
+        <button type="button" aria-label="Zoom out 3D view" disabled={zoom <= ATOM_ZOOM_MIN} onClick={() => changeZoom(atomZoomOut(zoomTargetRef.current))} className={controlClass}>
+          <Minus size={18} aria-hidden="true" /> Zoom out
+        </button>
+        <span className="min-w-14 text-center text-sm font-bold text-text" aria-live="polite" aria-label={`Zoom ${atomZoomPercent(zoom)} percent`}>{atomZoomPercent(zoom)}%</span>
+        <button type="button" aria-label="Reset zoom to 100 percent" disabled={zoom === 1} onClick={() => { panRef.current = { x: 0, y: 0 }; changeZoom(1) }} className={controlClass}>100%</button>
+        <button type="button" aria-label="Zoom in 3D view" disabled={zoom >= ATOM_ZOOM_MAX} onClick={() => changeZoom(atomZoomIn(zoomTargetRef.current))} className={controlClass}>
+          <Plus size={18} aria-hidden="true" /> Zoom in
+        </button>
         <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
           {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
           {autoRotate ? 'Pause' : 'Rotate'}
@@ -1193,10 +1235,27 @@ function FormulaReading({ entry }: { entry: ChemicalEntry }) {
  * replaces the grid with a clean two-column detail page. No drawer, no
  * inline expansion. Back returns to the list with filter/search/scroll kept.
  */
-/** Real-world photograph from Wikimedia Commons, or an honest no-photo box. */
+/** Real-world photograph from Wikimedia Commons, or an honest no-photo box.
+ * Tap the photo for a fullscreen zoom view (wheel / pinch / buttons / drag). */
 function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
   const photo = CHEMICAL_PHOTOS[entry.id]
   const [failed, setFailed] = useState(false)
+  const [lightbox, setLightbox] = useState(false)
+  const [photoZoom, setPhotoZoom] = useState(1)
+  const [photoPan, setPhotoPan] = useState({ x: 0, y: 0 })
+  const photoPointers = useRef(new Map<number, { x: number; y: number }>())
+  const photoPinch = useRef(0)
+  const photoDrag = useRef<{ px: number; py: number } | null>(null)
+  const closeLightbox = () => { setLightbox(false); setPhotoZoom(1); setPhotoPan({ x: 0, y: 0 }) }
+  useEffect(() => {
+    if (!lightbox) return
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') { ev.stopPropagation(); closeLightbox() }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [lightbox])
+  const clampPhotoZoom = (v: number) => Math.min(5, Math.max(1, Math.round(v * 100) / 100))
   return (
     <section className="overflow-hidden rounded-xl border border-line bg-panel text-sm leading-relaxed text-muted" aria-label="Real-world photo">
       <div className="p-5 pb-3">
@@ -1204,7 +1263,7 @@ function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
       </div>
       {photo && !failed ? (
         <figure>
-          <div className="aspect-[4/3] w-full overflow-hidden bg-panel-2">
+          <button type="button" aria-label={`Zoom photo of ${entry.name}`} onClick={() => setLightbox(true)} className="block aspect-[4/3] w-full cursor-zoom-in overflow-hidden bg-panel-2">
             <img
               src={photo.thumbUrl}
               alt={`Real-world photo of ${entry.name}: ${photo.caption}`}
@@ -1213,17 +1272,12 @@ function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
               onError={() => setFailed(true)}
               className="h-full w-full object-contain"
             />
-          </div>
+          </button>
           <figcaption className="space-y-1 p-5 pt-3">
-            <p>{photo.caption}</p>
+            <p>{photo.caption} <span className="text-xs">Tap the photo to zoom.</span></p>
             <p className="text-xs">
               Photo: {photo.credit}.{' '}
-              <a
-                href={photo.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold text-accent underline underline-offset-2 hover:opacity-80"
-              >
+              <a href={photo.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-accent underline underline-offset-2 hover:opacity-80">
                 Source and licence
               </a>
             </p>
@@ -1234,6 +1288,49 @@ function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
           {failed ? 'The verified photo could not load just now. Check your connection and reopen this entry. ' : 'No verified real photo yet for this entry. '}We do not show a fake, generated or
           wrong picture — when a reliable real photograph is found, it will appear here.
         </p>
+      )}
+      {lightbox && photo && (
+        <div role="dialog" aria-modal="true" aria-label={`Photo of ${entry.name}, zoom view`} className="fixed inset-0 z-[70] flex flex-col bg-black/95 p-4">
+          <div className="flex flex-wrap items-center gap-2 pb-3">
+            <span className="mr-auto text-sm font-bold text-white">{entry.name} — {Math.round(photoZoom * 100)}%</span>
+            <button type="button" aria-label="Zoom out photo" disabled={photoZoom <= 1} onClick={() => setPhotoZoom((z) => clampPhotoZoom(z / 1.25))} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white disabled:opacity-40"><Minus size={18} aria-hidden="true" /> Zoom out</button>
+            <button type="button" aria-label="Zoom in photo" disabled={photoZoom >= 5} onClick={() => setPhotoZoom((z) => clampPhotoZoom(z * 1.25))} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white disabled:opacity-40"><Plus size={18} aria-hidden="true" /> Zoom in</button>
+            <button type="button" aria-label="Close photo zoom" onClick={closeLightbox} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white"><X size={18} aria-hidden="true" /> Close</button>
+          </div>
+          <div
+            className="min-h-0 flex-1 touch-none overflow-hidden"
+            onWheel={(ev) => { ev.preventDefault(); setPhotoZoom((z) => clampPhotoZoom(z * Math.exp(-ev.deltaY * 0.0015))) }}
+            onDoubleClick={() => setPhotoZoom((z) => (z > 1.5 ? 1 : 2.5))}
+            onPointerDown={(ev) => {
+              photoPointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+              if (photoPointers.current.size === 2) {
+                const [a, b] = [...photoPointers.current.values()]
+                photoPinch.current = Math.hypot(a!.x - b!.x, a!.y - b!.y)
+                photoDrag.current = null
+              } else photoDrag.current = { px: ev.clientX, py: ev.clientY }
+            }}
+            onPointerMove={(ev) => {
+              if (!photoPointers.current.has(ev.pointerId)) return
+              photoPointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+              if (photoPointers.current.size === 2) {
+                const [a, b] = [...photoPointers.current.values()]
+                const d = Math.hypot(a!.x - b!.x, a!.y - b!.y)
+                if (photoPinch.current > 0) setPhotoZoom((z) => clampPhotoZoom(z * (d / photoPinch.current)))
+                photoPinch.current = d
+              } else if (photoDrag.current && photoZoom > 1) {
+                const dx = ev.clientX - photoDrag.current.px
+                const dy = ev.clientY - photoDrag.current.py
+                photoDrag.current = { px: ev.clientX, py: ev.clientY }
+                setPhotoPan((pan) => ({ x: pan.x + dx, y: pan.y + dy }))
+              }
+            }}
+            onPointerUp={(ev) => { photoPointers.current.delete(ev.pointerId); photoPinch.current = 0; photoDrag.current = null }}
+            onPointerCancel={(ev) => { photoPointers.current.delete(ev.pointerId); photoPinch.current = 0; photoDrag.current = null }}
+          >
+            <img src={photo.thumbUrl} alt={`Real-world photo of ${entry.name}: ${photo.caption}`} draggable={false} className="h-full w-full select-none object-contain" style={{ transform: `translate(${photoPan.x}px, ${photoPan.y}px) scale(${photoZoom})` }} />
+          </div>
+          <p className="pt-3 text-xs text-white/80">{photo.caption} Photo: {photo.credit}. Wheel, pinch or double-tap to zoom; drag to move when zoomed.</p>
+        </div>
       )}
     </section>
   )
