@@ -318,7 +318,7 @@ const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
   La: { namedBy: 'Carl Gustaf Mosander' },
   Ce: { namedBy: 'Jöns Jacob Berzelius and Wilhelm Hisinger' },
   Pr: { namedBy: 'Carl Auer von Welsbach' },
-  Nd: { namedBy: 'Carl Auer von Welsbach' },
+  Nd: { year: 1885, discoverers: 'Carl Auer von Welsbach', namedBy: 'Carl Auer von Welsbach' },
   Pm: { namedBy: 'Grace Mary Coryell' },
   Sm: { namedBy: 'Paul Émile Lecoq de Boisbaudran' },
   Eu: { namedBy: 'Eugène-Anatole Demarçay' },
@@ -352,7 +352,7 @@ const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
   Es: { namedBy: 'Berkeley–Argonne–Los Alamos discoverers' },
   Fm: { namedBy: 'Berkeley–Argonne–Los Alamos discoverers' },
   Md: { namedBy: 'Albert Ghiorso, Bernard Harvey, Gregory Choppin, Stanley Thompson and Glenn Seaborg' },
-  No: { namedBy: 'Nobel Institute team, Stockholm' },
+  No: { year: 1958, discoverers: 'Lawrence Berkeley Laboratory (1958; 1957 Stockholm claim was not confirmed)', location: 'United States', namedBy: 'Nobel Institute team, Stockholm' },
   Lr: { namedBy: 'Albert Ghiorso, Torbjørn Sikkeland, Almon Larsh and Robert Latimer' },
   Rf: { namedBy: 'Lawrence Berkeley Laboratory team' },
   Db: { namedBy: 'IUPAC' },
@@ -363,10 +363,10 @@ const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
   Ds: { namedBy: 'GSI discoverers (Sigurd Hofmann team)' },
   Rg: { namedBy: 'GSI discoverers' },
   Cn: { namedBy: 'GSI discoverers' },
-  Nh: { namedBy: 'RIKEN discoverers (Kosuke Morita team)' },
+  Nh: { year: 2003, discoverers: 'RIKEN (first synthesis 2003; recognised 2015)', location: 'Japan', namedBy: 'RIKEN discoverers (Kosuke Morita team)' },
   Fl: { namedBy: 'JINR Dubna–Lawrence Livermore discoverers' },
   Mc: { namedBy: 'JINR Dubna, Oak Ridge, Vanderbilt and Lawrence Livermore discoverers' },
-  Lv: { namedBy: 'JINR Dubna–Lawrence Livermore discoverers' },
+  Lv: { year: 2000, discoverers: 'Joint Institute for Nuclear Research (Dubna) and Lawrence Livermore National Laboratory', location: 'Russia/United States', namedBy: 'JINR Dubna–Lawrence Livermore discoverers' },
   Ts: { namedBy: 'JINR Dubna, Oak Ridge, Vanderbilt and Lawrence Livermore discoverers' },
   F: { namedBy: 'André-Marie Ampère (adopted by Humphry Davy)' },
   P: { namedBy: 'Hennig Brand' },
@@ -508,8 +508,11 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
   const ea = pick('electronAffinity', eaCrc, r.electron_affinity, 0.03)
 
   const ancient = (HISTORY_OVERRIDES[symbol]?.ancient ?? /known to the ancients/i.test(m.discoverers ?? ''))
-  const oxCommon = m.oxidationStates.filter(([, c]) => c === 'main').map(([n]) => n).sort((a, b) => a - b)
-  const oxOther = m.oxidationStates.filter(([, c]) => c !== 'main').map(([n]) => n).sort((a, b) => a - b)
+  // Common oxidation states corrected where upstream emphasis misleads:
+  // Cu +1/+2, Au +1/+3, U +4/+6, Re +4/+7 are the textbook-common ones.
+  const OX_COMMON_FIX: Record<string, number[]> = { Cu: [1, 2], Au: [1, 3], U: [4, 6], Re: [4, 7] }
+  const oxCommon = OX_COMMON_FIX[symbol] ?? m.oxidationStates.filter(([, c]) => c === 'main').map(([n]) => n).sort((a, b) => a - b)
+  const oxOther = m.oxidationStates.map(([n]) => n).filter((n) => !oxCommon.includes(n)).sort((a, b) => a - b)
   const clean = (t: string | null) => (t && t.trim() !== '' ? t.replace(/\s+/g, ' ').trim() : null)
 
   const hist = HISTORY_OVERRIDES[symbol] ?? {}
