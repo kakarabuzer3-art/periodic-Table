@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { ACID_BASE_CHEMICALS, CHEMICAL_SECTIONS, countBySection } from './acidBaseChemicals.ts'
 
 describe('Acids, Bases & Chemicals data', () => {
-  it('has exactly three sections: Acids 122 major known, Bases 80 major known, Chemicals 197 major known (399 total)', () => {
+  it('has exactly three sections: Acids 122 major known, Bases 80 major known, Chemicals 198 major known (400 total)', () => {
     expect(CHEMICAL_SECTIONS.map((s) => s.label)).toEqual(['Acids', 'Bases', 'Chemicals'])
     expect(countBySection('acids')).toBe(122)
     expect(countBySection('acids')).toBeGreaterThanOrEqual(105)
     expect(countBySection('acids')).toBeGreaterThanOrEqual(90)
     expect(countBySection('bases')).toBe(80)
     expect(countBySection('bases')).toBeGreaterThanOrEqual(65)
-    expect(countBySection('chemicals')).toBe(197)
+    expect(countBySection('chemicals')).toBe(198)
     expect(countBySection('chemicals')).toBeGreaterThanOrEqual(140)
-    expect(ACID_BASE_CHEMICALS).toHaveLength(399)
+    expect(ACID_BASE_CHEMICALS).toHaveLength(400)
   })
 
   it('has unique ids and complete beginner fields on every entry', () => {

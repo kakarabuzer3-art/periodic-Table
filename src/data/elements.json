@@ -6758,12 +6758,12 @@
    "thermalConductivityWPerMK": 401,
    "oxidationStates": {
     "common": [
+     1,
      2
     ],
     "other": [
      -2,
      0,
-     1,
      3,
      4
     ]
@@ -14269,7 +14269,7 @@
    "electronConfigurationConfirmed": true,
    "namedBy": "Carl Auer von Welsbach",
    "discovery": {
-    "year": 1925,
+    "year": 1885,
     "discoverers": "Carl Auer von Welsbach",
     "location": "Austria",
     "ancient": false
@@ -17923,7 +17923,8 @@
    "thermalConductivityWPerMK": 48,
    "oxidationStates": {
     "common": [
-     4
+     4,
+     7
     ],
     "other": [
      -3,
@@ -17933,8 +17934,7 @@
      2,
      3,
      5,
-     6,
-     7
+     6
     ]
    },
    "ionizationEnergy1": {
@@ -18918,6 +18918,7 @@
    "thermalConductivityWPerMK": 318,
    "oxidationStates": {
     "common": [
+     1,
      3
     ],
     "other": [
@@ -18925,7 +18926,6 @@
      -2,
      -1,
      0,
-     1,
      2,
      5
     ]
@@ -22079,6 +22079,7 @@
    "thermalConductivityWPerMK": 27.5,
    "oxidationStates": {
     "common": [
+     4,
      6
     ],
     "other": [
@@ -22086,7 +22087,6 @@
      1,
      2,
      3,
-     4,
      5
     ]
    },
@@ -24527,9 +24527,9 @@
    "electronConfigurationConfirmed": true,
    "namedBy": "Nobel Institute team, Stockholm",
    "discovery": {
-    "year": 1957,
-    "discoverers": "Nobel Institute for Physics",
-    "location": "Sweden",
+    "year": 1958,
+    "discoverers": "Lawrence Berkeley Laboratory (1958; 1957 Stockholm claim was not confirmed)",
+    "location": "United States",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Alfred Nobel, who invented dynamite and founded Nobel prize.",
@@ -26993,8 +26993,8 @@
    "electronConfigurationConfirmed": false,
    "namedBy": "RIKEN discoverers (Kosuke Morita team)",
    "discovery": {
-    "year": 2015,
-    "discoverers": "RIKEN",
+    "year": 2003,
+    "discoverers": "RIKEN (first synthesis 2003; recognised 2015)",
     "location": "Japan",
     "ancient": false
    },
@@ -27498,8 +27498,8 @@
    "namedBy": "JINR Dubna–Lawrence Livermore discoverers",
    "discovery": {
     "year": 2000,
-    "discoverers": "Lawrence Livermore National Laboratory",
-    "location": "United States",
+    "discoverers": "Joint Institute for Nuclear Research (Dubna) and Lawrence Livermore National Laboratory",
+    "location": "Russia/United States",
     "ancient": false
    },
    "nameOrigin": "Named after the Lawrence Livermore National Laboratory in the United States.",
