@@ -20,6 +20,7 @@ import {
   electronInfoOf,
   electronegativityInfo,
   formulaParts,
+  isComplexStructure,
   isMetalSymbol,
   phPositionOf,
   schematicBonds,
@@ -39,7 +40,7 @@ import { LEARN_SECTIONS } from './learnLessons.ts'
 
 type Filter = ChemicalSection | 'all'
 
-/** Render in pages so opening the section never mounts all 399 cards at once. */
+/** Render in pages so opening the section never mounts all 400 cards at once. */
 const PAGE_SIZE = 48
 
 const SECTION_DOT: Record<ChemicalSection, string> = {
@@ -164,6 +165,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
   const bondsRef = useRef(true)
   const [showElectrons, setShowElectrons] = useState(false)
   const electronsRef = useRef(false)
+  const complexStructure = isComplexStructure(formula)
   const electronKind = useMemo(() => electronInfoOf(composition, typeLabel, false).kind, [composition, typeLabel])
   const [highlight, setHighlight] = useState<string | null>(null)
   const highlightRef = useRef<string | null>(null)
@@ -828,7 +830,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
         <button type="button" aria-label="Toggle bonds" aria-pressed={showBonds} onClick={() => { const v = !showBonds; setShowBonds(v); bondsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
           Bonds {showBonds ? 'on' : 'off'}
         </button>
-        <button type="button" aria-label="Toggle electrons" disabled={!accounting.renderable} title={accounting.renderable ? undefined : 'Electron dots are not drawn for this entry — too many atoms or unknown valence, so dots would be invented'} aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
+        <button type="button" aria-label="Toggle electrons" disabled={complexStructure || !accounting.renderable} title={complexStructure ? 'Bond structure is not shown for this complex entry, so electron dots would be invented' : accounting.renderable ? undefined : 'Electron dots are not drawn for this entry — too many atoms or unknown valence, so dots would be invented'} aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
           {showElectrons ? 'Hide electrons' : 'Show electrons'}
         </button>
 {typeof document !== 'undefined' && document.fullscreenEnabled && (
@@ -839,6 +841,13 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       <p className="mt-1.5 text-xs">In fullscreen the bond lines below are not shown — exit fullscreen to tap a bond line; the amber highlight stays on the model.</p>
       </div>
       <div className="mt-3">
+        {complexStructure ? (
+          <p className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-xs leading-relaxed">
+            <strong className="font-semibold text-text">Bond structure not shown for this entry.</strong>{' '}
+            Its real structure has rings or special groups that a formula alone cannot tell, so drawing sticks
+            would invent wrong bonds. The balls above show only which atoms and how many — an honest atom count.
+          </p>
+        ) : (<>
         <p className="text-xs font-semibold text-text">Bonds in plain words — tap a line and the model above will show it in amber</p>
         <ul className="mt-1.5 space-y-1">
           {bondSentences.map((sentence) => {
@@ -863,6 +872,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
           })}
         </ul>
         <p className="mt-2 text-xs">{polarLine}</p>
+        </>)}
       </div>
       {showElectrons && (
         <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 flex-none rounded-full border border-yellow-900 bg-yellow-300" aria-hidden="true" /> Yellow dot = electron; the ring colour shows which atom it came from. In this schematic Lewis model each shared pair is drawn with one electron from each atom (dative bonds in real chemistry can differ). Pairs around an atom are lone pairs; a dot with an arrow is a transferred electron. Only outer (valence) electrons are drawn, each once.</p>
@@ -1246,9 +1256,10 @@ function DetailPage({
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       const t = ev.target as HTMLElement | null
-      if (t?.tagName === 'INPUT' || t?.tagName === 'TEXTAREA') return
-      if (ev.key === 'ArrowRight') onNext?.()
-      if (ev.key === 'ArrowLeft') onPrev?.()
+      if (t?.tagName === 'INPUT' || t?.tagName === 'TEXTAREA' || t?.tagName === 'SELECT' || t?.isContentEditable) return
+      if (ev.altKey || ev.ctrlKey || ev.metaKey) return
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); onNext?.() }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); onPrev?.() }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
