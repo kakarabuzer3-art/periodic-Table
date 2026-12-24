@@ -154,6 +154,18 @@ describe('chemical detail helpers', () => {
     const kb = atomBalls(koh)
     const kAcc = electronAccounting(koh, 'Hydroxides · Strong base', false, kb.balls, schematicBonds(kb.balls, 'ionic'), kb.scaled)
     expect(kAcc).toMatchObject({ totalDots: 8, transferredDots: 1, sharedPairDots: 2, loneDots: 5 })
+    // RbOH (Abuzer screenshot): Rb 1 + O 6 + H 1 = 8 dots exactly —
+    // 1 transferred Rb→O, 2 in the O–H shared pair, 5 oxygen lone;
+    // the received electron completes oxygen's third lone pair in OH−.
+    const rboh = compositionOf('RbOH')!
+    const rb = atomBalls(rboh)
+    const rbAcc = electronAccounting(rboh, 'Hydroxides · Strong alkali (rare)', false, rb.balls, schematicBonds(rb.balls, 'ionic'), rb.scaled)
+    expect(rbAcc).toMatchObject({ totalDots: 8, totalValence: 8, transferredDots: 1, sharedPairDots: 2, loneDots: 5 })
+    expect(rbAcc.perAtom).toEqual([
+      { symbol: 'Rb', contributed: 1, lone: 0 },
+      { symbol: 'O', contributed: 1, lone: 5 },
+      { symbol: 'H', contributed: 1, lone: 0 },
+    ])
   })
 
   it('bond graph: HClO4 Cl centre bonded to 4 O, H on one O, no O–O, no Cl–H', () => {
