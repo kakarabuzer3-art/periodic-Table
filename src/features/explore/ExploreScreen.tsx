@@ -29,9 +29,11 @@ function selectedFromLocation(): number | null {
 interface ExploreScreenProps {
   filterRightSlot?: ReactNode
   tempRightSlot?: ReactNode
+  /** Main-table temperature, so Quantum can open at the same heat (v7.51.0). */
+  onTempChange?: (tempK: number) => void
 }
 
-export function ExploreScreen({ filterRightSlot, tempRightSlot }: ExploreScreenProps = {}) {
+export function ExploreScreen({ filterRightSlot, tempRightSlot, onTempChange }: ExploreScreenProps = {}) {
   const wide = useMediaQuery('(min-width: 1280px)')
   const small = useMediaQuery('(max-width: 767px)')
   const [state, dispatch] = useReducer(reducer, undefined, () =>
@@ -58,6 +60,7 @@ export function ExploreScreen({ filterRightSlot, tempRightSlot }: ExploreScreenP
       // Transition: the thumb/number (urgent, local) never wait for the
       // 118-tile table repaint (interruptible) — that wait was the hang.
       startTransition(() => setTempK(nextK))
+      onTempChange?.(nextK)
       const isRoom = Math.abs(nextK - 298) < 0.5
       if (!isRoom && mode !== 'state') {
         prevModeBeforeTempRef.current = mode
@@ -68,7 +71,7 @@ export function ExploreScreen({ filterRightSlot, tempRightSlot }: ExploreScreenP
         dispatch({ type: 'setMode', mode: restore })
       }
     },
-    [mode],
+    [mode, onTempChange],
   )
 
   // Ctrl+K / Cmd+K focuses the element search box from anywhere on the table screen.
