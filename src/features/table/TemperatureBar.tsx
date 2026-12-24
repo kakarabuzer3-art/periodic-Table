@@ -36,7 +36,7 @@ export const TemperatureBar = memo(function TemperatureBar({
   }, [elements, tempK, phaseCounts])
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/60 pt-2.5">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line/60 py-2.5">
       <div className="flex items-center gap-2">
         {tempK < 200 ? (
           <Snowflake size={15} className="text-sky-400" aria-hidden="true" />
@@ -48,7 +48,7 @@ export const TemperatureBar = memo(function TemperatureBar({
         <span className="text-xs font-semibold uppercase tracking-wider text-muted">Heat Dimmer</span>
       </div>
 
-      <div className="min-w-64 flex-1 sm:max-w-md">
+      <div className="min-w-72 flex-1 sm:max-w-xl">
         <HeatDimmer
           tempK={tempK}
           onChangeTemp={onChangeTemp}
@@ -86,7 +86,7 @@ export const TemperatureBar = memo(function TemperatureBar({
         <strong className="text-text">{counts.Gas}</strong> gas &middot;{' '}
         <strong className="text-text">{counts.Unknown}</strong> unknown
       </p>
-      {rightSlot && <div className="ml-auto flex items-center">{rightSlot}</div>}
+      {rightSlot && <div className="flex w-full items-center">{rightSlot}</div>}
     </div>
   )
 })
