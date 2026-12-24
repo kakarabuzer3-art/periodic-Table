@@ -88,7 +88,7 @@ function PhLine({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean 
         <div className="relative mt-1.5 h-2.5 rounded-full opacity-35" style={{ background: PH_GRADIENT }} aria-hidden="true" />
         <p className="mt-1 text-xs">
           {entry.section === 'chemicals'
-            ? 'No pH — this is not an acid or base in water, so it has no place on the pH line.'
+            ? 'No pH shown — pH belongs to a solution in water, and no honest single range is listed for this entry.'
             : 'No single pH range — see the pH note below; it depends on the form and concentration.'}
         </p>
       </div>
@@ -98,9 +98,9 @@ function PhLine({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean 
   const width = Math.max(((pos.high - pos.low) / 14) * 100, 2.5)
   const side =
     pos.offScale === 'above'
-      ? 'off the scale — stronger than pH 14 (reacts with water)'
+      ? 'off this simple 0–14 line — very strongly basic; normal pH may not apply'
       : pos.offScale === 'below'
-        ? 'off the scale — stronger than pH 0'
+        ? 'off this simple 0–14 line — very strongly acidic; normal pH may not apply'
         : pos.high < 7
           ? 'acid side (left of 7)'
           : pos.low > 7
@@ -117,7 +117,7 @@ function PhLine({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean 
       >
         <span
           className="absolute top-1/2 h-[160%] -translate-y-1/2 rounded-full border-2 border-white bg-black/45 shadow"
-          style={{ left: `${left}%`, width: `${width}%`, minWidth: 10 }}
+          style={{ left: `min(${left}%, calc(100% - 10px))`, width: `${width}%`, minWidth: 10 }}
           aria-hidden="true"
         />
         <span className="absolute left-1/2 top-1/2 h-[130%] w-px -translate-y-1/2 bg-white/80" aria-hidden="true" />
@@ -129,8 +129,7 @@ function PhLine({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean 
       </div>
       {detailed && (
         <p className="mt-1 text-xs">
-          Approx. pH {pos.low === pos.high ? pos.low : `${pos.low}–${pos.high}`} — {side}. Exact pH
-          depends on concentration, so this is an honest range, not an exact number.
+          Approx. pH {pos.low === pos.high ? pos.low : `${pos.low}–${pos.high}`} — {side}. Exact pH depends on concentration and temperature. The marker uses the first range stated in the pH note below — read its condition; other concentrations give other values.
         </p>
       )}
     </div>
@@ -172,6 +171,12 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   const selectedRef = useRef<number | null>(null)
   const [hoverBonds, setHoverBonds] = useState<readonly number[] | null>(null)
   const hoverRef = useRef<readonly number[] | null>(null)
+  const [selectedBondKey, setSelectedBondKey] = useState<string | null>(null)
+  const selectedBondsRef = useRef<readonly number[] | null>(null)
+  const pulseUntilRef = useRef(0)
+  const suppressHoverRef = useRef<string | null>(null)
+  const [prevName, setPrevName] = useState(name)
+  if (prevName !== name) { setPrevName(name); setSelectedAtom(null); setHighlight(null); setSelectedBondKey(null); setHoverBonds(null) }
   const drawnRef = useRef(new Map<number, { cx: number; cy: number; radius: number; symbol: string }>())
   const wrapRef = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
@@ -207,7 +212,9 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         .sort((x, y) => y[0] - x[0])
         .map(([order, count]) =>
           order === 0
-            ? `${count} ionic attraction${count === 1 ? '' : 's'} (electrons transferred, not shared)`
+            ? electronKind === 'ionic'
+              ? `${count} ionic attraction${count === 1 ? '' : 's'} (electrons transferred, not shared)`
+              : `${count} connection${count === 1 ? '' : 's'} shown — bond order not stated for this entry`
             : `${count} ${ORDER_WORD[order] ?? 'single'} bond${count === 1 ? '' : 's'}`,
         )
       const text =
@@ -216,12 +223,15 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
           : total === 1 && g.orders.size === 1
             ? `${nameA} connects to ${nameB} with ${parts[0]!.replace(/^1 /, 'one ')}.`
             : `${nameA} connects to ${nameB} with ${parts.join(' and ')}.`
-      return { key: `${g.a}-${g.b}`, text, indices: g.indices }
+      const labelParts = [...g.orders.entries()].sort((x,y)=>y[0]-x[0]).map(([order,count])=> order===0 ? (electronKind==='ionic' ? `${count} ionic attraction${count===1?'':'s'}` : `${g.a}–${g.b} connections, bond order not stated (${count})`) : `${g.a}–${g.b} ${ORDER_WORD[order] ?? 'single'} bond${count===1?'':'s'} (${count})`)
+      return { key: `${g.a}-${g.b}`, text, indices: g.indices, label: labelParts.join(' and ') }
     })
-  }, [balls, bonds, accounting])
+  }, [balls, bonds, accounting, electronKind])
 
   /** Strongest electron pull among the bonds, in one plain line. */
   const polarLine = useMemo(() => {
+    if (electronKind === 'ionic') return 'Here electrons are transferred to form ions, not shared in a polar bond, so δ+ / δ− partial charges do not apply to the ionic attraction.'
+    if (electronKind === 'metallic') return 'In a metal the outer electrons form a shared sea, so δ+ / δ− bond-end labels do not apply.'
     let best: { strong: string; weak: string; diff: number } | null = null
     for (const [x, y] of bonds) {
       const sa = balls[x]!.symbol
@@ -235,12 +245,12 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       }
     }
     if (!best || best.diff < 0.4) {
-      return 'No atom pulls much harder than the others, so the shared electrons stay near the middle of each bond.'
+      return 'No bond here is strongly polar: the atoms pull with similar strength, so shared pairs stay near the middle of their bonds.'
     }
     const strongName = ELEMENT_INFO[best.strong]!.name
     const weakName = ELEMENT_INFO[best.weak]!.name
-    return `${strongName} pulls the shared electrons toward itself, so ${strongName.toLowerCase()} is δ− (slightly negative) and ${weakName.toLowerCase()} is δ+ (slightly positive).`
-  }, [balls, bonds])
+    return `In the most polar bond here, ${strongName} pulls the shared pair toward itself, so that ${strongName.toLowerCase()} end is δ− (slightly negative) and that ${weakName.toLowerCase()} end is δ+ (slightly positive). δ marks one bond end, not the whole molecule's charge.`
+  }, [balls, bonds, electronKind])
 
   const selectedCaption = useMemo(() => {
     if (selectedAtom === null) return null
@@ -329,7 +339,8 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       }
       drawnRef.current = screen
       const selected = selectedRef.current
-      const hover = hoverRef.current
+      const hover = hoverRef.current ?? selectedBondsRef.current
+      const pulse = performance.now() < pulseUntilRef.current ? (Math.sin(performance.now() / 140) + 1) / 2 : 0
       const neighbourOfSelected = new Set<number>()
       if (selected !== null) {
         for (const [a, b] of bonds) {
@@ -342,7 +353,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         bonds.forEach(([a, b], bi) => {
           const pa = screen.get(a)!
           const pb = screen.get(b)!
-          const order = accounting.bondOrders[bi] ?? 1
+          const order = accounting.renderable ? (accounting.bondOrders[bi] ?? 1) : electronKind === 'ionic' ? 0 : 1
           const isHover = hover !== null && hover.includes(bi)
           const isSelectedBond = selected !== null && (a === selected || b === selected)
           const dimmed = (hover !== null && !isHover) || (selected !== null && !isSelectedBond)
@@ -362,11 +373,15 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
           ctx.globalAlpha = dimmed ? 0.22 : 1
           ctx.lineCap = 'round'
           ctx.setLineDash(order === 0 ? [5, 5] : [])
+          if (isHover) {
+            ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2)
+            ctx.lineWidth = 15 + pulse * 9; ctx.strokeStyle = `rgba(251,191,36,${0.28 + pulse * 0.3})`; ctx.stroke()
+          }
           for (const lane of lanes) {
             ctx.beginPath()
             ctx.moveTo(x1 + px * lane, y1 + py * lane)
             ctx.lineTo(x2 + px * lane, y2 + py * lane)
-            ctx.lineWidth = (order <= 1 ? 5 : 3.4) + (isHover || isSelectedBond ? 2.2 : 0)
+            ctx.lineWidth = (order <= 1 ? 5 : 3.4) + (isHover ? 4.5 + pulse * 2 : isSelectedBond ? 2.2 : 0)
             ctx.strokeStyle = isHover || isSelectedBond ? '#fbbf24' : 'rgba(226,232,240,0.92)'
             ctx.stroke()
           }
@@ -412,6 +427,16 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         ctx.fillStyle = dark ? '#1e293b' : '#ffffff'
         ctx.fillText(p.symbol, d.cx, d.cy + 0.5)
         ctx.restore()
+      }
+      // Highlighted bonds redrawn on top + endpoint rings so the click is unmistakable.
+      if (hover !== null && bondsRef.current) {
+        const endpoints = new Set<number>()
+        bonds.forEach(([a,b],bi)=>{ if(!hover.includes(bi))return; endpoints.add(a); endpoints.add(b)
+          const pa=screen.get(a)!, pb=screen.get(b)!
+          ctx.save(); ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(pa.cx,pa.cy); ctx.lineTo(pb.cx,pb.cy)
+          ctx.lineWidth=7+pulse*4; ctx.strokeStyle=`rgba(251,191,36,${0.75+pulse*0.25})`; ctx.shadowColor='#fbbf24'; ctx.shadowBlur=16+pulse*14; ctx.stroke(); ctx.restore()
+        })
+        endpoints.forEach((idx)=>{ const d=screen.get(idx)!; ctx.save(); ctx.beginPath(); ctx.arc(d.cx,d.cy,d.radius+6+pulse*3,0,Math.PI*2); ctx.lineWidth=3.5; ctx.strokeStyle='#fbbf24'; ctx.shadowColor='#fbbf24'; ctx.shadowBlur=12; ctx.stroke(); ctx.restore() })
       }
       // --- Electrons layer (only when switched on): tidy pills, exact count. ---
       if (electronsRef.current && accounting.renderable) {
@@ -590,10 +615,8 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
     const loop = (now: number) => {
       const dt = Math.min(50, now - last)
       last = now
-      if (autoRef.current && !drag.current?.moved) {
-        rotation.current.y += dt * 0.00035
-        draw()
-      }
+      if (autoRef.current && !drag.current?.moved) rotation.current.y += dt * 0.00035
+      if ((autoRef.current && !drag.current?.moved) || performance.now() < pulseUntilRef.current) draw()
       raf = requestAnimationFrame(loop)
     }
 
@@ -640,6 +663,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
     const canvas = canvasRef.current
     if (!canvas) return
     const onWheel = (ev: WheelEvent) => {
+      if (!ev.ctrlKey && !ev.metaKey) return
       ev.preventDefault()
       changeZoom(zoomRef.current + (ev.deltaY < 0 ? 0.1 : -0.1))
     }
@@ -651,6 +675,20 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
   const setHover = (indices: readonly number[] | null) => {
     setHoverBonds(indices)
     hoverRef.current = indices
+    requestAnimationFrame(redraw)
+  }
+  const selectedSentence = bondSentences.find((x) => x.key === selectedBondKey) ?? null
+  const chooseBond = (sentence: (typeof bondSentences)[number]) => {
+    if (selectedBondKey === sentence.key) {
+      setSelectedBondKey(null); selectedBondsRef.current = null; pulseUntilRef.current = 0
+      suppressHoverRef.current = sentence.key; setHoverBonds(null); hoverRef.current = null
+    } else {
+      setSelectedBondKey(sentence.key); selectedBondsRef.current = sentence.indices
+      setSelectedAtom(null); selectedRef.current = null
+      if (!bondsRef.current) { bondsRef.current = true; setShowBonds(true) }
+      pulseUntilRef.current = performance.now() + 2600
+      wrapRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+    }
     requestAnimationFrame(redraw)
   }
   const stickMark = (lanes: number[]) => (
@@ -679,7 +717,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         aria-label={`Schematic 3D atom-count model of ${name}: ${composition.rows
           .map((r) => `${r.count} ${r.name}`)
           .join(', ')}. Tap an atom to see what it bonds to.`}
-        className="atom-canvas mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing fullscreen:mt-0 fullscreen:h-auto fullscreen:min-h-0 fullscreen:flex-1 sm:h-[420px]"
+        className="atom-canvas mt-2 block h-[340px] w-full cursor-grab touch-pan-y rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing fullscreen:mt-0 fullscreen:h-auto fullscreen:min-h-0 fullscreen:flex-1 sm:h-[420px]"
         onPointerDown={(ev) => {
           pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
           if (pointers.current.size === 2) {
@@ -718,6 +756,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
             if (dist <= pos.radius + 10 && dist < bestDist) { best = idx; bestDist = dist }
           }
           const next = best === selectedRef.current ? null : best
+          setSelectedBondKey(null); selectedBondsRef.current = null
           setSelectedAtom(next)
           selectedRef.current = next
           requestAnimationFrame(redraw)
@@ -725,7 +764,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0; drag.current = null }}
       />
       <p className="mt-2 min-h-5 text-sm font-semibold text-text" role="status">
-        {selectedCaption ?? 'Tap an atom to see what it bonds to.'}
+        {selectedSentence ? `Highlighted in amber: ${selectedSentence.label}. Tap the same line again to clear.` : selectedCaption ?? 'Tap an atom, or tap a bond line below, to highlight it here.'}
       </p>
       <ul className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted" aria-label="How to read the 3D model">
         {composition.rows.map((row) => (
@@ -752,32 +791,35 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         <button type="button" aria-label="Toggle bonds" aria-pressed={showBonds} onClick={() => { const v = !showBonds; setShowBonds(v); bondsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
           Bonds {showBonds ? 'on' : 'off'}
         </button>
-        <button type="button" aria-label="Toggle electrons" aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
+        <button type="button" aria-label="Toggle electrons" disabled={!accounting.renderable} title={accounting.renderable ? undefined : 'Electron dots are not drawn for this entry — too many atoms or unknown valence, so dots would be invented'} aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
           {showElectrons ? 'Hide electrons' : 'Show electrons'}
         </button>
+{typeof document !== 'undefined' && document.fullscreenEnabled && (
         <button type="button" aria-label="Fullscreen 3D view" onClick={() => { void wrapRef.current?.requestFullscreen?.().catch(() => undefined) }} className={controlClass}>
           <Maximize2 size={16} aria-hidden="true" /> Fullscreen
-        </button>
+        </button>)}
       </div>
+      <p className="mt-1.5 text-xs">In fullscreen the bond lines below are not shown — exit fullscreen to tap a bond line; the amber highlight stays on the model.</p>
       </div>
       <div className="mt-3">
-        <p className="text-xs font-semibold text-text">Bonds in plain words — tap or hover a line to highlight it in the model</p>
+        <p className="text-xs font-semibold text-text">Bonds in plain words — tap a line and the model above will show it in amber</p>
         <ul className="mt-1.5 space-y-1">
           {bondSentences.map((sentence) => {
-            const active = hoverBonds !== null && sentence.indices.every((i) => hoverBonds.includes(i))
+            const active = selectedBondKey === sentence.key
+            const hovering = hoverBonds !== null && sentence.indices.every((i) => hoverBonds.includes(i))
             return (
               <li key={sentence.key}>
                 <button
                   type="button"
                   aria-pressed={active}
-                  onMouseEnter={() => setHover(sentence.indices)}
-                  onMouseLeave={() => setHover(null)}
-                  onFocus={() => setHover(sentence.indices)}
+                  onMouseEnter={() => { if (suppressHoverRef.current !== sentence.key) setHover(sentence.indices) }}
+                  onMouseLeave={() => { suppressHoverRef.current = null; setHover(null) }}
+                  onFocus={() => { if (suppressHoverRef.current !== sentence.key) setHover(sentence.indices) }}
                   onBlur={() => setHover(null)}
-                  onClick={() => setHover(active ? null : sentence.indices)}
-                  className={`min-h-9 w-full rounded-lg border px-3 py-1.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent ${active ? 'border-amber-400/70 bg-amber-400/10 text-text' : 'border-line/60 bg-panel-2/60 text-muted hover:border-accent/60 hover:text-text'}`}
+                  onClick={() => chooseBond(sentence)}
+                  className={`min-h-11 w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent ${active ? 'border-amber-300 bg-amber-400/25 font-semibold text-text shadow-[0_0_0_2px_rgba(251,191,36,0.35)]' : hovering ? 'border-amber-400/70 bg-amber-400/10 text-text' : 'border-line/60 bg-panel-2/60 text-muted hover:border-accent/60 hover:text-text'}`}
                 >
-                  {sentence.text}
+                  {active ? '● Highlighted — ' : ''}{sentence.text}
                 </button>
               </li>
             )
@@ -786,7 +828,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         <p className="mt-2 text-xs">{polarLine}</p>
       </div>
       {showElectrons && (
-        <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 flex-none rounded-full border border-yellow-900 bg-yellow-300" aria-hidden="true" /> Yellow dot = electron; the ring colour shows which atom it came from. In every shared pair, 1 electron comes from one atom and 1 from the other. Pairs around an atom are lone pairs; a dot with an arrow is a transferred electron. Every electron is counted exactly once.</p>
+        <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 flex-none rounded-full border border-yellow-900 bg-yellow-300" aria-hidden="true" /> Yellow dot = electron; the ring colour shows which atom it came from. In this schematic Lewis model each shared pair is drawn with one electron from each atom (dative bonds in real chemistry can differ). Pairs around an atom are lone pairs; a dot with an arrow is a transferred electron. Only outer (valence) electrons are drawn, each once.</p>
       )}
       <p className="mt-2 text-xs">
         Schematic atom-count model — ball colours/sizes show which elements and how many. It is{' '}
@@ -836,20 +878,17 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
       {atomRows.length > 0 && (
         <div className="mt-3 overflow-x-auto">
           <p className="text-xs font-semibold text-text">Electrons of every atom — first, second, third</p>
-          <p className="mt-0.5 text-xs">The count is exact: electrons put into bonds + lone electrons left over = the atom's own outer electrons. No electron is counted twice. Atomic number Z also equals the total electrons in one neutral atom.</p>
-          <table className="mt-1.5 w-full min-w-[920px] text-left text-xs">
+          <p className="mt-0.5 text-xs">Where a whole-number count is shown: electrons the atom itself puts into bonds + its lone electrons = its own outer electrons. Where the formula alone cannot fix that split, the table says so instead of inventing fractions. Atomic number Z also equals the total electrons in one neutral atom.</p>
+          <table className="mt-1.5 w-full min-w-[640px] text-left text-xs">
             <thead>
               <tr className="border-b border-line text-muted">
                 <th className="py-1.5 pr-2 font-semibold">Atom</th>
-                <th className="py-1.5 pr-2 font-semibold">Atomic number (Z)</th>
-                <th className="py-1.5 pr-2 font-semibold">Total electrons (neutral atom)</th>
+                <th className="py-1.5 pr-2 font-semibold">Z = total electrons (neutral atom)</th>
                 <th className="py-1.5 pr-2 font-semibold">Outer electrons (each atom)</th>
                 <th className="py-1.5 pr-2 font-semibold">In bonds (each atom)</th>
                 <th className="py-1.5 pr-2 font-semibold">Lone (each atom)</th>
-                <th className="py-1.5 pr-2 font-semibold">Own outer total</th>
                 <th className="py-1.5 pr-2 font-semibold">Electronegativity</th>
-                <th className="py-1.5 pr-2 font-semibold">What it does</th>
-                <th className="py-1.5 font-semibold">Charge</th>
+                <th className="py-1.5 font-semibold">What it does · charge</th>
               </tr>
             </thead>
             <tbody>
@@ -857,14 +896,11 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
                 <tr key={r.symbol} className="border-b border-line/50 align-top">
                   <td className="py-1.5 pr-2 font-semibold text-text">{r.symbol} · {r.name} × {r.count}</td>
                   <td className="py-1.5 pr-2">{r.atomicNumber ?? '—'}</td>
-                  <td className="py-1.5 pr-2">{r.totalElectronsEach ?? '—'}</td>
                   <td className="py-1.5 pr-2">{r.valenceEach === null ? 'depends on compound' : r.valenceEach}</td>
-                  <td className="py-1.5 pr-2">{r.contributedEach === null ? 'depends on compound' : `${r.contributedEach} (total ${r.contributedTotal})`}</td>
+                  <td className="py-1.5 pr-2">{r.contributedEach === null ? 'not fixed by formula alone' : `${r.contributedEach} (total ${r.contributedTotal})`}</td>
                   <td className="py-1.5 pr-2">{r.loneEach === null ? '—' : `${r.loneEach} (total ${r.loneTotal})`}</td>
-                  <td className="py-1.5 pr-2">{r.valenceEach === null ? '—' : `${r.valenceEach} (total ${r.valenceTotal})`}</td>
                   <td className="py-1.5 pr-2">{r.electronegativity === null ? 'no value' : r.electronegativity.toFixed(2)}</td>
-                  <td className="py-1.5 pr-2">{r.role}</td>
-                  <td className="py-1.5 font-semibold text-text">{r.charge ?? '—'}</td>
+                  <td className="py-1.5">{r.role}{r.charge ? <> · <strong className="text-text">{r.charge}</strong></> : null}</td>
                 </tr>
               ))}
             </tbody>
@@ -875,21 +911,13 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
         <p className="mt-2 text-xs">
           Total outer (valence) electrons: <strong className="text-text">{info.totalValence}</strong>
           {info.sharedPairs !== null && <> · approx. <strong className="text-text">{info.sharedPairs} shared pairs</strong> ({info.sharedPairs * 2} shared electrons) — schematic Lewis estimate</>}
-          {' '}· The 3D model also shows exactly {info.totalValence} electron dots, no more.
+          {' '}· Press Show electrons in the 3D view to see the valence-electron dots where the model can draw them exactly; inner electrons are not shown, and very large or unknown-valence formulas are not drawn with invented dots.
         </p>
       )}
       {atomRows.some((r) => r.symbol === 'O') && (
         <div className="mt-3 rounded-lg border border-red-400/40 bg-red-400/10 p-3 text-xs leading-relaxed">
           <p className="font-semibold text-text">Where are oxygen's 6 outer electrons?</p>
-          <p className="mt-1">
-            Oxygen has atomic number 8, so one neutral oxygen atom has 8 electrons in total and
-            6 in its outer shell. None is missing: a terminal oxygen in a double bond puts
-            <strong className="text-text"> 2 of its own electrons into the two shared pairs</strong> (one electron in
-            each pair — look for the two red-ring dots on the bond) and keeps
-            <strong className="text-text"> 4 lone electrons</strong> around itself: 2 + 4 = 6. An OH oxygen puts
-            1 electron into its bond to the centre atom and 1 into its bond to hydrogen, and also
-            keeps 4 lone electrons: 1 + 1 + 4 = 6.
-          </p>
+          <p className="mt-1">Oxygen has atomic number 8: 8 electrons in total, 6 outer. How the 6 split between bonds and lone pairs depends on the compound — see the oxygen row in the table for this entry. Examples: in a terminal C=O / Cl=O double bond, 2 are in shared pairs and 4 are lone (2 + 4 = 6); in an OH group, 1 + 1 are in bonds and 4 are lone (1 + 1 + 4 = 6); in water each oxygen has 2 bond electrons and 4 lone; in peroxide (O–O) and oxide ions (O2−) the split is different again. No electron is missing or counted twice.</p>
         </div>
       )}
       {en.rows.length > 0 && (
@@ -982,7 +1010,7 @@ function CompositionDetail({ entry }: { entry: ChemicalEntry }) {
           ))}
         </ul>
         <p className="mt-1 text-xs">
-          Total {composition.totalAtoms} atoms in one formula unit. Mass % uses CIAAW 2024 atomic
+          Total {composition.totalAtoms} atoms in the formula as written (one molecule for a molecular substance, one formula unit for an ionic solid). Mass % uses CIAAW 2024 atomic
           weights.
           {composition.variablePart &&
             ' The “·xH2O” water part is variable, so it is not counted and no single molar mass is claimed.'}
@@ -1057,20 +1085,21 @@ const ChemicalCard = memo(function ChemicalCard({
 /** One plain line explaining strength/pH for a student. No invented values. */
 function strengthExplanation(entry: ChemicalEntry): string {
   const strength = strengthOf(entry.section, entry.typeLabel, entry.ph)
+  if (strength === 'Not rated') return 'Not rated on the school strong–weak scale: this entry is a Lewis acid, an amino acid, a polymer or another special case where that simple label would mislead. Read its type and pH note instead.'
   if (strength === 'Amphoteric') return 'Amphoteric means it can behave like a base with an acid and like an acid with a base.'
   if (entry.section === 'acids') {
-    if (strength === 'Superacid' || strength === 'Very strong') return 'This is a very strong acid — at the far left of the pH line. It is dangerous to skin and eyes; only trained people handle it.'
-    if (strength === 'Strong') return 'A strong acid mostly splits apart in water and gives H+, so it sits on the left of the pH line, near 0.'
-    if (strength === 'Normal (moderate)') return 'A normal (moderate) acid — neither very weak nor the strongest. It sits on the left of the pH line, some distance from 0.'
-    return 'A weak acid splits apart only a little in water, so its pH is below 7 but far from 0. Weak does not mean safe — care is still needed.'
+    if (strength === 'Superacid' || strength === 'Very strong') return 'This is a very strong acid: in water it gives H+ very readily. Strength is not concentration, and normal pH may not describe it well. It is dangerous; only trained people handle it.'
+    if (strength === 'Strong') return 'A strong acid ionises almost completely in water, giving H+. Its pH still depends on concentration: a very dilute strong acid need not be near pH 0.'
+    if (strength === 'Normal (moderate)') return 'A moderate acid ionises partly in water. Its pH depends on concentration as well as strength.'
+    return 'A weak acid ionises only partly in water. Weak does not mean dilute or safe: a concentrated weak acid can still have a low pH and burn.'
   }
   if (entry.section === 'bases') {
-    if (strength === 'Superbase' || strength === 'Very strong') return 'This is a very strong base — at the far right of the pH line; some react strongly even with water.'
-    if (strength === 'Strong') return 'A strong base mostly gives OH- in water, so it sits on the right of the pH line, near 14.'
-    if (strength === 'Normal (moderate)') return 'A normal (moderate) base — on the right of the pH line, some distance from 14.'
-    return 'A weak base has only a small effect in water, so its pH is above 7 but far from 14.'
+    if (strength === 'Superbase' || strength === 'Very strong') return 'This is a very strong base: it accepts H+ very readily, and some react strongly even with water. Normal pH may not describe it well.'
+    if (strength === 'Strong') return 'A strong base ionises or reacts almost completely in water to give OH−. Its pH still depends on concentration: a very dilute strong base need not be near pH 14.'
+    if (strength === 'Normal (moderate)') return 'A moderate base produces OH− or accepts H+ only partly in water. Its pH depends on concentration as well as strength.'
+    return 'A weak base accepts H+ or produces OH− only partly in water. Weak does not mean dilute or safe.'
   }
-  return 'This is an ordinary chemical, not an acid or base, so it has no pH of its own. pH belongs to a solution in water.'
+  return 'pH belongs to a solution in water, not to a dry substance by itself. Any range shown here is for a stated or typical solution, not an exact property.'
 }
 
 /** Read the formula aloud in simple words. */
@@ -1082,9 +1111,7 @@ function FormulaReading({ entry }: { entry: ChemicalEntry }) {
       {parts && entry.formula ? (
         <>
           <p className="mt-1">
-            Read <FormulaText formula={entry.formula} /> like this: each letter is an element, and
-            the small number after it tells how many atoms of that element there are. No number
-            means 1 atom.
+            Read <FormulaText formula={entry.formula} /> like this: each element symbol (one capital letter, sometimes followed by a small letter, like Cl) names an element, and the small number after it tells how many atoms. No number means 1. Brackets mean the whole group inside is repeated, and a dot part such as ·5H2O means water joined in the crystal.
           </p>
           <ul className="mt-2 space-y-1">
             {parts.map((part) => (
@@ -1113,18 +1140,20 @@ function FormulaReading({ entry }: { entry: ChemicalEntry }) {
 /** Real-world photograph from Wikimedia Commons, or an honest no-photo box. */
 function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
   const photo = CHEMICAL_PHOTOS[entry.id]
+  const [failed, setFailed] = useState(false)
   return (
     <section className="overflow-hidden rounded-xl border border-line bg-panel text-sm leading-relaxed text-muted" aria-label="Real-world photo">
       <div className="p-5 pb-3">
         <h4 className="font-bold text-text">How it looks in the real world</h4>
       </div>
-      {photo ? (
+      {photo && !failed ? (
         <figure>
           <div className="aspect-[4/3] w-full overflow-hidden bg-panel-2">
             <img
               src={photo.thumbUrl}
-              alt={photo.caption}
-              loading="lazy"
+              alt=""
+              loading="eager"
+              onError={() => setFailed(true)}
               className="h-full w-full object-contain"
             />
           </div>
@@ -1145,7 +1174,7 @@ function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
         </figure>
       ) : (
         <p className="px-5 pb-5">
-          No verified real photo yet for this entry. We do not show a fake, generated or
+          {failed ? 'The verified photo could not load just now. Check your connection and reopen this entry. ' : 'No verified real photo yet for this entry. '}We do not show a fake, generated or
           wrong picture — when a reliable real photograph is found, it will appear here.
         </p>
       )}
@@ -1174,6 +1203,16 @@ function DetailPage({
     [entry.formula, entry.isMixture],
   )
   useEffect(() => { backRef.current?.focus() }, [entry.id])
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      const t = ev.target as HTMLElement | null
+      if (t?.tagName === 'INPUT' || t?.tagName === 'TEXTAREA') return
+      if (ev.key === 'ArrowRight') onNext?.()
+      if (ev.key === 'ArrowLeft') onPrev?.()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onNext, onPrev])
   const badges = (
     <div className="mt-3 flex flex-wrap gap-1.5">
       <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[0.68rem] font-bold text-text">
@@ -1204,7 +1243,7 @@ function DetailPage({
             </ol>
           </nav>
           <div className="flex items-center gap-2">
-            <span className="hidden text-xs font-bold text-muted md:inline">{positionLabel}</span>
+            <span className="text-xs font-bold text-muted">{positionLabel}</span>
             <button type="button" disabled={!onPrev} onClick={onPrev ?? undefined} aria-label="Previous entry" className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text hover:border-accent disabled:cursor-not-allowed disabled:opacity-40">
               <ArrowLeft size={16} aria-hidden="true" /> Previous
             </button>
@@ -1228,7 +1267,7 @@ function DetailPage({
         <section className="mt-5 rounded-xl border border-accent/40 bg-accent/10 p-5 text-sm leading-relaxed text-muted" aria-label="In simple words">
           <h4 className="font-bold text-text">In simple words</h4>
           <p className="mt-1">
-            {entry.name} is {entry.section === 'acids' ? 'an acid' : entry.section === 'bases' ? 'a base' : 'a chemical'}. {entry.what}{' '}
+            {entry.name} — {entry.typeLabel}. {entry.what}{' '}
             You meet it here: {entry.where}. What it does: {entry.uses}
           </p>
           <ul className="mt-3 list-disc space-y-1 pl-5">
@@ -1241,7 +1280,7 @@ function DetailPage({
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
         <div className="min-w-0 space-y-5">
-          <RealWorldPhoto entry={entry} />
+          <RealWorldPhoto key={entry.id} entry={entry} />
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             {composition ? (
               <AtomModel3D composition={composition} name={entry.name} typeLabel={entry.typeLabel} />
@@ -1259,10 +1298,10 @@ function DetailPage({
             )}
             <p className="mt-3">
               <strong className="font-semibold text-text">Strength: </strong>
-              {strengthOf(entry.section, entry.typeLabel, entry.ph)} — judged from its type and approximate pH range, not a fake exact number.
+              {strengthOf(entry.section, entry.typeLabel, entry.ph)} — a school classification from its type; pH range also depends on concentration, so strength and pH are not the same thing.
             </p>
             <p className="mt-2">{strengthExplanation(entry)}</p>
-            <p className="mt-2 text-xs">Read the pH line like this: 0 = strongest acid, 7 = neutral (neither acid nor base), 14 = strongest base. The marker shows where this chemical stands.</p>
+            <p className="mt-2 text-xs">Read the pH line like this: lower numbers are more acidic, about 7 is neutral in pure water at room temperature, and higher numbers are more alkaline. The 0–14 line is a simple school scale, not a hard limit. The marker is an approximate solution range.</p>
           </section>
         </div>
 
@@ -1308,11 +1347,16 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const [page, setPage] = useState<{ key: string; count: number }>({ key: '', count: PAGE_SIZE })
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showLearn, setShowLearn] = useState(false)
+  const [returnToLearn, setReturnToLearn] = useState(false)
+  const stateRef = useRef({ selectedId, showLearn, query, returnToLearn })
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { stateRef.current = { selectedId, showLearn, query, returnToLearn }; onCloseRef.current = onClose })
+  const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const listScrollTop = useRef(0)
   const clearFilters = () => { setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery(''); setSelectedId(null) }
-  const hasActiveFilter = filter !== 'all' || query.trim() !== ''
+  const hasActiveFilter = filter !== 'all' || acidGroup !== 'all' || baseGroup !== 'all' || chemGroup !== 'all' || query.trim() !== ''
 
   useEffect(() => {
     if (!isOpen) return
@@ -1320,41 +1364,66 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
-    const onKey = (ev: KeyboardEvent) => { if (ev.key !== 'Escape') return; if (selectedId) { setSelectedId(null); requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) } else if (showLearn) { setShowLearn(false); requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) } else onClose() }
-    window.addEventListener('keydown', onKey)
     return () => {
-      window.removeEventListener('keydown', onKey)
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus?.()
     }
-  }, [isOpen, onClose, selectedId, showLearn])
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (ev: KeyboardEvent) => {
+      const st = stateRef.current
+      const target = ev.target as HTMLElement | null
+      const typing = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA'
+      if (ev.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input, a[href], [tabindex]:not([tabindex="-1"])')
+        if (focusables.length) {
+          const first = focusables[0]!, last = focusables[focusables.length - 1]!
+          if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus() }
+          else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus() }
+        }
+        return
+      }
+      if (ev.key === 'Escape') {
+        if (typing && st.query) { setQuery(''); return }
+        if (st.selectedId) { setSelectedId(null); if (st.returnToLearn) { setShowLearn(true); setReturnToLearn(false) } else requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) }
+        else if (st.showLearn) { setShowLearn(false); requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) }
+        else onCloseRef.current()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isOpen])
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const norm = (t: string) => t.toLowerCase().replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (c) => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(c))).replace(/aluminum/g, 'aluminium').replace(/cesium/g, 'caesium').replace(/sulfur/g, 'sulphur')
+    const tokens = norm(query.trim()).split(/\s+/).filter(Boolean)
     return ACID_BASE_CHEMICALS.filter((e) => {
       if (filter !== 'all' && e.section !== filter) return false
       if (filter === 'acids' && acidGroup !== 'all' && !e.typeLabel.startsWith(acidGroup)) return false
       if (filter === 'bases' && baseGroup !== 'all' && !e.typeLabel.startsWith(baseGroup)) return false
       if (filter === 'chemicals' && chemGroup !== 'all' && !e.typeLabel.startsWith(chemGroup)) return false
-      if (!q) return true
-      const haystack = [e.name, e.formula ?? 'mixture', e.typeLabel, e.where, e.what, e.uses]
-        .join(' ')
-        .toLowerCase()
-      return haystack.includes(q)
+      if (!tokens.length) return true
+      const haystack = norm([e.name, e.formula ?? 'mixture', e.typeLabel, e.section, e.where, e.what, e.uses, e.safety, e.reaction ?? ''].join(' '))
+      return tokens.every((t) => haystack.includes(t))
     })
   }, [filter, acidGroup, baseGroup, chemGroup, query])
 
   const pageKey = [filter, acidGroup, baseGroup, chemGroup, query].join('|')
   const visibleCount = page.key === pageKey ? page.count : PAGE_SIZE
+  const selectedIndexEarly = selectedId ? visible.findIndex((e) => e.id === selectedId) : -1
   const openDetail = useCallback((entry: ChemicalEntry) => {
     listScrollTop.current = scrollRef.current?.scrollTop ?? 0
     setSelectedId(entry.id)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
   }, [])
   const backToList = useCallback(() => {
+    if (returnToLearn) { setSelectedId(null); setShowLearn(true); setReturnToLearn(false); return }
+    setPage((pg) => ({ key: pageKey, count: Math.max(pg.key === pageKey ? pg.count : PAGE_SIZE, selectedIndexEarly + 1) }))
     setSelectedId(null)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current })
-  }, [])
+  }, [returnToLearn, pageKey, selectedIndexEarly])
   const goToEntry = useCallback((id: string) => {
     setSelectedId(id)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
@@ -1369,15 +1438,14 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current })
   }, [])
   const openEntryFromLearn = useCallback((id: string) => {
-    // Clear filters so the example entry is in the visible list, then open it.
-    setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery('')
+    setReturnToLearn(true)
     setShowLearn(false)
     setSelectedId(id)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
   }, [])
   const displayed = visible.slice(0, visibleCount)
   const selectedIndex = selectedId ? visible.findIndex((e) => e.id === selectedId) : -1
-  const selected = selectedIndex >= 0 ? visible[selectedIndex]! : null
+  const selected = selectedIndex >= 0 ? visible[selectedIndex]! : selectedId ? ACID_BASE_CHEMICALS.find((e) => e.id === selectedId) ?? null : null
 
   if (!isOpen) return null
 
@@ -1388,6 +1456,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
       aria-modal="true"
       aria-label="Acids, Bases & Chemicals"
       data-fullscreen="true"
+      ref={dialogRef}
     >
       <header className="flex-none border-b border-line bg-panel/95 px-4 py-3 backdrop-blur sm:px-6">
         <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
@@ -1423,9 +1492,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
       >
         {selected ? (
           <DetailPage
-            key={selected.id}
             entry={selected}
-            positionLabel={`${selectedIndex + 1} of ${visible.length} in current list`}
+            positionLabel={selectedIndex >= 0 ? `${selectedIndex + 1} of ${visible.length} in current list` : 'Opened from Learn'}
             onBack={backToList}
             onPrev={selectedIndex > 0 ? () => goToEntry(visible[selectedIndex - 1]!.id) : null}
             onNext={selectedIndex < visible.length - 1 ? () => goToEntry(visible[selectedIndex + 1]!.id) : null}
@@ -1445,13 +1513,12 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             aria-hidden="true"
           />
           <div className="mt-1.5 flex justify-between text-[0.7rem] font-bold text-muted">
-            <span>0 · Strong acid</span>
-            <span>7 · Neutral (pure water)</span>
-            <span>14 · Strong base</span>
+            <span>0 · Very acidic</span>
+            <span>7 · About neutral</span>
+            <span>14 · Very alkaline</span>
           </div>
           <p className="mt-1 text-xs text-muted">
-            pH below 7 = acid, above 7 = base. The exact pH depends on how concentrated (strong) the
-            solution is, so cards give approximate ranges, not fake exact numbers.
+            For a solution in water at about room temperature, pH below 7 is acidic and above 7 is alkaline. Exact pH depends on concentration (how much is dissolved) and temperature — concentration is not the same as acid/base strength — so cards give approximate ranges.
           </p>
         </div>
 
@@ -1462,11 +1529,10 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           <strong className="font-semibold text-text"> Major known bases:</strong> likewise, there are
           thousands of organic bases, so literally listing every base is impossible. The Bases section
           covers the best-known hydroxides, oxides/carbonates, amines, superbases and amphoteric bases.
-          <strong className="font-semibold text-text"> Major known chemicals:</strong> sources report
+          <strong className="font-semibold text-text"> Major known chemicals:</strong> sources reported in 2025
           about 119 million compounds in PubChem and about 300 million substances in the CAS registry,
           with more than 350,000 registered chemicals on the market — natural and artificial. Literally
-          listing them all is impossible. The Chemicals section covers the best-known chemicals from
-          every subject: salts/minerals, gases, fuels, metals/alloys, fertilizers, medicine, plastics,
+          listing them all is impossible. The Chemicals section is a beginner selection of well-known chemicals from many subjects: salts/minerals, gases, fuels, metals/alloys, fertilizers, medicine, plastics,
           food, cleaning, industry/lab and natural/body.
         </p>
 
@@ -1480,7 +1546,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 type="button"
                 aria-pressed={active}
                 aria-label={`${section.label}, ${countBySection(section.id)} items`}
-                onClick={() => setFilter(active ? 'all' : section.id)}
+                onClick={() => { setFilter(active ? 'all' : section.id); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all') }}
                 className={`rounded-xl border-2 bg-ink/40 p-4 text-left transition-colors ${SECTION_CARD[section.id]} ${
                   active ? SECTION_ACTIVE[section.id] : ''
                 }`}
@@ -1513,7 +1579,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           <span className="min-w-0 flex-1">
             <span className="block text-lg font-bold text-text">Learn: acids, bases &amp; bonding</span>
             <span className="mt-0.5 block text-sm leading-relaxed text-muted">
-              {LEARN_LESSONS.length} lessons from basic to advanced — atoms, shells, bonding types, pH and
+              {LEARN_LESSONS.length} lessons in order — atoms, shells, bonding types, pH and
               safety, in simple words with real examples.
             </span>
           </span>
@@ -1543,7 +1609,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           <button
             type="button"
             aria-pressed={filter === 'all'}
-            onClick={() => setFilter('all')}
+            onClick={() => { setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all') }}
             className={`min-h-11 rounded-lg border px-3.5 text-sm font-bold transition-colors ${
               filter === 'all'
                 ? 'border-accent bg-accent/15 text-accent'
@@ -1567,7 +1633,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 type="button"
                 aria-pressed={baseGroup === g}
                 onClick={() => setBaseGroup(g)}
-                className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors ${
+                className={`min-h-11 rounded-full border px-3 text-xs font-bold transition-colors ${
                   baseGroup === g
                     ? 'border-violet-400 bg-violet-400/15 text-text'
                     : 'border-line bg-panel-2 text-muted hover:border-violet-400'
@@ -1587,7 +1653,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 type="button"
                 aria-pressed={acidGroup === g}
                 onClick={() => setAcidGroup(g)}
-                className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors ${
+                className={`min-h-11 rounded-full border px-3 text-xs font-bold transition-colors ${
                   acidGroup === g
                     ? 'border-rose-400 bg-rose-400/15 text-text'
                     : 'border-line bg-panel-2 text-muted hover:border-rose-400'
@@ -1607,7 +1673,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 type="button"
                 aria-pressed={chemGroup === g}
                 onClick={() => setChemGroup(g)}
-                className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors ${
+                className={`min-h-11 rounded-full border px-3 text-xs font-bold transition-colors ${
                   chemGroup === g
                     ? 'border-emerald-400 bg-emerald-400/15 text-text'
                     : 'border-line bg-panel-2 text-muted hover:border-emerald-400'

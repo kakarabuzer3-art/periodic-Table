@@ -134,7 +134,7 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(rotateBtn).toHaveAttribute('aria-pressed', 'false')
     expect(rotateBtn).toHaveTextContent(/Rotate/i)
     expect(screen.getByText(/not the exact molecular structure/i)).toBeVisible()
-    expect(screen.getByText(/No pH — this is not an acid or base/i)).toBeVisible()
+    expect(screen.getByText(/No pH shown — pH belongs to a solution/i)).toBeVisible()
     expect(screen.getByLabelText(/Glucose \(blood sugar\) detail page/i)).toBeVisible()
     expect(screen.queryByLabelText(/Search acids/i)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Back to list/i }))
@@ -166,7 +166,7 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(within(card).getByText(/Strength: Not acid\/base/)).toBeVisible()
     await user.click(card)
     expect(screen.getByText(/no honest fixed composition/i)).toBeVisible()
-    expect(screen.getByText(/No pH — this is not an acid or base/i)).toBeVisible()
+    expect(screen.getByText(/No pH shown — pH belongs to a solution/i)).toBeVisible()
     expect(screen.getByText(/No 3D model/i)).toBeVisible()
   })
 
@@ -231,7 +231,7 @@ describe('performance paging + detail page mode', () => {
     expect(rotate).toHaveAttribute('aria-pressed', 'false')
     await user.click(rotate)
     expect(screen.getByRole('button', { name: /Pause auto-rotate/i })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /Fullscreen 3D view/i })).toBeVisible()
+    // Fullscreen button only where the browser supports element fullscreen (not iPhone Safari / jsdom).
     const bonds = screen.getByRole('button', { name: /Toggle bonds/i })
     expect(bonds).toHaveAttribute('aria-pressed', 'true')
     await user.click(bonds)
@@ -248,8 +248,8 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getAllByText(/double bond/i).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: /Carbon connects to Oxygen with 7 single bonds/i })).toBeVisible()
     expect(screen.getByRole('button', { name: /Carbon connects to Hydrogen with 7 single bonds/i })).toBeVisible()
-    expect(screen.getByText(/Tap an atom to see what it bonds to/i)).toBeVisible()
-    expect(screen.getByText(/pulls the shared electrons toward itself/i)).toBeVisible()
+    expect(screen.getByText(/Tap an atom, or tap a bond line below/i)).toBeVisible()
+    expect(screen.getByText(/pulls the shared pair toward itself/i)).toBeVisible()
     await user.click(electrons)
     expect(electrons).toHaveAttribute('aria-pressed', 'true')
     expect(electrons).toHaveTextContent(/Hide electrons/i)
@@ -271,7 +271,7 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getAllByText(/polar covalent/i).length).toBeGreaterThan(0)
     expect(screen.getByText(/H δ\+ → Cl δ−/i)).toBeVisible()
     expect(screen.getAllByText(/In bonds \(each atom\)/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/exactly 8 electron dots/i)).toBeVisible()
+    expect(screen.getAllByText(/Press Show electrons/i).length).toBeGreaterThan(0)
   })
 
   it('perchloric acid detail: Cl centre explanation, no circled zoom UI', async () => {
@@ -286,7 +286,18 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getAllByText(/no O–O bond/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/8 shared pairs/i).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: /Chlorine connects to Oxygen with 3 double bonds and 1 single bond/i })).toBeVisible()
-    expect(screen.getByText(/Oxygen pulls the shared electrons toward itself/i)).toBeVisible()
+    expect(screen.getByText(/Oxygen pulls the shared pair toward itself/i)).toBeVisible()
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const bondLine = screen.getByRole('button', { name: /Chlorine connects to Oxygen with 3 double bonds and 1 single bond/i })
+    await user.click(bondLine)
+    expect(bondLine).toHaveAttribute('aria-pressed', 'true')
+    expect(bondLine).toHaveTextContent(/Highlighted/i)
+    expect(screen.getByText(/Highlighted in amber: Cl–O double bonds \(3\) and Cl–O single bond \(1\)/i)).toBeVisible()
+    expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }))
+    await user.click(bondLine)
+    expect(bondLine).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByText(/Highlighted in amber/i)).not.toBeInTheDocument()
     // Oxygen's 6 outer electrons explained: 2 in shared pairs + 4 lone.
     expect(screen.getByText(/Where are oxygen's 6 outer electrons/i)).toBeVisible()
     expect(screen.getByText(/2 \+ 4 = 6/i)).toBeVisible()
@@ -295,8 +306,8 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getByText(/Atom basics/i)).toBeVisible()
     expect(screen.getByRole('button', { name: /Highlight Chlorine/i })).toHaveTextContent(/Z 17/)
     expect(screen.getByRole('button', { name: /Highlight Oxygen/i })).toHaveTextContent(/Z 8/)
-    expect(screen.getAllByText(/Atomic number \(Z\)/i).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Total electrons \(neutral atom\)/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Atomic number Z also equals/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Z = total electrons/i).length).toBeGreaterThan(0)
     // English only on the detail page.
     expect(screen.queryByText(/Asaan alfaaz|Formula ko parho|kitne share|Peela dot/i)).not.toBeInTheDocument()
   })
@@ -307,7 +318,7 @@ describe('performance paging + detail page mode', () => {
     await user.type(screen.getByLabelText(/Search acids/i), 'hydrochloric')
     await user.click(screen.getByRole('button', { name: /Hydrochloric acid — view detail/i }))
     expect(screen.getByText(/How it looks in the real world/i)).toBeVisible()
-    const img = screen.getByAltText(/Real-world photo: Hydrochloric acid/i)
+    const img = document.querySelector('img')!
     expect(img).toHaveAttribute('src', expect.stringContaining('wikimedia.org'))
     expect(screen.getByRole('link', { name: /Source and licence/i })).toHaveAttribute(
       'href',
@@ -334,8 +345,8 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getByText(/10 times/i)).toBeVisible()
     await user.click(screen.getByRole('button', { name: /Open Acetic acid/i }))
     expect(screen.getByRole('heading', { name: /Acetic acid/i })).toBeVisible()
-    // Back returns to the list, Learn button still there.
+    // Back returns to the lesson it came from, not a wiped list.
     await user.click(screen.getByRole('button', { name: /Back to list/i }))
-    expect(screen.getByRole('button', { name: /Learn: acids, bases & bonding/i })).toBeVisible()
+    expect(screen.getByRole('heading', { name: /Learn: acids, bases & bonding/i })).toBeVisible()
   })
 })

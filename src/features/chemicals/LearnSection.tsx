@@ -26,7 +26,7 @@ export function LearnSection({
     const q = query.trim().toLowerCase()
     return LEARN_LESSONS.filter((lesson) => {
       if (!q) return true
-      const haystack = [lesson.title, lesson.definition, lesson.explanation, lesson.keywords, entryName(lesson.exampleEntryId)]
+      const haystack = [lesson.title, lesson.definition, lesson.explanation, lesson.exampleText, lesson.honestLimit, lesson.keywords, entryName(lesson.exampleEntryId)]
         .join(' ')
         .toLowerCase()
       return haystack.includes(q)
@@ -92,18 +92,19 @@ export function LearnSection({
         </div>
       ) : (
         <div className="mt-4 space-y-3">
-          {visible.map((lesson, index) => {
+          {visible.map((lesson) => {
             const open = openId === lesson.id
             return (
               <section key={lesson.id} className="overflow-hidden rounded-xl border border-line bg-panel">
                 <button
                   type="button"
                   aria-expanded={open}
+                  aria-controls={`lesson-${lesson.id}`}
                   onClick={() => setOpenId(open ? null : lesson.id)}
                   className="flex min-h-11 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-line bg-panel-2 text-xs font-bold text-muted">
-                    {index + 1}
+                    {LEARN_LESSONS.indexOf(lesson) + 1}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-bold text-text">{lesson.title}</span>
@@ -116,7 +117,7 @@ export function LearnSection({
                   />
                 </button>
                 {open && (
-                  <div className="border-t border-line/60 px-4 py-4">
+                  <div id={`lesson-${lesson.id}`} role="region" className="border-t border-line/60 px-4 py-4">
                     <p className="text-sm leading-relaxed text-text sm:text-base">
                       <strong className="font-bold">In simple words:</strong> {lesson.definition}
                     </p>
