@@ -83,6 +83,7 @@ export function HeatDimmer({
   const [text, setText] = useState<string | null>(null)
   const rafRef = useRef<number | null>(null)
   const pendingRef = useRef<number | null>(null)
+  const lastCommitAtRef = useRef(0)
   const lastCommittedRef = useRef(tempK)
 
   useEffect(() => {
@@ -91,7 +92,8 @@ export function HeatDimmer({
 
   useEffect(
     () => () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+      if (rafRef.current !== null) window.clearTimeout(rafRef.current)
+      delete document.documentElement.dataset.scrubbing
     },
     [],
   )
@@ -103,14 +105,30 @@ export function HeatDimmer({
     onChangeTemp(clamped)
   }
 
+  // Scrub commits are throttled to ~12/sec (v7.45.0): committing every frame
+  // re-rendered all 118 tiles and the thumb felt like it was hanging. The
+  // thumb and number stay local/instant; the table follows in smooth steps
+  // and the exact final value commits on release (flush below).
   const commitThrottled = (nextK: number) => {
     pendingRef.current = nextK
     if (rafRef.current !== null) return
-    rafRef.current = requestAnimationFrame(() => {
+    const wait = Math.max(0, 80 - (performance.now() - lastCommitAtRef.current))
+    rafRef.current = window.setTimeout(() => {
       rafRef.current = null
+      lastCommitAtRef.current = performance.now()
       if (pendingRef.current !== null) commit(pendingRef.current)
       pendingRef.current = null
-    })
+    }, wait)
+  }
+
+  const flush = () => {
+    if (rafRef.current !== null) window.clearTimeout(rafRef.current)
+    rafRef.current = null
+    if (pendingRef.current !== null) commit(pendingRef.current)
+    pendingRef.current = null
+    lastCommitAtRef.current = performance.now()
+    delete document.documentElement.dataset.scrubbing
+    setDragPos(null)
   }
 
   const snap = (temp: number): number => {
@@ -131,8 +149,8 @@ export function HeatDimmer({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="min-w-40 flex-1">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="min-w-52 flex-1 px-1">
       <input
         type="range"
         min={0}
@@ -141,20 +159,28 @@ export function HeatDimmer({
         value={shownPos}
         onChange={(ev) => {
           const pos = Number(ev.target.value)
+          document.documentElement.dataset.scrubbing = 'true'
           setDragPos(pos)
           commitThrottled(snap(sliderPosToTemp(pos)))
         }}
-        onPointerUp={() => setDragPos(null)}
-        onPointerCancel={() => setDragPos(null)}
-        onBlur={() => setDragPos(null)}
-        onKeyUp={() => setDragPos(null)}
+        onPointerUp={flush}
+        onPointerCancel={flush}
+        onBlur={flush}
+        onKeyUp={flush}
         aria-label={label}
         aria-valuetext={`${shownTemp} kelvin (${kelvinToCelsiusRounded(shownTemp)} degrees Celsius)`}
-        className={`h-10 w-full cursor-pointer ${accentClassName}`}
+        className={`block h-8 w-full cursor-pointer ${accentClassName}`}
       />
-      <div className="relative h-4 font-mono text-[0.62rem] text-muted" aria-hidden="true">
-        {HEAT_SCALE_POINTS.map(([t, f]) => (
-          <span key={t} className="absolute -translate-x-1/2" style={{ left: `${f * 100}%` }}>
+      {/* Tick labels sit inside the thumb travel (px-1 above) and the end
+          labels align to the edges instead of overflowing under the number
+          box (Abuzer screenshot: 6000 crowded the box, 0 hung off the left). */}
+      <div className="relative mx-2 mt-0.5 h-4 font-mono text-[0.62rem] leading-none text-muted" aria-hidden="true">
+        {HEAT_SCALE_POINTS.filter(([t]) => t !== 4000).map(([t, f], i, shown) => (
+          <span
+            key={t}
+            className={`absolute top-0 ${i === 0 ? '' : i === shown.length - 1 ? '-translate-x-full' : '-translate-x-1/2'}`}
+            style={{ left: `${f * 100}%` }}
+          >
             {t}
           </span>
         ))}

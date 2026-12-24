@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type KeyboardEvent } from 'react'
+import { memo, useCallback, useEffect, useState, type KeyboardEvent } from 'react'
 import type { CategoryId } from '../../domain/classification.ts'
 import type { ElementRecord } from '../../domain/schema.ts'
 import { neighbor, type Direction } from '../../lib/gridNav.ts'
@@ -11,6 +11,7 @@ interface Props {
   elements: readonly ElementRecord[]
   matches: ReadonlySet<number>
   view: ModeView
+  viewKind: ModeView['kind']
   /** One tone per element, index = atomic number - 1; null entries in the family mode. */
   tones: readonly (Tone | null)[]
   filtering: boolean
@@ -33,7 +34,9 @@ const KEY_TO_DIR: Record<string, Direction> = {
 const GROUPS = Array.from({ length: 18 }, (_, i) => i + 1)
 const PERIODS = [1, 2, 3, 4, 5, 6, 7]
 
-export function PeriodicTable(props: Props) {
+// Memoised with a custom compare: while scrubbing, `view` is a new object
+// every commit but only its kind matters here; tones are identity-stable.
+export const PeriodicTable = memo(function PeriodicTable(props: Props) {
   const { elements, matches, filtering, selected, onSelect } = props
   // Roving tabindex: exactly one tile is in the tab order, so Tab skips the other 117.
   const [focusZ, setFocusZ] = useState<number>(selected ?? 1)
@@ -75,7 +78,7 @@ export function PeriodicTable(props: Props) {
         ))}
 
         <div style={{ gridRow: '2 / 5', gridColumn: '4 / 14' }} className="self-start">
-          {props.view.kind === 'family' ? (
+          {props.viewKind === 'family' ? (
             <Legend active={props.activeCategories} counts={props.categoryCounts} onToggle={props.onToggleCategory} />
           ) : (
             <ModeLegend
@@ -105,4 +108,11 @@ export function PeriodicTable(props: Props) {
       </div>
     </div>
   )
-}
+}, (a, b) =>
+  a.elements === b.elements && a.matches === b.matches && a.viewKind === b.viewKind &&
+  a.tones === b.tones && a.filtering === b.filtering && a.selected === b.selected &&
+  a.activeCategories === b.activeCategories && a.categoryCounts === b.categoryCounts &&
+  a.onSelect === b.onSelect && a.onToggleCategory === b.onToggleCategory &&
+  a.onClearCategories === b.onClearCategories && a.onHover === b.onHover &&
+  // Legend inside needs fresh counts/labels when they actually change.
+  JSON.stringify(a.view.legend) === JSON.stringify(b.view.legend) && a.view.label === b.view.label)

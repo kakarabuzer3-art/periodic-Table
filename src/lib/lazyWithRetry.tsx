@@ -1,4 +1,4 @@
-import { Component, lazy, type ComponentType, type ErrorInfo, type ReactNode } from 'react'
+import { Component, lazy, useEffect, useState, type ComponentType, type ErrorInfo, type ReactNode } from 'react'
 
 /**
  * Dynamic import with one automatic retry.
@@ -26,6 +26,14 @@ export function lazyWithRetry<T extends ComponentType<any>>(
 }
 
 export function SectionLoadingFallback({ label }: { label: string }) {
+  // Delayed: with idle/hover preload the section normally opens instantly;
+  // a spinner that flashes for one frame reads as a loading line (Abuzer).
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const t = window.setTimeout(() => setShow(true), 350)
+    return () => window.clearTimeout(t)
+  }, [])
+  if (!show) return null
   return (
     <div
       role="status"
@@ -89,4 +97,46 @@ export class SectionErrorBoundary extends Component<BoundaryProps, BoundaryState
       </div>
     )
   }
+}
+
+/**
+ * A lazy section with an explicit preload handle (v7.45.0, Abuzer: clicking
+ * Quantum/Reaction/Chemicals showed a loading screen). The chunk is fetched
+ * on hover/focus/touch and during idle time after first paint, so the click
+ * itself opens instantly with no loading line or spinner. Code-splitting is
+ * kept: nothing heavy is in the first bundle, it just arrives before the tap.
+ */
+export interface LazySection<T extends ComponentType<any>> {
+  Component: ReturnType<typeof lazy<T>>
+  preload: () => Promise<void>
+}
+
+export function createLazySection<T extends ComponentType<any>>(
+  loader: () => Promise<{ default: T }>,
+): LazySection<T> {
+  let promise: Promise<void> | null = null
+  const preload = () => {
+    promise ??= importWithRetry(loader).then(
+      () => undefined,
+      () => { promise = null }, // a failed preload may retry on click/hover
+    )
+    return promise
+  }
+  return { Component: lazy(() => importWithRetry(loader)), preload }
+}
+
+/** Preload during idle time; skipped on Save-Data / slow connections (hover still preloads). */
+export function scheduleIdlePreload(preloads: readonly (() => Promise<void>)[]): () => void {
+  const conn = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  if (conn?.saveData || conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g') return () => {}
+  let cancelled = false
+  const timers: number[] = []
+  preloads.forEach((preload, i) => {
+    // Stagger so the four section chunks never fight the first paint or each other.
+    const run = () => { if (!cancelled) void preload() }
+    const ric = (window as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback
+    if (ric) timers.push(ric(run, { timeout: 2500 + i * 1200 }))
+    else timers.push(window.setTimeout(run, 1200 + i * 1200))
+  })
+  return () => { cancelled = true; timers.forEach((t) => window.clearTimeout(t)) }
 }

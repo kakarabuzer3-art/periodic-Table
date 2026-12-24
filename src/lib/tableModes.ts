@@ -105,6 +105,8 @@ interface QualDef {
   blurb: string
   caveats: readonly string[]
   classes: readonly QualClass[]
+  /** Stable label for per-tile text; must not embed a changing value (temperature) or every tile re-renders per scrub frame. */
+  toneLabel?: string
   classify: (e: ElementRecord) => { key: string; estimated: boolean }
 }
 
@@ -212,7 +214,7 @@ function buildQualitative(def: QualDef, elements: readonly ElementRecord[]): Mod
       if (!cls) throw new Error(`${def.id}: unknown class ${key} for ${e.symbol}`)
       return {
         tag: (cls.short ?? cls.label) + (estimated ? '*' : ''),
-        full: `${def.label}: ${cls.label}${estimated ? ' (predicted or estimated)' : ''}`,
+        full: `${def.toneLabel ?? def.label}: ${cls.label}${estimated ? ' (predicted or estimated)' : ''}`,
         glyph: cls.glyph,
         color: cls.color,
         heat: null,
@@ -454,6 +456,7 @@ export function buildModeView(id: ModeId, elements: readonly ElementRecord[], te
     const dynamicStateDef: QualDef = {
       ...QUALITATIVE.state,
       label: `Physical state at ${tempK.toLocaleString('en-US')} K`,
+      toneLabel: 'Physical state',
       blurb: `Simulated physical state at ${tempK.toLocaleString('en-US')} K (${Math.round(tempK - 273.15)} °C) and 1 atm, computed by comparing against each element's melting and boiling points.`,
       caveats: [
         'Where melting or boiling point is missing in the dataset (e.g., superheavy elements), state shows as Unknown rather than guessing.',
@@ -469,4 +472,25 @@ export function buildModeView(id: ModeId, elements: readonly ElementRecord[], te
   }
   if (id === 'metal' || id === 'block' || id === 'state' || id === 'origin') return buildQualitative(QUALITATIVE[id], elements)
   return buildQuantitative(QUANTITATIVE[id], elements)
+}
+
+/**
+ * Reuse the previous Tone object when nothing visible changed, so memoised
+ * tiles skip re-rendering while the Heat Dimmer scrubs (v7.45.0). Before this,
+ * every scrub frame minted 118 new tone objects and re-rendered every tile.
+ */
+export function stabilizeTones(
+  prev: readonly (Tone | null)[] | null,
+  next: readonly (Tone | null)[],
+): (Tone | null)[] {
+  if (!prev || prev.length !== next.length) return [...next]
+  return next.map((tone, i) => {
+    const old = prev[i]
+    if (!tone || !old) return tone
+    return tone.tag === old.tag && tone.full === old.full && tone.glyph === old.glyph &&
+      tone.color === old.color && tone.heat === old.heat && tone.noData === old.noData &&
+      tone.estimated === old.estimated
+      ? old
+      : tone
+  })
 }

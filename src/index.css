@@ -313,7 +313,7 @@ dialog.sheet::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(4
 }
 
 .qbtn-face:active,
-.qbtn-wrap.is-charging .qbtn-face {
+.qbtn-face:active {
   transform: scale(0.97);
 }
 
@@ -343,8 +343,7 @@ dialog.sheet::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(4
 }
 
 .qbtn-face:hover .qbtn-bolt-over,
-.qbtn-face:focus-visible .qbtn-bolt-over,
-.qbtn-wrap.is-charging .qbtn-bolt-over {
+.qbtn-face:focus-visible .qbtn-bolt-over {
   stroke-dasharray: 2 3;
 }
 
@@ -365,72 +364,17 @@ dialog.sheet::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(4
 }
 
 .qbtn-face:hover .qbtn-outline rect,
-.qbtn-face:focus-visible .qbtn-outline rect,
-.qbtn-wrap.is-charging .qbtn-outline rect {
+.qbtn-face:focus-visible .qbtn-outline rect {
   stroke-dasharray: 2 3;
 }
 
-.qbtn-hlines {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.5rem 0;
-  pointer-events: none;
-}
 
-.qbtn-line {
-  width: 13.5rem;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.55) 20% 80%, transparent);
-}
 
-.qbtn-line::before {
-  content: '';
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent 0 70%, #7dd3fc 70% 100%);
-  background-size: 40px 40px;
-  animation: qbtn-linewee 0.8s linear infinite;
-  opacity: 0;
-  transition: opacity 0.25s;
-}
 
-.qbtn-wrap:hover .qbtn-line::before,
-.qbtn-wrap.is-charging .qbtn-line::before {
-  opacity: 1;
-}
 
-.qbtn-line.qbtn-short {
-  width: 12rem;
-}
 
-.qbtn-blines {
-  position: absolute;
-  bottom: -0.75rem;
-  width: 46px;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 0;
-}
 
-.qbtn-blines > path {
-  fill: transparent;
-  stroke: url(#qbtn-g1);
-  stroke-width: 0.66px;
-  opacity: 0.65;
-}
 
-.qbtn-blines .qbtn-underlay {
-  stroke-dasharray: 0 5;
-  transition: 0.3s;
-  opacity: 1;
-  stroke: url(#qbtn-g2);
-  animation: qbtn-wee 2s linear infinite;
-}
 
 .qbtn-wrap:hover .qbtn-blines .qbtn-underlay,
 .qbtn-wrap.is-charging .qbtn-blines .qbtn-underlay {
@@ -507,3 +451,7 @@ dialog.sheet::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(4
    model centred — no half-black. Beats the fixed sm: height. */
 .atom-wrap:fullscreen { background: #020617; }
 .atom-wrap:fullscreen .atom-canvas { height: calc(100% - 68px) !important; flex: 0 1 auto; min-height: 0; width: 100%; }
+
+/* While the Heat Dimmer scrubs, tile transitions/gradients are the hang:
+   118 animated tiles repainting per frame. Flat + still while scrubbing. */
+html[data-scrubbing='true'] .tile { transition: none !important; box-shadow: none; }
