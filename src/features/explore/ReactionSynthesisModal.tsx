@@ -213,7 +213,7 @@ function TablePicker({
         if (!delta || ev.altKey || ev.ctrlKey || ev.metaKey) return
         const next = Math.min(118, Math.max(1, focusZ + delta))
         ev.preventDefault(); setFocusZ(next)
-        requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-z="${next}"]`)?.focus())
+        const grid = ev.currentTarget; requestAnimationFrame(() => grid.querySelector<HTMLElement>(`[data-z="${next}"]`)?.focus())
       }} className="rounded-2xl border border-emerald-500/25 bg-panel p-3.5 sm:p-4">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
         <span>
@@ -416,7 +416,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
   useEffect(() => {
     if (!isOpen) return
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape' && !phase2Open) {
+      if (ev.key === 'Escape' && !phase2Open && !(ev.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName))) {
         ev.preventDefault()
         onClose()
       }

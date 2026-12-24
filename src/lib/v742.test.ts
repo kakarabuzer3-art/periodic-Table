@@ -86,7 +86,7 @@ describe('v7.42.0 honest fixes', () => {
   it('discovery and oxidation data corrected and locked', () => {
     expect(E('Nd').discovery.year).toBe(1885)
     expect(E('Nh').discovery.year).toBe(2003)
-    expect(E('No').discovery.year).toBe(1958)
+    expect(E('No').discovery.year).toBe(1966) // IUPAC credited Dubna 1966 (v7.49.0)
     expect(E('Lv').discovery.discoverers).toContain('Dubna')
     expect(E('Cu').oxidationStates.common).toEqual([1, 2])
     expect(E('Au').oxidationStates.common).toEqual([1, 3])

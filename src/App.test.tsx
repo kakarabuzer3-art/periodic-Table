@@ -520,7 +520,7 @@ describe('Acids, Bases & Chemicals section', () => {
   it('opens from the header button and closes again', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: /Acids, Bases & Chemicals/i }))
+    await user.click(screen.getAllByRole('button', { name: /Acids, Bases & Chemicals/i })[0]!)
     const dialog = await screen.findByRole(
       'dialog',
       { name: 'Acids, Bases & Chemicals' },

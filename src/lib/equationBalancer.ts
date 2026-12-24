@@ -45,6 +45,18 @@ export function parseFormula(input: string, validSymbols: ReadonlySet<string>): 
   // Plain sign = charge 1 (NH4+ is ammonium, not +4). Multi-charge needs
   // a caret or superscript: Ba^2+, SO4^2-, Ba²⁺. Bracket ions may write
   // the number directly: [Fe(CN)6]4-.
+  // Plain multi-charge convention students actually type: Ba2+, Fe3+,
+  // SO42-, CO32-, PO43-. A lone metal symbol + digit is its charge (not
+  // Ba2); two trailing digits split as subscript + charge (SO4 2-).
+  // NH4+/NO3- keep charge 1: single digit after a multi-element formula.
+  const METAL_CATIONS = new Set(['Li','Be','Na','Mg','Al','K','Ca','Cr','Mn','Fe','Co','Ni','Cu','Zn','Sr','Ag','Cd','Sn','Ba','Pb','Hg'])
+  const plainMetal = formula.match(/^([A-Z][a-z]?)(\d)([+-])$/)
+  const plainPoly = formula.match(/^(.+\d)(\d)([+-])$/)
+  if (plainMetal && METAL_CATIONS.has(plainMetal[1]!)) {
+    formula = plainMetal[1]! + '^' + plainMetal[2]! + plainMetal[3]!
+  } else if (plainPoly && /[A-Za-z]/.test(plainPoly[1]!) && !formula.includes('^')) {
+    formula = plainPoly[1]! + '^' + plainPoly[2]! + plainPoly[3]!
+  }
   const chargeMatch = formula.match(/\^(\d*)([+-])$/) ?? formula.match(/\](\d+)([+-])$/) ?? formula.match(/([+-])$/)
   if (chargeMatch && /[A-Za-z\])]/.test(formula.slice(0, -chargeMatch[0].length))) {
     const digits = chargeMatch.length > 2 ? chargeMatch[1] : ''
@@ -164,6 +176,7 @@ export function molarMassOf(counts: AtomCounts, massBySymbol: ReadonlyMap<string
 const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' }
 const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻' }
 export const prettyFormula = (f: string): string => f
+  .replace(/\](\d+)([+-])$/, (_m, d: string, sign: string) => ']' + [...d].map((c) => SUP[c] ?? c).join('') + (SUP[sign] ?? sign))
   .replace(/\^(\d*)([+-])$/, (_m, d: string, sign: string) => [...d].map((c) => SUP[c] ?? c).join('') + (SUP[sign] ?? sign))
   .replace(/([A-Za-z)\]])(\d+)/g, (_m, pre: string, d: string) => pre + [...d].map((c) => SUB[c] ?? c).join(''))
 

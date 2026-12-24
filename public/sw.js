@@ -8,7 +8,7 @@
  * - Other same-origin GETs (icons, manifest): stale-while-revalidate.
  * Cross-origin requests (photos, FX rates) are never cached here.
  */
-const CACHE = 'periodic-table-v1'
+const CACHE = 'periodic-table-v2'
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', (event) => {
@@ -64,11 +64,16 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone()
-          caches.open(CACHE).then((cache) => cache.put('/', copy))
+          // Only a good page may become the offline copy, and only under
+          // its own path — an element page or a 404 must never overwrite
+          // the home shell.
+          if (response.ok) {
+            const copy = response.clone()
+            caches.open(CACHE).then((cache) => cache.put(url.pathname, copy))
+          }
           return response
         })
-        .catch(() => caches.match('/', { ignoreSearch: true })),
+        .catch(async () => (await caches.match(url.pathname)) ?? caches.match('/', { ignoreSearch: true })),
     )
     return
   }

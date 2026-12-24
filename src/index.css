@@ -449,9 +449,15 @@ dialog.sheet::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(4
 
 /* Chemicals 3D fullscreen (v7.29.0): canvas fills the fullscreen wrap,
    model centred — no half-black. Beats the fixed sm: height. */
-.atom-wrap:fullscreen { background: #020617; }
-.atom-wrap:fullscreen .atom-canvas { height: calc(100% - 68px) !important; flex: 0 1 auto; min-height: 0; width: 100%; }
+.atom-wrap:fullscreen { background: #020617; overflow-y: auto; }
+.atom-wrap:fullscreen .atom-canvas { flex: 1 1 auto; min-height: 240px; width: 100%; }
 
 /* While the Heat Dimmer scrubs, tile transitions/gradients are the hang:
    118 animated tiles repainting per frame. Flat + still while scrubbing. */
 html[data-scrubbing='true'] .tile { transition: none !important; box-shadow: none; }
+
+/* iOS Safari zooms the page when a focused field is under 16px and does
+   not zoom back. Touch devices get 16px fields; desktop density stays. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px; }
+}

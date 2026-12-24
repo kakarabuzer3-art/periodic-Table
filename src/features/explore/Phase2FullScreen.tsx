@@ -38,6 +38,7 @@ import {
   type Phase2ViewMethod,
 } from '../../lib/phase2Views.ts'
 import type { Phase2View } from './Phase2Scene.tsx'
+import { useFocusTrap } from '../../hooks/useFocusTrap.ts'
 
 /**
  * Reaction Lab Phase 2 (v6) — the full-screen 3D lab, section-wise.
@@ -248,13 +249,15 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
   const [sections, setSections] = useState<SectionSelection>(() => allSectionsOn())
   const viewRef = useRef<Phase2View>({ rotX: 0.35, rotY: 0 })
   const dragRef = useRef<{ x: number; y: number } | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(rootRef, true)
 
   // Esc closes, and the page behind cannot scroll while open.
   useEffect(() => {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === 'Escape') {
+      if (ev.key === 'Escape' && !(ev.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName))) {
         ev.preventDefault()
         onClose()
       }
@@ -335,6 +338,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
 
   return (
     <div
+      ref={rootRef}
       role="dialog"
       aria-modal="true"
       aria-label="Live Testing — Phase 2, full-screen 3D lab"
@@ -356,7 +360,6 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
         <button
           type="button"
           onClick={onClose}
-          autoFocus
           aria-label="Close the 3D lab and go back to the Reaction Lab"
           className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-panel-2 px-4 text-sm font-bold hover:border-emerald-400 hover:text-emerald-300"
         >
