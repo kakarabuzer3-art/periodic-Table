@@ -475,7 +475,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
   }
 
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={headingId} className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink text-text">
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={headingId} className="reaction-lab fixed inset-0 z-50 flex flex-col overflow-y-auto bg-ink text-text">
       <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-panel px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
           <button

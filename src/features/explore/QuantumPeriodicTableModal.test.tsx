@@ -125,4 +125,13 @@ describe('Heat Dimmer setting', () => {
     expect(within(tray).getByText(/Solid/)).toBeInTheDocument()
     expect(within(tray).getByRole('button', { name: /Remove Iron from tray/i })).toBeInTheDocument()
   })
+
+  it('opens at the main-table temperature, not always 298 K (v7.51.0)', () => {
+    const { rerender } = render(<QuantumPeriodicTableModal isOpen onClose={() => {}} carryTempK={4525} />)
+    expect(screen.getAllByLabelText(/Exact temperature in kelvin/i)[0]).toHaveValue(4525)
+    // Close, main table cooled to 1000 K, reopen: carried in again.
+    rerender(<QuantumPeriodicTableModal isOpen={false} onClose={() => {}} carryTempK={1000} />)
+    rerender(<QuantumPeriodicTableModal isOpen onClose={() => {}} carryTempK={1000} />)
+    expect(screen.getAllByLabelText(/Exact temperature in kelvin/i)[0]).toHaveValue(1000)
+  })
 })

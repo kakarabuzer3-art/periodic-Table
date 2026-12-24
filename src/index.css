@@ -39,6 +39,34 @@
   --tile-hover-shadow: 0 8px 18px -4px rgb(15 23 42 / 0.18), 0 0 16px -4px color-mix(in oklab, var(--cat, #0284c7) 35%, transparent);
 }
 
+/* Reaction Lab light theme (v7.51.0, Kakar live finding): its chips and
+   labels use hardcoded dark-theme palette classes (emerald-200/300 text
+   on near-black tints), which wash out on the light panel. In light
+   theme only, map them to deep readable shades on pale tints. */
+:root[data-theme='light'] .reaction-lab .text-emerald-200,
+:root[data-theme='light'] .reaction-lab .text-emerald-300 { color: #047857; }
+:root[data-theme='light'] .reaction-lab .text-amber-200,
+:root[data-theme='light'] .reaction-lab .text-amber-300,
+:root[data-theme='light'] .reaction-lab .text-amber-400 { color: #b45309; }
+:root[data-theme='light'] .reaction-lab .text-rose-200,
+:root[data-theme='light'] .reaction-lab .text-rose-300,
+:root[data-theme='light'] .reaction-lab .text-rose-400 { color: #be123c; }
+:root[data-theme='light'] .reaction-lab .text-sky-200,
+:root[data-theme='light'] .reaction-lab .text-sky-300 { color: #0369a1; }
+:root[data-theme='light'] .reaction-lab .text-purple-300 { color: #7e22ce; }
+:root[data-theme='light'] .reaction-lab .bg-emerald-950\/20,
+:root[data-theme='light'] .reaction-lab .bg-emerald-950\/25,
+:root[data-theme='light'] .reaction-lab .bg-emerald-950\/30 { background-color: #d1fae5; }
+:root[data-theme='light'] .reaction-lab .bg-rose-950\/20,
+:root[data-theme='light'] .reaction-lab .bg-rose-950\/25,
+:root[data-theme='light'] .reaction-lab .bg-rose-950\/30 { background-color: #ffe4e6; }
+:root[data-theme='light'] .reaction-lab .bg-sky-950\/20,
+:root[data-theme='light'] .reaction-lab .bg-sky-950\/30 { background-color: #e0f2fe; }
+:root[data-theme='light'] .reaction-lab .bg-purple-950\/30 { background-color: #f3e8ff; }
+:root[data-theme='light'] .reaction-lab .border-emerald-300,
+:root[data-theme='light'] .reaction-lab .border-emerald-400 { border-color: #059669; }
+:root[data-theme='light'] .reaction-lab .border-sky-400 { border-color: #0284c7; }
+
 html,
 body,
 #root {

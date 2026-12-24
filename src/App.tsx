@@ -5,6 +5,7 @@ import { ConfidenceLegend } from './features/detail/Confidence.tsx'
 import { ExploreScreen } from './features/explore/ExploreScreen.tsx'
 import { QuantumLaunchButton } from './features/explore/QuantumLaunchButton.tsx'
 import { GlossaryProvider } from './features/learn/GlossaryProvider.tsx'
+import { APP_VERSION } from './lib/appVersion.ts'
 import { loadJson, saveJson } from './lib/storage.ts'
 import { createLazySection, scheduleIdlePreload, SectionErrorBoundary, SectionLoadingFallback } from './lib/lazyWithRetry.tsx'
 
@@ -66,6 +67,9 @@ export default function App() {
   const [isCompareOpen, setIsCompareOpen] = useState(false)
   const [isChemicalsOpen, setIsChemicalsOpen] = useState(false)
   const [isClass9Open, setIsClass9Open] = useState(false)
+  // Main-table heat dimmer value: Quantum opens at this temperature
+  // instead of always resetting to 298 K (Kakar live finding v7.51.0).
+  const [mainTempK, setMainTempK] = useState(298)
 
   // Once opened, a section stays mounted (hidden) so reopening is instant
   // and its place/state is kept.
@@ -119,6 +123,7 @@ export default function App() {
 
         <main className="flex-1 pb-4">
           <ExploreScreen
+            onTempChange={setMainTempK}
             filterRightSlot={
               <>
                 <button
@@ -164,7 +169,8 @@ export default function App() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/60 pb-4">
             <div>
               <h2 className="text-sm font-bold tracking-wide text-text uppercase">
-                Periodic Table Explorer &middot; Interactive Chemistry Platform
+                Periodic Table Explorer &middot; Interactive Chemistry Platform{' '}
+                <span className="font-mono text-[0.65rem] font-semibold normal-case tracking-normal text-muted">v{APP_VERSION}</span>
               </h2>
               <p className="mt-0.5 text-xs text-muted">
                 All 118 elements with live 3D quantum orbitals, Full HD real-world specimen photography, thermal phase simulation, and 3,557 verified isotopes (data verified {datasetMeta.retrieved}).
@@ -247,6 +253,7 @@ export default function App() {
           <SectionErrorBoundary label="Quantum Table" onClose={() => setIsQuantumTableOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Quantum Table" />}>
             <QuantumPeriodicTableModal
               isOpen={isQuantumTableOpen}
+              carryTempK={mainTempK}
               onClose={() => {
                 setIsQuantumTableOpen(false)
                 const params = new URLSearchParams(window.location.search)

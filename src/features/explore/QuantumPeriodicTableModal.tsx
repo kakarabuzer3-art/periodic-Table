@@ -96,6 +96,10 @@ const QuantumTile = memo(function QuantumTile({ el, phase, estimated, isActive, 
 interface Props {
   isOpen: boolean
   onClose: () => void
+  /** Main-table temperature to open at (v7.51.0). A ?temp= deep link
+   * wins on first open; after that, a changed main-table value is
+   * carried in, an unchanged one leaves Quantum's own heat alone. */
+  carryTempK?: number
 }
 
 function urlParams(): URLSearchParams {
@@ -107,7 +111,7 @@ function elementFromUrl(): ElementRecord | null {
   return elements.find((e) => e.symbol.toLowerCase() === sym.toLowerCase()) ?? null
 }
 
-export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
+export function QuantumPeriodicTableModal({ isOpen, onClose, carryTempK }: Props) {
   const [hoveredBlock, setHoveredBlock] = useState<'s' | 'p' | 'd' | 'f' | null>(null)
   const [hoveredElement, setHoveredElement] = useState<ElementRecord>(
     () => elementFromUrl() ?? elements[78] ?? elements[0]!,
@@ -127,8 +131,28 @@ export function QuantumPeriodicTableModal({ isOpen, onClose }: Props) {
   // Lab Measure section all read the phase at this temperature.
   const [tempK, setTempK] = useState<number>(() => {
     const t = Number(urlParams().get('temp'))
-    return Number.isFinite(t) && t >= 0 && t <= 6000 && urlParams().get('temp') ? Math.round(t) : 298
+    if (Number.isFinite(t) && t >= 0 && t <= 6000 && urlParams().get('temp')) return Math.round(t)
+    return carryTempK !== undefined && Number.isFinite(carryTempK) ? Math.round(carryTempK) : 298
   })
+  // Carry main-table heat in on open (Kakar live finding: main table at
+  // 4525 K, Quantum opened at 298 K). Only when the main value changed
+  // since the last carry, so Quantum's own heat survives a reopen.
+  const lastCarriedTempRef = useRef<number | null>(null)
+  const wasOpenRef = useRef(false)
+  useEffect(() => {
+    if (isOpen && !wasOpenRef.current && carryTempK !== undefined && Number.isFinite(carryTempK)) {
+      const carried = Math.round(carryTempK)
+      const urlTemp = urlParams().get('temp')
+      if (lastCarriedTempRef.current === null && urlTemp) {
+        // Deep link wins first open; remember main value as baseline.
+        lastCarriedTempRef.current = carried
+      } else if (carried !== lastCarriedTempRef.current) {
+        lastCarriedTempRef.current = carried
+        setTempK(carried)
+      }
+    }
+    wasOpenRef.current = isOpen
+  }, [isOpen, carryTempK])
   const [pressureAtm, setPressureAtm] = useState<string>(() => { const pr = Number(urlParams().get('pressure')); return Number.isFinite(pr) && pr >= 0.001 && pr <= 100 ? String(pr) : '1' })
   // Drag-and-drop specimen: the measured element becomes a draggable object,
   // like lab equipment. The tray below is the test drop target; Chemistry Lab

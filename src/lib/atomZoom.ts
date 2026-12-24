@@ -33,3 +33,42 @@ export function atomZoomDoubleTap(current: number): number {
 export function atomZoomPercent(current: number): number {
   return Math.round(clampAtomZoom(current) * 100)
 }
+
+/**
+ * Fit scale for the model at 100% (v7.51.0, Kakar live finding: top edge
+ * clipped already at 125%). The old fit used centre-to-centre span with a
+ * fixed 96px allowance and ignored ball radius, so one + step pushed the
+ * top balls off-canvas. Now the fit includes the largest ball radius
+ * (in model units) plus a badge/orbit margin, and 100% uses at most 78%
+ * of the canvas, so 125% still shows the whole model. Deeper zoom crops
+ * on purpose; atomPanLimit then lets the user reach every clipped part.
+ */
+export const ATOM_FIT_FRACTION = 0.78
+export function atomFitScale(
+  width: number,
+  height: number,
+  spanX: number,
+  spanY: number,
+  maxRadiusUnits: number,
+): number {
+  const extentX = Math.max(0.001, spanX) + 2 * Math.max(0, maxRadiusUnits)
+  const extentY = Math.max(0.001, spanY) + 2 * Math.max(0, maxRadiusUnits)
+  const fit = Math.min((width * ATOM_FIT_FRACTION) / extentX, (height * ATOM_FIT_FRACTION) / extentY)
+  // Cap tiny molecules (H2O) so balls stay readable, never above the fit.
+  return Math.max(1, Math.min(Math.min(width, height) * 0.4, fit))
+}
+
+/**
+ * How far the model may pan on one axis: exactly the overflow past the
+ * canvas edge (+12px breathing room), so a clipped top can always be
+ * dragged back into view, capped so the model cannot be lost off-screen.
+ */
+export function atomPanLimit(canvasSize: number, halfExtentPx: number): number {
+  const overflow = halfExtentPx - canvasSize / 2 + 12
+  if (overflow <= 0) return 0
+  return Math.min(overflow, canvasSize * 0.75)
+}
+
+export function clampAtomPan(value: number, limit: number): number {
+  return Math.max(-limit, Math.min(limit, value))
+}
