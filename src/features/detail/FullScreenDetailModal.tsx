@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ArrowLeft,
@@ -11,6 +11,7 @@ import type { ElementRecord } from '../../domain/schema.ts'
 import type { Isotope, IsotopeFile } from '../../domain/isotopes.ts'
 import { CATEGORIES } from '../../domain/classification.ts'
 import { formatMassShort } from '../../lib/format.ts'
+import { useFocusTrap } from '../../hooks/useFocusTrap.ts'
 import { AtomViewer, type AtomViewState, type OrbitalSelection } from '../atom/AtomViewer.tsx'
 import type { AtomViewMode, CameraSnapshot } from '../atom/AtomScene.tsx'
 
@@ -46,6 +47,8 @@ export function FullScreenDetailModal({
 }: Props) {
   const [is3DFullscreen, setIs3DFullscreen] = useState(false)
   const headingId = useId()
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useFocusTrap(dialogRef, isOpen)
 
   const cat = CATEGORIES[e.category]
 
@@ -63,6 +66,7 @@ export function FullScreenDetailModal({
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && document.querySelector('dialog[open], [aria-label^="High-resolution macro photo"]')) return
       if (ev.key === 'Backspace' || ev.key === 'Escape') {
         if (is3DFullscreen) {
           ev.preventDefault()
@@ -90,6 +94,7 @@ export function FullScreenDetailModal({
   // the table can cover it.
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       data-text-scale="xlarge"
