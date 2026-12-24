@@ -62,6 +62,8 @@ describe('chemical detail helpers', () => {
     expect(strengthOf('bases', 'Amphoteric & special · Amphoteric base')).toBe('Amphoteric')
     expect(strengthOf('chemicals', 'Fuels & energy · Fuel mixture')).toBe('Not acid/base')
     expect(strengthOf('acids', 'Superacid & special · Nucleic acid polymer — no single formula')).not.toBe('Superacid')
+    expect(strengthOf('acids', 'Lewis acids · Lewis acid')).toBe('Not rated')
+    expect(strengthOf('acids', 'Organic · Acid', 'Approx. pH 1 in solution')).toBe('Not rated') // strength is not pH
   })
 
   it('electrons: glucose covalent 24 shared pairs, NaCl ionic transfer, petrol mixture none', () => {
@@ -85,7 +87,7 @@ describe('chemical detail helpers', () => {
     expect(by.K!.charge).toBe('K+')
     expect(by.O!.valenceEach).toBe(6)
     expect(by.H!.valenceEach).toBe(1)
-    expect(by.O!.charge).toMatch(/group total/)
+    expect(by.O!.charge).toBeNull() // group charge stated once in explanation, not per atom
     const nacl = atomElectronRows(compositionOf('NaCl'), 'Salts & minerals · Ionic salt', false)
     expect(Object.fromEntries(nacl.map((r) => [r.symbol, r.charge]))).toEqual({ Na: 'Na+', Cl: 'Cl−' })
   })
