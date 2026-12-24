@@ -186,6 +186,7 @@ for (const me of mend.elements) {
 // misspelled discoverers and false uses/occurrence claims. Corrections are
 // applied here so a dataset rebuild cannot bring the errors back.
 const TEXT_FIXES: Array<[string, string]> = [
+  ['typicallyy', 'typically'],
   ['Sir William Ramsey', 'Sir William Ramsay'],
   ['William Ramsey', 'William Ramsay'],
   ['Sir Humphrey Davy', 'Sir Humphry Davy'],
@@ -228,7 +229,7 @@ const TEXT_FIXES: Array<[string, string]> = [
   ['whtie', 'white'],
   ['barytine', 'barite'],
   ['insoluable', 'insoluble'],
-  ['typicall', 'typically'],
+  ['typicall ', 'typically '],
   ['electodes', 'electrodes'],
   ['Mich metal', 'Misch metal'],
   ['euxerite', 'euxenite'],
@@ -334,12 +335,13 @@ const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
   Ta: { namedBy: 'Anders Gustaf Ekeberg' },
   Os: { namedBy: 'Smithson Tennant' },
   Ir: { namedBy: 'Smithson Tennant' },
-  Tl: { namedBy: 'William Crookes' },
+  Hg: { occurrence: 'Historically almost all mercury came from cinnabar (HgS); primary mercury mining has largely ended and supply now comes mainly from recycling and by-product recovery.' },
+  Tl: { namedBy: 'William Crookes', occurrence: 'Was recovered mainly as a by-product of lead and zinc refining; thallium production is now very small because of its extreme toxicity.' },
   Po: { namedBy: 'Marie Skłodowska-Curie and Pierre Curie' },
-  At: { namedBy: 'Dale R. Corson, Kenneth Ross MacKenzie and Emilio Segrè' },
+  At: { namedBy: 'Dale R. Corson, Kenneth Ross MacKenzie and Emilio Segrè', occurrence: 'Rarest natural element: only trace amounts form in uranium/thorium decay chains (about 25 g in the whole Earth crust at any time); most astatine used in research is made artificially.' },
   Rn: { year: 1900, discoverers: 'Friedrich Ernst Dorn', namedBy: 'Curt Schmidt' },
   Fr: { namedBy: 'Marguerite Perey' },
-  Ra: { namedBy: 'Marie Skłodowska-Curie and Pierre Curie' },
+  Ra: { namedBy: 'Marie Skłodowska-Curie and Pierre Curie', occurrence: 'Was historically obtained from uranium ores (about 1 part radium per 3 million parts uranium); today it is mainly recovered from spent nuclear fuel and legacy sources, not mined for its own sake.' },
   Ac: { namedBy: 'André-Louis Debierne' },
   Th: { namedBy: 'Jöns Jacob Berzelius' },
   U: { namedBy: 'Martin Heinrich Klaproth' },
@@ -352,7 +354,7 @@ const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
   Es: { namedBy: 'Berkeley–Argonne–Los Alamos discoverers' },
   Fm: { year: 1952, discoverers: 'Berkeley–Argonne–Los Alamos teams (found in 1952 hydrogen-bomb debris; announced 1955)', namedBy: 'Berkeley–Argonne–Los Alamos discoverers' },
   Md: { namedBy: 'Albert Ghiorso, Bernard Harvey, Gregory Choppin, Stanley Thompson and Glenn Seaborg' },
-  No: { year: 1958, discoverers: 'Lawrence Berkeley Laboratory (1958; 1957 Stockholm claim was not confirmed)', location: 'United States', namedBy: 'Nobel Institute team, Stockholm' },
+  No: { year: 1966, discoverers: 'Joint Institute for Nuclear Research, Dubna (1966; IUPAC credited the Dubna work — 1957 Stockholm and 1958 Berkeley claims were not confirmed)', location: 'Russia', namedBy: 'Nobel Institute team, Stockholm', occurrence: 'Made artificially by bombarding actinide targets; no natural nobelium is known.' },
   Lr: { namedBy: 'Albert Ghiorso, Torbjørn Sikkeland, Almon Larsh and Robert Latimer' },
   Rf: { namedBy: 'Lawrence Berkeley Laboratory team' },
   Db: { namedBy: 'IUPAC' },
@@ -610,7 +612,9 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
     uses: fixText(clean(hist.uses ?? m.uses)),
     occurrence: fixText(clean(hist.occurrence ?? m.sources)),
     abundanceCrustMgPerKg: m.abundance_crust ?? null,
-    abundanceSeaMgPerKg: m.abundance_sea ?? null,
+    // Indium: inherited 0.02 mg/kg is ~200,000x the measured dissolved
+    // value (~1e-7 mg/kg, picomolar in seawater) — corrected v7.49.0.
+    abundanceSeaMgPerKg: symbol === 'In' ? 1e-7 : (m.abundance_sea ?? null),
     thermalConductivityWPerMK: m.thermal_conductivity ?? null,
     oxidationStates: { common: oxCommon, other: oxOther },
     ionizationEnergy1,
