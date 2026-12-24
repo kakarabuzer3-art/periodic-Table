@@ -215,6 +215,23 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
     () => electronAccounting(composition, typeLabel, false, balls, bonds, scaled),
     [composition, typeLabel, balls, bonds, scaled],
   )
+  // Beginner reading of an ionic model (Abuzer RbOH screenshot 2026-12-24:
+  // "dots bond ka kya matlab, electron kahan, oxygen ka electron kahan ja
+  // raha"). The dashed line, the yellow transferred dot and the lone dots
+  // each get named in plain words with the actual atoms of this entry.
+  const ionicReading = useMemo(() => {
+    if (electronKind !== 'ionic') return null
+    const metal = composition.rows.find((r) => isMetalSymbol(r.symbol))
+    if (!metal) return null
+    const give = accounting.perAtom.find((r) => r.symbol === metal.symbol)?.contributed ?? VALENCE_ELECTRONS[metal.symbol] ?? 0
+    const oCount = composition.rows.find((r) => r.symbol === 'O')?.count ?? 0
+    const hCount = composition.rows.find((r) => r.symbol === 'H')?.count ?? 0
+    const hydroxide = oCount > 0 && oCount === hCount && composition.rows.every((r) => isMetalSymbol(r.symbol) || r.symbol === 'O' || r.symbol === 'H')
+    const cation = `${metal.symbol}${give === 1 ? '+' : `${give}+`}`
+    const anion = hydroxide ? 'OH−' : null
+    const receiver = hydroxide ? 'oxygen' : 'the non-metal atom'
+    return { metal: metal.symbol, metalName: metal.name, give, hydroxide, cation, anion, receiver }
+  }, [electronKind, composition, accounting])
 
   /** Bond sentences in plain words, grouped by the two elements.
    * Centre element first (never hydrogen first), real atom counts, and
@@ -264,17 +281,19 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
         )
       const bCount = g.bAtoms.size
       const text = ionicOnly
-        ? `${nameA} and ${nameB} ions attract each other — ${parts.join(' and ')}. Tap to highlight all ${total} shown.`
+        ? ionicReading && (g.a === ionicReading.metal || g.b === ionicReading.metal)
+          ? `${ionicReading.metalName} gives ${ionicReading.give} electron${ionicReading.give === 1 ? '' : 's'} to ${ionicReading.receiver} and becomes ${ionicReading.cation}${ionicReading.anion ? `; the oxygen and hydrogen become ${ionicReading.anion}` : ''}. The dashed line is the attraction between the opposite charges — not a stick and not a shared pair. Tap to highlight all ${total} shown.`
+          : `${nameA} and ${nameB} ions attract each other — ${parts.join(' and ')}. Tap to highlight all ${total} shown.`
         : g.a === g.b
           ? `${nameA} atoms connect to each other with ${parts.join(' and ')}. Tap to highlight all ${total}.`
           : `${nameA} connects to ${bCount} ${nameB.toLowerCase()} atom${bCount === 1 ? '' : 's'} with ${parts.join(' and ')}. Tap to highlight all ${total}.`
       const labelParts = [...g.orders.entries()].sort((x,y)=>y[0]-x[0]).map(([order,count])=> order===0 ? (electronKind==='ionic' ? `${count} schematic ionic contact${count===1?'':'s'}` : `${g.a}–${g.b} connections, bond order not stated (${count})`) : `${g.a}–${g.b} ${ORDER_WORD[order] ?? 'single'} bond${count===1?'':'s'} (${count})`)
       return { key: [g.a, g.b].sort().join('-'), text, indices: g.indices, label: labelParts.join(' and ') }
     })
-  }, [balls, bonds, accounting, electronKind])
+  }, [balls, bonds, accounting, electronKind, ionicReading])
 
   const polarLine = useMemo(() => {
-    if (electronKind === 'ionic') return 'Here electrons are transferred to form ions, not shared in a polar bond, so δ+ / δ− partial charges do not apply to the ionic attraction.'
+    if (electronKind === 'ionic') return 'No δ+ / δ− here: the electron fully moved, so these are full charges (+ and − badges on the model), not slight partial charges.'
     if (electronKind === 'metallic') return 'In a metal the outer electrons form a shared sea, so δ+ / δ− bond-end labels do not apply.'
     let best: { strong: string; weak: string; diff: number } | null = null
     for (const [x, y] of bonds) {
@@ -300,6 +319,11 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
     if (selectedAtom === null) return null
     const symbol = balls[selectedAtom]!.symbol
     const nameOf = ELEMENT_INFO[symbol]!.name
+    if (ionicReading) {
+      if (symbol === ionicReading.metal) return `${nameOf} gives its ${ionicReading.give} outer electron${ionicReading.give === 1 ? '' : 's'} to ${ionicReading.receiver} and becomes ${ionicReading.cation}. The dashed line is attraction to the negative ion, not a shared pair.`
+      if (symbol === 'O' && ionicReading.hydroxide) return `Oxygen receives the electron from ${ionicReading.metalName}. Oxygen started with 6 outer electrons; with the received one, OH− has 3 lone pairs around oxygen plus the O–H shared pair. The yellow pairs around oxygen are lone pairs — not in a bond.`
+      if (symbol === 'H' && ionicReading.hydroxide) return `Hydrogen shares its 1 electron with oxygen in the O–H single bond. Together they are the OH− ion.`
+    }
     const neighbours = new Map<string, { count: number; orders: Set<number> }>()
     bonds.forEach(([x, y], bi) => {
       if (x !== selectedAtom && y !== selectedAtom) return
@@ -315,7 +339,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       return `${row.count} ${ELEMENT_INFO[sym]!.name.toLowerCase()} atom${row.count === 1 ? '' : 's'} (${orderWords} bond${row.count === 1 ? '' : 's'})`
     })
     return `${nameOf} bonds to: ${parts.join(', ')}.`
-  }, [selectedAtom, balls, bonds, accounting])
+  }, [selectedAtom, balls, bonds, accounting, ionicReading])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -547,6 +571,18 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
             ctx.fill()
             ctx.restore()
             const inGroup = Math.min(2, row.lone - g * 2)
+            if (electronKind === 'ionic' && balls.length <= 8 && g === 0 && inGroup === 2) {
+              ctx.save()
+              ctx.font = '700 11px system-ui, sans-serif'
+              ctx.textAlign = 'center'
+              ctx.textBaseline = 'middle'
+              ctx.lineWidth = 4
+              ctx.strokeStyle = 'rgba(2,6,23,0.9)'
+              ctx.strokeText('lone pair', gx, gy - 18)
+              ctx.fillStyle = '#fde68a'
+              ctx.fillText('lone pair', gx, gy - 18)
+              ctx.restore()
+            }
             if (inGroup === 2) {
               pill(gx, gy, ang + Math.PI / 2, ringOf(row.symbol), ringOf(row.symbol))
             } else {
@@ -586,7 +622,9 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
             const lane = (k - (order - 1) / 2) * (large ? 13 : 16)
             pill(mx + px * lane, my + py * lane, ang, ringOf(pa.symbol), ringOf(pb.symbol))
           }
-          if (balls.length <= 8 && enA !== undefined && enB !== undefined && Math.abs(enA - enB) >= 0.4) {
+          // No δ+/δ− in an ionic model: full charges (Rb+ / OH− badges)
+          // are the story there, δ labels only confused (Abuzer RbOH).
+          if (electronKind !== 'ionic' && balls.length <= 8 && enA !== undefined && enB !== undefined && Math.abs(enA - enB) >= 0.4) {
             const stronger = enA > enB ? pa : pb
             const weaker = enA > enB ? pb : pa
             ctx.save()
@@ -612,33 +650,58 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
           accounting.perAtom.forEach((row, idx) => {
             if (!isMetalSymbol(row.symbol) || row.contributed <= 0) return
             const from = screen.get(idx)
-            const targets = [...screen.entries()].filter(([, d]) => !isMetalSymbol(d.symbol))
+            // Target is the anion atom (oxygen in OH−), never the nearest
+            // hydrogen — the electron goes to oxygen (Kakar audit).
+            const allTargets = [...screen.entries()].filter(([, d]) => !isMetalSymbol(d.symbol))
+            const targets = allTargets.filter(([, d]) => d.symbol === 'O').length
+              ? allTargets.filter(([, d]) => d.symbol === 'O')
+              : allTargets.filter(([, d]) => d.symbol !== 'H').length
+                ? allTargets.filter(([, d]) => d.symbol !== 'H')
+                : allTargets
             if (!from || !targets.length) return
             const to = targets.sort((x, y) =>
               ((x[1].cx - from.cx) ** 2 + (x[1].cy - from.cy) ** 2) -
               ((y[1].cx - from.cx) ** 2 + (y[1].cy - from.cy) ** 2))[0]![1]
             for (let k = 0; k < row.contributed; k++) {
-              const side = (k - (row.contributed - 1) / 2) * 16
+              const side = (k - (row.contributed - 1) / 2) * 18
               const ang = Math.atan2(to.cy - from.cy, to.cx - from.cx)
-              const x = (from.cx + to.cx) / 2 + Math.cos(ang + Math.PI / 2) * side
-              const y = (from.cy + to.cy) / 2 + Math.sin(ang + Math.PI / 2) * side
+              // Dot sits closer to the receiver: it has moved there and
+              // completes a lone pair around oxygen. Static arrow only —
+              // motion stays off, no travelling loop or flicker.
+              const x = from.cx + (to.cx - from.cx) * 0.64 + Math.cos(ang + Math.PI / 2) * side
+              const y = from.cy + (to.cy - from.cy) * 0.64 + Math.sin(ang + Math.PI / 2) * side
               ctx.save()
-              ctx.strokeStyle = 'rgba(253,224,71,0.9)'
-              ctx.lineWidth = 2
+              ctx.strokeStyle = '#fde047'
+              ctx.lineWidth = 2.6
               ctx.lineCap = 'round'
               ctx.beginPath()
-              ctx.moveTo(x + Math.cos(ang) * 11, y + Math.sin(ang) * 11)
-              ctx.lineTo(x + Math.cos(ang) * 3 + Math.cos(ang + 2.6) * 6, y + Math.sin(ang) * 3 + Math.sin(ang + 2.6) * 6)
-              ctx.moveTo(x + Math.cos(ang) * 11, y + Math.sin(ang) * 11)
-              ctx.lineTo(x + Math.cos(ang) * 3 + Math.cos(ang - 2.6) * 6, y + Math.sin(ang) * 3 + Math.sin(ang - 2.6) * 6)
+              ctx.moveTo(x + Math.cos(ang) * 8, y + Math.sin(ang) * 8)
+              ctx.lineTo(x + Math.cos(ang) * 22, y + Math.sin(ang) * 22)
+              ctx.moveTo(x + Math.cos(ang) * 22, y + Math.sin(ang) * 22)
+              ctx.lineTo(x + Math.cos(ang) * 13 + Math.cos(ang + 2.7) * 8, y + Math.sin(ang) * 13 + Math.sin(ang + 2.7) * 8)
+              ctx.moveTo(x + Math.cos(ang) * 22, y + Math.sin(ang) * 22)
+              ctx.lineTo(x + Math.cos(ang) * 13 + Math.cos(ang - 2.7) * 8, y + Math.sin(ang) * 13 + Math.sin(ang - 2.7) * 8)
               ctx.stroke()
               ctx.beginPath()
-              ctx.arc(x, y, 4.5, 0, Math.PI * 2)
+              ctx.arc(x, y, 5.5, 0, Math.PI * 2)
               ctx.fillStyle = '#fde047'
               ctx.fill()
-              ctx.lineWidth = 1.4
+              ctx.lineWidth = 1.6
               ctx.strokeStyle = ringOf(row.symbol)
               ctx.stroke()
+              if (balls.length <= 8 && k === 0) {
+                const lx = (from.cx + to.cx) / 2
+                const ly = (from.cy + to.cy) / 2 - 20
+                ctx.font = '800 13px system-ui, sans-serif'
+                ctx.textAlign = 'center'
+                ctx.textBaseline = 'middle'
+                ctx.lineWidth = 4
+                ctx.strokeStyle = 'rgba(2,6,23,0.9)'
+                const label = `${row.contributed} e⁻ ${row.symbol} → ${to.symbol}`
+                ctx.strokeText(label, lx, ly)
+                ctx.fillStyle = '#fde047'
+                ctx.fillText(label, lx, ly)
+              }
               ctx.restore()
             }
           })
@@ -653,6 +716,36 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
           ctx.fill()
           ctx.restore()
         }
+      }
+      // Full-charge badges on ionic models (Rb+ / OH−), visible with or
+      // without electron dots, so the dashed attraction reads as + / −.
+      if (ionicReading && balls.length <= 12) {
+        const badge = (d: { cx: number; cy: number; radius: number }, text: string, color: string) => {
+          const x = d.cx + d.radius * 0.72
+          const y = d.cy - d.radius * 0.82
+          ctx.save()
+          ctx.font = '800 14px system-ui, sans-serif'
+          const w = ctx.measureText(text).width + 14
+          ctx.beginPath()
+          ctx.roundRect(x - w / 2, y - 11, w, 22, 11)
+          ctx.fillStyle = 'rgba(2,6,23,0.88)'
+          ctx.fill()
+          ctx.lineWidth = 1.6
+          ctx.strokeStyle = color
+          ctx.stroke()
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.fillStyle = color
+          ctx.fillText(text, x, y + 0.5)
+          ctx.restore()
+        }
+        balls.forEach((b, idx) => {
+          const d = screen.get(idx)
+          if (!d) return
+          if (b.symbol === ionicReading.metal) badge(d, ionicReading.cation, '#fda4af')
+          else if (ionicReading.hydroxide && b.symbol === 'O') badge(d, 'OH−', '#7dd3fc')
+          else if (!ionicReading.hydroxide && ['F', 'Cl', 'Br', 'I'].includes(b.symbol)) badge(d, `${b.symbol}−`, '#7dd3fc')
+        })
       }
     }
 
@@ -703,7 +796,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
     }
-  }, [balls, bonds, electronKind, accounting])
+  }, [balls, bonds, electronKind, accounting, ionicReading])
 
   const redraw = () => {
     const canvas = canvasRef.current as (HTMLCanvasElement & { __redraw?: () => void }) | null
@@ -768,6 +861,17 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
     <div>
       <p className="font-semibold text-text">3D atom view — drag to rotate, tap an atom</p>
       <p className="mt-0.5 text-xs">Each ball is one atom and the letter is its element symbol (C = Carbon, H = Hydrogen, O = Oxygen). One stick is a single bond, two sticks a double bond, three sticks a triple bond. Motion is off until you press Rotate. Zoom with the − and + buttons, mouse wheel, pinch, or double-tap (30%–500%). When zoomed in, drag to move around; press 100% to fit again. Press Show electrons when you want to see the electron pairs.</p>
+      {ionicReading && (
+        <p className="mt-2 rounded-lg border border-sky-400/40 bg-sky-400/10 p-3 text-sm leading-relaxed">
+          <strong className="font-semibold text-text">The story in one line:</strong>{' '}
+          {ionicReading.metalName} ({ionicReading.metal}) gives {ionicReading.give} electron{ionicReading.give === 1 ? '' : 's'} to {ionicReading.receiver},
+          so {ionicReading.metal} becomes <strong className="text-rose-300">{ionicReading.cation}</strong>
+          {ionicReading.anion && <> and oxygen + hydrogen become <strong className="text-sky-300">{ionicReading.anion}</strong></>}.
+          The <strong className="text-text">dashed line</strong> is the attraction between the + and − charges — it is not a stick and not a shared pair.
+          {ionicReading.hydroxide && <> Oxygen started with 6 outer electrons and receives 1, so in OH− it has 3 lone pairs around it plus the O–H shared pair.</>}
+          {' '}Press <strong className="text-text">Show electrons</strong> and the yellow dot with the arrow shows the electron that moved.
+        </p>
+      )}
       <div ref={wrapRef} className="atom-wrap relative fullscreen:flex fullscreen:h-full fullscreen:w-full fullscreen:flex-col fullscreen:bg-[#020617] fullscreen:p-4">
       <canvas
         ref={canvasRef}
@@ -851,7 +955,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
         {electronKind === 'ionic' && (
           <li className="inline-flex items-center gap-1.5">
             <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true" className="flex-none"><line x1="2" y1="7" x2="32" y2="7" stroke="#94a3b8" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" /></svg>
-            <span className="text-muted">dashed = ionic attraction (schematic contact, not a shared pair)</span>
+            <span className="text-muted">dashed = + / − ionic attraction (not a stick, not a shared pair)</span>
           </li>
         )}
         <li className="inline-flex items-center gap-1.5">
@@ -861,7 +965,13 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
         {showElectrons && (
           <>
             <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on a bond = shared electrons</li>
-            <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on an atom = lone pair</li>
+            <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on an atom = lone pair (not in a bond)</li>
+            {electronKind === 'ionic' && ionicReading && (
+              <li className="inline-flex items-center gap-1.5">
+                <span className="inline-block h-3 w-3 flex-none rounded-full border border-yellow-900 bg-yellow-300" aria-hidden="true" />
+                yellow dot + arrow = {ionicReading.give} electron{ionicReading.give === 1 ? '' : 's'} moved {ionicReading.metal} → {ionicReading.hydroxide ? 'O' : 'non-metal'}
+              </li>
+            )}
           </>
         )}
       </ul>
