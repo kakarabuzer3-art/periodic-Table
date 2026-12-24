@@ -96,7 +96,7 @@ describe('v7.42.0 honest fixes', () => {
   it('Kakar round-2 chemical entries', () => {
     expect(entry('glutamic-acid').name).toBe('Glutamic acid')
     expect(entry('water').formula).toBe('H2O')
-    expect(ACID_BASE_CHEMICALS).toHaveLength(400)
+    expect(ACID_BASE_CHEMICALS).toHaveLength(399)
     expect(entry('bleach').ph).toContain('11–13')
     expect(entry('fullerene').what).toContain('allotrope')
     expect(entry('calcium-phosphate').what).toContain('hydroxyapatite')

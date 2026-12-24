@@ -170,8 +170,10 @@ export function electronMoves(model: Phase2Model): ElectronMove[] {
         symbol: atom.symbol,
         name: atom.name,
         action: 'sea',
-        count: atom.valence,
-        label: `${atom.symbol} gives ${atom.valence} outer electron${atom.valence === 1 ? '' : 's'} to the shared sea`,
+        count: Math.min(atom.valence, 8),
+        label: atom.valence > 8
+          ? `${atom.symbol} outer shell holds ${atom.valence} electrons; how many join the shared sea depends on the compound`
+          : `${atom.symbol} gives ${atom.valence} outer electron${atom.valence === 1 ? '' : 's'} to the shared sea`,
       }
     }
     return {

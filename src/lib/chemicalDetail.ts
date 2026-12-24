@@ -297,7 +297,8 @@ export function oxyacidContext(
   const hydrogenCount = rows.find((r) => r.symbol === 'H')?.count ?? 0
   const nonHydrogen = rows.filter((r) => r.symbol !== 'H')
   if (oxygenCount < 2 || !nonHydrogen.every((r) => r.symbol === centre || r.symbol === 'O')) return null
-  return { centre, oxygenCount, hydrogenCount, hydroxylCount: Math.min(hydrogenCount, oxygenCount) }
+  // One oxygen stays terminal (=O): H3PO3 has 2 OH + 1 P-H, H3PO2 1 OH + 2 P-H.
+  return { centre, oxygenCount, hydrogenCount, hydroxylCount: Math.min(hydrogenCount, Math.max(0, oxygenCount - 1)) }
 }
 
 export interface ElectronInfo {
@@ -342,7 +343,7 @@ export function electronInfoOf(
     (rowCount('O') >= 1 || rowCount('Cl') >= 1 || rowCount('S') >= 1 || rowCount('P') >= 1)
   if (ammoniumLike) kind = 'ionic'
   let sharedPairs: number | null = null
-  const electronDeficient = rows.some((r) => r.symbol === 'B' || r.symbol === 'Al') && rows.some((r) => ['F','Cl','Br'].includes(r.symbol))
+  const electronDeficient = rows.some((r) => r.symbol === 'B') || (rows.some((r) => r.symbol === 'Al') && rows.some((r) => ['F','Cl','Br'].includes(r.symbol)))
   const singleAtom = composition.totalAtoms <= 1
   if (kind === 'covalent' && !electronDeficient && !singleAtom && rows.every((r) => r.valenceEach !== null)) {
     const oxy = oxyacidContext(rows)
@@ -539,8 +540,23 @@ export function atomElectronRows(
     let role: string
     let charge: string | null = null
     let contributedEach: number | null = null
+    const totalAtoms = info.rows.reduce((sum, x) => sum + x.count, 0)
+    const ammoniumN = r.symbol === 'N' && info.kind === 'ionic' && (info.rows.find((x) => x.symbol === 'H')?.count ?? 0) >= 4
+    const halideAnion = info.kind === 'ionic' && ['F','Cl','Br','I'].includes(r.symbol) && info.rows.some((x) => x.symbol === 'N')
     if (v === null) {
       role = 'outer electrons depend on the compound — no fixed number is honestly given'
+    } else if (totalAtoms <= 1) {
+      contributedEach = 0
+      role = `a single ${r.symbol} atom on its own — no bond, so it shares 0 electrons and keeps all ${v} outer electrons`
+      charge = '0 (neutral)'
+    } else if (ammoniumN) {
+      contributedEach = 4
+      role = 'nitrogen bonds to four atoms in the positive ammonium-type ion (NH4+ or R4N+) and keeps no lone pair; the ion carries the + charge'
+      charge = 'part of + ion'
+    } else if (halideAnion) {
+      contributedEach = 0
+      role = `the ${r.symbol} is a separate negative ion — it shares nothing; one received electron joins its ${v} lone electrons`
+      charge = `${r.symbol}−`
     } else if (info.kind === 'ionic' && METALS.has(r.symbol)) {
       const give = inertPairCharge(r.symbol) ?? v
       contributedEach = give
@@ -581,14 +597,14 @@ export function atomElectronRows(
       if (oxy && r.symbol === oxy.centre) {
         // Centre bonded to every oxygen: double bonds to terminal O,
         // single bond to each OH oxygen. HClO4 Cl gives 7, lone 0.
-        contributedEach = 2 * (oxy.oxygenCount - oxy.hydroxylCount) + oxy.hydroxylCount
+        contributedEach = 2 * (oxy.oxygenCount - oxy.hydroxylCount) + oxy.hydroxylCount + Math.max(0, oxy.hydrogenCount - oxy.hydroxylCount)
         role = `${r.symbol} is the centre and is bonded to every oxygen — double bonds to ${oxy.oxygenCount - oxy.hydroxylCount} terminal O atoms, single bond to ${oxy.hydroxylCount} OH oxygen; it puts ${contributedEach} electrons into shared pairs in total`
       } else if (oxy && r.symbol === 'O') {
         contributedEach = 2
         role = 'every O is bonded to the centre — a terminal O shares 2 of its own electrons in the double bond (one in each shared pair) and keeps 4 lone electrons; the OH oxygen shares 1 electron with the centre and 1 with H, and also keeps 4 lone electrons. There is no O–O bond'
       } else if (oxy && r.symbol === 'H') {
         contributedEach = 1
-        role = 'each H is bonded to an oxygen (OH group), not to the centre, and shares its 1 electron'
+        role = oxy.hydrogenCount > oxy.hydroxylCount ? `of the ${oxy.hydrogenCount} H atoms, ${oxy.hydroxylCount} sit on oxygens (OH) and ${oxy.hydrogenCount - oxy.hydroxylCount} bond directly to ${oxy.centre}; each H shares its 1 electron` : 'each H is bonded to an oxygen (OH group), not to the centre, and shares its 1 electron'
       } else {
         contributedEach = bondContributionOf(r.symbol)
         const lone = contributedEach === null ? null : v - contributedEach
@@ -596,7 +612,7 @@ export function atomElectronRows(
       }
       charge = '0 (neutral)'
     }
-    const loneEach = v === null || contributedEach === null || contributedEach > v ? null : v - contributedEach
+    const loneEach = v === null || contributedEach === null || contributedEach > v ? null : (ammoniumN ? 0 : v - contributedEach)
     return {
       symbol: r.symbol, name: r.name, count: r.count,
       atomicNumber: ATOMIC_NUMBER[r.symbol] ?? null,

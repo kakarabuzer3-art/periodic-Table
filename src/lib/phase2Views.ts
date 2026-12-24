@@ -190,7 +190,7 @@ export function lewisDotCount(atom: AtomModel, model: Phase2Model): number {
   if (model.kind === 'ionic' && atom.symbol === model.acceptorSymbol) {
     return Math.min(8, atom.valence + Math.max(1, model.electronsGained))
   }
-  return atom.valence
+  return Math.min(8, atom.valence)
 }
 
 /** Plain-English line for the aside in Dots view, e.g. "Cl has 8 dots — it took 1, now its outer shell is full." */
