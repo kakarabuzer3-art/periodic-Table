@@ -87,6 +87,7 @@ interface Props {
   headingId: string
   isotopeFile: IsotopeFile | null
   isotopesFailed: boolean
+  onRetryIsotopes?: () => void
   isotopeList: readonly Isotope[]
   selectedIsotope: Isotope | undefined
   onSelectIsotope: (massNumber: number) => void
@@ -114,6 +115,7 @@ export function DetailPanel({
   headingId,
   isotopeFile,
   isotopesFailed,
+  onRetryIsotopes,
   isotopeList,
   selectedIsotope,
   onSelectIsotope,
@@ -298,6 +300,7 @@ export function DetailPanel({
           list={isotopeList}
           selected={selectedIsotope}
           onSelect={onSelectIsotope}
+          onRetry={onRetryIsotopes}
         />
       </Section>
 

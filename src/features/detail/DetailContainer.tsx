@@ -21,6 +21,7 @@ interface Props {
 interface PanelSharedProps {
   isotopeFile: IsotopeFile | null
   isotopesFailed: boolean
+  onRetryIsotopes: () => void
   isotopeList: readonly Isotope[]
   selectedIsotope: Isotope | undefined
   onSelectIsotope: (massNumber: number) => void
@@ -155,6 +156,7 @@ export function DetailContainer({ element, hoveredElement = null, onSelectElemen
   const sharedPanelProps: PanelSharedProps = {
     isotopeFile,
     isotopesFailed,
+    onRetryIsotopes: () => setIsotopesFailed(false),
     isotopeList,
     selectedIsotope,
     onSelectIsotope: handleSelectIsotope,
