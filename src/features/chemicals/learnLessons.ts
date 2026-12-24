@@ -1,17 +1,14 @@
 /**
  * Learn lessons for the Acids, Bases & Chemicals section (v7.37.0).
  *
- * Basic → advanced, simple English. Every lesson has a plain definition,
+ * One ordered list in simple English. Every lesson has a plain definition,
  * a short explanation, one real example taken from the entries in this
  * section, and an honest limit — where the simple rule stops being exact.
  */
 
-export type LearnLevel = 'Basic' | 'Intermediate' | 'Advanced'
-
 export interface LearnLesson {
   readonly id: string
   readonly title: string
-  readonly level: LearnLevel
   readonly definition: string
   readonly explanation: string
   /** Entry id in ACID_BASE_CHEMICALS used as the real example. */
@@ -21,13 +18,10 @@ export interface LearnLesson {
   readonly keywords: string
 }
 
-export const LEARN_LEVELS: readonly LearnLevel[] = ['Basic', 'Intermediate', 'Advanced']
-
 export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'atom',
     title: 'What is an atom?',
-    level: 'Basic',
     definition: 'An atom is the smallest piece of an element that still behaves like that element.',
     explanation:
       'Every atom has a centre (nucleus) with protons and usually neutrons, and electrons moving around it. The number of protons is the atomic number (Z) — it decides which element the atom is. A neutral atom has the same number of electrons as protons.',
@@ -39,7 +33,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'shells',
     title: 'Electrons and shells',
-    level: 'Basic',
     definition: 'Electrons sit in shells (layers) around the nucleus, and each shell can hold only a limited number.',
     explanation:
       'The shells hold at most 2, 8, 18, 32, 32, 18 and 8 electrons in the known elements. Electrons fill lower-energy places first, so a shell is not always completely full before the next one starts.',
@@ -51,7 +44,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'valence',
     title: 'Outer (valence) electrons',
-    level: 'Basic',
     definition: 'The electrons in the outermost shell are called valence electrons. They do almost all the chemistry.',
     explanation:
       'Atoms bond by giving, taking or sharing valence electrons. A full outer shell (usually 8 electrons, or 2 for hydrogen and helium) is very stable, so atoms tend towards that arrangement.',
@@ -63,7 +55,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'compound-mixture',
     title: 'Compound or mixture?',
-    level: 'Basic',
     definition: 'A compound is atoms joined in a fixed ratio. A mixture is substances mixed together with no fixed ratio.',
     explanation:
       'A compound has one exact formula, like H₂O or NaCl. A mixture, like petrol or air, contains many substances in changing amounts, so it honestly has no single formula.',
@@ -75,19 +66,17 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'acid',
     title: 'What is an acid?',
-    level: 'Basic',
     definition: 'An acid is a substance that can give hydrogen ions (H⁺) to water or to a base.',
     explanation:
       'In water, acids make the solution sour and turn indicators red. The more H⁺ ions in the solution, the lower the pH. Acids react with bases, many metals and carbonates.',
     exampleEntryId: 'hydrochloric-acid',
     exampleText: 'Hydrochloric acid (HCl) is the acid in your stomach. Vinegar is a weak solution of acetic acid — that is why it tastes sour.',
-    honestLimit: 'This is the school (Arrhenius/Brønsted) definition. A wider definition (Lewis) also counts substances with no hydrogen — see the Advanced lesson.',
+    honestLimit: 'This is the school (Arrhenius/Brønsted) definition. A wider definition (Lewis) also counts substances with no hydrogen — see the Lewis acids and bases lesson later in this list.',
     keywords: 'acid hydrogen ion h+ sour proton donor',
   },
   {
     id: 'base-alkali',
     title: 'What is a base? What is an alkali?',
-    level: 'Basic',
     definition: 'A base is a substance that can accept H⁺ ions or neutralise an acid. An alkali is a base that dissolves in water.',
     explanation:
       'Alkalis make solutions with pH above 7 and feel soapy. Not every base is an alkali: copper oxide is a base but does not dissolve in water, so it is not an alkali.',
@@ -99,7 +88,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'ph',
     title: 'The pH scale',
-    level: 'Basic',
     definition: 'pH is a number scale for how acidic or alkaline a solution is: below 7 acid, 7 neutral, above 7 base.',
     explanation:
       'Each pH step is 10 times stronger than the one before: pH 3 is 10 times more acidic than pH 4, and 100 times more than pH 5. Pure water at room temperature is about pH 7.',
@@ -111,7 +99,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'neutralisation',
     title: 'Neutralisation',
-    level: 'Basic',
     definition: 'When an acid and a base react, they cancel each other out and make a salt plus water.',
     explanation:
       'The H⁺ from the acid and the OH⁻ from the base join to make water. What is left forms a salt. This is how antacid tablets calm excess stomach acid.',
@@ -123,7 +110,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'salt',
     title: 'What is a salt?',
-    level: 'Basic',
     definition: 'A salt is an ionic compound made of positive and negative ions — table salt is only one of thousands.',
     explanation:
       'Salts form when an acid reacts with a base, a metal or a carbonate. In a solid salt the ions sit in a regular lattice; in water many salts split into free ions, which is why salt water conducts electricity.',
@@ -135,7 +121,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'oxide',
     title: 'What is an oxide?',
-    level: 'Basic',
     definition: 'An oxide is a compound of oxygen with one other element.',
     explanation:
       'Metal oxides are usually basic, non-metal oxides are usually acidic, and a few are amphoteric (they can act both ways). Rust, sand and carbon dioxide are all oxides.',
@@ -147,7 +132,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'ionic-bonding',
     title: 'Ionic bonding — electrons transferred',
-    level: 'Intermediate',
     definition: 'In ionic bonding, one atom gives electrons to another, making positive and negative ions that attract each other.',
     explanation:
       'Metals tend to lose valence electrons and non-metals tend to gain them. The opposite charges hold the ions together in a lattice. Ionic compounds usually have high melting points and conduct electricity when molten or dissolved.',
@@ -159,7 +143,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'covalent-bonding',
     title: 'Covalent bonding — electrons shared',
-    level: 'Intermediate',
     definition: 'In covalent bonding, atoms share pairs of electrons so each atom gets a fuller outer shell.',
     explanation:
       'Each shared pair counts for both atoms. One shared pair is a single bond, two pairs a double bond, three pairs a triple bond. Covalent substances form molecules, like water, methane and glucose.',
@@ -171,7 +154,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'electronegativity',
     title: 'Electronegativity — who pulls the electrons?',
-    level: 'Intermediate',
     definition: 'Electronegativity measures how strongly an atom pulls shared electrons towards itself.',
     explanation:
       'If one atom pulls much harder, the shared pair sits closer to it: that end becomes slightly negative (δ−) and the other slightly positive (δ+). This is a polar covalent bond. A very large difference behaves like ionic bonding.',
@@ -183,7 +165,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'lone-pairs',
     title: 'Lone pairs — electrons not in a bond',
-    level: 'Intermediate',
     definition: 'A lone pair is a pair of valence electrons on one atom that is not shared in a bond.',
     explanation:
       'Lone pairs still count in the electron account: bond electrons plus lone electrons must equal the atom\'s valence electrons. Lone pairs also push bonds apart, which decides molecule shapes, and they are how bases grab H⁺ ions.',
@@ -195,7 +176,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'metallic-bonding',
     title: 'Metallic bonding — a sea of electrons',
-    level: 'Intermediate',
     definition: 'In a metal, positive metal ions sit in a shared sea of delocalised electrons.',
     explanation:
       'The outer electrons are not tied to one atom; they move through the whole piece of metal. That is why metals conduct electricity and heat, and why they can bend without shattering.',
@@ -207,7 +187,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'strong-weak',
     title: 'Strong vs weak, and concentration',
-    level: 'Intermediate',
     definition: 'Strong means the acid or base splits into ions almost completely in water. Weak means only a small part splits.',
     explanation:
       'Strength is not the same as concentration. Concentration is how much substance is dissolved in a given volume. A concentrated weak acid can still be dangerous, and a very dilute strong acid can have a mild pH.',
@@ -219,7 +198,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'amphoteric',
     title: 'Amphoteric — can act as acid or base',
-    level: 'Advanced',
     definition: 'An amphoteric substance can react as a base with acids and as an acid with strong bases.',
     explanation:
       'Aluminium hydroxide and zinc oxide are classic examples. Which way they behave depends on what they meet, so a single label of "acid" or "base" would be misleading.',
@@ -231,19 +209,17 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'lewis',
     title: 'Lewis acids and bases — electron pairs',
-    level: 'Advanced',
     definition: 'A Lewis acid accepts a pair of electrons; a Lewis base donates a pair of electrons.',
     explanation:
       'This wider definition covers reactions with no hydrogen at all. Boron trifluoride (BF₃) has an incomplete outer shell, so it eagerly accepts an electron pair from a base like ammonia.',
     exampleEntryId: 'boron-trifluoride',
     exampleText: 'BF₃ is listed with the acids here even though it contains no hydrogen — under the Lewis definition it is an acid because it accepts electron pairs.',
-    honestLimit: 'Which definition is "right" depends on the job. School exams usually want the H⁺ definition; advanced chemistry uses Lewis.',
+    honestLimit: 'Which definition is "right" depends on the job. School exams usually want the H⁺ definition; later chemistry courses use Lewis.',
     keywords: 'lewis acid base electron pair acceptor donor boron trifluoride',
   },
   {
     id: 'superacid-superbase',
     title: 'Superacids and superbases',
-    level: 'Advanced',
     definition: 'A superacid is far stronger than pure sulfuric acid; a superbase is far stronger than ordinary hydroxide bases.',
     explanation:
       'Fluoroantimonic acid can protonate substances that ordinary acids cannot touch. Superbases like DBU and phosphazenes grab protons extremely strongly and are used to drive difficult reactions.',
@@ -255,7 +231,6 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'safety',
     title: 'Safety: labels, SDS and honest limits',
-    level: 'Advanced',
     definition: 'A safety data sheet (SDS) is the official document that lists a chemical\'s hazards and safe handling.',
     explanation:
       'Colour, smell and "natural" origin do not tell you if something is safe. Concentration, amount, and how it enters the body matter. Always read the product label, use protection, and never mix cleaners — bleach plus acid releases poisonous chlorine gas.',
