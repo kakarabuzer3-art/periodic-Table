@@ -219,6 +219,7 @@ export type Strength =
   | 'Superbase'
   | 'Amphoteric'
   | 'Not acid/base'
+  | 'Not rated'
 
 /** Plain strength word from the type label first, then the pH range. */
 export function strengthOf(section: string, typeLabel: string, phText?: string): Strength {
@@ -234,16 +235,10 @@ export function strengthOf(section: string, typeLabel: string, phText?: string):
   if (label.includes('weak-to-medium') || label.includes('weak-to-moderate') || label.includes('medium') || label.includes('moderate') || label.includes('strong-ish')) return 'Normal (moderate)'
   if (label.includes('strong')) return 'Strong'
   if (label.includes('weak') || label.includes('mild')) return 'Weak'
-  if (label.includes('lewis acid')) return 'Normal (moderate)'
+  if (label.includes('lewis acid') || label.includes('amino acid') || label.includes('nucleic')) return 'Not rated'
   if (section === 'chemicals') return 'Not acid/base'
-  const pos = phPositionOf(phText)
-  if (pos?.offScale === 'above') return 'Very strong'
-  if (pos) {
-    const mid = (pos.low + pos.high) / 2
-    if (section === 'acids') return mid < 2 ? 'Strong' : mid < 4.5 ? 'Normal (moderate)' : 'Weak'
-    if (section === 'bases') return mid > 12 ? 'Strong' : mid > 9.5 ? 'Normal (moderate)' : 'Weak'
-  }
-  return section === 'acids' || section === 'bases' ? 'Weak' : 'Not acid/base'
+  void phText
+  return section === 'acids' || section === 'bases' ? 'Not rated' : 'Not acid/base'
 }
 
 /** Formula parts in written order, for the "Read the formula" beginner text. */
@@ -331,11 +326,14 @@ export function electronInfoOf(
   const hasMetal = rows.some((r) => METALS.has(r.symbol))
   const hasNonMetal = rows.some((r) => !METALS.has(r.symbol))
   let kind: ElectronInfo['kind'] = 'covalent'
-  if (label.includes('alloy') || label.includes('metal') && !hasNonMetal) kind = 'metallic'
+  const descriptor = label.split('·').slice(1).join('·') || label
+  if (hasMetal && (descriptor.includes('alloy') || descriptor.includes('metal')) && !/oxide|hydroxide|salt|carbonate|sulfate|chloride/.test(descriptor)) kind = 'metallic'
   else if (hasMetal && hasNonMetal && /ionic|salt|hydroxide|oxide|carbonate|sulfate|chloride|nitrate|base/.test(label)) kind = 'ionic'
   else if (hasMetal && hasNonMetal && composition.rows.length <= 3 && !/acid|organic|amine/.test(label)) kind = 'ionic'
   let sharedPairs: number | null = null
-  if (kind === 'covalent' && rows.every((r) => r.valenceEach !== null)) {
+  const electronDeficient = rows.some((r) => r.symbol === 'B' || r.symbol === 'Al') && rows.some((r) => ['F','Cl','Br'].includes(r.symbol))
+  const singleAtom = composition.totalAtoms <= 1
+  if (kind === 'covalent' && !electronDeficient && !singleAtom && rows.every((r) => r.valenceEach !== null)) {
     const oxy = oxyacidContext(rows)
     if (oxy) {
       // Expanded-valence Lewis model: terminal oxygens double-bonded to the
@@ -350,9 +348,9 @@ export function electronInfoOf(
   }
   const explanation =
     kind === 'covalent'
-      ? `Covalent bonding: atoms SHARE electrons in pairs. Approx. ${sharedPairs ?? '—'} shared pairs (${(sharedPairs ?? 0) * 2} shared electrons) — a schematic Lewis estimate; the exact structure can differ by compound.`
+      ? sharedPairs === null ? 'Covalent bonding: atoms share electrons in pairs, but a shared-pair count is not stated here — the formula alone does not fix the structure (for example electron-deficient or single-atom cases).' : `Covalent bonding: atoms SHARE electrons in pairs. Approx. ${sharedPairs} shared pairs (${sharedPairs * 2} shared electrons) — a schematic Lewis estimate; the exact structure can differ by compound.`
       : kind === 'ionic'
-        ? 'Ionic bonding: electrons are not shared — the metal atom TRANSFERS its outer electrons to the non-metal. The positive and negative ions then attract each other and form a lattice.'
+        ? rows.length > 2 ? 'Mixed bonding: positive metal ions and negative polyatomic ions attract each other (ionic), while atoms inside the polyatomic ion (for example OH− or CO3 2−) share electrons covalently. It is not true that no electrons are shared.' : 'Ionic bonding: the metal transfers outer electrons to the non-metal; the positive and negative ions then attract each other and form a lattice.'
         : kind === 'metallic'
           ? 'Metallic bonding: outer electrons do not stay with one atom — they move through the whole metal as a shared electron sea. That is why metals conduct electricity.'
           : 'The bonding type cannot be stated reliably from the formula alone.'
@@ -411,10 +409,12 @@ export function electronegativityInfo(
     .map((r) => ({ symbol: r.symbol, name: r.name, en: ELECTRONEGATIVITY[r.symbol] ?? null }))
     .sort((x, y) => (y.en ?? -1) - (x.en ?? -1))
   const pairs: ElectronegativityPair[] = []
-  const symbols = composition.rows.map((r) => r.symbol)
-  for (let i = 0; i < symbols.length; i++) {
-    for (let j = i + 1; j < symbols.length; j++) {
-      const a = symbols[i]!, b = symbols[j]!
+  const { balls } = atomBalls(composition)
+  const bondedPairs = [...new Set(schematicBonds(balls, kind).map(([x, y]) => [balls[x]!.symbol, balls[y]!.symbol].sort().join('-')))]
+    .map((k) => k.split('-') as [string, string])
+    .filter(([a, b]) => a !== b)
+  for (const [a, b] of bondedPairs) {
+    {
       const enA = ELECTRONEGATIVITY[a], enB = ELECTRONEGATIVITY[b]
       if (enA === undefined || enB === undefined) continue
       const delta = Math.round(Math.abs(enA - enB) * 100) / 100
@@ -436,7 +436,7 @@ export function electronegativityInfo(
   pairs.sort((x, y) => y.delta - x.delta)
   const top = pairs[0]
   const explanation = !top
-    ? 'Only one element is present, or no electronegativity value is available, so no pull comparison can be made.'
+    ? 'No bonded pair with electronegativity values is shown, so no pull comparison is claimed. Element values above are comparison only — not every element here is bonded to every other.'
     : top.kind === 'ionic'
       ? `${top.pulls} has the higher electronegativity, but here the electron is transferred, not shared (ionic). ΔEN ${top.delta.toFixed(2)} (school rule, approximate).`
       : top.deltaMinus
@@ -534,16 +534,19 @@ export function atomElectronRows(
       } else {
         // Polyatomic group (OH in KOH): internal covalent bond still shares.
         const need = bondContributionOf(r.symbol) ?? 0
-        contributedEach = Math.max(0, need - receivedEach)
-        role = received > 0
-          ? `shares ${contributedEach} electron inside the group and receives ${receivedEach} electron from the metal — the group receives ${transferred} in total`
-          : `shares ${contributedEach} electron inside the group`
+        const raw = Math.max(0, need - receivedEach)
+        contributedEach = Number.isInteger(raw) && Number.isInteger(receivedEach) ? raw : null
+        role = contributedEach === null
+          ? 'part of a polyatomic ion: atoms inside the ion share electrons covalently, but a simple whole-electron count for each atom is not honestly fixed by the formula alone'
+          : received > 0
+            ? `shares ${contributedEach} electron inside the group and receives ${receivedEach} electron from the metal — the group receives ${transferred} in total`
+            : `shares ${contributedEach} electron inside the group`
       }
       if (nonMetalCount === r.count && r.count > 0 && transferred % r.count === 0) {
         const per = transferred / r.count
         charge = `${r.symbol}${per === 1 ? '−' : `${per}−`}`
-      } else if (transferred > 0) {
-        charge = `group total ${transferred === 1 ? '−' : `${transferred}−`}`
+      } else {
+        charge = null
       }
     } else if (info.kind === 'metallic') {
       contributedEach = v

@@ -35,7 +35,7 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
     title: 'Electrons and shells',
     definition: 'Electrons sit in shells (layers) around the nucleus, and each shell can hold only a limited number.',
     explanation:
-      'The shells hold at most 2, 8, 18, 32, 32, 18 and 8 electrons in the known elements. Electrons fill lower-energy places first, so a shell is not always completely full before the next one starts.',
+      'In known elements the shells contain at most 2, 8, 18, 32, 32, 18 and 8 electrons — that is the pattern seen, not the theoretical capacity of outer shells. For the first 20 elements the school pattern is 2, 8, 8. Electrons fill lower-energy places first, so a shell is not always completely full before the next one starts.',
     exampleEntryId: 'sodium-chloride',
     exampleText: 'A sodium atom has shells 2, 8, 1. That single outer electron is why sodium reacts so easily and forms table salt with chlorine.',
     honestLimit: 'Shells are a school model. In real atoms electrons are in orbitals — clouds of probability, not fixed circular paths.',
@@ -55,7 +55,7 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'compound-mixture',
     title: 'Compound or mixture?',
-    definition: 'A compound is atoms joined in a fixed ratio. A mixture is substances mixed together with no fixed ratio.',
+    definition: 'A compound contains two or more different elements chemically joined in a fixed ratio. A mixture is substances mixed together with no fixed ratio. A single element such as O2 is neither a compound nor a mixture.',
     explanation:
       'A compound has one exact formula, like H₂O or NaCl. A mixture, like petrol or air, contains many substances in changing amounts, so it honestly has no single formula.',
     exampleEntryId: 'glucose',
@@ -68,9 +68,9 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
     title: 'What is an acid?',
     definition: 'An acid is a substance that can give hydrogen ions (H⁺) to water or to a base.',
     explanation:
-      'In water, acids make the solution sour and turn indicators red. The more H⁺ ions in the solution, the lower the pH. Acids react with bases, many metals and carbonates.',
+      'In water, acids turn blue litmus red; other indicators change to their own acid colour. The more H⁺ ions in the solution, the lower the pH. Acids react with bases, many metals and carbonates.',
     exampleEntryId: 'hydrochloric-acid',
-    exampleText: 'Hydrochloric acid (HCl) is the acid in your stomach. Vinegar is a weak solution of acetic acid — that is why it tastes sour.',
+    exampleText: 'Hydrochloric acid (HCl) is present in stomach fluid. Vinegar is a dilute solution of acetic acid, a weak acid. Never taste a chemical to test it.',
     honestLimit: 'This is the school (Arrhenius/Brønsted) definition. A wider definition (Lewis) also counts substances with no hydrogen — see the Lewis acids and bases lesson later in this list.',
     keywords: 'acid hydrogen ion h+ sour proton donor',
   },
@@ -79,7 +79,7 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
     title: 'What is a base? What is an alkali?',
     definition: 'A base is a substance that can accept H⁺ ions or neutralise an acid. An alkali is a base that dissolves in water.',
     explanation:
-      'Alkalis make solutions with pH above 7 and feel soapy. Not every base is an alkali: copper oxide is a base but does not dissolve in water, so it is not an alkali.',
+      'Alkalis make alkaline solutions (pH above 7 at room temperature) and can feel soapy — never test an unknown chemical by touch. Not every base is an alkali: copper oxide is a base but does not dissolve in water, so it is not an alkali.',
     exampleEntryId: 'sodium-hydroxide',
     exampleText: 'Sodium hydroxide (NaOH, caustic soda) dissolves in water, so it is an alkali. It is used to make soap — and it can badly burn skin.',
     honestLimit: '"Base" is used in more than one definition in chemistry. This app follows the school meaning and says so where it matters.',
@@ -88,9 +88,9 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'ph',
     title: 'The pH scale',
-    definition: 'pH is a number scale for how acidic or alkaline a solution is: below 7 acid, 7 neutral, above 7 base.',
+    definition: 'pH measures hydrogen-ion concentration in a water solution: below 7 acidic, about 7 neutral at room temperature, above 7 alkaline.',
     explanation:
-      'Each pH step is 10 times stronger than the one before: pH 3 is 10 times more acidic than pH 4, and 100 times more than pH 5. Pure water at room temperature is about pH 7.',
+      'Each pH step means 10 times the hydrogen-ion concentration: pH 3 has 10 times the H+ concentration of pH 4, and 100 times that of pH 5. That is not the same as acid strength. Pure water at room temperature is about pH 7.',
     exampleEntryId: 'acetic-acid',
     exampleText: 'Vinegar is about pH 2–3, pure water about 7, and a strong sodium hydroxide solution about 13–14.',
     honestLimit: 'pH only makes sense for solutions in water, and the exact value depends on concentration and temperature. That is why cards here give approximate ranges.',
@@ -99,9 +99,9 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'neutralisation',
     title: 'Neutralisation',
-    definition: 'When an acid and a base react, they cancel each other out and make a salt plus water.',
+    definition: 'When an acid reacts with a base or alkali it forms a salt and water; with a carbonate or hydrogencarbonate it also releases carbon dioxide, and some acid–base reactions make no water at all.',
     explanation:
-      'The H⁺ from the acid and the OH⁻ from the base join to make water. What is left forms a salt. This is how antacid tablets calm excess stomach acid.',
+      'With a hydroxide base, H+ from the acid and OH− from the base join to make water, and the remaining ions form a salt. With baking soda there is no OH−: acid + hydrogencarbonate gives a salt, water and CO2. This is how antacid tablets calm excess stomach acid.',
     exampleEntryId: 'sodium-bicarbonate',
     exampleText: 'Baking soda (sodium bicarbonate) neutralises stomach acid and releases carbon dioxide bubbles — the fizz you see.',
     honestLimit: 'Neutralisation does not always give pH exactly 7. The salt formed can itself be slightly acidic or alkaline.',
@@ -110,7 +110,7 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'salt',
     title: 'What is a salt?',
-    definition: 'A salt is an ionic compound made of positive and negative ions — table salt is only one of thousands.',
+    definition: 'A salt is an ionic compound containing cations and anions other than H+ or OH− as the defining ions — table salt is only one of thousands.',
     explanation:
       'Salts form when an acid reacts with a base, a metal or a carbonate. In a solid salt the ions sit in a regular lattice; in water many salts split into free ions, which is why salt water conducts electricity.',
     exampleEntryId: 'sodium-chloride',
@@ -121,7 +121,7 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'oxide',
     title: 'What is an oxide?',
-    definition: 'An oxide is a compound of oxygen with one other element.',
+    definition: 'An oxide is a compound in which oxygen is bonded to another element, usually with oxygen in the −2 oxidation state.',
     explanation:
       'Metal oxides are usually basic, non-metal oxides are usually acidic, and a few are amphoteric (they can act both ways). Rust, sand and carbon dioxide are all oxides.',
     exampleEntryId: 'calcium-oxide',
@@ -167,7 +167,7 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
     title: 'Lone pairs — electrons not in a bond',
     definition: 'A lone pair is a pair of valence electrons on one atom that is not shared in a bond.',
     explanation:
-      'Lone pairs still count in the electron account: bond electrons plus lone electrons must equal the atom\'s valence electrons. Lone pairs also push bonds apart, which decides molecule shapes, and they are how bases grab H⁺ ions.',
+      'Lone pairs still count in the electron account: the electrons the atom itself contributes to bonds (one per single bond) plus its lone electrons equal its valence electrons. In ammonia nitrogen contributes 3 bond electrons and keeps 2 lone: 3 + 2 = 5. Lone pairs also push bonds apart, which decides molecule shapes, and they are how bases grab H⁺ ions.',
     exampleEntryId: 'ammonia',
     exampleText: 'Nitrogen in ammonia (NH₃) has 5 valence electrons: 3 in bonds to hydrogen and 1 lone pair. That lone pair is what makes ammonia a base.',
     honestLimit: 'In the 3D view here, lone-pair dots are placed schematically. Their count is exact for simple molecules; their exact positions are a model.',
@@ -191,7 +191,7 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
     explanation:
       'Strength is not the same as concentration. Concentration is how much substance is dissolved in a given volume. A concentrated weak acid can still be dangerous, and a very dilute strong acid can have a mild pH.',
     exampleEntryId: 'sulfuric-acid',
-    exampleText: 'Sulfuric acid is a strong acid; acetic acid in vinegar is weak. But concentrated acetic acid can still burn skin.',
+    exampleText: 'Sulfuric acid\'s first proton ionises completely (strong); its second proton ionises only partly. Acetic acid in vinegar is weak. But concentrated acetic acid can still burn skin.',
     honestLimit: 'Strength labels in this app are the standard school classification. Exact splitting depends on concentration and temperature.',
     keywords: 'strong weak acid base concentration dilute ionise dissociate',
   },
@@ -220,9 +220,9 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
   {
     id: 'superacid-superbase',
     title: 'Superacids and superbases',
-    definition: 'A superacid is far stronger than pure sulfuric acid; a superbase is far stronger than ordinary hydroxide bases.',
+    definition: 'A superacid is stronger than 100% sulfuric acid; a superbase is far stronger than ordinary hydroxide bases.',
     explanation:
-      'Fluoroantimonic acid can protonate substances that ordinary acids cannot touch. Superbases like DBU and phosphazenes grab protons extremely strongly and are used to drive difficult reactions.',
+      'Fluoroantimonic acid can protonate substances that ordinary acids cannot touch. Superbases such as phosphazenes grab protons extremely strongly (DBU is a strong organic base, often grouped with them) and are used to drive difficult reactions.',
     exampleEntryId: 'fluoroantimonic-acid',
     exampleText: 'Fluoroantimonic acid is kept in special containers because it attacks glass. Its strength is measured on special scales, not the normal pH scale.',
     honestLimit: 'Normal pH numbers do not apply to superacids and superbases. This app honestly leaves their pH blank instead of inventing a number.',
@@ -235,7 +235,7 @@ export const LEARN_LESSONS: readonly LearnLesson[] = [
     explanation:
       'Colour, smell and "natural" origin do not tell you if something is safe. Concentration, amount, and how it enters the body matter. Always read the product label, use protection, and never mix cleaners — bleach plus acid releases poisonous chlorine gas.',
     exampleEntryId: 'hydrogen-peroxide',
-    exampleText: 'Dilute hydrogen peroxide cleans wounds; concentrated hydrogen peroxide can burn skin and is used as rocket fuel. Same chemical, very different danger.',
+    exampleText: 'Dilute hydrogen peroxide is sold as a bleach/antiseptic, but it is not recommended for cleaning wounds because it can damage tissue. Concentrated grades can burn skin and are used as a rocket propellant oxidiser. Same chemical, very different danger.',
     honestLimit: 'This app is for learning only and is not an SDS. For real handling, the product label and official safety instructions are the authority.',
     keywords: 'safety sds hazard label bleach mixing danger protection',
   },
