@@ -20,3 +20,13 @@ import('./App.tsx')
       </main>,
     )
   })
+
+// Offline cache: after the first visit the table and its preloaded sections
+// open with no network at all. Production only, so dev/preview never go stale.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Offline support is a bonus; the app must work without it.
+    })
+  })
+}

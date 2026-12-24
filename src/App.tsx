@@ -6,21 +6,27 @@ import { ExploreScreen } from './features/explore/ExploreScreen.tsx'
 import { QuantumLaunchButton } from './features/explore/QuantumLaunchButton.tsx'
 import { GlossaryProvider } from './features/learn/GlossaryProvider.tsx'
 import { loadJson, saveJson } from './lib/storage.ts'
-import { lazyWithRetry, SectionErrorBoundary, SectionLoadingFallback } from './lib/lazyWithRetry.tsx'
+import { createLazySection, scheduleIdlePreload, SectionErrorBoundary, SectionLoadingFallback } from './lib/lazyWithRetry.tsx'
 
-// Heavy modals load only when opened, not in the first bundle.
-const QuantumPeriodicTableModal = lazyWithRetry(() =>
+// Heavy sections stay out of the first bundle (fast first paint), but their
+// chunks preload on hover/focus/touch and during idle time, so clicking a
+// section button opens instantly — no loading spinner or line (v7.45.0).
+const quantumSection = createLazySection(() =>
   import('./features/explore/QuantumPeriodicTableModal.tsx').then((m) => ({ default: m.QuantumPeriodicTableModal })),
 )
-const ReactionSynthesisModal = lazyWithRetry(() =>
+const reactionSection = createLazySection(() =>
   import('./features/explore/ReactionSynthesisModal.tsx').then((m) => ({ default: m.ReactionSynthesisModal })),
 )
-const CompareExportModal = lazyWithRetry(() =>
+const compareSection = createLazySection(() =>
   import('./features/explore/CompareExportModal.tsx').then((m) => ({ default: m.CompareExportModal })),
 )
-const ChemicalsModal = lazyWithRetry(() =>
+const chemicalsSection = createLazySection(() =>
   import('./features/chemicals/ChemicalsModal.tsx').then((m) => ({ default: m.ChemicalsModal })),
 )
+const QuantumPeriodicTableModal = quantumSection.Component
+const ReactionSynthesisModal = reactionSection.Component
+const CompareExportModal = compareSection.Component
+const ChemicalsModal = chemicalsSection.Component
 
 type ThemeMode = 'dark' | 'light'
 
@@ -56,6 +62,23 @@ export default function App() {
   const [isCompareOpen, setIsCompareOpen] = useState(false)
   const [isChemicalsOpen, setIsChemicalsOpen] = useState(false)
 
+  // Once opened, a section stays mounted (hidden) so reopening is instant
+  // and its place/state is kept.
+  const [everOpened, setEverOpened] = useState<ReadonlySet<string>>(new Set())
+  const markOpened = (key: string) =>
+    setEverOpened((prev) => (prev.has(key) ? prev : new Set(prev).add(key)))
+
+  useEffect(
+    () =>
+      scheduleIdlePreload([
+        chemicalsSection.preload,
+        quantumSection.preload,
+        reactionSection.preload,
+        compareSection.preload,
+      ]),
+    [],
+  )
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     saveJson(THEME_STORAGE_KEY, theme)
@@ -76,7 +99,10 @@ export default function App() {
           </div>
           <button
             type="button"
-            onClick={() => setIsChemicalsOpen(true)}
+            onClick={() => { markOpened('chemicals'); setIsChemicalsOpen(true) }}
+            onMouseEnter={() => void chemicalsSection.preload()}
+            onFocus={() => void chemicalsSection.preload()}
+            onTouchStart={() => void chemicalsSection.preload()}
             title="Open Acids, Bases & Chemicals — real chemicals in simple words"
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent/70 bg-accent/15 px-3.5 text-sm font-bold text-accent shadow-sm transition-colors hover:border-accent hover:bg-accent/25"
           >
@@ -91,7 +117,10 @@ export default function App() {
               <>
                 <button
                   type="button"
-                  onClick={() => setIsCompareOpen(true)}
+                  onClick={() => { markOpened('compare'); setIsCompareOpen(true) }}
+                  onMouseEnter={() => void compareSection.preload()}
+                  onFocus={() => void compareSection.preload()}
+                  onTouchStart={() => void compareSection.preload()}
                   className="inline-flex h-10 items-center gap-2 rounded-lg border border-accent/70 bg-accent/15 px-3.5 text-xs font-bold text-accent shadow-sm hover:bg-accent/25 hover:border-accent transition-colors"
                 >
                   <Scale size={16} aria-hidden="true" />
@@ -109,14 +138,16 @@ export default function App() {
               </>
             }
             tempRightSlot={
-            <div className="flex flex-wrap items-center gap-3">
-              <QuantumLaunchButton onOpen={() => setIsQuantumTableOpen(true)} />
+            <div className="flex w-full flex-wrap items-center gap-3">
+              <span className="mr-auto text-xs font-semibold uppercase tracking-wider text-muted">Open a section</span>
+              <QuantumLaunchButton onOpen={() => { markOpened('quantum'); setIsQuantumTableOpen(true) }} onPreload={() => void quantumSection.preload()} />
               <QuantumLaunchButton
                 variant="reaction"
                 label="Reaction Lab"
                 title="Open Multi-Element Bonding & Reaction Lab"
                 testId="open-reaction-lab-btn"
-                onOpen={() => setIsReactionLabOpen(true)}
+                onOpen={() => { markOpened('reaction'); setIsReactionLabOpen(true) }}
+                onPreload={() => void reactionSection.preload()}
               />
             </div>
           }
@@ -181,7 +212,7 @@ export default function App() {
           </div>
         </footer>
 
-        {isQuantumTableOpen && (
+        {(isQuantumTableOpen || everOpened.has('quantum')) && (
           <SectionErrorBoundary label="Quantum Table" onClose={() => setIsQuantumTableOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Quantum Table" />}>
             <QuantumPeriodicTableModal
               isOpen={isQuantumTableOpen}
@@ -200,17 +231,17 @@ export default function App() {
             />
           </Suspense></SectionErrorBoundary>
         )}
-        {isCompareOpen && (
+        {everOpened.has('compare') && (
           <SectionErrorBoundary label="Compare & Export" onClose={() => setIsCompareOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Compare & Export" />}>
             <CompareExportModal isOpen={isCompareOpen} onClose={() => setIsCompareOpen(false)} />
           </Suspense></SectionErrorBoundary>
         )}
-        {isChemicalsOpen && (
+        {everOpened.has('chemicals') && (
           <SectionErrorBoundary label="Acids, Bases & Chemicals" onClose={() => setIsChemicalsOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Acids, Bases & Chemicals" />}>
             <ChemicalsModal isOpen={isChemicalsOpen} onClose={() => setIsChemicalsOpen(false)} />
           </Suspense></SectionErrorBoundary>
         )}
-        {isReactionLabOpen && (
+        {everOpened.has('reaction') && (
           <SectionErrorBoundary label="Reaction Lab" onClose={() => setIsReactionLabOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Reaction Lab" />}>
             <ReactionSynthesisModal isOpen={isReactionLabOpen} onClose={() => setIsReactionLabOpen(false)} />
           </Suspense></SectionErrorBoundary>
