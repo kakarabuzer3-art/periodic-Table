@@ -506,9 +506,17 @@ export function atomElectronRows(
 ): AtomElectronRow[] {
   if (isMixture || !composition) return []
   const info = electronInfoOf(composition, typeLabel, isMixture)
+  // Inert-pair hydroxides: Pb(OH)2 / Sn(OH)2 are Pb2+/Sn2+, TlOH is Tl+ —
+  // the 6s2/5s2 pair stays on the metal, it is not transferred.
+  const inertPairCharge = (sym: string): number | null => {
+    const c = (s: string) => info.rows.find((r) => r.symbol === s)?.count ?? 0
+    if ((sym === 'Pb' || sym === 'Sn') && c(sym) === 1 && c('O') === 2 && c('H') === 2) return 2
+    if (sym === 'Tl' && c('Tl') === 1 && c('O') === 1 && c('H') === 1) return 1
+    return null
+  }
   const transferred = info.rows
     .filter((r) => METALS.has(r.symbol) && r.valenceTotal !== null)
-    .reduce((sum, r) => sum + (r.valenceTotal ?? 0), 0)
+    .reduce((sum, r) => sum + (inertPairCharge(r.symbol) !== null ? inertPairCharge(r.symbol)! * r.count : (r.valenceTotal ?? 0)), 0)
   const nonMetalRows = info.rows.filter((r) => !METALS.has(r.symbol))
   const nonMetalCount = nonMetalRows.reduce((s, r) => s + r.count, 0)
   // Received electrons go to the most electronegative non-metal first
@@ -534,9 +542,12 @@ export function atomElectronRows(
     if (v === null) {
       role = 'outer electrons depend on the compound — no fixed number is honestly given'
     } else if (info.kind === 'ionic' && METALS.has(r.symbol)) {
-      contributedEach = v
-      role = `each ${r.symbol} atom gives away its ${v} outer electron${v === 1 ? '' : 's'} (transfer)`
-      charge = `${r.symbol}${v === 1 ? '+' : `${v}+`}`
+      const give = inertPairCharge(r.symbol) ?? v
+      contributedEach = give
+      role = give < v
+        ? `each ${r.symbol} atom gives away ${give} outer electrons (transfer) and keeps its inert pair of ${v - give} lone electrons`
+        : `each ${r.symbol} atom gives away its ${v} outer electron${v === 1 ? '' : 's'} (transfer)`
+      charge = `${r.symbol}${give === 1 ? '+' : `${give}+`}`
     } else if (info.kind === 'ionic') {
       const received = receivedBy.get(r.symbol) ?? 0
       const receivedEach = r.count > 0 ? received / r.count : 0
@@ -585,7 +596,7 @@ export function atomElectronRows(
       }
       charge = '0 (neutral)'
     }
-    const loneEach = v === null || contributedEach === null ? null : v - contributedEach
+    const loneEach = v === null || contributedEach === null || contributedEach > v ? null : v - contributedEach
     return {
       symbol: r.symbol, name: r.name, count: r.count,
       atomicNumber: ATOMIC_NUMBER[r.symbol] ?? null,
@@ -631,6 +642,16 @@ export function atomBalls(composition: Composition, formula?: string, kind: Elec
     // scatter. Glucose (24 atoms) used to fall into a Fibonacci ball where
     // bonded atoms sat far apart and unrelated atoms overlapped, so the
     // sticks crossed everywhere and a beginner could not follow any bond.
+    if (isComplexStructure(formula)) {
+      // Atom-count cloud only: even Fibonacci spread, no fake structure.
+      balls.forEach((b, i) => {
+        const t = n === 1 ? 0.5 : i / (n - 1)
+        const phi = Math.acos(1 - 2 * t)
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i
+        b.x = Math.sin(phi) * Math.cos(theta); b.y = Math.cos(phi); b.z = Math.sin(phi) * Math.sin(theta)
+      })
+      return { balls, scaled }
+    }
     layoutFromBondGraph(balls, kind, formula)
     if (n > 12) relaxLayout(balls, kind, formula)
     return { balls, scaled }
@@ -858,11 +879,23 @@ function degreeCap(symbol: string, kind: ElectronInfo['kind'], counts: Map<strin
  * single molecule; valence degree caps respected. Honest schematic —
  * formula alone gives no exact structure, but connectivity is chemical.
  */
+/** Formulas whose exact structure cannot be derived from the formula alone
+ * (rings / nitro / peroxide / fractional hydrate). Drawing invented sticks
+ * taught false bonds (C≡C in TNT, N–H in pyridine), so these show an
+ * honest atom-count model only — no sticks, no bond sentences. */
+export const COMPLEX_STRUCTURE_FORMULAS = new Set([
+  'C6H3N3O7','C7H5N3O6','C3H5N3O9','C14H9Cl5','C3H6N6O6','C8H10N4O2',
+  'C10H14N2','C8H9NO2','C13H18O2','C9H8O4','C5H5N','CaSO4·1/2H2O',
+  'H2SO5','H2S2O8','H2S2O6','Na2S2O3','HBF4','H2SiF6','HPF6','HSbF6',
+])
+export const isComplexStructure = (formula?: string) => !!formula && COMPLEX_STRUCTURE_FORMULAS.has(formula)
+
 export function schematicBonds(
   balls: AtomBall[],
   kind: ElectronInfo['kind'] = 'covalent',
   formula?: string,
 ): [number, number][] {
+  if (isComplexStructure(formula)) return []
   const bonds: [number, number][] = []
   const seen = new Set<string>()
   const degree = balls.map(() => 0)
@@ -1283,8 +1316,14 @@ export function electronAccounting(
     // Metal valence electrons transfer; non-metal internal bonds share.
     // Ion-group contact sticks (metal···anion, ammonium N···O/Cl) are
     // attraction only: order 0, no shared pair, no contributed electrons.
+    const ballCount = (s: string) => balls.filter((b) => b.symbol === s).length
     balls.forEach((b, i) => {
-      if (METALS.has(b.symbol)) { contributed[i] = valence[i]!; transferredDots += valence[i]! }
+      if (METALS.has(b.symbol)) {
+        const give = ((b.symbol === 'Pb' || b.symbol === 'Sn') && ballCount(b.symbol) === 1 && ballCount('O') === 2 && ballCount('H') === 2) ? 2
+          : b.symbol === 'Tl' && ballCount('Tl') === 1 && ballCount('O') === 1 && ballCount('H') === 1 ? 1
+          : valence[i]!
+        contributed[i] = give; transferredDots += give
+      }
     })
     const neighbours = balls.map(() => [] as number[])
     for (const [a, b] of bonds) { neighbours[a]!.push(b); neighbours[b]!.push(a) }

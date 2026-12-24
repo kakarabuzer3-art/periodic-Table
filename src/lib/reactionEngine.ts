@@ -27,7 +27,7 @@ export interface ElementEnergyRow {
   symbol: string
   name: string
   count: number
-  valenceElectrons: number
+  valenceElectrons: number | null
   phaseAtRoom: string | null
   meltingPointK: number | null
   boilingPointK: number | null
@@ -190,7 +190,7 @@ const KNOWN_SAFETY: Record<string, ProductSafety> = {
   'Ca:1,Cl:2': { isKnown: true, realWorld: 'Yes — de-icing, dust control, food firming agent and desiccant.', safety: 'Irritates skin/eyes; releases heat when dissolving. Do not try this.', ph: 'Unknown.' },
   'Cl:2,Mg:1': { isKnown: true, realWorld: 'Yes — de-icing, tofu coagulant (nigari), magnesium production.', safety: 'Irritating in quantity; generally low hazard in food amounts.', ph: 'Unknown.' },
   'Cl:1,H:4,N:1': { isKnown: true, realWorld: 'Yes — fertiliser, soldering flux, batteries and cough mixtures.', safety: 'Irritating; harmful if swallowed in quantity. Do not try this.', ph: 'Acidic in water — the exact pH depends on concentration, so no single number is shown here.' },
-  'C:1,Na:2,O:3': { isKnown: true, realWorld: 'Yes — glass-making, detergents, water treatment.', safety: 'Alkaline irritant; dust/solution irritates eyes and skin.', ph: 'Strong base — the exact pH depends on how much water it is mixed with, so no single number is shown here.' },
+  'C:1,Na:2,O:3': { isKnown: true, realWorld: 'Yes — glass-making, detergents, water treatment.', safety: 'Alkaline irritant; dust/solution irritates eyes and skin.', ph: 'Alkaline in water — carbonate is a weak base (not a strong base like NaOH); pH depends on concentration, so no single number is shown here.' },
   'Na:2,O:4,S:1': { isKnown: true, realWorld: 'Yes — detergents, glass, paper and textile industry.', safety: 'Low hazard; large amounts act as a laxative.', ph: 'Unknown.' },
   'Cu:1,O:4,S:1': { isKnown: true, realWorld: 'Yes — fungicide, electroplating, lab reagent (usually blue pentahydrate).', safety: 'Harmful, irritant and very toxic to aquatic life. Do not try this.', ph: 'Acidic in water — the exact pH depends on concentration, so no single number is shown here.' },
   'Br:1,H:1': { isKnown: true, realWorld: 'Yes — industrial reagent and hydrobromic acid production.', safety: 'Corrosive toxic gas; strong acid in water. Do not try this.', ph: 'Strong acid — the exact pH depends on how much water it is mixed with, so no single number is shown here.' },
@@ -239,7 +239,8 @@ function energyRow(r: ReactantEntry): ElementEnergyRow {
     symbol: el.symbol,
     name: el.name,
     count: r.count,
-    valenceElectrons: el.shells[el.shells.length - 1] ?? 1,
+    // d/f-block valence depends on the compound (Pd [Kr]4d10 is not "18 outer electrons")
+    valenceElectrons: el.block === 'd' || el.block === 'f' ? null : (el.shells[el.shells.length - 1] ?? 1),
     phaseAtRoom: el.phase,
     meltingPointK: el.meltingPointK,
     boilingPointK: el.boilingPointK,
@@ -340,7 +341,8 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
 
   if (reactants.length === 1) {
     const only = reactants[0]!
-    const valence = only.element.shells[only.element.shells.length - 1] ?? 1
+    const valence = only.element.block === 'd' || only.element.block === 'f' ? null : (only.element.shells[only.element.shells.length - 1] ?? 1)
+    const valenceText = valence === null ? `its valence depends on the compound (${only.element.electronConfigurationShort}) — no single fixed number is honestly given` : `${valence} valence electron(s) in its outer shell (${only.element.electronConfigurationShort})`
     return {
       formula: rawFormula,
       productName: `Pure ${only.element.name} (${only.count} atom${only.count > 1 ? 's' : ''})`,
@@ -352,12 +354,12 @@ export function analyzeReaction(reactants: readonly ReactantEntry[]): ReactionAn
       missingIeCount,
       electronDonor: null,
       electronAcceptor: null,
-      electronBehaviorSummary: `${only.element.name} has ${valence} valence electron(s) in its outer shell (${only.element.electronConfigurationShort}). Select at least one more element to react!`,
+      electronBehaviorSummary: `${only.element.name}: ${valenceText}. Select at least one more element to react!`,
       stages: [
         {
           step: 1,
           title: 'Initial Pure Element State',
-          description: `${only.element.name} starts in its ${only.element.phase ?? 'unknown'} state with ${valence} valence electron(s).`,
+          description: `${only.element.name} starts in its ${only.element.phase ?? 'unknown'} state; ${valenceText}.`,
           energyNote: `1st Ionization Energy: ${only.element.ionizationEnergy1?.kJPerMol ?? 'not in dataset'} kJ/mol`,
         },
       ],

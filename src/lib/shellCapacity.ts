@@ -18,10 +18,12 @@ export const SHELL_CAPACITIES: readonly ShellCapacity[] = [
   { n: 7, ordinal: '7th', letter: 'Q', knownMax: 8, theoretical: 98 },
 ]
 
-export type ShellStatus = 'Full' | 'Partly filled' | 'Empty'
+export type ShellStatus = 'Full' | 'Most seen in known elements' | 'Partly filled' | 'Empty'
 
-export function shellStatus(actual: number, knownMax: number): ShellStatus {
+export function shellStatus(actual: number, knownMax: number, theoretical = knownMax): ShellStatus {
   if (actual <= 0) return 'Empty'
-  if (actual >= knownMax) return 'Full'
+  // Shells 5-7: knownMax (32/18/8) is below the 2n² capacity (50/72/98),
+  // so calling it "Full" would teach a false capacity (Og 7th shell).
+  if (actual >= knownMax) return knownMax < theoretical ? 'Most seen in known elements' : 'Full'
   return 'Partly filled'
 }

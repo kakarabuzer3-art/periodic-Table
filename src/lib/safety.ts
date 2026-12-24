@@ -59,22 +59,32 @@ export function safetyFor(el: ElementRecord): ElementSafety {
   }
 
   if (TOXIC.has(el.symbol)) {
-    labels.push({ kind: 'toxic', label: 'Toxic', note: `${el.name} and many of its compounds are poisonous. Do not breathe dust/vapour, touch, or ingest.` })
+    const formNote: Record<string, string> = {
+      Cr: 'Hazard depends on form: chromium(VI) compounds are toxic and carcinogenic; chromium metal and Cr(III) are far less hazardous. Do not breathe Cr(VI) dust/vapour.',
+      Os: 'Hazard is mainly osmium tetroxide (OsO4) vapour, which attacks eyes and lungs; osmium metal itself is far less hazardous.',
+      Se: 'Selenium is essential in trace amounts but toxic in excess — dose and form matter. Do not ingest supplements or dust in quantity.',
+    }
+    labels.push({ kind: 'toxic', label: 'Toxic', note: formNote[el.symbol] ?? `${el.name} and many of its compounds are poisonous. Do not breathe dust/vapour, touch, or ingest.` })
   }
   if (TOXIC_GAS.has(el.symbol)) {
     labels.push({ kind: 'toxic', label: 'Toxic / corrosive gas', note: `${el.name} gas/vapour attacks lungs and eyes. Trained handling only.` })
   }
   if (REACTIVE_WATER.has(el.symbol)) {
+    const violent = ['Na', 'K', 'Rb', 'Cs'].includes(el.symbol)
     labels.push({
       kind: 'reactive',
       label: 'Reacts with water/air',
-      note: `${el.name} reacts violently with water and can catch fire in air. Keep away from water; trained handling only.`,
+      note: el.symbol === 'Fr'
+        ? 'Francium has never been isolated in bulk, so its bulk behaviour with water/air is not known. It is radioactive — trained people and controls only.'
+        : violent
+          ? `${el.name} reacts violently with water and can catch fire in air. Keep away from water; trained handling only.`
+          : `${el.name} reacts with water and releases flammable hydrogen gas. Keep dry; trained handling only.`,
     })
   }
   if (FLAMMABLE.has(el.symbol)) {
     labels.push({
       kind: 'flammable',
-      label: 'Flammable',
+      label: el.symbol === 'H' ? 'Flammable' : 'Flammable in powder/fine form',
       note:
         el.symbol === 'H'
           ? 'Hydrogen gas burns and can explode mixed with air. No flames or sparks.'
@@ -84,15 +94,17 @@ export function safetyFor(el: ElementRecord): ElementSafety {
   if (OXIDIZER.has(el.symbol)) {
     labels.push({
       kind: 'oxidizer',
-      label: 'Oxidizer',
-      note: `${el.name} makes other things burn more easily/fiercely. Keep away from fuels and flammable materials.`,
+      label: el.symbol === 'I' ? 'Weak oxidizer' : 'Oxidizer',
+      note: el.symbol === 'I'
+        ? 'Iodine is only a weak/mild oxidizer; its main hazard is harmful vapour. Keep away from fuels.'
+        : `${el.name} makes other things burn more easily/fiercely. Keep away from fuels and flammable materials.`,
     })
   }
   if (el.category === 'noble-gas' && !el.noStableIsotope) {
     labels.push({
       kind: 'inert',
-      label: 'Inert (noble gas)',
-      note: 'Chemically inert under normal conditions. Main risk: a lot of gas in a closed space can displace air and suffocate.',
+      label: 'Very unreactive (noble gas)',
+      note: 'Very unreactive under normal conditions (a few noble-gas compounds exist, e.g. XeF2). Main risk: a lot of gas in a closed space can displace air and suffocate.',
     })
   }
   if (el.phase === 'Gas' && el.category !== 'noble-gas' && !TOXIC_GAS.has(el.symbol) && el.symbol !== 'H' && el.symbol !== 'O') {

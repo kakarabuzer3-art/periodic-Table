@@ -17,6 +17,7 @@ export type AtomCounts = Readonly<Record<string, number>>
 export interface ParsedFormula {
   formula: string
   counts: AtomCounts
+  charge: number
 }
 
 export class FormulaError extends Error {}
@@ -24,9 +25,39 @@ export class FormulaError extends Error {}
 const MAX_COUNT = 999
 
 /** Parse one formula like Ca(OH)2. Throws FormulaError with a clear message. */
+const SUBSCRIPT_DIGITS: Record<string,string> = {'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9'}
+const SUPERSCRIPT: Record<string,string> = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-'}
+export const normalizeEquationText = (t: string): string => t
+  .replace(/[₀-₉]/g, (c) => SUBSCRIPT_DIGITS[c] ?? c)
+  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, (c) => SUPERSCRIPT[c] ?? c)
+  .replace(/−/g, '-').replace(/⇌|↔/g, '->')
+
 export function parseFormula(input: string, validSymbols: ReadonlySet<string>): ParsedFormula {
-  const formula = input.trim()
+  let formula = normalizeEquationText(input.trim())
+  // State symbols (aq)/(s)/(l)/(g) describe conditions, not atoms.
+  formula = formula.replace(/\((?:aq|s|l|g)\)$/i, '')
   if (!formula) throw new FormulaError('Formula is empty. Type something like H2O or Ca(OH)2.')
+  if (formula.length > 80) throw new FormulaError('That formula is too long for this balancer.')
+  if (formula === 'e-' || formula === 'e') return { formula: 'e-', counts: {}, charge: -1 }
+  // Charge suffix: Ag+, Ba2+, SO4^2-, [Fe(CN)6]4-
+  let charge = 0
+  const chargeMatch = formula.match(/\^?(\d*)([+-])$/)
+  if (chargeMatch && /[A-Za-z\])]/.test(formula.slice(0, -chargeMatch[0].length))) {
+    charge = (chargeMatch[1] ? Number(chargeMatch[1]) : 1) * (chargeMatch[2] === '+' ? 1 : -1)
+    formula = formula.slice(0, -chargeMatch[0].length)
+  }
+  // Hydrate segments: CuSO4·5H2O, CaSO4·1/2H2O, Na2CO3.10H2O
+  if (/[·.]/.test(formula)) {
+    const total: Record<string, number> = {}
+    for (const seg of formula.split(/[·.]/)) {
+      const m = seg.match(/^(\d+(?:\/\d+)?)?(.+)$/)
+      if (!m) throw new FormulaError(`Could not read hydrate part "${seg}".`)
+      const mult = m[1] ? (m[1].includes('/') ? Number(m[1].split('/')[0]) / Number(m[1].split('/')[1]) : Number(m[1])) : 1
+      const part = parseFormula(m[2]!, validSymbols)
+      for (const [sym, n] of Object.entries(part.counts)) total[sym] = (total[sym] ?? 0) + n * mult
+    }
+    return { formula: input.trim(), counts: total, charge }
+  }
   let i = 0
 
   const parseCount = (): number => {
@@ -44,14 +75,15 @@ export function parseFormula(input: string, validSymbols: ReadonlySet<string>): 
     let items = 0
     while (i < formula.length) {
       const ch = formula[i]!
-      if (ch === ')') {
+      if (ch === ')' || ch === ']') {
         if (depth === 0) throw new FormulaError(`Extra ")" in "${formula}" — every ")" needs a "(" before it.`)
         break
       }
-      if (ch === '(') {
+      if (ch === '(' || ch === '[') {
+        if (depth >= 8) throw new FormulaError('Brackets are nested too deeply for this balancer (max 8 levels).')
         i++
         const inner = parseGroup(depth + 1)
-        if (formula[i] !== ')') throw new FormulaError(`Missing ")" in "${formula}" — close the bracket.`)
+        if (formula[i] !== ')' && formula[i] !== ']') throw new FormulaError(`Missing ")" in "${formula}" — close the bracket.`)
         i++
         const mult = parseCount()
         for (const [sym, n] of Object.entries(inner)) counts[sym] = (counts[sym] ?? 0) + n * mult
@@ -79,12 +111,15 @@ export function parseFormula(input: string, validSymbols: ReadonlySet<string>): 
 
   const counts = parseGroup(0)
   if (i < formula.length) throw new FormulaError(`Could not read the whole formula "${formula}".`)
-  return { formula, counts }
+  const totalAtoms = Object.values(counts).reduce((a, n) => a + n, 0)
+  if (totalAtoms > 10000) throw new FormulaError('That formula has too many atoms for this balancer (max 10,000).')
+  return { formula: input.trim(), counts, charge }
 }
 
 export interface Species {
   formula: string
   counts: AtomCounts
+  charge: number
   side: 'reactant' | 'product'
   coefficient: number
   molarMass: number
@@ -97,7 +132,7 @@ export interface AtomCheck {
 }
 
 export type BalanceResult =
-  | { ok: true; species: Species[]; balancedText: string; atomChecks: AtomCheck[]; steps: string[] }
+  | { ok: true; species: Species[]; balancedText: string; atomChecks: AtomCheck[]; chargeCheck: { left: number; right: number } | null; steps: string[] }
   | { ok: false; error: string }
 
 // --- exact rational arithmetic (small integers, number-safe) ---
@@ -131,19 +166,22 @@ export const prettyFormula = (f: string): string => f.replace(/[0-9]/g, (d) => S
 export function balanceEquation(input: string, elements: readonly ElementRecord[]): BalanceResult {
   const validSymbols = new Set(elements.map((e) => e.symbol))
   const massBySymbol = new Map(elements.map((e) => [e.symbol, e.atomicMass.value]))
-  const text = input.trim()
+  const text = normalizeEquationText(input.trim())
+  if (text.length > 300) return { ok: false, error: 'That equation is too long for this balancer.' }
   if (!text) return { ok: false, error: 'Type an equation first, for example H2 + O2 -> H2O.' }
 
   const sides = text.split(/\s*(?:->|→|=>|=)\s*/)
   if (sides.length !== 2 || !sides[0] || !sides[1]) {
     return { ok: false, error: 'Use one arrow between reactants and products, for example H2 + O2 -> H2O.' }
   }
-  const parseSide = (side: string, which: 'reactant' | 'product'): { formula: string; counts: AtomCounts; side: typeof which }[] =>
-    side.split('+').map((raw) => {
-      const cleaned = raw.trim().replace(/^\d+\s*/, '') // ignore typed coefficients
+  const parseSide = (side: string, which: 'reactant' | 'product'): { formula: string; counts: AtomCounts; charge: number; side: typeof which }[] =>
+    // Split on separator + only (spaced, or before a capital/e-), so ion
+    // charges like Ag+ and Ba2+ stay attached to their species.
+    side.split(/\s+\+\s+|\+(?=[A-Z(\[])|\s\+(?=e-)/).map((raw) => {
+      const cleaned = raw.trim().replace(/^(?:\d+(?:\.\d+)?|\d+\/\d+)\s*/, '') // ignore typed coefficients
       if (!cleaned) throw new FormulaError('There is an empty formula next to a "+" sign.')
       const parsed = parseFormula(cleaned, validSymbols)
-      return { formula: parsed.formula, counts: parsed.counts, side: which }
+      return { formula: parsed.formula, counts: parsed.counts, charge: parsed.charge, side: which }
     })
 
   let rawSpecies: ReturnType<typeof parseSide>
@@ -161,11 +199,22 @@ export function balanceEquation(input: string, elements: readonly ElementRecord[
     seen.add(key)
   }
 
+  // Catalyst/spectator shown on both sides cancels before solving.
+  const cancelled: typeof rawSpecies = []
+  for (const s of [...rawSpecies]) {
+    if (s.side !== 'reactant') continue
+    const j = rawSpecies.findIndex((x) => x.side === 'product' && x.formula === s.formula)
+    if (j >= 0) { cancelled.push(s, rawSpecies[j]!); rawSpecies.splice(j, 1); rawSpecies.splice(rawSpecies.indexOf(s), 1) }
+  }
+  if (rawSpecies.length < 2) return { ok: false, error: 'Everything cancelled — that is not a reaction, the same formulas are on both sides.' }
   const elementList = [...new Set(rawSpecies.flatMap((s) => Object.keys(s.counts)))].sort()
   // Matrix: rows = elements, cols = species; reactants +, products -
   const matrix: Frac[][] = elementList.map((sym) =>
     rawSpecies.map((s) => frac((s.counts[sym] ?? 0) * (s.side === 'reactant' ? 1 : -1))),
   )
+  if (rawSpecies.some((s) => s.charge !== 0)) {
+    matrix.push(rawSpecies.map((s) => frac(s.charge * (s.side === 'reactant' ? 1 : -1))))
+  }
   const rows = matrix.length
   const cols = rawSpecies.length
 
@@ -213,11 +262,10 @@ export function balanceEquation(input: string, elements: readonly ElementRecord[
   const gAll = coeffs.reduce((acc, v) => gcd(acc, v), 0) || 1
   coeffs = coeffs.map((v) => v / gAll)
 
-  const species: Species[] = rawSpecies.map((s, idx) => ({
-    ...s,
-    coefficient: coeffs[idx]!,
-    molarMass: molarMassOf(s.counts, massBySymbol),
-  }))
+  const species: Species[] = [
+    ...rawSpecies.map((s, idx) => ({ ...s, coefficient: coeffs[idx]!, molarMass: molarMassOf(s.counts, massBySymbol) })),
+    ...cancelled.map((s) => ({ ...s, coefficient: 1, molarMass: molarMassOf(s.counts, massBySymbol) })),
+  ]
   const atomChecks: AtomCheck[] = elementList.map((sym) => ({
     symbol: sym,
     left: species.filter((s) => s.side === 'reactant').reduce((a, s) => a + s.coefficient * (s.counts[sym] ?? 0), 0),
@@ -231,7 +279,14 @@ export function balanceEquation(input: string, elements: readonly ElementRecord[
     `Step 2: Coefficients ${coeffs.join(', ')} make every element equal on both sides — see the atom check.`,
     'Step 3: Coefficients are the smallest whole numbers. They show the mole ratio: for example coefficient 2 means 2 mol.',
   ]
-  return { ok: true, species, balancedText, atomChecks, steps }
+  const chargeCheck = species.some((s) => s.charge !== 0) ? {
+    left: species.filter((s) => s.side === 'reactant').reduce((a, s) => a + s.coefficient * s.charge, 0),
+    right: species.filter((s) => s.side === 'product').reduce((a, s) => a + s.coefficient * s.charge, 0),
+  } : null
+  if (atomChecks.some((c) => Math.abs(c.left - c.right) > 1e-9) || (chargeCheck && chargeCheck.left !== chargeCheck.right)) {
+    return { ok: false, error: 'No solution: atoms or charge cannot balance with these formulas. Check charges and sides.' }
+  }
+  return { ok: true, species, balancedText, atomChecks, chargeCheck, steps }
 }
 
 export interface StoichRow {
@@ -262,6 +317,7 @@ export function stoichiometry(
   if (given.length === 0) return { error: 'Give the mass or moles of at least one substance.' }
   if (given.some((g) => !Number.isFinite(g.amount) || g.amount <= 0)) return { error: 'Amounts must be numbers bigger than 0.' }
   if (given.some((g) => g.index < 0 || g.index >= species.length)) return { error: 'Choose a substance from the balanced equation.' }
+  if (new Set(given.map((g) => g.index)).size !== given.length) return { error: 'The same substance was given twice — give each substance once.' }
 
   const extents = given.map((g) => {
     const s = species[g.index]!
@@ -281,10 +337,11 @@ export function stoichiometry(
       const givenG = e.unit === 'g' ? e.amount : e.amount * e.species.molarMass
       return { formula: e.species.formula, leftoverMassG: Math.max(0, givenG - usedG) }
     })
+  if (rows.some((r) => !Number.isFinite(r.moles) || !Number.isFinite(r.massG))) return { error: 'That amount is too large to calculate honestly.' }
   return {
     rows,
     extentMol: extent,
-    limitingFormula: given.length > 1 ? limiting.species.formula : null,
+    limitingFormula: extents.filter((e) => e.species.side === 'reactant').length > 1 ? limiting.species.formula : null,
     excess,
     note: 'Theoretical amounts: this assumes the reaction goes 100% to completion with no side reactions. A real reaction usually makes less.',
   }
