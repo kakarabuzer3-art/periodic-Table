@@ -140,29 +140,43 @@ function PhLine({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean 
 const ZOOM_MIN = 0.6
 const ZOOM_MAX = 2.2
 
+const ORDER_WORD = ['', 'single', 'double', 'triple'] as const
+
 /**
- * Lightweight canvas 3D ball model — drag to rotate. Schematic, not structure.
- * Sharpness (v7.26.0): the canvas backing store is sized to the CSS box ×
- * devicePixelRatio (capped at 3) and redrawn on resize, so balls and symbol
- * labels stay crisp instead of a fixed 320×220 bitmap being stretched.
+ * Clean ball-and-stick 3D view (v7.38.0 redesign after Abuzer's glucose
+ * screenshot: the old scatter + glowing dots were clutter a beginner could
+ * not follow). Two layers:
+ * 1. Default: labelled atoms spaced apart, thick sticks — one stick single
+ *    bond, two sticks double, three triple. No electron dots.
+ * 2. "Show electrons" reveals tidy electron pairs: a small pill on each bond
+ *    midpoint holding the shared pair(s), lone pairs in neat pills around
+ *    their atom. Counts stay exact (electronAccounting) — nothing invented.
+ * Tap an atom to highlight its bonds; tap/hover a bond sentence below the
+ * canvas to highlight those bonds. Drag rotates (a tap is not a drag),
+ * wheel/pinch zoom silently, motion off until Rotate is pressed.
+ * No bounding frame, no Reset, no zoom chips.
  */
 function AtomModel3D({ composition, name, typeLabel }: { composition: Composition; name: string; typeLabel: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const rotation = useRef({ x: 0.32, y: 0.45 })
-  const dragging = useRef<{ px: number; py: number } | null>(null)
+  const rotation = useRef({ x: 0.22, y: 0.38 })
+  const drag = useRef<{ startX: number; startY: number; px: number; py: number; moved: boolean } | null>(null)
   const zoomRef = useRef(1)
   const [showBonds, setShowBonds] = useState(true)
   const bondsRef = useRef(true)
-  const [showElectrons, setShowElectrons] = useState(true)
-  const electronsRef = useRef(true)
+  const [showElectrons, setShowElectrons] = useState(false)
+  const electronsRef = useRef(false)
   const electronKind = useMemo(() => electronInfoOf(composition, typeLabel, false).kind, [composition, typeLabel])
   const [highlight, setHighlight] = useState<string | null>(null)
   const highlightRef = useRef<string | null>(null)
+  const [selectedAtom, setSelectedAtom] = useState<number | null>(null)
+  const selectedRef = useRef<number | null>(null)
+  const [hoverBonds, setHoverBonds] = useState<readonly number[] | null>(null)
+  const hoverRef = useRef<readonly number[] | null>(null)
+  const drawnRef = useRef(new Map<number, { cx: number; cy: number; radius: number; symbol: string }>())
   const wrapRef = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const pinchDist = useRef(0)
-  // Motion is OFF by default (Abuzer 2026-12-23): the model sits still and
-  // every electron dot stays visible until the user presses Rotate.
+  // Motion is OFF by default (Abuzer 2026-12-23): still until Rotate.
   const [autoRotate, setAutoRotate] = useState(false)
   const autoRef = useRef(autoRotate)
   useEffect(() => { autoRef.current = autoRotate }, [autoRotate])
@@ -172,6 +186,82 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
     () => electronAccounting(composition, typeLabel, false, balls, bonds, scaled),
     [composition, typeLabel, balls, bonds, scaled],
   )
+
+  /** Bond sentences in plain words, grouped by the two elements. */
+  const bondSentences = useMemo(() => {
+    const groups = new Map<string, { a: string; b: string; indices: number[]; orders: Map<number, number> }>()
+    bonds.forEach(([x, y], bi) => {
+      const [a, b] = [balls[x]!.symbol, balls[y]!.symbol].sort()
+      const key = `${a}-${b}`
+      const group = groups.get(key) ?? { a: a!, b: b!, indices: [], orders: new Map<number, number>() }
+      group.indices.push(bi)
+      const order = accounting.bondOrders[bi] ?? 0
+      group.orders.set(order, (group.orders.get(order) ?? 0) + 1)
+      groups.set(key, group)
+    })
+    return [...groups.values()].map((g) => {
+      const nameA = ELEMENT_INFO[g.a]!.name
+      const nameB = ELEMENT_INFO[g.b]!.name
+      const total = g.indices.length
+      const parts = [...g.orders.entries()]
+        .sort((x, y) => y[0] - x[0])
+        .map(([order, count]) =>
+          order === 0
+            ? `${count} ionic attraction${count === 1 ? '' : 's'} (electrons transferred, not shared)`
+            : `${count} ${ORDER_WORD[order] ?? 'single'} bond${count === 1 ? '' : 's'}`,
+        )
+      const text =
+        g.a === g.b
+          ? `${nameA} atoms connect to each other with ${parts.join(' and ')}.`
+          : total === 1 && g.orders.size === 1
+            ? `${nameA} connects to ${nameB} with ${parts[0]!.replace(/^1 /, 'one ')}.`
+            : `${nameA} connects to ${nameB} with ${parts.join(' and ')}.`
+      return { key: `${g.a}-${g.b}`, text, indices: g.indices }
+    })
+  }, [balls, bonds, accounting])
+
+  /** Strongest electron pull among the bonds, in one plain line. */
+  const polarLine = useMemo(() => {
+    let best: { strong: string; weak: string; diff: number } | null = null
+    for (const [x, y] of bonds) {
+      const sa = balls[x]!.symbol
+      const sb = balls[y]!.symbol
+      const ea = ELECTRONEGATIVITY[sa]
+      const eb = ELECTRONEGATIVITY[sb]
+      if (ea === undefined || eb === undefined || sa === sb) continue
+      const diff = Math.abs(ea - eb)
+      if (!best || diff > best.diff) {
+        best = ea > eb ? { strong: sa, weak: sb, diff } : { strong: sb, weak: sa, diff }
+      }
+    }
+    if (!best || best.diff < 0.4) {
+      return 'No atom pulls much harder than the others, so the shared electrons stay near the middle of each bond.'
+    }
+    const strongName = ELEMENT_INFO[best.strong]!.name
+    const weakName = ELEMENT_INFO[best.weak]!.name
+    return `${strongName} pulls the shared electrons toward itself, so ${strongName.toLowerCase()} is δ− (slightly negative) and ${weakName.toLowerCase()} is δ+ (slightly positive).`
+  }, [balls, bonds])
+
+  const selectedCaption = useMemo(() => {
+    if (selectedAtom === null) return null
+    const symbol = balls[selectedAtom]!.symbol
+    const nameOf = ELEMENT_INFO[symbol]!.name
+    const neighbours = new Map<string, { count: number; orders: Set<number> }>()
+    bonds.forEach(([x, y], bi) => {
+      if (x !== selectedAtom && y !== selectedAtom) return
+      const other = balls[x === selectedAtom ? y : x]!.symbol
+      const row = neighbours.get(other) ?? { count: 0, orders: new Set<number>() }
+      row.count++
+      row.orders.add(accounting.bondOrders[bi] ?? 0)
+      neighbours.set(other, row)
+    })
+    if (!neighbours.size) return `${nameOf} has no bonds in this model.`
+    const parts = [...neighbours.entries()].map(([sym, row]) => {
+      const orderWords = [...row.orders].map((o) => (o === 0 ? 'ionic' : ORDER_WORD[o] ?? 'single')).join(' and ')
+      return `${row.count} ${ELEMENT_INFO[sym]!.name.toLowerCase()} atom${row.count === 1 ? '' : 's'} (${orderWords} bond${row.count === 1 ? '' : 's'})`
+    })
+    return `${nameOf} bonds to: ${parts.join(', ')}.`
+  }, [selectedAtom, balls, bonds, accounting])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -187,7 +277,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       const rect = canvas.getBoundingClientRect()
       cssWidth = Math.max(1, Math.round(rect.width))
       cssHeight = Math.max(1, Math.round(rect.height))
-      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3) // supersample: backing >=2x CSS, blur 0%
+      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3)
       canvas.width = Math.round(cssWidth * dpr)
       canvas.height = Math.round(cssHeight * dpr)
       canvas.dataset.dpr = String(dpr)
@@ -200,9 +290,8 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       const width = cssWidth
       const height = cssHeight
       ctx.clearRect(0, 0, width, height)
-      // Soft backdrop glow so balls read clearly against the panel.
       const bg = ctx.createRadialGradient(width / 2, height / 2, 10, width / 2, height / 2, Math.max(width, height) * 0.62)
-      bg.addColorStop(0, 'rgba(56,189,248,0.14)')
+      bg.addColorStop(0, 'rgba(56,189,248,0.10)')
       bg.addColorStop(1, 'rgba(2,6,23,0)')
       ctx.fillStyle = bg
       ctx.fillRect(0, 0, width, height)
@@ -211,218 +300,289 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
       const sinX = Math.sin(rx)
       const cosY = Math.cos(ry)
       const sinY = Math.sin(ry)
-      const projected = balls.map((b) => {
+      const projected = balls.map((b, idx) => {
         const x1 = b.x * cosY + b.z * sinY
         const z1 = -b.x * sinY + b.z * cosY
         const y2 = b.y * cosX - z1 * sinX
         const z2 = b.y * sinX + z1 * cosX
-        return { symbol: b.symbol, x: x1, y: y2, z: z2, idx: balls.indexOf(b) }
+        return { symbol: b.symbol, x: x1, y: y2, z: z2, idx }
       })
-      // Fit the whole molecule inside the canvas with clear margin, so
-      // atoms never crowd the edges or overlap each other.
       const spanX = Math.max(0.001, Math.max(...projected.map((p) => p.x)) - Math.min(...projected.map((p) => p.x)))
       const spanY = Math.max(0.001, Math.max(...projected.map((p) => p.y)) - Math.min(...projected.map((p) => p.y)))
-      const fit = Math.min(Math.min(width, height) * 0.42, (width - 150) / spanX, (height - 150) / spanY)
-      const scale = Math.max(40, fit) * zoomRef.current
-      const screen = projected.map((p) => ({ ...p, cx: width / 2 + p.x * scale, cy: height / 2 + p.y * scale }))
-      // Bond sticks under the balls.
-      if (bondsRef.current) {
-        for (const [a, b] of bonds) {
-          const pa = screen[a]!, pb = screen[b]!
-          const depth = ((pa.z + pb.z) / 2 + 1) / 2
-          ctx.beginPath()
-          ctx.moveTo(pa.cx, pa.cy); ctx.lineTo(pb.cx, pb.cy)
-          ctx.lineWidth = Math.max(2, scale * 0.026 * (0.7 + depth * 0.6))
-          ctx.lineCap = 'round'
-          ctx.strokeStyle = `rgba(203,213,225,${0.45 + depth * 0.45})`
-          ctx.stroke()
-        }
-      }
-      projected.sort((a, b) => a.z - b.z)
-      const drawn = new Map<number, { cx: number; cy: number; radius: number; symbol: string }>()
+      const midX = (Math.max(...projected.map((p) => p.x)) + Math.min(...projected.map((p) => p.x))) / 2
+      const midY = (Math.max(...projected.map((p) => p.y)) + Math.min(...projected.map((p) => p.y))) / 2
+      const fit = Math.min(Math.min(width, height) * 0.44, (width - 96) / spanX, (height - 96) / spanY)
+      const scale = Math.max(36, fit) * zoomRef.current
+      const radiusFactor = balls.length > 16 ? 0.118 : balls.length > 8 ? 0.132 : 0.15
+      const screen = new Map<number, { cx: number; cy: number; radius: number; symbol: string; z: number }>()
       for (const p of projected) {
         const info = ELEMENT_INFO[p.symbol]!
-        const dimmed = highlightRef.current !== null && highlightRef.current !== p.symbol
-        ctx.globalAlpha = dimmed ? 0.18 : 1
-        const depth = (p.z + 1) / 2
-        const radius = Math.min(36, Math.max(8, info.radius * scale * 0.15 * (0.82 + depth * 0.36)))
-        const cx = width / 2 + p.x * scale
-        const cy = height / 2 + p.y * scale
-        // Ground shadow for depth.
-        ctx.beginPath()
-        ctx.ellipse(cx, cy + radius * 0.92, radius * 0.78, radius * 0.24, 0, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(0,0,0,0.28)'
-        ctx.fill()
-        const grad = ctx.createRadialGradient(cx - radius * 0.38, cy - radius * 0.42, radius * 0.12, cx, cy, radius)
+        const depth = Math.max(0, Math.min(1, (p.z + 1) / 2))
+        const radius = Math.min(34, Math.max(8, info.radius * scale * radiusFactor * (0.9 + depth * 0.2)))
+        screen.set(p.idx, {
+          cx: width / 2 + (p.x - midX) * scale,
+          cy: height / 2 + (p.y - midY) * scale,
+          radius,
+          symbol: p.symbol,
+          z: p.z,
+        })
+      }
+      drawnRef.current = screen
+      const selected = selectedRef.current
+      const hover = hoverRef.current
+      const neighbourOfSelected = new Set<number>()
+      if (selected !== null) {
+        for (const [a, b] of bonds) {
+          if (a === selected) neighbourOfSelected.add(b)
+          if (b === selected) neighbourOfSelected.add(a)
+        }
+      }
+      // --- Bond sticks: 1 stick single, 2 double, 3 triple, dashed ionic. ---
+      if (bondsRef.current) {
+        bonds.forEach(([a, b], bi) => {
+          const pa = screen.get(a)!
+          const pb = screen.get(b)!
+          const order = accounting.bondOrders[bi] ?? 1
+          const isHover = hover !== null && hover.includes(bi)
+          const isSelectedBond = selected !== null && (a === selected || b === selected)
+          const dimmed = (hover !== null && !isHover) || (selected !== null && !isSelectedBond)
+          const dx = pb.cx - pa.cx
+          const dy = pb.cy - pa.cy
+          const len = Math.hypot(dx, dy) || 1
+          const ux = dx / len
+          const uy = dy / len
+          const px = -uy
+          const py = ux
+          const x1 = pa.cx + ux * pa.radius * 0.72
+          const y1 = pa.cy + uy * pa.radius * 0.72
+          const x2 = pb.cx - ux * pb.radius * 0.72
+          const y2 = pb.cy - uy * pb.radius * 0.72
+          const lanes = order === 2 ? [-4.2, 4.2] : order === 3 ? [-6.4, 0, 6.4] : [0]
+          ctx.save()
+          ctx.globalAlpha = dimmed ? 0.22 : 1
+          ctx.lineCap = 'round'
+          ctx.setLineDash(order === 0 ? [5, 5] : [])
+          for (const lane of lanes) {
+            ctx.beginPath()
+            ctx.moveTo(x1 + px * lane, y1 + py * lane)
+            ctx.lineTo(x2 + px * lane, y2 + py * lane)
+            ctx.lineWidth = (order <= 1 ? 5 : 3.4) + (isHover || isSelectedBond ? 2.2 : 0)
+            ctx.strokeStyle = isHover || isSelectedBond ? '#fbbf24' : 'rgba(226,232,240,0.92)'
+            ctx.stroke()
+          }
+          ctx.restore()
+        })
+      }
+      // --- Atoms, back to front. ---
+      const ordered = [...projected].sort((a, b) => a.z - b.z)
+      for (const p of ordered) {
+        const info = ELEMENT_INFO[p.symbol]!
+        const d = screen.get(p.idx)!
+        const dimmed =
+          (highlightRef.current !== null && highlightRef.current !== p.symbol) ||
+          (selected !== null && p.idx !== selected && !neighbourOfSelected.has(p.idx))
+        ctx.save()
+        ctx.globalAlpha = dimmed ? 0.25 : 1
+        const grad = ctx.createRadialGradient(d.cx - d.radius * 0.35, d.cy - d.radius * 0.4, d.radius * 0.15, d.cx, d.cy, d.radius)
         grad.addColorStop(0, '#ffffff')
-        grad.addColorStop(0.32, info.color)
-        grad.addColorStop(0.82, info.color)
-        grad.addColorStop(1, '#0f172a')
+        grad.addColorStop(0.35, info.color)
+        grad.addColorStop(1, info.color)
         ctx.beginPath()
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+        ctx.arc(d.cx, d.cy, d.radius, 0, Math.PI * 2)
         ctx.fillStyle = grad
         ctx.fill()
-        ctx.lineWidth = 1.25
-        ctx.strokeStyle = 'rgba(255,255,255,0.35)'
+        ctx.lineWidth = 1.4
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'
         ctx.stroke()
-        // Specular highlight.
-        ctx.beginPath()
-        ctx.ellipse(cx - radius * 0.36, cy - radius * 0.44, radius * 0.28, radius * 0.16, -0.6, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(255,255,255,0.55)'
-        ctx.fill()
-        if (radius >= 10) {
-          const dark = p.symbol === 'H' || p.symbol === 'S' || p.symbol === 'F'
-          ctx.font = `800 ${Math.max(10, Math.round(radius * 0.82))}px system-ui, sans-serif`
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
+        if (p.idx === selected) {
+          ctx.beginPath()
+          ctx.arc(d.cx, d.cy, d.radius + 5, 0, Math.PI * 2)
           ctx.lineWidth = 3
-          ctx.strokeStyle = dark ? 'rgba(255,255,255,0.75)' : 'rgba(2,6,23,0.55)'
-          ctx.strokeText(p.symbol, cx, cy + 0.5)
-          ctx.fillStyle = dark ? '#1e293b' : '#ffffff'
-          ctx.fillText(p.symbol, cx, cy + 0.5)
+          ctx.strokeStyle = '#fbbf24'
+          ctx.stroke()
         }
-        ctx.globalAlpha = 1
-        drawn.set(p.idx, { cx, cy, radius, symbol: p.symbol })
+        const dark = p.symbol === 'H' || p.symbol === 'S' || p.symbol === 'F'
+        const fontSize = Math.max(10, Math.round(d.radius * (p.symbol.length > 1 ? 0.66 : 0.85)))
+        ctx.font = `800 ${fontSize}px system-ui, sans-serif`
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.lineWidth = 3
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.8)' : 'rgba(2,6,23,0.55)'
+        ctx.strokeText(p.symbol, d.cx, d.cy + 0.5)
+        ctx.fillStyle = dark ? '#1e293b' : '#ffffff'
+        ctx.fillText(p.symbol, d.cx, d.cy + 0.5)
+        ctx.restore()
       }
-      // --- Electrons: exact accounting dots (v7.30.0 HCl fix) ---
-      // Every valence electron drawn exactly once: shared pair = 1 from
-      // each atom (ring colour = origin atom), lone pairs around their
-      // atom, transferred dot metal -> non-metal, metallic sea. No extra
-      // valence-orbit dots on top — that double-counted H in HCl.
+      // --- Electrons layer (only when switched on): tidy pills, exact count. ---
       if (electronsRef.current && accounting.renderable) {
-        // Electron dots are STATIC: fixed positions, always visible.
-        // No wobble, no orbiting, no pulsing — nothing appears/disappears.
-        const dotR = balls.length > 16 ? 3.6 : 5.5
-        const dot = (x: number, y: number, r: number, ring: string, label = false) => {
+        const large = balls.length > 12
+        const dotR = large ? 2.6 : 3.6
+        const pill = (cx: number, cy: number, angle: number, ringA: string, ringB: string) => {
+          const halfLen = large ? 8.5 : 11
+          const halfWid = large ? 5.5 : 7
           ctx.save()
-          ctx.shadowColor = 'rgba(253,224,71,0.95)'
-          ctx.shadowBlur = 10
-          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2)
-          ctx.fillStyle = '#fde047'; ctx.fill()
-          ctx.shadowBlur = 0
-          ctx.lineWidth = 2.2; ctx.strokeStyle = ring; ctx.stroke()
-          ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.32, 0, Math.PI * 2)
-          ctx.fillStyle = '#fffbeb'; ctx.fill()
-          if (label) {
-            ctx.font = '800 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-            ctx.fillStyle = '#713f12'; ctx.fillText('e−', x, y + 0.5)
+          ctx.translate(cx, cy)
+          ctx.rotate(angle)
+          ctx.beginPath()
+          ctx.roundRect(-halfLen, -halfWid, halfLen * 2, halfWid * 2, halfWid)
+          ctx.fillStyle = 'rgba(2,6,23,0.72)'
+          ctx.fill()
+          ctx.lineWidth = 1.2
+          ctx.strokeStyle = 'rgba(253,224,71,0.85)'
+          ctx.stroke()
+          for (const [off, ring] of [[-halfLen * 0.48, ringA], [halfLen * 0.48, ringB]] as const) {
+            ctx.beginPath()
+            ctx.arc(off, 0, dotR, 0, Math.PI * 2)
+            ctx.fillStyle = '#fde047'
+            ctx.fill()
+            ctx.lineWidth = 1.4
+            ctx.strokeStyle = ring
+            ctx.stroke()
           }
           ctx.restore()
         }
         const ringOf = (sym: string) => ELEMENT_INFO[sym]?.color ?? '#713f12'
-        // Lone pairs: grouped in pairs around their own atom, starting
-        // opposite the average bond direction. Cl in HCl: 3 lone pairs.
+        // Lone pairs: neat pills in the free directions around their atom,
+        // with a soft halo so they read as "on this atom, not in a bond".
         accounting.perAtom.forEach((row, idx) => {
           if (row.lone <= 0) return
-          const d = drawn.get(idx)
+          const d = screen.get(idx)
           if (!d) return
-          const neighbours = bonds.filter(([a, b]) => a === idx || b === idx)
-            .map(([a, b]) => drawn.get(a === idx ? b : a)).filter(Boolean)
-          let base = -Math.PI / 2
-          if (neighbours.length) {
-            const mx = neighbours.reduce((sum, n) => sum + (n!.cx - d.cx), 0)
-            const my = neighbours.reduce((sum, n) => sum + (n!.cy - d.cy), 0)
-            base = Math.atan2(-my, -mx)
-          }
+          const neighbourAngles = bonds
+            .filter(([a, b]) => a === idx || b === idx)
+            .map(([a, b]) => screen.get(a === idx ? b : a))
+            .filter(Boolean)
+            .map((n) => Math.atan2(n!.cy - d.cy, n!.cx - d.cx))
           const groups = Math.ceil(row.lone / 2)
+          const chosen: number[] = []
           for (let g = 0; g < groups; g++) {
-            const ang = base + (groups === 1 ? 0 : (g / groups) * Math.PI * 2)
-            const orbit = d.radius + 16
-            const gx = d.cx + Math.cos(ang) * orbit
-            const gy = d.cy + Math.sin(ang) * orbit * 0.82
-            const inGroup = Math.min(2, row.lone - g * 2)
-            for (let k = 0; k < inGroup; k++) {
-              const off = inGroup === 1 ? 0 : (k === 0 ? -6 : 6)
-              dot(gx + Math.cos(ang + Math.PI / 2) * off, gy + Math.sin(ang + Math.PI / 2) * off, dotR, ringOf(row.symbol))
+            let bestAngle = -Math.PI / 2
+            let bestScore = -1
+            for (let k = 0; k < 24; k++) {
+              const ang = (k / 24) * Math.PI * 2
+              const distTo = (list: number[]) =>
+                list.length ? Math.min(...list.map((x) => Math.abs(Math.atan2(Math.sin(ang - x), Math.cos(ang - x))))) : Math.PI
+              const score = Math.min(distTo(neighbourAngles), distTo(chosen) * 0.9)
+              if (score > bestScore) { bestScore = score; bestAngle = ang }
             }
+            chosen.push(bestAngle)
           }
+          chosen.forEach((ang, g) => {
+            const orbit = d.radius + (large ? 11 : 14)
+            const gx = d.cx + Math.cos(ang) * orbit
+            const gy = d.cy + Math.sin(ang) * orbit
+            ctx.save()
+            ctx.beginPath()
+            ctx.arc(gx, gy, large ? 10 : 13, 0, Math.PI * 2)
+            ctx.fillStyle = 'rgba(253,224,71,0.13)'
+            ctx.fill()
+            ctx.restore()
+            const inGroup = Math.min(2, row.lone - g * 2)
+            if (inGroup === 2) {
+              pill(gx, gy, ang + Math.PI / 2, ringOf(row.symbol), ringOf(row.symbol))
+            } else {
+              ctx.save()
+              ctx.beginPath()
+              ctx.arc(gx, gy, dotR, 0, Math.PI * 2)
+              ctx.fillStyle = '#fde047'
+              ctx.fill()
+              ctx.lineWidth = 1.4
+              ctx.strokeStyle = ringOf(row.symbol)
+              ctx.stroke()
+              ctx.restore()
+            }
+          })
         })
-        // Shared pairs on bonds, shifted toward the higher-electronegativity
-        // atom (HCl pair sits closer to Cl). Double/triple = 2/3 pairs.
+        // Shared pairs: one pill per pair, centred on the bond midpoint
+        // (nudged a little toward the stronger-pulling atom). Double bond =
+        // two pills, triple = three, lined up with the sticks.
         bonds.forEach(([a, b], bi) => {
           const order = accounting.bondOrders[bi] ?? 0
           if (order <= 0) return
-          const pa = drawn.get(a), pb = drawn.get(b)
-          if (!pa || !pb) return
-          const enA = ELECTRONEGATIVITY[pa.symbol], enB = ELECTRONEGATIVITY[pb.symbol]
+          const pa = screen.get(a)!
+          const pb = screen.get(b)!
+          const enA = ELECTRONEGATIVITY[pa.symbol]
+          const enB = ELECTRONEGATIVITY[pb.symbol]
           let t = 0.5
           if (enA !== undefined && enB !== undefined && enA !== enB) {
-            const shift = Math.min(0.18, Math.abs(enA - enB) * 0.12)
+            const shift = Math.min(0.1, Math.abs(enA - enB) * 0.07)
             t = enB > enA ? 0.5 + shift : 0.5 - shift
           }
           const mx = pa.cx + (pb.cx - pa.cx) * t
           const my = pa.cy + (pb.cy - pa.cy) * t
           const ang = Math.atan2(pb.cy - pa.cy, pb.cx - pa.cx)
-          const px = Math.cos(ang + Math.PI / 2), py = Math.sin(ang + Math.PI / 2)
+          const px = Math.cos(ang + Math.PI / 2)
+          const py = Math.sin(ang + Math.PI / 2)
           for (let k = 0; k < order; k++) {
-            const lane = (k - (order - 1) / 2) * 22
-            dot(mx + px * (lane - 6.5), my + py * (lane - 6.5), dotR, ringOf(pa.symbol))
-            dot(mx + px * (lane + 6.5), my + py * (lane + 6.5), dotR, ringOf(pb.symbol))
+            const lane = (k - (order - 1) / 2) * (large ? 13 : 16)
+            pill(mx + px * lane, my + py * lane, ang, ringOf(pa.symbol), ringOf(pb.symbol))
           }
-          // δ+/δ− + pull arrow on small models so HCl/CO2/NH3 read clearly.
-          if (balls.length <= 4 && enA !== undefined && enB !== undefined && Math.abs(enA - enB) >= 0.4) {
+          if (balls.length <= 8 && enA !== undefined && enB !== undefined && Math.abs(enA - enB) >= 0.4) {
             const stronger = enA > enB ? pa : pb
             const weaker = enA > enB ? pb : pa
             ctx.save()
-            ctx.font = '800 15px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-            ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(2,6,23,0.8)'
+            ctx.font = '800 14px system-ui, sans-serif'
+            ctx.textAlign = 'center'
+            ctx.textBaseline = 'middle'
+            ctx.lineWidth = 4
+            ctx.strokeStyle = 'rgba(2,6,23,0.85)'
             const label = (text: string, d: { cx: number; cy: number; radius: number }, color: string) => {
-              const x = d.cx + px * (d.radius + 20), y = d.cy + py * (d.radius + 20)
-              ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y)
+              const x = d.cx + px * (d.radius + 26)
+              const y = d.cy + py * (d.radius + 26)
+              ctx.strokeText(text, x, y)
+              ctx.fillStyle = color
+              ctx.fillText(text, x, y)
             }
             label('δ−', stronger, '#7dd3fc')
             label('δ+', weaker, '#fda4af')
-            // Pull arrow: shared pair dragged toward stronger atom.
-            const ax = weaker.cx + (stronger.cx - weaker.cx) * 0.32 - px * 22
-            const ay = weaker.cy + (stronger.cy - weaker.cy) * 0.32 - py * 22
-            const bx = weaker.cx + (stronger.cx - weaker.cx) * 0.68 - px * 22
-            const by = weaker.cy + (stronger.cy - weaker.cy) * 0.68 - py * 22
-            const aAng = Math.atan2(by - ay, bx - ax)
-            ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'
-            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by)
-            ctx.lineTo(bx + Math.cos(aAng + 2.7) * 9, by + Math.sin(aAng + 2.7) * 9)
-            ctx.moveTo(bx, by)
-            ctx.lineTo(bx + Math.cos(aAng - 2.7) * 9, by + Math.sin(aAng - 2.7) * 9)
-            ctx.stroke()
             ctx.restore()
           }
         })
-        // Transferred electrons: metal -> nearest non-metal, counted once.
+        // Transferred electrons (ionic): one small dot with an arrow.
         if (accounting.transferredDots > 0) {
-          let slot = 0
           accounting.perAtom.forEach((row, idx) => {
             if (!isMetalSymbol(row.symbol) || row.contributed <= 0) return
-            const from = drawn.get(idx)
-            const targets = [...drawn.entries()].filter(([, d]) => !isMetalSymbol(d.symbol))
+            const from = screen.get(idx)
+            const targets = [...screen.entries()].filter(([, d]) => !isMetalSymbol(d.symbol))
             if (!from || !targets.length) return
             const to = targets.sort((x, y) =>
               ((x[1].cx - from.cx) ** 2 + (x[1].cy - from.cy) ** 2) -
               ((y[1].cx - from.cx) ** 2 + (y[1].cy - from.cy) ** 2))[0]![1]
             for (let k = 0; k < row.contributed; k++) {
-              // Static: the transferred electron rests halfway, arrow shows
-              // the direction. It never travels, loops or disappears.
-              const t = 0.5
-              const side = (slot - (row.contributed - 1) / 2) * 20
-              slot++
+              const side = (k - (row.contributed - 1) / 2) * 16
               const ang = Math.atan2(to.cy - from.cy, to.cx - from.cx)
-              const x = from.cx + (to.cx - from.cx) * t + Math.cos(ang + Math.PI / 2) * side
-              const y = from.cy + (to.cy - from.cy) * t + Math.sin(ang + Math.PI / 2) * side
+              const x = (from.cx + to.cx) / 2 + Math.cos(ang + Math.PI / 2) * side
+              const y = (from.cy + to.cy) / 2 + Math.sin(ang + Math.PI / 2) * side
               ctx.save()
-              ctx.strokeStyle = 'rgba(253,224,71,0.9)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'
+              ctx.strokeStyle = 'rgba(253,224,71,0.9)'
+              ctx.lineWidth = 2
+              ctx.lineCap = 'round'
               ctx.beginPath()
-              ctx.moveTo(x + Math.cos(ang) * 14, y + Math.sin(ang) * 14)
-              ctx.lineTo(x + Math.cos(ang) * 4 + Math.cos(ang + 2.6) * 8, y + Math.sin(ang) * 4 + Math.sin(ang + 2.6) * 8)
-              ctx.moveTo(x + Math.cos(ang) * 14, y + Math.sin(ang) * 14)
-              ctx.lineTo(x + Math.cos(ang) * 4 + Math.cos(ang - 2.6) * 8, y + Math.sin(ang) * 4 + Math.sin(ang - 2.6) * 8)
-              ctx.stroke(); ctx.restore()
-              dot(x, y, 7, ringOf(row.symbol), true)
+              ctx.moveTo(x + Math.cos(ang) * 11, y + Math.sin(ang) * 11)
+              ctx.lineTo(x + Math.cos(ang) * 3 + Math.cos(ang + 2.6) * 6, y + Math.sin(ang) * 3 + Math.sin(ang + 2.6) * 6)
+              ctx.moveTo(x + Math.cos(ang) * 11, y + Math.sin(ang) * 11)
+              ctx.lineTo(x + Math.cos(ang) * 3 + Math.cos(ang - 2.6) * 6, y + Math.sin(ang) * 3 + Math.sin(ang - 2.6) * 6)
+              ctx.stroke()
+              ctx.beginPath()
+              ctx.arc(x, y, 4.5, 0, Math.PI * 2)
+              ctx.fillStyle = '#fde047'
+              ctx.fill()
+              ctx.lineWidth = 1.4
+              ctx.strokeStyle = ringOf(row.symbol)
+              ctx.stroke()
+              ctx.restore()
             }
           })
         }
-        // Metallic sea: exactly the valence electrons, no invented count.
+        // Metallic sea: exactly the valence electrons, small and still.
         for (let k = 0; k < accounting.seaDots; k++) {
           const a = k * 2.4
-          dot(width / 2 + Math.cos(a) * scale * 0.85, height / 2 + Math.sin(a * 1.3) * scale * 0.7, 3.6, '#fde047')
+          ctx.save()
+          ctx.beginPath()
+          ctx.arc(width / 2 + Math.cos(a) * scale * 0.8, height / 2 + Math.sin(a * 1.3) * scale * 0.65, 3, 0, Math.PI * 2)
+          ctx.fillStyle = '#fde047'
+          ctx.fill()
+          ctx.restore()
         }
       }
     }
@@ -430,7 +590,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
     const loop = (now: number) => {
       const dt = Math.min(50, now - last)
       last = now
-      if (autoRef.current && !dragging.current) {
+      if (autoRef.current && !drag.current?.moved) {
         rotation.current.y += dt * 0.00035
         draw()
       }
@@ -445,16 +605,19 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
     const onFullscreen = () => { requestAnimationFrame(() => { resize(); draw() }) }
     document.addEventListener('fullscreenchange', onFullscreen)
     const onMove = (ev: PointerEvent) => {
-      if (!dragging.current) return
-      rotation.current.y += (ev.clientX - dragging.current.px) * 0.012
-      rotation.current.x += (ev.clientY - dragging.current.py) * 0.012
-      dragging.current = { px: ev.clientX, py: ev.clientY }
+      const d = drag.current
+      if (!d) return
+      if (!d.moved && Math.hypot(ev.clientX - d.startX, ev.clientY - d.startY) < 6) return
+      d.moved = true
+      rotation.current.y += (ev.clientX - d.px) * 0.012
+      rotation.current.x += (ev.clientY - d.py) * 0.012
+      d.px = ev.clientX
+      d.py = ev.clientY
       draw()
     }
-    const onUp = () => { dragging.current = null }
+    const onUp = () => { drag.current = null }
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
-    // Expose a redraw for zoom/reset buttons without re-mounting the canvas.
     ;(canvas as HTMLCanvasElement & { __redraw?: () => void }).__redraw = draw
     return () => {
       cancelAnimationFrame(raf)
@@ -470,8 +633,7 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
     canvas?.__redraw?.()
   }
   const changeZoom = (next: number) => {
-    const clamped = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next * 100) / 100))
-    zoomRef.current = clamped
+    zoomRef.current = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(next * 100) / 100))
     requestAnimationFrame(redraw)
   }
   useEffect(() => {
@@ -486,27 +648,46 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
+  const setHover = (indices: readonly number[] | null) => {
+    setHoverBonds(indices)
+    hoverRef.current = indices
+    requestAnimationFrame(redraw)
+  }
+  const stickMark = (lanes: number[]) => (
+    <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true" className="flex-none">
+      {lanes.map((y) => (
+        <line key={y} x1="2" y1={y} x2="32" y2={y} stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      ))}
+    </svg>
+  )
+  const pairMark = (
+    <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true" className="flex-none">
+      <rect x="6" y="1.5" width="22" height="11" rx="5.5" fill="rgba(2,6,23,0.72)" stroke="#fde047" />
+      <circle cx="13" cy="7" r="2.8" fill="#fde047" />
+      <circle cx="21" cy="7" r="2.8" fill="#fde047" />
+    </svg>
+  )
 
   return (
     <div>
-      <p className="font-semibold text-text">3D atom view — drag to rotate</p>
-      <p className="mt-0.5 text-xs">Each ball is one atom, and the letter is its element symbol (C = Carbon, H = Hydrogen, O = Oxygen). A stick between two balls is a bond. Yellow dots are electrons and they stay still — motion is off until you press Rotate. Drag to turn the model yourself.</p>
+      <p className="font-semibold text-text">3D atom view — drag to rotate, tap an atom</p>
+      <p className="mt-0.5 text-xs">Each ball is one atom and the letter is its element symbol (C = Carbon, H = Hydrogen, O = Oxygen). One stick is a single bond, two sticks a double bond, three sticks a triple bond. Motion is off until you press Rotate. Press Show electrons when you want to see the electron pairs.</p>
       <div ref={wrapRef} className="atom-wrap relative fullscreen:flex fullscreen:h-full fullscreen:w-full fullscreen:flex-col fullscreen:bg-[#020617] fullscreen:p-4">
       <canvas
         ref={canvasRef}
         role="img"
         aria-label={`Schematic 3D atom-count model of ${name}: ${composition.rows
           .map((r) => `${r.count} ${r.name}`)
-          .join(', ')}`}
+          .join(', ')}. Tap an atom to see what it bonds to.`}
         className="atom-canvas mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing fullscreen:mt-0 fullscreen:h-auto fullscreen:min-h-0 fullscreen:flex-1 sm:h-[420px]"
         onPointerDown={(ev) => {
           pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
           if (pointers.current.size === 2) {
             const [a, b] = [...pointers.current.values()]
             pinchDist.current = Math.hypot(a!.x - b!.x, a!.y - b!.y)
-            dragging.current = null
+            drag.current = null
           } else {
-            dragging.current = { px: ev.clientX, py: ev.clientY }
+            drag.current = { startX: ev.clientX, startY: ev.clientY, px: ev.clientX, py: ev.clientY, moved: false }
           }
           ev.currentTarget.setPointerCapture?.(ev.pointerId)
         }}
@@ -520,9 +701,49 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
             pinchDist.current = d
           }
         }}
-        onPointerUp={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0 }}
-        onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0 }}
+        onPointerUp={(ev) => {
+          pointers.current.delete(ev.pointerId)
+          pinchDist.current = 0
+          const d = drag.current
+          drag.current = null
+          // A tap (not a drag) selects the nearest atom, or clears on empty space.
+          if (!d || d.moved || pointers.current.size > 0) return
+          const rect = ev.currentTarget.getBoundingClientRect()
+          const x = ev.clientX - rect.left
+          const y = ev.clientY - rect.top
+          let best: number | null = null
+          let bestDist = Infinity
+          for (const [idx, pos] of drawnRef.current) {
+            const dist = Math.hypot(pos.cx - x, pos.cy - y)
+            if (dist <= pos.radius + 10 && dist < bestDist) { best = idx; bestDist = dist }
+          }
+          const next = best === selectedRef.current ? null : best
+          setSelectedAtom(next)
+          selectedRef.current = next
+          requestAnimationFrame(redraw)
+        }}
+        onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0; drag.current = null }}
       />
+      <p className="mt-2 min-h-5 text-sm font-semibold text-text" role="status">
+        {selectedCaption ?? 'Tap an atom to see what it bonds to.'}
+      </p>
+      <ul className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted" aria-label="How to read the 3D model">
+        {composition.rows.map((row) => (
+          <li key={row.symbol} className="inline-flex items-center gap-1.5">
+            <span className="h-3.5 w-3.5 rounded-full border border-black/30" style={{ background: ELEMENT_INFO[row.symbol]!.color }} aria-hidden="true" />
+            {row.symbol} = {row.name}
+          </li>
+        ))}
+        <li className="inline-flex items-center gap-1.5 text-slate-200">{stickMark([7])}<span className="text-muted">single bond</span></li>
+        <li className="inline-flex items-center gap-1.5 text-slate-200">{stickMark([4, 10])}<span className="text-muted">double bond</span></li>
+        <li className="inline-flex items-center gap-1.5 text-slate-200">{stickMark([2.5, 7, 11.5])}<span className="text-muted">triple bond</span></li>
+        {showElectrons && (
+          <>
+            <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on a bond = shared electrons</li>
+            <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on an atom = lone pair</li>
+          </>
+        )}
+      </ul>
       <div className="mt-2.5 flex flex-wrap items-center gap-2 fullscreen:shrink-0" aria-label="3D view controls">
         <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
           {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
@@ -531,15 +752,42 @@ function AtomModel3D({ composition, name, typeLabel }: { composition: Compositio
         <button type="button" aria-label="Toggle bonds" aria-pressed={showBonds} onClick={() => { const v = !showBonds; setShowBonds(v); bondsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
           Bonds {showBonds ? 'on' : 'off'}
         </button>
+        <button type="button" aria-label="Toggle electrons" aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
+          {showElectrons ? 'Hide electrons' : 'Show electrons'}
+        </button>
         <button type="button" aria-label="Fullscreen 3D view" onClick={() => { void wrapRef.current?.requestFullscreen?.().catch(() => undefined) }} className={controlClass}>
           <Maximize2 size={16} aria-hidden="true" /> Fullscreen
         </button>
-        <button type="button" aria-label="Toggle electrons" aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
-          Electrons {showElectrons ? 'on' : 'off'}
-        </button>
       </div>
       </div>
-      <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 rounded-full border border-yellow-900 bg-yellow-300 shadow-[0_0_8px_rgba(253,224,71,0.9)]" aria-hidden="true" /> Yellow dot = electron; the ring colour shows which atom it came from. In every shared pair, 1 electron comes from one atom and 1 from the other. Pairs around an atom are lone pairs; a dot with an arrow is a transferred electron. Every electron is counted exactly once.</p>
+      <div className="mt-3">
+        <p className="text-xs font-semibold text-text">Bonds in plain words — tap or hover a line to highlight it in the model</p>
+        <ul className="mt-1.5 space-y-1">
+          {bondSentences.map((sentence) => {
+            const active = hoverBonds !== null && sentence.indices.every((i) => hoverBonds.includes(i))
+            return (
+              <li key={sentence.key}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onMouseEnter={() => setHover(sentence.indices)}
+                  onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover(sentence.indices)}
+                  onBlur={() => setHover(null)}
+                  onClick={() => setHover(active ? null : sentence.indices)}
+                  className={`min-h-9 w-full rounded-lg border px-3 py-1.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent ${active ? 'border-amber-400/70 bg-amber-400/10 text-text' : 'border-line/60 bg-panel-2/60 text-muted hover:border-accent/60 hover:text-text'}`}
+                >
+                  {sentence.text}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <p className="mt-2 text-xs">{polarLine}</p>
+      </div>
+      {showElectrons && (
+        <p className="mt-2 flex items-center gap-2 text-xs"><span className="inline-block h-3 w-3 flex-none rounded-full border border-yellow-900 bg-yellow-300" aria-hidden="true" /> Yellow dot = electron; the ring colour shows which atom it came from. In every shared pair, 1 electron comes from one atom and 1 from the other. Pairs around an atom are lone pairs; a dot with an arrow is a transferred electron. Every electron is counted exactly once.</p>
+      )}
       <p className="mt-2 text-xs">
         Schematic atom-count model — ball colours/sizes show which elements and how many. It is{' '}
         <strong className="font-semibold text-text">not the exact molecular structure</strong> (a
@@ -992,7 +1240,7 @@ function DetailPage({
       </header>
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <RealWorldPhoto entry={entry} />
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             {composition ? (
@@ -1018,7 +1266,7 @@ function DetailPage({
           </section>
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <FormulaReading entry={entry} />
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             <CompositionDetail entry={entry} />

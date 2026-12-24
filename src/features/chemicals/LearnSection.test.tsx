@@ -3,13 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ACID_BASE_CHEMICALS } from '../../data/acidBaseChemicals.ts'
 import { LearnSection } from './LearnSection.tsx'
-import { LEARN_LESSONS, LEARN_LEVELS } from './learnLessons.ts'
+import { LEARN_LESSONS } from './learnLessons.ts'
 
 describe('Learn lessons data', () => {
-  it('covers basic to advanced with a real example and honest limit in every lesson', () => {
+  it('is one ordered list with a real example and honest limit in every lesson, no level labels', () => {
     expect(LEARN_LESSONS.length).toBeGreaterThanOrEqual(18)
-    for (const level of LEARN_LEVELS) {
-      expect(LEARN_LESSONS.some((l) => l.level === level)).toBe(true)
+    for (const lesson of LEARN_LESSONS) {
+      expect(lesson).not.toHaveProperty('level')
+      expect(`${lesson.title} ${lesson.honestLimit}`).not.toMatch(/\b(Basic|Intermediate|Advanced) lesson\b/)
     }
     const ids = new Set(ACID_BASE_CHEMICALS.map((e) => e.id))
     const lessonIds = new Set<string>()
@@ -32,7 +33,7 @@ describe('Learn lessons data', () => {
 })
 
 describe('LearnSection', () => {
-  it('opens basic first, searches, filters by level, and opens the real example', async () => {
+  it('opens the first lesson, searches, shows no level labels, and opens the real example', async () => {
     const user = userEvent.setup()
     const onOpenEntry = vi.fn()
     render(<LearnSection onBack={() => {}} onOpenEntry={onOpenEntry} />)
@@ -40,6 +41,11 @@ describe('LearnSection', () => {
     expect(screen.getByText(new RegExp(`Showing ${LEARN_LESSONS.length} of ${LEARN_LESSONS.length} lessons`))).toBeVisible()
     // First lesson open by default with honest limit.
     expect(screen.getByText(/Honest limit:/i)).toBeVisible()
+    // No level chips or labels anywhere (Abuzer: remove them).
+    for (const label of [/^Basic/, /^Intermediate/, /^Advanced/, /All levels/i, /Lesson level/i]) {
+      expect(screen.queryByText(label)).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: label })).not.toBeInTheDocument()
+    }
 
     await user.type(screen.getByLabelText(/Search lessons/i), 'lone pair')
     expect(screen.getByText(/Showing 1 of/i)).toBeVisible()

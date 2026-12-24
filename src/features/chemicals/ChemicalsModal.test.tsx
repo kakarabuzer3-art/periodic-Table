@@ -238,12 +238,25 @@ describe('performance paging + detail page mode', () => {
     expect(bonds).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByText(/Electrons — how many are shared/i)).toBeVisible()
     expect(screen.getAllByText(/24 shared pairs/i).length).toBeGreaterThan(0)
+    // Clean default: no electron dots until Show electrons is pressed.
     const electrons = screen.getByRole('button', { name: /Toggle electrons/i })
-    expect(electrons).toHaveAttribute('aria-pressed', 'true')
-    await user.click(electrons)
     expect(electrons).toHaveAttribute('aria-pressed', 'false')
+    expect(electrons).toHaveTextContent(/Show electrons/i)
+    expect(screen.queryByText(/Yellow dot = electron/i)).not.toBeInTheDocument()
+    // Legend + bond sentences in plain words.
+    expect(screen.getAllByText(/single bond/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/double bond/i).length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: /Carbon connects to Oxygen with 7 single bonds/i })).toBeVisible()
+    expect(screen.getByRole('button', { name: /Carbon connects to Hydrogen with 7 single bonds/i })).toBeVisible()
+    expect(screen.getByText(/Tap an atom to see what it bonds to/i)).toBeVisible()
+    expect(screen.getByText(/pulls the shared electrons toward itself/i)).toBeVisible()
+    await user.click(electrons)
+    expect(electrons).toHaveAttribute('aria-pressed', 'true')
+    expect(electrons).toHaveTextContent(/Hide electrons/i)
     expect(screen.getByText(/Electrons of every atom/i)).toBeVisible()
     expect(screen.getByText(/Yellow dot = electron/i)).toBeVisible()
+    expect(screen.getByText(/yellow pair on a bond = shared electrons/i)).toBeVisible()
+    expect(screen.getByText(/yellow pair on an atom = lone pair/i)).toBeVisible()
   })
 
   it('HCl detail: electronegativity panel says Cl pulls, δ− on Cl, H lone 0', async () => {
@@ -272,6 +285,8 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getAllByText(/Cl is the centre and is bonded to every oxygen/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/no O–O bond/i).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/8 shared pairs/i).length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: /Chlorine connects to Oxygen with 3 double bonds and 1 single bond/i })).toBeVisible()
+    expect(screen.getByText(/Oxygen pulls the shared electrons toward itself/i)).toBeVisible()
     // Oxygen's 6 outer electrons explained: 2 in shared pairs + 4 lone.
     expect(screen.getByText(/Where are oxygen's 6 outer electrons/i)).toBeVisible()
     expect(screen.getByText(/2 \+ 4 = 6/i)).toBeVisible()
@@ -308,7 +323,7 @@ describe('performance paging + detail page mode', () => {
     expect(document.querySelector('img')).toBeNull()
   })
 
-  it('Learn button opens basic-to-advanced lessons and example opens its entry', async () => {
+  it('Learn button opens the ordered lessons and example opens its entry', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => undefined} />)
     await user.click(screen.getByRole('button', { name: /Learn: acids, bases & bonding/i }))
