@@ -175,14 +175,18 @@ function seoSiteUrlPlugin(): Plugin {
     },
     transformIndexHtml(html) {
       if (!siteUrl || !canonicalUrl) {
-        return html
+        // Preview/local build: never indexable, matching robots.txt Disallow.
+        return html.replace(
+          /<meta name="robots" content="[^"]*"\s*\/>/,
+          '<meta name="robots" content="noindex, nofollow" />',
+        )
       }
 
       const ogImageUrl = `${siteUrl}/og-image.png`
       const next = html
         .replace(
           /<meta name="robots" content="[^"]*"\s*\/>/,
-          `<meta name="robots" content="index, follow" />\n    <link rel="canonical" href="${canonicalUrl}" />`,
+          `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />\n    <link rel="canonical" href="${canonicalUrl}" />`,
         )
         .replace(
           /<meta property="og:type" content="website"\s*\/>/,
