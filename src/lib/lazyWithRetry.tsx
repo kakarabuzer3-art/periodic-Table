@@ -30,7 +30,7 @@ export function SectionLoadingFallback({ label }: { label: string }) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-[70] grid place-items-center bg-bg/95 p-6 text-center"
+      className="fixed inset-0 z-[70] grid place-items-center bg-ink/95 p-6 text-center"
     >
       <div>
         <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-line border-t-accent" />
@@ -55,13 +55,13 @@ export class SectionErrorBoundary extends Component<BoundaryProps, BoundaryState
   static getDerivedStateFromError(): BoundaryState {
     return { hasError: true }
   }
-  componentDidCatch(_error: Error, _info: ErrorInfo): void {
-    // Visible fallback below is the recovery path; no silent blank screen.
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error(`[${this.props.label}]`, error, info.componentStack)
   }
   render() {
     if (!this.state.hasError) return this.props.children
     return (
-      <div role="alert" className="fixed inset-0 z-[70] grid place-items-center bg-bg/95 p-6 text-center">
+      <div role="alert" className="fixed inset-0 z-[70] grid place-items-center bg-ink/95 p-6 text-center">
         <div className="max-w-md rounded-2xl border border-line bg-panel p-6">
           <p className="text-lg font-bold text-text">{this.props.label} could not load</p>
           <p className="mt-2 text-sm text-muted">

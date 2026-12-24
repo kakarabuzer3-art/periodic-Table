@@ -29,7 +29,8 @@ const SUBSCRIPT_DIGITS: Record<string,string> = {'₀':'0','₁':'1','₂':'2','
 const SUPERSCRIPT: Record<string,string> = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-'}
 export const normalizeEquationText = (t: string): string => t
   .replace(/[₀-₉]/g, (c) => SUBSCRIPT_DIGITS[c] ?? c)
-  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/g, (c) => SUPERSCRIPT[c] ?? c)
+  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+[⁺⁻]/g, (m) => '^' + [...m].map((c) => SUPERSCRIPT[c] ?? c).join(''))
+  .replace(/[⁺⁻]/g, (c) => SUPERSCRIPT[c] ?? c)
   .replace(/−/g, '-').replace(/⇌|↔/g, '->')
 
 export function parseFormula(input: string, validSymbols: ReadonlySet<string>): ParsedFormula {
@@ -41,10 +42,15 @@ export function parseFormula(input: string, validSymbols: ReadonlySet<string>): 
   if (formula === 'e-' || formula === 'e') return { formula: 'e-', counts: {}, charge: -1 }
   // Charge suffix: Ag+, Ba2+, SO4^2-, [Fe(CN)6]4-
   let charge = 0
-  const chargeMatch = formula.match(/\^?(\d*)([+-])$/)
+  // Plain sign = charge 1 (NH4+ is ammonium, not +4). Multi-charge needs
+  // a caret or superscript: Ba^2+, SO4^2-, Ba²⁺. Bracket ions may write
+  // the number directly: [Fe(CN)6]4-.
+  const chargeMatch = formula.match(/\^(\d*)([+-])$/) ?? formula.match(/\](\d+)([+-])$/) ?? formula.match(/([+-])$/)
   if (chargeMatch && /[A-Za-z\])]/.test(formula.slice(0, -chargeMatch[0].length))) {
-    charge = (chargeMatch[1] ? Number(chargeMatch[1]) : 1) * (chargeMatch[2] === '+' ? 1 : -1)
-    formula = formula.slice(0, -chargeMatch[0].length)
+    const digits = chargeMatch.length > 2 ? chargeMatch[1] : ''
+    const sign = chargeMatch[chargeMatch.length - 1]!
+    charge = (digits ? Number(digits) : 1) * (sign === '+' ? 1 : -1)
+    formula = formula.slice(0, -chargeMatch[0].length) + (chargeMatch[0].startsWith(']') ? ']' : '')
   }
   // Hydrate segments: CuSO4·5H2O, CaSO4·1/2H2O, Na2CO3.10H2O
   if (/[·.]/.test(formula)) {
@@ -156,7 +162,10 @@ export function molarMassOf(counts: AtomCounts, massBySymbol: ReadonlyMap<string
 }
 
 const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' }
-export const prettyFormula = (f: string): string => f.replace(/[0-9]/g, (d) => SUB[d] ?? d)
+const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻' }
+export const prettyFormula = (f: string): string => f
+  .replace(/\^(\d*)([+-])$/, (_m, d: string, sign: string) => [...d].map((c) => SUP[c] ?? c).join('') + (SUP[sign] ?? sign))
+  .replace(/([A-Za-z)\]])(\d+)/g, (_m, pre: string, d: string) => pre + [...d].map((c) => SUB[c] ?? c).join(''))
 
 /**
  * Balance "H2 + O2 -> H2O" (also accepts →, =, + separators).

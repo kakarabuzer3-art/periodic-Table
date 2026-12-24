@@ -287,9 +287,6 @@ describe('chemical detail helpers', () => {
     // Hypophosphorous acid: 2x P-H + 1x O-H.
     expect(pairsOf('hypophosphorous-acid').pairs).toMatchObject({ 'H-P': 2, 'H-O': 1, 'O-P': 2 })
     // Ammonium / quaternary hydroxides: ionic, N-H or C-N, OH separate.
-    const nh4oh = pairsOf('ammonium-hydroxide')
-    expect(nh4oh.info.kind).toBe('ionic')
-    expect(nh4oh.pairs).toMatchObject({ 'H-N': 4, 'H-O': 1 })
     const tmah = pairsOf('tetramethylammonium-hydroxide')
     expect(tmah.info.kind).toBe('ionic')
     expect(tmah.pairs).toMatchObject({ 'C-N': 4, 'C-H': 12, 'H-O': 1 })

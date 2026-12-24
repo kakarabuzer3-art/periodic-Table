@@ -111,7 +111,7 @@ export function IsotopeExplorer({ element, file, failed, list, selected, onSelec
           <Row label={<Term id="radioactive-decay">Decay</Term>}>
             {observed.length ? (
               <ul>{observed.map((d, k) => (
-                <li key={k}>{DECAY_LABELS[d.mode] ?? d.mode}{d.intensity !== null ? ` (${d.intensity} %)` : ''}</li>
+                <li key={k}>{DECAY_LABELS[d.mode] ?? d.mode}</li>
               ))}</ul>
             ) : selected.decay.length ? (
               <span className="text-muted">None observed. Some modes are energetically allowed but have never been seen.</span>

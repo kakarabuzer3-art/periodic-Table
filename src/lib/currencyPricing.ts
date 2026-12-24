@@ -68,9 +68,10 @@ export function inferLocaleCurrency(): { code: string; country: string } {
     if (tz && TIMEZONE_TO_CURRENCY[tz]) {
       return TIMEZONE_TO_CURRENCY[tz]
     }
-    if (tz?.startsWith('Europe/')) {
-      return { code: 'EUR', country: 'Eurozone' }
-    }
+    const EURO_ZONES = ['Europe/Berlin','Europe/Paris','Europe/Madrid','Europe/Rome','Europe/Amsterdam','Europe/Brussels','Europe/Vienna','Europe/Dublin','Europe/Lisbon','Europe/Athens','Europe/Helsinki','Europe/Bratislava','Europe/Ljubljana','Europe/Tallinn','Europe/Riga','Europe/Vilnius','Europe/Luxembourg','Europe/Malta','Europe/Nicosia','Europe/Zagreb']
+    if (tz && EURO_ZONES.includes(tz)) return { code: 'EUR', country: 'Eurozone' }
+    if (tz?.startsWith('Australia/')) return { code: 'AUD', country: 'Australia' }
+    if (tz?.startsWith('America/Toronto') || tz?.startsWith('America/Vancouver') || tz?.startsWith('America/Winnipeg') || tz?.startsWith('America/Halifax') || tz?.startsWith('America/Edmonton') || tz?.startsWith('America/St_Johns')) return { code: 'CAD', country: 'Canada' }
     const lang = typeof navigator !== 'undefined' ? navigator.language : ''
     const US_ZONES = ['America/New_York','America/Chicago','America/Denver','America/Phoenix','America/Los_Angeles','America/Anchorage','Pacific/Honolulu','America/Detroit','America/Indiana/Indianapolis','America/Kentucky/Louisville','America/Boise','America/Juneau','America/Nome','America/Sitka','America/Yakutat','America/Menominee','America/North_Dakota/Center']
     if (tz && US_ZONES.includes(tz)) return { code: 'USD', country: 'United States' }
@@ -86,7 +87,7 @@ export function inferLocaleCurrency(): { code: string; country: string } {
   } catch {
     // Ignore Intl errors in restricted environments
   }
-  return { code: 'EUR', country: 'International' }
+  return { code: 'USD', country: 'International' }
 }
 
 /** Formats a USD amount into a clean currency string for the target currency code. */
@@ -104,14 +105,28 @@ export function formatCurrencyAmount(usdAmount: number, currencyCode: string, ra
   }
 }
 
+/** Keep only supported, finite, positive rates — API/cache data is untrusted. */
+export function sanitizeRates(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {}
+  const out: Record<string, number> = {}
+  for (const { code } of SUPPORTED_CURRENCIES) {
+    const v = (raw as Record<string, unknown>)[code]
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1e7) out[code] = v
+  }
+  return out
+}
+
 function readCachedFx(): CachedFx | null {
   try {
     const raw = sessionStorage.getItem(CACHE_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as CachedFx
     // Reuse cache for 30 minutes
-    if (Date.now() - parsed.fetchedAt < 30 * 60 * 1000 && parsed.rates) {
-      return parsed
+    const age = Date.now() - parsed.fetchedAt
+    const rates = sanitizeRates(parsed.rates)
+    const codeOk = SUPPORTED_CURRENCIES.some((c) => c.code === parsed.currencyCode)
+    if (age >= 0 && age < 30 * 60 * 1000 && codeOk && Object.keys(rates).length > 0) {
+      return { ...parsed, rates, countryName: String(parsed.countryName ?? '').slice(0, 60) }
     }
   } catch {
     // Ignore storage errors
@@ -170,7 +185,9 @@ export function useLiveCurrencyPricing(overrideCurrency?: string) {
             time_last_update_utc?: string
           }
           if (fxData.rates) {
-            nextRates = { ...BASELINE_USD_RATES, ...fxData.rates }
+            const clean = sanitizeRates(fxData.rates)
+            if (Object.keys(clean).length === 0) throw new Error('no valid rates')
+            nextRates = { ...BASELINE_USD_RATES, ...clean }
             nextSource = 'live-api'
             nextUpdated = fxData.time_last_update_utc
               ? fxData.time_last_update_utc.replace(' +0000', ' UTC')
@@ -189,6 +206,7 @@ export function useLiveCurrencyPricing(overrideCurrency?: string) {
       setLastUpdated(nextUpdated)
       setIsDetecting(false)
 
+      if (nextSource !== 'live-api') return
       try {
         const toCache: CachedFx = {
           currencyCode: nextCurrency,

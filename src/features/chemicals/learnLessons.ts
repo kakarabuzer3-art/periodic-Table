@@ -62,7 +62,7 @@ export const LEARN_SECTIONS: readonly LearnSectionData[] = [
         ['Pure water (room temperature)', 'About 7', 'Neutral'],
         ['Blood', '7.35–7.45', 'Slightly alkaline'],
         ['Soap solution', '9–10', 'Alkaline'],
-        ['Strong sodium hydroxide solution', '13–14', 'Strongly alkaline'],
+        ['Concentrated sodium hydroxide solution (about 0.1–1 mol/L)', '13–14', 'Alkaline'],
       ],
     },
     examples: [

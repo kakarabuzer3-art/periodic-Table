@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { ACID_BASE_CHEMICALS, CHEMICAL_SECTIONS, countBySection } from './acidBaseChemicals.ts'
 
 describe('Acids, Bases & Chemicals data', () => {
-  it('has exactly three sections: Acids 122 major known, Bases 80 major known, Chemicals 198 major known (400 total)', () => {
+  it('has exactly three sections: Acids 122 major known, Bases 79 major known, Chemicals 198 major known (399 total)', () => {
     expect(CHEMICAL_SECTIONS.map((s) => s.label)).toEqual(['Acids', 'Bases', 'Chemicals'])
     expect(countBySection('acids')).toBe(122)
     expect(countBySection('acids')).toBeGreaterThanOrEqual(105)
     expect(countBySection('acids')).toBeGreaterThanOrEqual(90)
-    expect(countBySection('bases')).toBe(80)
+    expect(countBySection('bases')).toBe(79)
     expect(countBySection('bases')).toBeGreaterThanOrEqual(65)
     expect(countBySection('chemicals')).toBe(198)
     expect(countBySection('chemicals')).toBeGreaterThanOrEqual(140)
-    expect(ACID_BASE_CHEMICALS).toHaveLength(400)
+    expect(ACID_BASE_CHEMICALS).toHaveLength(399)
   })
 
   it('has unique ids and complete beginner fields on every entry', () => {
@@ -43,7 +43,7 @@ describe('Acids, Bases & Chemicals data', () => {
   })
 
   it('labels mixtures as mixtures with no single formula', () => {
-    const mixtureIds = ['lpg', 'petrol', 'diesel', 'crude-oil', 'natural-gas', 'soap', 'magic-acid', 'aqua-regia', 'dna', 'rna', 'humic-acid', 'tannic-acid', 'hyaluronic-acid', 'phosphazene-base', 'grignard-reagents', 'bleaching-powder', 'litmus', 'omega-3']
+    const mixtureIds = ['lpg', 'petrol', 'diesel', 'crude-oil', 'natural-gas', 'soap', 'magic-acid', 'aqua-regia', 'humic-acid', 'tannic-acid', 'bleaching-powder', 'litmus']
     for (const id of mixtureIds) {
       const entry = ACID_BASE_CHEMICALS.find((e) => e.id === id)
       expect(entry, id).toBeDefined()
@@ -55,8 +55,19 @@ describe('Acids, Bases & Chemicals data', () => {
     for (const e of ACID_BASE_CHEMICALS) {
       expect(e).not.toHaveProperty('molarMass')
       expect(e).not.toHaveProperty('molarMassGmol')
-      if (!e.isMixture) expect(e.formula, e.id).toBeTruthy()
+      if (!e.isMixture && !e.formKind) expect(e.formula, e.id).toBeTruthy()
     }
+  })
+
+  it('labels polymers/classes/materials honestly, not as mixtures', () => {
+    const byId = (id: string) => ACID_BASE_CHEMICALS.find((e) => e.id === id)
+    for (const id of ['dna', 'rna', 'graphene', 'pvc', 'cellulose']) {
+      expect(byId(id)?.isMixture, id).toBeUndefined()
+      expect(byId(id)?.formKind, id).toBeTruthy()
+      expect(byId(id)?.formula, id).toBeNull()
+    }
+    expect(byId('dna')?.formKind).toBe('polymer')
+    expect(byId('graphene')?.formKind).toBe('material')
   })
 
   it('only gives approximate pH, with its condition named', () => {
@@ -105,9 +116,10 @@ describe('major known bases expansion + acid gap-fill', () => {
     expect(byId('pyridine')?.formula).toBe('C5H5N')
     expect(byId('dbu')?.typeLabel).toMatch(/Superbases/)
     expect(byId('aluminium-hydroxide')?.what).toMatch(/amphoteric/i)
-    expect(byId('ammonium-hydroxide')?.what).toMatch(/ammonia gas dissolved/i)
+    expect(byId('ammonia')?.what).toMatch(/not two different chemicals/i)
+    expect(byId('ammonium-hydroxide')).toBeUndefined()
     expect(byId('silver-hydroxide')?.what).toMatch(/unstable/i)
-    expect(byId('grignard-reagents')?.isMixture).toBe(true)
+    expect(byId('grignard-reagents')?.formKind).toBe('class')
     expect(byId('grignard-reagents')?.formula).toBeNull()
   })
 
@@ -129,14 +141,14 @@ describe('major known chemicals expansion', () => {
       expect(chemicals.some((e) => e.typeLabel.startsWith(g)), g).toBe(true)
     }
     const byId = (id: string) => chemicals.find((e) => e.id === id)
-    expect(byId('pvc')?.isMixture).toBe(true)
+    expect(byId('pvc')?.formKind).toBe('polymer')
     expect(byId('pvc')?.formula).toBeNull()
     expect(byId('pvc')?.typeLabel).toMatch(/Plastics & polymers/)
     expect(byId('paracetamol')?.formula).toBe('C8H9NO2')
     expect(byId('paracetamol')?.safety).toMatch(/liver/i)
     expect(byId('steel')?.isMixture).toBe(true)
     expect(byId('steel')?.what).toMatch(/iron alloyed/i)
-    expect(byId('asbestos')?.isMixture).toBe(true)
+    expect(byId('asbestos')?.formKind).toBe('material')
     expect(byId('asbestos')?.safety).toMatch(/banned/i)
     expect(byId('asbestos')?.safety).toMatch(/mesothelioma/i)
     expect(byId('ddt')?.typeLabel).toMatch(/Industry & lab/)

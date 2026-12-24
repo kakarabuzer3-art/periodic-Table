@@ -2563,9 +2563,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -2601,9 +2601,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -2639,9 +2639,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -2716,9 +2716,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Highly Reactive Alkali Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$45.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Sealed steel drums under paraffin oil",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -2754,9 +2754,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "industrial-chemical",
     "commercialStatusLabel": "Industrial Alloying Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$18.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -2800,9 +2800,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -2846,9 +2846,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -2892,9 +2892,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -2984,9 +2984,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3030,9 +3030,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3076,9 +3076,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3122,9 +3122,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3260,9 +3260,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3306,9 +3306,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3352,9 +3352,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3398,9 +3398,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3444,9 +3444,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Strategic Rare Earth Tech Element",
     "priceBenchmark": {
-      "formattedPrice": "~$95.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Vacuum sealed 1 kg ingots / 25 kg oxide drums",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3482,9 +3482,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3520,9 +3520,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3558,9 +3558,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3596,9 +3596,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3634,9 +3634,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3672,9 +3672,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3710,9 +3710,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3860,9 +3860,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3898,9 +3898,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3936,9 +3936,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -3974,9 +3974,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -4012,9 +4012,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "major-commodity",
     "commercialStatusLabel": "Refined Commercial Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$15.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -4089,9 +4089,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "critical-tech-metal",
     "commercialStatusLabel": "Highly Reactive Alkali Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$45.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Sealed steel drums under paraffin oil",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -4127,9 +4127,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "industrial-chemical",
     "commercialStatusLabel": "Industrial Alloying Metal",
     "priceBenchmark": {
-      "formattedPrice": "~$18.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "1 kg vacuum cast ingots",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -4166,9 +4166,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "nuclear-fuel",
     "commercialStatusLabel": "Strategic Radioactive Actinoid",
     "priceBenchmark": {
-      "formattedPrice": "~$120.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Regulated lead transport flasks / sealed hot-cell capsules",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -4205,9 +4205,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "nuclear-fuel",
     "commercialStatusLabel": "Strategic Radioactive Actinoid",
     "priceBenchmark": {
-      "formattedPrice": "~$120.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Regulated lead transport flasks / sealed hot-cell capsules",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {
@@ -4244,9 +4244,9 @@ export const ELEMENT_SPECIMENS: readonly ElementSpecimen[] = [
     "commercialStatus": "nuclear-fuel",
     "commercialStatusLabel": "Strategic Radioactive Actinoid",
     "priceBenchmark": {
-      "formattedPrice": "~$120.00 / kg",
+      "formattedPrice": "No verified market price",
       "standardTradeUnit": "Regulated lead transport flasks / sealed hot-cell capsules",
-      "marketNote": "Indicative global commercial benchmark"
+      "marketNote": "No sourced benchmark with date and form — price not stated"
     }
   },
   {

@@ -3,12 +3,12 @@ import { ACID_BASE_CHEMICALS } from './acidBaseChemicals.ts'
 import { CHEMICAL_PHOTOS, CHEMICAL_PHOTO_COUNT } from './chemicalPhotosData.ts'
 
 describe('chemical real-world photos', () => {
-  it('covers 308 of 400 entries with honest gaps for the rest', () => {
-    expect(ACID_BASE_CHEMICALS).toHaveLength(400)
+  it('covers 308 of 399 entries with honest gaps for the rest', () => {
+    expect(ACID_BASE_CHEMICALS).toHaveLength(399)
     expect(CHEMICAL_PHOTO_COUNT).toBe(308)
     expect(Object.keys(CHEMICAL_PHOTOS)).toHaveLength(308)
     const bases = ACID_BASE_CHEMICALS.filter((e) => e.section === 'bases')
-    expect(bases).toHaveLength(80)
+    expect(bases).toHaveLength(79)
     expect(bases.filter((e) => CHEMICAL_PHOTOS[e.id])).toHaveLength(45)
   })
 

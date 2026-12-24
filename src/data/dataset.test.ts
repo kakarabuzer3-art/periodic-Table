@@ -222,7 +222,7 @@ describe('physical consistency of the data', () => {
     // V/Cd/Pm scraping artefacts are now replaced by audited namedBy overrides (2026-12-18).
     expect(datasetMeta.corrections.filter((c) => /namedBy/.test(c))).toHaveLength(0)
     // CIAAW/NUBASE2020 mass numbers replaced two outdated mendeleev values.
-    expect(datasetMeta.corrections.filter((c) => /mass number/.test(c)).map((c) => c.split(':')[0])).toEqual(['Mt', 'Rg'])
+    expect(datasetMeta.corrections.filter((c) => /mass number/.test(c)).map((c) => c.split(':')[0])).toEqual(['Lr', 'Sg', 'Bh', 'Mt', 'Rg', 'Mc'])
     expect(getElementBySymbol('Mt')!.atomicMass).toEqual({ kind: 'massNumber', value: 278 })
     expect(getElementBySymbol('Rg')!.atomicMass).toEqual({ kind: 'massNumber', value: 282 })
   })

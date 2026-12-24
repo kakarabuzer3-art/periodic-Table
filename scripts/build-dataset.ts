@@ -280,13 +280,13 @@ const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
   Au: { occurrence: 'Found in veins in the crust, with copper ore and native gold, and in river gravels.' },
   Bi: { occurrence: 'It can be found free in nature and in minerals like bismuthinite (Bi2S3) and bismuth ochre (Bi2O3).' },
   Pa: { year: 1913, discoverers: 'Kasimir Fajans and Oswald Göhring (Pa-234m, 1913); Otto Hahn, Lise Meitner, Frederick Soddy and John Cranston isolated Pa-231 in 1917–18', location: 'Germany/England', namedBy: 'Otto Hahn and Lise Meitner', occurrence: 'Occurs naturally in trace amounts in uranium ores.' },
-  He: { namedBy: 'Edward Frankland and Norman Lockyer' },
+  He: { location: 'England/Sweden', occurrence: 'Found in natural gas deposits and in air at about 5.24 parts per million. Constantly lost to space; replenished by radioactive decay (alpha particles).', discoverers: 'Sir William Ramsay (isolated from cleveite, 1895); Per Teodor Cleve and Nils Langlet independently the same year', namedBy: 'Edward Frankland and Norman Lockyer' },
   Li: { namedBy: 'Johan August Arfwedson and Jöns Jacob Berzelius' },
   B: { namedBy: 'Humphry Davy' },
   Ne: { namedBy: 'William Ramsay and Morris Travers' },
   Na: { namedBy: 'Humphry Davy' },
   Mg: { namedBy: 'Humphry Davy' },
-  Ar: { namedBy: 'Lord Rayleigh and William Ramsay' },
+  Ar: { location: 'England', namedBy: 'Lord Rayleigh and William Ramsay' },
   K: { namedBy: 'Humphry Davy' },
   Ca: { namedBy: 'Humphry Davy' },
   Sc: { namedBy: 'Lars Fredrik Nilson' },
@@ -296,7 +296,7 @@ const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
   Zn: { namedBy: 'Paracelsus' },
   Ga: { namedBy: 'Paul Émile Lecoq de Boisbaudran' },
   Ge: { namedBy: 'Clemens Winkler' },
-  Se: { namedBy: 'Jöns Jacob Berzelius' },
+  Se: { year: 1817, discoverers: 'Jöns Jacob Berzelius', namedBy: 'Jöns Jacob Berzelius' },
   Br: { namedBy: 'Joseph Anglada (adopted by Antoine Jérôme Balard)' },
   Kr: { namedBy: 'William Ramsay and Morris Travers' },
   Rb: { namedBy: 'Robert Bunsen and Gustav Kirchhoff' },
@@ -337,7 +337,7 @@ const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
   Tl: { namedBy: 'William Crookes' },
   Po: { namedBy: 'Marie Skłodowska-Curie and Pierre Curie' },
   At: { namedBy: 'Dale R. Corson, Kenneth Ross MacKenzie and Emilio Segrè' },
-  Rn: { namedBy: 'Curt Schmidt' },
+  Rn: { year: 1900, discoverers: 'Friedrich Ernst Dorn', namedBy: 'Curt Schmidt' },
   Fr: { namedBy: 'Marguerite Perey' },
   Ra: { namedBy: 'Marie Skłodowska-Curie and Pierre Curie' },
   Ac: { namedBy: 'André-Louis Debierne' },
@@ -345,23 +345,23 @@ const HISTORY_OVERRIDES: Record<string, HistoryOverride> = {
   U: { namedBy: 'Martin Heinrich Klaproth' },
   Np: { namedBy: 'Edwin McMillan' },
   Pu: { namedBy: 'Glenn Seaborg, Joseph Kennedy, Edwin McMillan and Arthur Wahl' },
-  Am: { namedBy: 'Glenn T. Seaborg (proposed)' },
+  Am: { year: 1944, discoverers: 'Glenn T. Seaborg, Ralph A. James, Leon O. Morgan and Albert Ghiorso', namedBy: 'Glenn T. Seaborg (proposed)' },
   Cm: { namedBy: 'Glenn T. Seaborg (proposed)' },
   Bk: { namedBy: 'Stanley Thompson, Albert Ghiorso and Glenn Seaborg' },
   Cf: { namedBy: 'Stanley Thompson, Kenneth Street Jr., Albert Ghiorso and Glenn Seaborg' },
   Es: { namedBy: 'Berkeley–Argonne–Los Alamos discoverers' },
-  Fm: { namedBy: 'Berkeley–Argonne–Los Alamos discoverers' },
+  Fm: { year: 1952, discoverers: 'Berkeley–Argonne–Los Alamos teams (found in 1952 hydrogen-bomb debris; announced 1955)', namedBy: 'Berkeley–Argonne–Los Alamos discoverers' },
   Md: { namedBy: 'Albert Ghiorso, Bernard Harvey, Gregory Choppin, Stanley Thompson and Glenn Seaborg' },
   No: { year: 1958, discoverers: 'Lawrence Berkeley Laboratory (1958; 1957 Stockholm claim was not confirmed)', location: 'United States', namedBy: 'Nobel Institute team, Stockholm' },
   Lr: { namedBy: 'Albert Ghiorso, Torbjørn Sikkeland, Almon Larsh and Robert Latimer' },
   Rf: { namedBy: 'Lawrence Berkeley Laboratory team' },
   Db: { namedBy: 'IUPAC' },
   Sg: { namedBy: 'Lawrence Berkeley Laboratory team' },
-  Bh: { namedBy: 'GSI discoverers (IUPAC final form)' },
+  Bh: { occurrence: 'Made by bombarding bismuth-209 with chromium-54 (GSI, 1981).', year: 1981, discoverers: 'GSI Darmstadt team led by Peter Armbruster and Gottfried Münzenberg (first unequivocal synthesis; a 1976 Dubna claim was not confirmed)', location: 'Germany', namedBy: 'GSI discoverers (IUPAC final form)' },
   Hs: { namedBy: 'GSI discoverers' },
   Mt: { namedBy: 'GSI discoverers' },
-  Ds: { namedBy: 'GSI discoverers (Sigurd Hofmann team)' },
-  Rg: { namedBy: 'GSI discoverers' },
+  Ds: { occurrence: 'Made by bombarding lead-208 with nickel-62 (GSI, 1994).', namedBy: 'GSI discoverers (Sigurd Hofmann team)' },
+  Rg: { occurrence: 'Made by bombarding bismuth-209 with nickel-64 (GSI, 1994).', namedBy: 'GSI discoverers' },
   Cn: { namedBy: 'GSI discoverers' },
   Nh: { year: 2003, discoverers: 'RIKEN (first synthesis 2003; recognised 2015)', location: 'Japan', namedBy: 'RIKEN discoverers (Kosuke Morita team)' },
   Fl: { namedBy: 'JINR Dubna–Lawrence Livermore discoverers' },
@@ -411,10 +411,13 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
     const candidates = ciaaw.radioactiveMassNumbers[symbol]
     if (!candidates?.length) throw new Error(`${symbol}: no CIAAW mass number`)
     const previous = Math.round(m.atomic_weight)
-    const chosen = candidates.includes(previous) ? previous : candidates[candidates.length - 1]!
+    // Bracket mass number = longest-lived known isotope (standard periodic-table convention),
+    // not whichever older evaluation happened to print.
+    const LONGEST_LIVED: Record<string, number> = { Tc: 98, Lr: 266, Sg: 269, Bh: 270, Mc: 290 }
+    const chosen = LONGEST_LIVED[symbol] ?? (candidates.includes(previous) ? previous : candidates[candidates.length - 1]!)
     if (chosen !== previous) corrections.push(`${symbol}: mass number ${previous} (mendeleev, older evaluation) replaced by ${chosen} (CIAAW, NUBASE2020)`)
     atomicMass = { kind: 'massNumber', value: chosen }
-    if (candidates.length > 1) atomicMassNote = `CIAAW lists several equally long-lived isotopes (${candidates.join(', ')}); ${chosen} is shown.`
+    if (candidates.length > 1) atomicMassNote = `No standard atomic weight. CIAAW lists mass numbers ${candidates.join(', ')}; ${chosen} (longest-lived known isotope) is shown.`
   } else if (cw.kind === 'value') {
     atomicMass = { kind: 'standard', value: cw.value, uncertainty: Number(cw.uncertainty.toPrecision(6)) }
     const prev = m.atomic_weight
@@ -510,7 +513,7 @@ const elements = CANONICAL_ELEMENTS.map(([symbol, name], i) => {
   const ancient = (HISTORY_OVERRIDES[symbol]?.ancient ?? /known to the ancients/i.test(m.discoverers ?? ''))
   // Common oxidation states corrected where upstream emphasis misleads:
   // Cu +1/+2, Au +1/+3, U +4/+6, Re +4/+7 are the textbook-common ones.
-  const OX_COMMON_FIX: Record<string, number[]> = { Cu: [1, 2], Au: [1, 3], U: [4, 6], Re: [4, 7] }
+  const OX_COMMON_FIX: Record<string, number[]> = { Cu: [1, 2], Au: [1, 3], U: [4, 6], Re: [4, 7], V: [2, 3, 4, 5] }
   const oxCommon = OX_COMMON_FIX[symbol] ?? m.oxidationStates.filter(([, c]) => c === 'main').map(([n]) => n).sort((a, b) => a - b)
   const oxOther = m.oxidationStates.map(([n]) => n).filter((n) => !oxCommon.includes(n)).sort((a, b) => a - b)
   const clean = (t: string | null) => (t && t.trim() !== '' ? t.replace(/\s+/g, ' ').trim() : null)

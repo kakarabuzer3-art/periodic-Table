@@ -353,8 +353,12 @@
    "Ts: upstream \"unknown, probably metalloid\" vs this app \"halogen\""
   ],
   "corrections": [
+   "Lr: mass number 262 (mendeleev, older evaluation) replaced by 266 (CIAAW, NUBASE2020)",
+   "Sg: mass number 271 (mendeleev, older evaluation) replaced by 269 (CIAAW, NUBASE2020)",
+   "Bh: mass number 274 (mendeleev, older evaluation) replaced by 270 (CIAAW, NUBASE2020)",
    "Mt: mass number 276 (mendeleev, older evaluation) replaced by 278 (CIAAW, NUBASE2020)",
-   "Rg: mass number 281 (mendeleev, older evaluation) replaced by 282 (CIAAW, NUBASE2020)"
+   "Rg: mass number 281 (mendeleev, older evaluation) replaced by 282 (CIAAW, NUBASE2020)",
+   "Mc: mass number 288 (mendeleev, older evaluation) replaced by 290 (CIAAW, NUBASE2020)"
   ],
   "notes": [
    "Atomic weights are the CIAAW 2024 table. Fourteen elements have intervals (H, Li, B, C, N, O, Mg, Si, S, Cl, Ar, Br, Tl, Pb); a single conventional value is stored beside each interval and always labelled as conventional.",
@@ -574,13 +578,13 @@
    "namedBy": "Edward Frankland and Norman Lockyer",
    "discovery": {
     "year": 1895,
-    "discoverers": "Sir William Ramsay, Nils Langet, P.T.Cleve",
-    "location": "Scotland/Sweden",
+    "discoverers": "Sir William Ramsay (isolated from cleveite, 1895); Per Teodor Cleve and Nils Langlet independently the same year",
+    "location": "England/Sweden",
     "ancient": false
    },
    "nameOrigin": "Greek: hêlios (sun).",
    "uses": "Used in balloons, deep sea diving & welding. Also used in very low temperature research.",
-   "occurrence": "Found in natural gas deposits & in the air (5 parts per billion) Constantly lost to space; replenished by radioactive decay (alpha particles).",
+   "occurrence": "Found in natural gas deposits and in air at about 5.24 parts per million. Constantly lost to space; replenished by radioactive decay (alpha particles).",
    "abundanceCrustMgPerKg": 0.008,
    "abundanceSeaMgPerKg": 0.000007000000000000001,
    "thermalConductivityWPerMK": 0.152,
@@ -4089,7 +4093,7 @@
    "discovery": {
     "year": 1894,
     "discoverers": "Sir William Ramsay, Baron Rayleigh",
-    "location": "Scotland",
+    "location": "England",
     "ancient": false
    },
    "nameOrigin": "Greek: argos (inactive).",
@@ -5293,16 +5297,16 @@
    "thermalConductivityWPerMK": 30.7,
    "oxidationStates": {
     "common": [
+     2,
+     3,
+     4,
      5
     ],
     "other": [
      -3,
      -1,
      0,
-     1,
-     2,
-     3,
-     4
+     1
     ]
    },
    "ionizationEnergy1": {
@@ -7961,8 +7965,8 @@
    "electronConfigurationConfirmed": true,
    "namedBy": "Jöns Jacob Berzelius",
    "discovery": {
-    "year": 1818,
-    "discoverers": "Jöns Berzelius",
+    "year": 1817,
+    "discoverers": "Jöns Jacob Berzelius",
     "location": "Sweden",
     "ancient": false
    },
@@ -10248,7 +10252,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (97, 98); 98 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 97, 98; 98 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",
@@ -20617,7 +20621,7 @@
    "electronConfigurationConfirmed": true,
    "namedBy": "Curt Schmidt",
    "discovery": {
-    "year": 1898,
+    "year": 1900,
     "discoverers": "Friedrich Ernst Dorn",
     "location": "Germany",
     "ancient": false
@@ -22806,8 +22810,8 @@
    "electronConfigurationConfirmed": true,
    "namedBy": "Glenn T. Seaborg (proposed)",
    "discovery": {
-    "year": 1945,
-    "discoverers": "G.T.Seaborg, R.A.James, L.O.Morgan, A.Ghiorso",
+    "year": 1944,
+    "discoverers": "Glenn T. Seaborg, Ralph A. James, Leon O. Morgan and Albert Ghiorso",
     "location": "United States",
     "ancient": false
    },
@@ -24037,8 +24041,8 @@
    "electronConfigurationConfirmed": true,
    "namedBy": "Berkeley–Argonne–Los Alamos discoverers",
    "discovery": {
-    "year": 1953,
-    "discoverers": "Argonne, Los Alamos, U of Calif",
+    "year": 1952,
+    "discoverers": "Berkeley–Argonne–Los Alamos teams (found in 1952 hydrogen-bomb debris; announced 1955)",
     "location": "United States",
     "ancient": false
    },
@@ -24746,7 +24750,7 @@
    "classificationNote": "Group 3 membership is disputed. This table shows Ac-Lr as the actinoid row, so Lr sits there although its electron configuration is d-block. IUPAC’s 2021 provisional recommendation puts Lu and Lr in group 3 under Sc and Y.",
    "atomicMass": {
     "kind": "massNumber",
-    "value": 262
+    "value": 266
    },
    "phase": "Solid",
    "appearance": null,
@@ -24876,7 +24880,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (262, 266); 262 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 262, 266; 266 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",
@@ -25480,7 +25484,7 @@
    "classificationBasis": "established",
    "atomicMass": {
     "kind": "massNumber",
-    "value": 271
+    "value": 269
    },
    "phase": "Solid",
    "appearance": null,
@@ -25613,7 +25617,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (269, 271); 271 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 269, 271; 269 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",
@@ -25727,7 +25731,7 @@
    "classificationBasis": "established",
    "atomicMass": {
     "kind": "massNumber",
-    "value": 274
+    "value": 270
    },
    "phase": "Solid",
    "appearance": null,
@@ -25754,14 +25758,14 @@
    "electronConfigurationConfirmed": false,
    "namedBy": "GSI discoverers (IUPAC final form)",
    "discovery": {
-    "year": 1976,
-    "discoverers": "Heavy Ion Research Laboratory (HIRL)",
+    "year": 1981,
+    "discoverers": "GSI Darmstadt team led by Peter Armbruster and Gottfried Münzenberg (first unequivocal synthesis; a 1976 Dubna claim was not confirmed)",
     "location": "Germany",
     "ancient": false
    },
    "nameOrigin": "Named in honor of Niels Bohr",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Obtained by bombarding bismuth-204 with chromium-54.",
+   "occurrence": "Made by bombarding bismuth-209 with chromium-54 (GSI, 1981).",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
@@ -25860,7 +25864,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (270, 274); 274 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 270, 274; 270 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",
@@ -26107,7 +26111,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (269, 270); 269 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 269, 270; 269 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",
@@ -26313,7 +26317,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (277, 278); 278 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 277, 278; 278 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",
@@ -26463,7 +26467,7 @@
    },
    "nameOrigin": "Named after the city of Darmstadt, Germany where GSI Helmholtz Centre for Heavy Ion Research is located.",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Made by bombarding bismuth-209 with nickel-62.",
+   "occurrence": "Made by bombarding lead-208 with nickel-62 (GSI, 1994).",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
@@ -26663,7 +26667,7 @@
    },
    "nameOrigin": "Named in honor of the physicist Wilhelm Roentgen.",
    "uses": "It has no significant commercial applications.",
-   "occurrence": "Made by bombarding bismuth-209 with nickel-60.",
+   "occurrence": "Made by bombarding bismuth-209 with nickel-64 (GSI, 1994).",
    "abundanceCrustMgPerKg": null,
    "abundanceSeaMgPerKg": null,
    "thermalConductivityWPerMK": null,
@@ -27016,7 +27020,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (285, 286); 286 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 285, 286; 286 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",
@@ -27184,7 +27188,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (289, 290); 289 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 289, 290; 289 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",
@@ -27302,7 +27306,7 @@
    "classificationNote": "Too few atoms have been studied to confirm this category; it follows from the element’s position and theory.",
    "atomicMass": {
     "kind": "massNumber",
-    "value": 288
+    "value": 290
    },
    "phase": "Solid",
    "appearance": null,
@@ -27352,7 +27356,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (288, 289, 290); 288 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 288, 289, 290; 290 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",
@@ -27523,7 +27527,7 @@
     "atomicMass": {
      "sourceId": "ciaaw-radioactive",
      "status": "critically-evaluated",
-     "note": "CIAAW lists several equally long-lived isotopes (291, 292, 293); 293 is shown."
+     "note": "No standard atomic weight. CIAAW lists mass numbers 291, 292, 293; 293 (longest-lived known isotope) is shown."
     },
     "classification": {
      "sourceId": "app-rules",

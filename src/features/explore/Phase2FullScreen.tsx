@@ -338,7 +338,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="Live Testing — Phase 2, full-screen 3D lab"
-      className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-ink text-text"
+      className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-ink text-text lg:overflow-hidden"
     >
       {/* Header — always visible, Close always reachable. */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-panel px-4 py-3 sm:px-6">
@@ -560,10 +560,10 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
             </p>
           </div>
 
-          <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <main className="flex flex-col lg:min-h-0 lg:flex-1 lg:flex-row">
             {/* 3D view (or the 2D fallback). Drag rotates, wheel zooms. */}
             <div
-              className="relative min-h-[45vh] flex-1 touch-none select-none lg:min-h-0"
+              className="relative h-[45vh] shrink-0 touch-none select-none lg:h-auto lg:min-h-0 lg:flex-1"
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
@@ -642,7 +642,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
             {/* Section-wise panels — hidden by the Labels toggle.
                 Each panel shows only when its section is on. */}
             {labelsOn && (
-              <aside className="w-full shrink-0 space-y-3 overflow-y-auto border-t border-line bg-panel p-4 sm:p-5 lg:w-80 lg:border-l lg:border-t-0">
+              <aside className="w-full shrink-0 space-y-3 border-t border-line bg-panel p-4 sm:p-5 lg:w-80 lg:overflow-y-auto lg:border-l lg:border-t-0">
                 {!anyOn && (
                   <p className="text-sm leading-relaxed text-muted">
                     All sections are off. Pick a section above — All, Bonding, Shells, Electrons or Ionization Energy —
