@@ -609,19 +609,15 @@ export function atomBalls(composition: Composition): { balls: AtomBall[]; scaled
   }
   balls.sort((a, b) => (a.symbol === 'H' ? 1 : 0) - (b.symbol === 'H' ? 1 : 0))
   const n = balls.length
-  if (n > 1 && n <= 16 && !scaled) {
+  if (n > 1) {
+    // Every molecule is laid out from its bond graph — never a random ball
+    // scatter. Glucose (24 atoms) used to fall into a Fibonacci ball where
+    // bonded atoms sat far apart and unrelated atoms overlapped, so the
+    // sticks crossed everywhere and a beginner could not follow any bond.
     layoutFromBondGraph(balls)
+    if (n > 12) relaxLayout(balls)
     return { balls, scaled }
   }
-  balls.forEach((ball, i) => {
-    const t = n === 1 ? 0.5 : i / (n - 1)
-    const phi = Math.acos(1 - 2 * t)
-    const theta = Math.PI * (1 + Math.sqrt(5)) * i
-    const r = n === 1 ? 0 : 0.35 + 0.65 * Math.cbrt(t)
-    ball.x = r * Math.sin(phi) * Math.cos(theta)
-    ball.y = r * Math.cos(phi)
-    ball.z = r * Math.sin(phi) * Math.sin(theta)
-  })
   return { balls, scaled }
 }
 
@@ -735,6 +731,70 @@ function layoutFromBondGraph(balls: AtomBall[]): void {
     }
     component++
   }
+}
+
+/**
+ * Deterministic tidy-up for larger molecules (glucose and up): bonded atoms
+ * settle at one clear stick length, non-bonded atoms push apart so no two
+ * balls overlap, and the shape stays mostly in one plane (small z kept for
+ * 3D depth) so the default view reads like a clean ball-and-stick diagram.
+ * Same input always gives the same layout — no randomness, no motion.
+ */
+function relaxLayout(balls: AtomBall[]): void {
+  const bonds = schematicBonds(balls, 'covalent')
+  const n = balls.length
+  const bonded = new Set(bonds.map(([a, b]) => Math.min(a, b) * 1000 + Math.max(a, b)))
+  const isH = balls.map((b) => b.symbol === 'H')
+  const pos = new Float64Array(n * 3)
+  balls.forEach((b, i) => { pos[i * 3] = b.x; pos[i * 3 + 1] = b.y; pos[i * 3 + 2] = b.z * 0.5 })
+  const force = new Float64Array(n * 3)
+  const iterations = n <= 30 ? 170 : 120
+  for (let iter = 0; iter < iterations; iter++) {
+    force.fill(0)
+    for (const [a, b] of bonds) {
+      const dx = pos[b * 3]! - pos[a * 3]!
+      const dy = pos[b * 3 + 1]! - pos[a * 3 + 1]!
+      const dz = pos[b * 3 + 2]! - pos[a * 3 + 2]!
+      const len = Math.hypot(dx, dy, dz) || 0.001
+      const target = isH[a] || isH[b] ? 0.56 : 0.68
+      const k = ((len - target) / len) * 0.08
+      force[a * 3]! += dx * k; force[a * 3 + 1]! += dy * k; force[a * 3 + 2]! += dz * k
+      force[b * 3]! -= dx * k; force[b * 3 + 1]! -= dy * k; force[b * 3 + 2]! -= dz * k
+    }
+    for (let a = 0; a < n; a++) {
+      for (let b = a + 1; b < n; b++) {
+        if (bonded.has(a * 1000 + b)) continue
+        const dx = pos[b * 3]! - pos[a * 3]!
+        const dy = pos[b * 3 + 1]! - pos[a * 3 + 1]!
+        const dz = pos[b * 3 + 2]! - pos[a * 3 + 2]!
+        const len = Math.hypot(dx, dy, dz) || 0.001
+        const min = isH[a] && isH[b] ? 0.48 : isH[a] || isH[b] ? 0.58 : 0.72
+        if (len >= min) continue
+        const k = -((min - len) / len) * 0.12
+        force[a * 3]! += dx * k; force[a * 3 + 1]! += dy * k; force[a * 3 + 2]! += dz * k
+        force[b * 3]! -= dx * k; force[b * 3 + 1]! -= dy * k; force[b * 3 + 2]! -= dz * k
+      }
+    }
+    let maxStep = 0
+    for (let i = 0; i < n; i++) {
+      // Gentle centring + flattening: readable default view, still 3D.
+      const fx = force[i * 3]! - pos[i * 3]! * 0.0015
+      const fy = force[i * 3 + 1]! - pos[i * 3 + 1]! * 0.0015
+      const fz = force[i * 3 + 2]! - pos[i * 3 + 2]! * 0.035
+      const mag = Math.hypot(fx, fy, fz)
+      const k = mag > 0.03 ? 0.03 / mag : 1
+      maxStep = Math.max(maxStep, mag * k)
+      pos[i * 3]! += fx * k; pos[i * 3 + 1]! += fy * k; pos[i * 3 + 2]! += fz * k
+    }
+    if (iter > 120 && maxStep < 0.0006) break
+  }
+  let cx = 0, cy = 0, cz = 0
+  for (let i = 0; i < n; i++) { cx += pos[i * 3]!; cy += pos[i * 3 + 1]!; cz += pos[i * 3 + 2]! }
+  balls.forEach((ball, i) => {
+    ball.x = pos[i * 3]! - cx / n
+    ball.y = pos[i * 3 + 1]! - cy / n
+    ball.z = pos[i * 3 + 2]! - cz / n
+  })
 }
 
 const HALOGENS = new Set(['F', 'Cl', 'Br', 'I'])

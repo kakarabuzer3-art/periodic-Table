@@ -230,6 +230,33 @@ describe('chemical detail helpers', () => {
     expect(glucose.acc).toMatchObject({ sharedPairDots: 48, loneDots: 24, totalDots: 72 })
   })
 
+  it('glucose layout is spaced ball-and-stick, not a scatter (v7.38.0)', () => {
+    const comp = compositionOf('C6H12O6')!
+    const { balls } = atomBalls(comp)
+    const bonds = schematicBonds(balls, 'covalent')
+    const bonded = new Set(bonds.map(([a, b]) => `${Math.min(a, b)}-${Math.max(a, b)}`))
+    const dist = (a: number, b: number) =>
+      Math.hypot(balls[a]!.x - balls[b]!.x, balls[a]!.y - balls[b]!.y, balls[a]!.z - balls[b]!.z)
+    // Bonded atoms sit at one clear stick length.
+    for (const [a, b] of bonds) {
+      expect(dist(a, b)).toBeGreaterThan(0.45)
+      expect(dist(a, b)).toBeLessThan(0.85)
+    }
+    // No two non-bonded atoms overlap.
+    let minNonBonded = Infinity
+    for (let a = 0; a < balls.length; a++) {
+      for (let b = a + 1; b < balls.length; b++) {
+        if (!bonded.has(`${a}-${b}`)) minNonBonded = Math.min(minNonBonded, dist(a, b))
+      }
+    }
+    expect(minNonBonded).toBeGreaterThan(0.38)
+    // Spread out, not squeezed into a ball.
+    const spanX = Math.max(...balls.map((b) => b.x)) - Math.min(...balls.map((b) => b.x))
+    const spanY = Math.max(...balls.map((b) => b.y)) - Math.min(...balls.map((b) => b.y))
+    expect(spanX).toBeGreaterThan(1.8)
+    expect(spanY).toBeGreaterThan(1.8)
+  })
+
   it('bond graph audit: all 399 entries connected, O–O only where real', () => {
     for (const entry of ACID_BASE_CHEMICALS) {
       if (!entry.formula || entry.isMixture) continue
