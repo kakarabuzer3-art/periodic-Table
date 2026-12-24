@@ -71,13 +71,27 @@ const SECTION_ACTIVE: Record<ChemicalSection, string> = {
   chemicals: 'bg-emerald-400/15',
 }
 
-/** Renders a plain formula like "H2SO4" / "Ca(OH)2" with subscript numbers. */
+/** Renders a formula/reaction with correct number positions: atom counts
+ * subscript (H2SO4, Ca(OH)2), coefficients full size (2H2O, ·5H2O),
+ * ion charges superscript (Ca2+, SO42- written with caret in data). */
 function FormulaText({ formula }: { formula: string }) {
+  const parts = formula.split(/(\d+\^?[+-]|\d+)/g).filter(Boolean)
+  let prev = ''
   return (
     <span className="font-mono">
-      {formula.split(/(\d+)/g).map((seg, i) =>
-        /^\d+$/.test(seg) ? <sub key={i}>{seg}</sub> : <span key={i}>{seg}</span>,
-      )}
+      {parts.map((seg, i) => {
+        const charge = seg.match(/^(\d+)\^?([+-])$/)
+        const isCount = /^\d+$/.test(seg) && /[A-Za-z)\]]$/.test(prev)
+        const node = charge ? (
+          <sup key={i}>{charge[1]}{charge[2] === '-' ? '−' : '+'}</sup>
+        ) : isCount ? (
+          <sub key={i}>{seg}</sub>
+        ) : (
+          <span key={i}>{seg}</span>
+        )
+        prev = seg
+        return node
+      })}
     </span>
   )
 }
@@ -228,7 +242,8 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
     const hCount = composition.rows.find((r) => r.symbol === 'H')?.count ?? 0
     const hydroxide = oCount > 0 && oCount === hCount && composition.rows.every((r) => isMetalSymbol(r.symbol) || r.symbol === 'O' || r.symbol === 'H')
     const cation = `${metal.symbol}${give === 1 ? '+' : `${give}+`}`
-    const anion = hydroxide ? 'OH−' : null
+    const halide = composition.rows.find((r) => ['F', 'Cl', 'Br', 'I'].includes(r.symbol))
+    const anion = hydroxide ? (oCount > 1 ? `${oCount} OH−` : 'OH−') : halide ? `${halide.symbol}−` : null
     const receiver = hydroxide ? 'oxygen' : 'the non-metal atom'
     return { metal: metal.symbol, metalName: metal.name, give, hydroxide, cation, anion, receiver }
   }, [electronKind, composition, accounting])
@@ -450,7 +465,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
             ctx.moveTo(x1 + px * lane, y1 + py * lane)
             ctx.lineTo(x2 + px * lane, y2 + py * lane)
             ctx.lineWidth = (order <= 1 ? 5 : 3.4) + (isHover ? 4.5 + pulse * 2 : isSelectedBond ? 2.2 : 0)
-            ctx.strokeStyle = isHover || isSelectedBond ? '#fbbf24' : 'rgba(226,232,240,0.92)'
+            ctx.strokeStyle = isHover || isSelectedBond ? '#fbbf24' : document.documentElement.dataset.theme === 'light' ? 'rgba(51,65,85,0.9)' : 'rgba(226,232,240,0.92)'
             ctx.stroke()
           }
           ctx.restore()
@@ -719,7 +734,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       }
       // Full-charge badges on ionic models (Rb+ / OH−), visible with or
       // without electron dots, so the dashed attraction reads as + / −.
-      if (ionicReading && balls.length <= 12) {
+      if (ionicReading) {
         const badge = (d: { cx: number; cy: number; radius: number }, text: string, color: string) => {
           const x = d.cx + d.radius * 0.72
           const y = d.cy - d.radius * 0.82
@@ -774,7 +789,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
       if (!d.moved && Math.hypot(ev.clientX - d.startX, ev.clientY - d.startY) < 6) return
       d.moved = true
       if (zoomTargetRef.current > 1.05) {
-        const maxPan = (zoomTargetRef.current - 1) * 320
+        const maxPan = Math.min((zoomTargetRef.current - 1) * 320, Math.max(canvas.clientWidth, canvas.clientHeight) * 0.45)
         panRef.current.x = Math.max(-maxPan, Math.min(maxPan, panRef.current.x + (ev.clientX - d.px)))
         panRef.current.y = Math.max(-maxPan, Math.min(maxPan, panRef.current.y + (ev.clientY - d.py)))
       } else {
@@ -813,8 +828,12 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
     const canvas = canvasRef.current
     if (!canvas) return
     const onWheel = (ev: WheelEvent) => {
-      // Plain wheel over the canvas zooms (Abuzer v7.44.0); page scroll
-      // is prevented only while the pointer is over the canvas itself.
+      // Plain wheel over the canvas zooms (Abuzer v7.44.0). At the zoom
+      // limit in that direction, let the page scroll instead of trapping
+      // the wheel over the canvas forever.
+      const atMin = zoomTargetRef.current <= 0.3001 && ev.deltaY > 0
+      const atMax = zoomTargetRef.current >= 4.999 && ev.deltaY < 0
+      if (atMin || atMax) return
       ev.preventDefault()
       changeZoom(atomZoomFromWheel(zoomTargetRef.current, ev.deltaY, ev.deltaMode))
     }
@@ -866,7 +885,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
           <strong className="font-semibold text-text">The story in one line:</strong>{' '}
           {ionicReading.metalName} ({ionicReading.metal}) gives {ionicReading.give} electron{ionicReading.give === 1 ? '' : 's'} to {ionicReading.receiver},
           so {ionicReading.metal} becomes <strong className="text-rose-300">{ionicReading.cation}</strong>
-          {ionicReading.anion && <> and oxygen + hydrogen become <strong className="text-sky-300">{ionicReading.anion}</strong></>}.
+          {ionicReading.anion && <> and {ionicReading.hydroxide ? 'oxygen + hydrogen become' : 'the non-metal becomes'} <strong className="text-sky-300">{ionicReading.anion}</strong></>}.
           The <strong className="text-text">dashed line</strong> is the attraction between the + and − charges — it is not a stick and not a shared pair.
           {ionicReading.hydroxide && <> Oxygen started with 6 outer electrons and receives 1, so in OH− it has 3 lone pairs around it plus the O–H shared pair.</>}
           {' '}Press <strong className="text-text">Show electrons</strong> and the yellow dot with the arrow shows the electron that moved.
@@ -1356,11 +1375,21 @@ function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
   const photoPointers = useRef(new Map<number, { x: number; y: number }>())
   const photoPinch = useRef(0)
   const photoDrag = useRef<{ px: number; py: number } | null>(null)
-  const closeLightbox = () => { setLightbox(false); setPhotoZoom(1); setPhotoPan({ x: 0, y: 0 }) }
+  // View persists when reopened (zoom/pan kept); zooming back to 100% resets pan.
+  const closeLightbox = () => setLightbox(false)
   useEffect(() => {
     if (!lightbox) return
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') { ev.stopPropagation(); closeLightbox() }
+      else if (ev.key.startsWith('Arrow')) {
+        ev.preventDefault()
+        const step = 40
+        setPhotoPan((pan) => ({
+          x: Math.max(-600, Math.min(600, pan.x + (ev.key === 'ArrowLeft' ? step : ev.key === 'ArrowRight' ? -step : 0))),
+          y: Math.max(-600, Math.min(600, pan.y + (ev.key === 'ArrowUp' ? step : ev.key === 'ArrowDown' ? -step : 0))),
+        }))
+      } else if (ev.key === '+' || ev.key === '=') setPhotoZoom((z) => clampPhotoZoom(z * 1.25))
+      else if (ev.key === '-') setPhotoZoom((z) => clampPhotoZoom(z / 1.25))
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
@@ -1405,7 +1434,7 @@ function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
             <span className="mr-auto text-sm font-bold text-white">{entry.name} — {Math.round(photoZoom * 100)}%</span>
             <button type="button" aria-label="Zoom out photo" disabled={photoZoom <= 1} onClick={() => setPhotoZoom((z) => clampPhotoZoom(z / 1.25))} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white disabled:opacity-40"><Minus size={18} aria-hidden="true" /> Zoom out</button>
             <button type="button" aria-label="Zoom in photo" disabled={photoZoom >= 5} onClick={() => setPhotoZoom((z) => clampPhotoZoom(z * 1.25))} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white disabled:opacity-40"><Plus size={18} aria-hidden="true" /> Zoom in</button>
-            <button type="button" aria-label="Close photo zoom" onClick={closeLightbox} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white"><X size={18} aria-hidden="true" /> Close</button>
+            <button type="button" autoFocus aria-label="Close photo zoom" onClick={closeLightbox} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white"><X size={18} aria-hidden="true" /> Close</button>
           </div>
           <div
             className="min-h-0 flex-1 touch-none overflow-hidden"
@@ -1431,7 +1460,7 @@ function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
                 const dx = ev.clientX - photoDrag.current.px
                 const dy = ev.clientY - photoDrag.current.py
                 photoDrag.current = { px: ev.clientX, py: ev.clientY }
-                setPhotoPan((pan) => ({ x: pan.x + dx, y: pan.y + dy }))
+                setPhotoPan((pan) => ({ x: Math.max(-600, Math.min(600, pan.x + dx)), y: Math.max(-600, Math.min(600, pan.y + dy)) }))
               }
             }}
             onPointerUp={(ev) => { photoPointers.current.delete(ev.pointerId); photoPinch.current = 0; photoDrag.current = null }}
@@ -1892,7 +1921,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
 
         {filter === 'bases' && (
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Base groups">
-            {['all', 'Hydroxides', 'Oxides & carbonates', 'Amines & organic', 'Superbases', 'Amphoteric & special'].map((g) => (
+            {['all', 'Hydroxides', 'Oxides', 'Amines & organic', 'Very strong bases', 'Superbases', 'Amphoteric & special'].map((g) => (
               <button
                 key={g}
                 type="button"
@@ -1904,7 +1933,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                     : 'border-line bg-panel-2 text-muted hover:border-violet-400'
                 }`}
               >
-                {g === 'all' ? 'All bases' : g}
+                {g === 'all' ? 'All bases' : g === 'Oxides' ? 'Oxides & carbonates' : g}
               </button>
             ))}
           </div>
@@ -1932,7 +1961,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
 
         {filter === 'chemicals' && (
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Chemical groups">
-            {['all', 'Salts & minerals', 'Gases', 'Fuels & energy', 'Metals & alloys/compounds', 'Fertilizers & agriculture', 'Medicine & health', 'Plastics & polymers', 'Food & kitchen', 'Cleaning & home', 'Industry & lab', 'Natural & body'].map((g) => (
+            {['all', 'Salts & minerals', 'Gases', 'Fuels & energy', 'Metals & alloys/compounds', 'Elements & materials', 'Fertilizers & agriculture', 'Medicine & health', 'Plastics & polymers', 'Food & kitchen', 'Cleaning & home', 'Industry & lab', 'Natural & body'].map((g) => (
               <button
                 key={g}
                 type="button"
