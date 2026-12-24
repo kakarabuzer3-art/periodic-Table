@@ -8,6 +8,7 @@ interface Props {
   orbitalLabel?: string
   orbitalShape?: OrbitalShapeId
   reason: 'unsupported' | 'context-lost' | 'error'
+  onRetry?: () => void
 }
 
 const REASON_TEXT: Record<Props['reason'], string> = {
@@ -23,7 +24,7 @@ const REASON_TEXT: Record<Props['reason'], string> = {
  * Accessible static SVG schematic fallback preserving accurate particle counts, shell layout,
  * and orbital phase semantics when WebGL 2 is unavailable or fails.
  */
-export function AtomFallback({ model, mode, orbitalLabel, orbitalShape, reason }: Props) {
+export function AtomFallback({ model, mode, orbitalLabel, orbitalShape, reason, onRetry }: Props) {
   const shellCount = model.shells.length
   const maxRadius = 82
   const innerRadius = 24
@@ -111,6 +112,11 @@ export function AtomFallback({ model, mode, orbitalLabel, orbitalShape, reason }
         )}
       </svg>
       <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted">{REASON_TEXT[reason]}</p>
+      {onRetry && (
+        <button type="button" onClick={onRetry} className="mt-2 min-h-9 rounded-lg border border-line bg-panel-2 px-3 text-xs font-semibold text-text hover:border-accent">
+          Retry 3D
+        </button>
+      )}
     </div>
   )
 }

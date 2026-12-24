@@ -16,7 +16,7 @@ import {
   shellLetter,
   type OrbitalShapeId,
 } from './orbitalOccupancy.ts'
-import { detectWebGL2 } from './webglSupport.ts'
+import { detectWebGL2, resetWebGL2Cache } from './webglSupport.ts'
 
 // Lazy-loaded so Three.js and React Three Fiber never bloat the initial 118-element periodic table bundle.
 const AtomCanvas = lazy(() => import('./AtomCanvas.tsx'))
@@ -153,7 +153,15 @@ export function AtomViewer({
   const handleContextLost = useCallback(() => setContextLost(true), [])
   const handleContextRestored = useCallback(() => setContextLost(false), [])
 
-  const webgl = useMemo(() => detectWebGL2(), [])
+  const [webglRetry, setWebglRetry] = useState(0)
+  // Retry must re-probe: a cached "unsupported" from a transient failure
+  // otherwise locks the user into 2D for the whole session.
+  const webgl = useMemo(() => detectWebGL2(), [webglRetry])
+  const handleRetry3D = useCallback(() => {
+    resetWebGL2Cache()
+    setContextLost(false)
+    setWebglRetry((n) => n + 1)
+  }, [])
 
   // Build validated AtomModel strictly through buildAtomModel() when an isotope mass number is known.
   const model: AtomModel | null = useMemo(() => {
@@ -406,6 +414,7 @@ export function AtomViewer({
                 orbitalLabel={orbitalTitle}
                 orbitalShape={activeOrbital?.id}
                 reason={fallbackReason}
+                onRetry={handleRetry3D}
               />
             ) : (
               <AtomErrorBoundary
@@ -417,6 +426,7 @@ export function AtomViewer({
                     orbitalLabel={orbitalTitle}
                     orbitalShape={activeOrbital?.id}
                     reason="error"
+                    onRetry={handleRetry3D}
                   />
                 }
               >
@@ -431,6 +441,7 @@ export function AtomViewer({
                   }
                 >
                   <AtomCanvas
+                    key={webglRetry}
                     model={model}
                     mode={effectiveMode}
                     orbitalN={activeSubshell?.n ?? 1}
