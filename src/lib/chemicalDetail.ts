@@ -229,7 +229,7 @@ export function strengthOf(section: string, typeLabel: string, phText?: string):
   // Nucleic acid polymer" is not a superacid, "Superbases · Very strong
   // base" is very strong.
   const label = typeLabel.toLowerCase().split('·').slice(1).join('·') || typeLabel.toLowerCase()
-  if (label.includes('superacid')) return 'Superacid'
+  if (label.includes('superacid') && !label.includes('not a superacid')) return 'Superacid'
   if (label.includes('superbase') || label.includes('superbases')) return 'Superbase'
   if (label.includes('amphoteric')) return 'Amphoteric'
   if (label.includes('very strong')) return 'Very strong'
@@ -903,6 +903,9 @@ export const COMPLEX_STRUCTURE_FORMULAS = new Set([
   'C6H3N3O7','C7H5N3O6','C3H5N3O9','C14H9Cl5','C3H6N6O6','C8H10N4O2',
   'C10H14N2','C8H9NO2','C13H18O2','C9H8O4','C5H5N','CaSO4·1/2H2O',
   'H2SO5','H2S2O8','H2S2O6','Na2S2O3','HBF4','H2SiF6','HPF6','HSbF6',
+  // Triflic acid CF3-S(=O)2-OH and glyphosate HOOC-CH2-NH-CH2-P(=O)(OH)2:
+  // the generic graph drew S-F/O-C/H-C and P-O x5 false bonds (v7.49.0).
+  'CF3SO3H','C3H8NO5P',
 ])
 export const isComplexStructure = (formula?: string) => !!formula && COMPLEX_STRUCTURE_FORMULAS.has(formula)
 
