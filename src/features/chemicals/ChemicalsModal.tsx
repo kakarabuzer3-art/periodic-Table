@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, FlaskConical, Maximize2, Minus, Pause, Play, Plus, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, FlaskConical, Maximize2, Pause, Play, Search, X } from 'lucide-react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ACID_BASE_CHEMICALS,
@@ -28,8 +28,8 @@ import {
   type Composition,
 } from '../../lib/chemicalDetail.ts'
 import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
-import { ATOM_ZOOM_MAX, ATOM_ZOOM_MIN, atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, atomZoomPercent, clampAtomZoom } from '../../lib/atomZoom.ts'
-import { mixtureSceneOf, type MixtureScene } from '../../lib/mixtureStructures.ts'
+import { atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, clampAtomZoom } from '../../lib/atomZoom.ts'
+import { mixtureSceneOf, sceneSharedPairs, type MixtureScene } from '../../lib/mixtureStructures.ts'
 import { LearnSection } from './LearnSection.tsx'
 import { LEARN_SECTIONS } from './learnLessons.ts'
 
@@ -190,7 +190,6 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
   const drag = useRef<{ startX: number; startY: number; px: number; py: number; moved: boolean } | null>(null)
   const zoomRef = useRef(1)
   const zoomTargetRef = useRef(1)
-  const [zoom, setZoom] = useState(1)
   const lastTapRef = useRef<{ t: number; x: number; y: number } | null>(null)
   const panRef = useRef({ x: 0, y: 0 })
   const panLimitsRef = useRef({ x: 0, y: 0 })
@@ -211,7 +210,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
   const pulseUntilRef = useRef(0)
   const suppressHoverRef = useRef<string | null>(null)
   const [prevName, setPrevName] = useState(name)
-  if (prevName !== name) { setPrevName(name); setSelectedAtom(null); setHighlight(null); setSelectedBondKey(null); setHoverBonds(null); setZoom(1) }
+  if (prevName !== name) { setPrevName(name); setSelectedAtom(null); setHighlight(null); setSelectedBondKey(null); setHoverBonds(null) }
   // Stale highlight refs must not survive an entry change (Kakar audit):
   // state resets above, refs reset here so the canvas cannot redraw the
   // previous entry's amber bonds on the new entry.
@@ -836,7 +835,6 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
     const clamped = clampAtomZoom(next)
     zoomTargetRef.current = clamped
     if (clamped <= 1) panRef.current = { x: 0, y: 0 }
-    setZoom(clamped)
     requestAnimationFrame(redraw)
   }
   useEffect(() => {
@@ -894,7 +892,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
   return (
     <div>
       <p className="font-semibold text-text">3D atom view — drag to rotate, tap an atom</p>
-      <p className="mt-0.5 text-xs">Each ball is one atom and the letter is its element symbol (C = Carbon, H = Hydrogen, O = Oxygen). One stick is a single bond, two sticks a double bond, three sticks a triple bond. Motion is off until you press Rotate. Zoom with the − and + buttons, mouse wheel, pinch, or double-tap (30%–500%). When zoomed in, drag to move around; press 100% to fit again. Press Show electrons when you want to see the electron pairs.</p>
+      <p className="mt-0.5 text-xs">Each ball is one atom and the letter is its element symbol (C = Carbon, H = Hydrogen, O = Oxygen). One stick is a single bond, two sticks a double bond, three sticks a triple bond. Motion is off until you press Rotate. Scroll or pinch to zoom · drag to rotate · double-tap to fit again. Press Show electrons when you want to see the electron pairs.</p>
       {ionicReading && (
         <p className="mt-2 rounded-lg border border-sky-400/40 bg-sky-400/10 p-3 text-sm leading-relaxed">
           <strong className="font-semibold text-text">The story in one line:</strong>{' '}
@@ -1010,14 +1008,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
         )}
       </ul>
       <div className="mt-2.5 flex flex-wrap items-center gap-2 fullscreen:shrink-0" aria-label="3D view controls">
-        <button type="button" aria-label="Zoom out 3D view" disabled={zoom <= ATOM_ZOOM_MIN} onClick={() => changeZoom(atomZoomOut(zoomTargetRef.current))} className={controlClass}>
-          <Minus size={18} aria-hidden="true" /> Zoom out
-        </button>
-        <span className="min-w-14 text-center text-sm font-bold text-text" aria-live="polite" aria-label={`Zoom ${atomZoomPercent(zoom)} percent`}>{atomZoomPercent(zoom)}%</span>
-        <button type="button" aria-label="Reset zoom to 100 percent" disabled={zoom === 1} onClick={() => { panRef.current = { x: 0, y: 0 }; changeZoom(1) }} className={controlClass}>100%</button>
-        <button type="button" aria-label="Zoom in 3D view" disabled={zoom >= ATOM_ZOOM_MAX} onClick={() => changeZoom(atomZoomIn(zoomTargetRef.current))} className={controlClass}>
-          <Plus size={18} aria-hidden="true" /> Zoom in
-        </button>
+        <span className="text-xs font-semibold text-muted">Scroll or pinch to zoom · drag to rotate</span>
         <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
           {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
           {autoRotate ? 'Pause' : 'Rotate'}
@@ -1118,13 +1109,17 @@ function MixtureModel3D({ scene, name }: { scene: MixtureScene; name: string }) 
   const rotation = useRef({ x: 0.18, y: 0.3 })
   const drag = useRef<{ px: number; py: number } | null>(null)
   const zoomRef = useRef(1)
-  const [zoom, setZoom] = useState(1)
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const pinchDist = useRef(0)
+  const lastTap = useRef<{ t: number; x: number; y: number } | null>(null)
+  const [showElectrons, setShowElectrons] = useState(false)
+  const electronsRef = useRef(false)
   const [autoRotate, setAutoRotate] = useState(false)
   const autoRef = useRef(false)
   useEffect(() => { autoRef.current = autoRotate }, [autoRotate])
   const [prevName, setPrevName] = useState(name)
-  if (prevName !== name) { setPrevName(name); setZoom(1); setAutoRotate(false) }
-  useEffect(() => { rotation.current = { x: 0.18, y: 0.3 }; zoomRef.current = 1 }, [name])
+  if (prevName !== name) { setPrevName(name); setAutoRotate(false); setShowElectrons(false) }
+  useEffect(() => { rotation.current = { x: 0.18, y: 0.3 }; zoomRef.current = 1; electronsRef.current = false }, [name])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -1189,6 +1184,35 @@ function MixtureModel3D({ scene, name }: { scene: MixtureScene; name: string }) 
           }
           ctx.restore()
         }
+        // Shared electron pairs (Show electrons): one yellow pair pill at
+        // every bond midpoint; a double bond gets two pairs, triple three.
+        // Dashed contacts (order 0) are not shared pairs, so none drawn.
+        if (electronsRef.current) {
+          for (const bond of component.bonds) {
+            if (bond.order === 0) continue
+            const pa = screen[bond.a]!
+            const pb = screen[bond.b]!
+            const dx = pb.cx - pa.cx; const dy = pb.cy - pa.cy
+            const len = Math.hypot(dx, dy) || 1
+            const px = -dy / len; const py = dx / len
+            const ux = dx / len; const uy = dy / len
+            const lanes = bond.order === 2 ? [-4.2, 4.2] : bond.order === 3 ? [-6, 0, 6] : [0]
+            for (const lane of lanes) {
+              const mx = (pa.cx + pb.cx) / 2 + px * lane
+              const my = (pa.cy + pb.cy) / 2 + py * lane
+              ctx.save()
+              ctx.beginPath()
+              ctx.ellipse(mx, my, 8.5, 5, Math.atan2(dy, dx), 0, Math.PI * 2)
+              ctx.fillStyle = 'rgba(2,6,23,0.82)'; ctx.fill()
+              ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2; ctx.stroke()
+              ctx.fillStyle = '#fde047'
+              for (const off of [-3.4, 3.4]) {
+                ctx.beginPath(); ctx.arc(mx + ux * off, my + uy * off, 2.3, 0, Math.PI * 2); ctx.fill()
+              }
+              ctx.restore()
+            }
+          }
+        }
         // Balls back to front.
         const ordered = projected.map((p, i) => ({ p, i })).sort((a, b) => a.p.z - b.p.z)
         for (const { p, i } of ordered) {
@@ -1247,36 +1271,58 @@ function MixtureModel3D({ scene, name }: { scene: MixtureScene; name: string }) 
     const onWheel = (ev: WheelEvent) => {
       ev.preventDefault()
       zoomRef.current = Math.min(3, Math.max(0.4, zoomRef.current * (ev.deltaY < 0 ? 1.12 : 0.89)))
-      setZoom(zoomRef.current)
     }
     canvas.addEventListener('wheel', onWheel, { passive: false })
     return () => { cancelAnimationFrame(raf); canvas.removeEventListener('wheel', onWheel) }
   }, [scene])
 
-  const changeZoom = (next: number) => {
-    zoomRef.current = Math.min(3, Math.max(0.4, next))
-    setZoom(zoomRef.current)
-  }
+  const sharedPairs = sceneSharedPairs(scene)
   const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
   return (
     <div>
       <p className="font-semibold text-text">3D structure — {scene.title}</p>
-      <p className="mt-0.5 text-xs">{scene.intro} Drag to rotate; zoom with the − and + buttons or mouse wheel. Motion is off until you press Rotate.</p>
+      <p className="mt-0.5 text-xs">{scene.intro} Scroll or pinch to zoom · drag to rotate · double-tap to fit again. Motion is off until you press Rotate.</p>
       <canvas
         ref={canvasRef}
         role="img"
         aria-label={`Representative 3D structure of ${name}: ${scene.components.map((c) => `${c.label} ${c.formula}, ${c.share}`).join('; ')}`}
         className="mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing sm:h-[420px]"
-        onPointerDown={(ev) => { drag.current = { px: ev.clientX, py: ev.clientY }; ev.currentTarget.setPointerCapture?.(ev.pointerId) }}
+        onDoubleClick={() => { zoomRef.current = zoomRef.current > 1.05 ? 1 : 1.8 }}
+        onPointerDown={(ev) => {
+          pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+          if (pointers.current.size === 2) {
+            const [a, b] = [...pointers.current.values()]
+            pinchDist.current = Math.hypot(a!.x - b!.x, a!.y - b!.y)
+            drag.current = null
+          } else drag.current = { px: ev.clientX, py: ev.clientY }
+          ev.currentTarget.setPointerCapture?.(ev.pointerId)
+        }}
         onPointerMove={(ev) => {
+          if (!pointers.current.has(ev.pointerId)) return
+          pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
+          if (pointers.current.size === 2) {
+            const [a, b] = [...pointers.current.values()]
+            const d = Math.hypot(a!.x - b!.x, a!.y - b!.y)
+            if (pinchDist.current > 0) zoomRef.current = Math.min(3, Math.max(0.4, zoomRef.current * (d / pinchDist.current)))
+            pinchDist.current = d
+            return
+          }
           if (!drag.current) return
           rotation.current.y += (ev.clientX - drag.current.px) * 0.008
           rotation.current.x += (ev.clientY - drag.current.py) * 0.008
           rotation.current.x = Math.max(-1.2, Math.min(1.2, rotation.current.x))
           drag.current = { px: ev.clientX, py: ev.clientY }
         }}
-        onPointerUp={() => { drag.current = null }}
-        onPointerCancel={() => { drag.current = null }}
+        onPointerUp={(ev) => {
+          pointers.current.delete(ev.pointerId); pinchDist.current = 0; drag.current = null
+          const now = performance.now()
+          const last = lastTap.current
+          if (last && now - last.t < 350 && Math.hypot(ev.clientX - last.x, ev.clientY - last.y) < 48) {
+            lastTap.current = null
+            zoomRef.current = zoomRef.current > 1.05 ? 1 : 1.8
+          } else lastTap.current = { t: now, x: ev.clientX, y: ev.clientY }
+        }}
+        onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0; drag.current = null }}
       />
       <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Parts of this mixture">
         {scene.components.map((c) => (
@@ -1285,15 +1331,19 @@ function MixtureModel3D({ scene, name }: { scene: MixtureScene; name: string }) 
           </li>
         ))}
       </ul>
+      <p className="mt-2.5 rounded-lg border border-sky-400/40 bg-sky-400/10 p-3 text-sm leading-relaxed">
+        <strong className="font-semibold text-text">Why these parts?</strong> {scene.why}
+      </p>
       <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="3D view controls">
-        <button type="button" aria-label="Zoom out 3D view" disabled={zoom <= 0.41} onClick={() => changeZoom(zoomRef.current * 0.8)} className={controlClass}><Minus size={18} aria-hidden="true" /> Zoom out</button>
-        <span className="min-w-14 text-center text-sm font-bold text-text" aria-live="polite">{Math.round(zoom * 100)}%</span>
-        <button type="button" aria-label="Reset zoom to 100 percent" disabled={zoom === 1} onClick={() => changeZoom(1)} className={controlClass}>100%</button>
-        <button type="button" aria-label="Zoom in 3D view" disabled={zoom >= 2.99} onClick={() => changeZoom(zoomRef.current * 1.25)} className={controlClass}><Plus size={18} aria-hidden="true" /> Zoom in</button>
+        <span className="text-xs font-semibold text-muted">Scroll or pinch to zoom · drag to rotate</span>
+        <button type="button" aria-label="Toggle electrons" aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v }} className={controlClass}>
+          {showElectrons ? 'Hide electrons' : 'Show electrons'}
+        </button>
         <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
           {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />} {autoRotate ? 'Pause' : 'Rotate'}
         </button>
       </div>
+      {showElectrons && <p className="mt-2 text-xs" role="status">Yellow pair on a bond = 2 shared electrons. This scene shows <strong className="text-text">{sharedPairs} shared pairs</strong> ({sharedPairs * 2} shared electrons) — one pair for a single bond, two for a double bond. Dashed contacts share no pair, and lone pairs on atoms are not drawn in this mixture view.</p>}
       <p className="mt-2 text-xs">Each ball is one atom; one stick is a single bond, two sticks a double bond, dashed is an ionic/metallic contact or “the chain continues”. Ball sizes are schematic, not exact atomic sizes.</p>
     </div>
   )
@@ -1574,7 +1624,7 @@ function FormulaReading({ entry }: { entry: ChemicalEntry }) {
  * inline expansion. Back returns to the list with filter/search/scroll kept.
  */
 /** Real-world photograph from Wikimedia Commons, or an honest no-photo box.
- * Tap the photo for a fullscreen zoom view (wheel / pinch / buttons / drag). */
+ * Tap the photo for a fullscreen zoom view (wheel / pinch / double-tap / drag). */
 function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
   const photo = CHEMICAL_PHOTOS[entry.id]
   const [failed, setFailed] = useState(false)
@@ -1641,8 +1691,7 @@ function RealWorldPhoto({ entry }: { entry: ChemicalEntry }) {
         <div role="dialog" aria-modal="true" aria-label={`Photo of ${entry.name}, zoom view`} className="fixed inset-0 z-[70] flex flex-col bg-black/95 p-4">
           <div className="flex flex-wrap items-center gap-2 pb-3">
             <span className="mr-auto text-sm font-bold text-white">{entry.name} — {Math.round(photoZoom * 100)}%</span>
-            <button type="button" aria-label="Zoom out photo" disabled={photoZoom <= 1} onClick={() => setPhotoZoom((z) => clampPhotoZoom(z / 1.25))} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white disabled:opacity-40"><Minus size={18} aria-hidden="true" /> Zoom out</button>
-            <button type="button" aria-label="Zoom in photo" disabled={photoZoom >= 5} onClick={() => setPhotoZoom((z) => clampPhotoZoom(z * 1.25))} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white disabled:opacity-40"><Plus size={18} aria-hidden="true" /> Zoom in</button>
+            <span className="text-xs font-semibold text-white/80">Scroll or pinch to zoom · drag to move</span>
             <button type="button" autoFocus aria-label="Close photo zoom" onClick={closeLightbox} className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 px-3 font-bold text-white"><X size={18} aria-hidden="true" /> Close</button>
           </div>
           <div
@@ -1902,8 +1951,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const closeRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const listScrollTop = useRef(0)
-  const clearFilters = () => { setFilter('acids'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery(''); setSelectedId(null) }
-  const hasActiveFilter = filter !== 'acids' || acidGroup !== 'all' || baseGroup !== 'all' || chemGroup !== 'all' || query.trim() !== ''
+  const clearFilters = () => { setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery(''); setSelectedId(null) }
+  const hasActiveFilter = acidGroup !== 'all' || baseGroup !== 'all' || chemGroup !== 'all' || query.trim() !== ''
 
   useEffect(() => {
     if (!isOpen) return
@@ -1949,13 +1998,19 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     const norm = (t: string) => t.toLowerCase().replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (c) => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(c))).replace(/aluminum/g, 'aluminium').replace(/cesium/g, 'caesium').replace(/sulfur/g, 'sulphur')
     const tokens = norm(query.trim()).split(/\s+/).filter(Boolean)
     return ACID_BASE_CHEMICALS.filter((e) => {
+      // Search is global (v7.56.0, Abuzer: petrol searched from Acids did
+      // not appear): any typed search looks in Acids + Bases + Chemicals,
+      // ignoring the current section and group chips. Cards carry their
+      // section badge, and clearing returns to the section you were in.
+      if (tokens.length) {
+        const haystack = norm([e.name, e.formula ?? 'mixture', e.typeLabel, e.section, e.where, e.what, e.uses, e.safety, e.reaction ?? ''].join(' '))
+        return tokens.every((t) => haystack.includes(t))
+      }
       if (e.section !== filter) return false
       if (filter === 'acids' && acidGroup !== 'all' && !e.typeLabel.startsWith(acidGroup)) return false
       if (filter === 'bases' && baseGroup !== 'all' && !e.typeLabel.startsWith(baseGroup)) return false
       if (filter === 'chemicals' && chemGroup !== 'all' && !e.typeLabel.startsWith(chemGroup)) return false
-      if (!tokens.length) return true
-      const haystack = norm([e.name, e.formula ?? 'mixture', e.typeLabel, e.section, e.where, e.what, e.uses, e.safety, e.reaction ?? ''].join(' '))
-      return tokens.every((t) => haystack.includes(t))
+      return true
     })
   }, [filter, acidGroup, baseGroup, chemGroup, query])
 
@@ -2200,7 +2255,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             </span>
           </div>
           <label className="relative min-w-36 flex-1">
-            <span className="sr-only">{`Search in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter}`}</span>
+            <span className="sr-only">Search all sections — Acids, Bases and Chemicals</span>
             <Search
               size={16}
               aria-hidden="true"
@@ -2210,7 +2265,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
               type="search"
               value={query}
               onChange={(ev) => setQuery(ev.target.value)}
-              placeholder={`Search in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} — name, formula or use`}
+              placeholder="Search all — Acids, Bases & Chemicals (name, formula or use)"
               aria-label="Search acids, bases and chemicals"
               className="min-h-11 w-full rounded-lg border border-line bg-panel-2 pl-9 pr-3 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none"
             />
@@ -2227,7 +2282,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           inert={headerCollapsed}
           className={`overflow-hidden transition-all duration-300 motion-reduce:transition-none ${headerCollapsed ? 'pointer-events-none max-h-0 opacity-0' : 'max-h-72 opacity-100'}`}
         >
-        {filter === 'bases' && (
+        {!query.trim() && filter === 'bases' && (
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Base groups">
             {['all', 'Hydroxides', 'Oxides', 'Amines & organic', 'Very strong bases', 'Superbases', 'Amphoteric & special'].map((g) => (
               <button
@@ -2247,7 +2302,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           </div>
         )}
 
-        {filter === 'acids' && (
+        {!query.trim() && filter === 'acids' && (
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Acid groups">
             {['all', 'Inorganic', 'Organic', 'Fatty acid', 'Amino acid', 'Superacid & special'].map((g) => (
               <button
@@ -2267,7 +2322,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           </div>
         )}
 
-        {filter === 'chemicals' && (
+        {!query.trim() && filter === 'chemicals' && (
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Chemical groups">
             {['all', 'Salts & minerals', 'Gases', 'Fuels & energy', 'Metals & alloys/compounds', 'Elements & materials', 'Fertilizers & agriculture', 'Medicine & health', 'Plastics & polymers', 'Food & kitchen', 'Cleaning & home', 'Industry & lab', 'Natural & body'].map((g) => (
               <button
@@ -2288,20 +2343,19 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
         )}
 
         <p className="mt-3 text-xs text-muted" role="status">
-          {`Showing ${displayed.length} of ${visible.length} in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} (${countBySection(filter)} in this section)${query.trim() ? ` matching “${query.trim()}”` : ''}. Only this section is shown.`}
+          {query.trim()
+            ? `Search results from all sections — showing ${displayed.length} of ${visible.length} matching “${query.trim()}” (${CHEMICAL_SECTIONS.map((sec) => `${visible.filter((e) => e.section === sec.id).length} ${sec.label}`).join(' · ')}). Each card shows its section. Clear the search to return to ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter}.`
+            : `Showing ${displayed.length} of ${visible.length} in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} (${countBySection(filter)} in this section). Only this section is shown — but search looks in all three.`}
         </p>
         </div>
         </div>
 
         {visible.length === 0 ? (
           <div className="mt-4 rounded-xl border border-warn/40 bg-warn/10 p-5 text-center">
-            <p className="text-base font-bold text-text">Not in {CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} — nothing matches your search here.</p>
-            <p className="mt-1 text-sm text-muted">Search only looks inside this section. Try a shorter word, clear the filters, or look in another section:</p>
+            <p className="text-base font-bold text-text">No match in Acids, Bases or Chemicals.</p>
+            <p className="mt-1 text-sm text-muted">Search already looked in all three sections. Try a shorter word or clear the search:</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               <button type="button" onClick={clearFilters} className="min-h-11 rounded-lg border border-accent bg-accent/15 px-4 text-sm font-bold text-accent">Clear search and filters</button>
-              {CHEMICAL_SECTIONS.filter((s) => s.id !== filter).map((s) => (
-                <button key={s.id} type="button" onClick={() => goToSection(s.id)} className="min-h-11 rounded-lg border border-line bg-panel-2 px-4 text-sm font-bold text-text transition-colors hover:border-accent">Try {s.label} ({countBySection(s.id)})</button>
-              ))}
             </div>
           </div>
         ) : (
@@ -2317,9 +2371,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                   <div className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${Math.round((displayed.length / visible.length) * 100)}%` }} />
                 </div>
                 <p className="mt-2 text-xs text-muted">
-                  Showing {displayed.length} of {visible.length} in this section — keep scrolling,
-                  more {CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} load automatically.
-                  The other sections appear only after this one finishes.
+                  Showing {displayed.length} of {visible.length} — keep scrolling, more {query.trim() ? 'results' : CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} load automatically.
+                  {query.trim() ? ' Search results come from all three sections.' : ' The other sections appear only after this one finishes.'}
                 </p>
               </div>
             )}
@@ -2330,10 +2383,10 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
               return (
                 <div className="mt-6 rounded-xl border-2 border-accent/60 bg-accent/10 p-5 text-center" role="region" aria-label={`${thisLabel} section finished`}>
                   <p className="text-lg font-bold text-text">
-                    {filtered ? `End of this list — ${visible.length} shown in ${thisLabel}.` : `${thisLabel} finished — you have seen all ${visible.length} ${thisLabel.toLowerCase()}.`}
+                    {filtered ? (query.trim() ? `End of search results — ${visible.length} shown from all sections.` : `End of this list — ${visible.length} shown in ${thisLabel}.`) : `${thisLabel} finished — you have seen all ${visible.length} ${thisLabel.toLowerCase()}.`}
                   </p>
                   {filtered ? (
-                    <p className="mt-1 text-sm text-muted">That is every match in {thisLabel}. Clear the search or filters to see the whole section.</p>
+                    <p className="mt-1 text-sm text-muted">{query.trim() ? 'That is every match from all three sections. Clear the search to return to your section.' : `That is every match in ${thisLabel}. Clear the filters to see the whole section.`}</p>
                   ) : (
                     <p className="mt-1 text-sm text-muted">Which section do you want to see now?</p>
                   )}
