@@ -172,7 +172,8 @@ describe('Acids, Bases & Chemicals modal', () => {
     await user.click(card)
     expect(screen.getByText(/no honest fixed composition/i)).toBeVisible()
     expect(screen.getByText(/No pH shown — pH belongs to a solution/i)).toBeVisible()
-    expect(screen.getByText(/No 3D model/i)).toBeVisible()
+    expect(screen.getByText(/Inside petrol/i)).toBeVisible()
+    expect(screen.getByText(/Octane \(example\)/i)).toBeVisible()
   })
 
   it('clears search/filters from the empty state and closes with Escape', async () => {
