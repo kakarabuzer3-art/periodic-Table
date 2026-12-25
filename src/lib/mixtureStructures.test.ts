@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ACID_BASE_CHEMICALS } from '../data/acidBaseChemicals'
-import { MIXTURE_SCENES, mixtureSceneOf } from './mixtureStructures'
+import { MIXTURE_SCENES, mixtureSceneOf, sceneSharedPairs } from './mixtureStructures'
 
 describe('mixture representative 3D scenes (v7.55.0)', () => {
   it('every entry with no single formula now has a representative scene', () => {
@@ -22,6 +22,26 @@ describe('mixture representative 3D scenes (v7.55.0)', () => {
     const cetane = mixtureSceneOf('diesel')!.components[0]!
     expect(cetane.atoms.filter((a) => a.symbol === 'C')).toHaveLength(16)
     expect(cetane.atoms.filter((a) => a.symbol === 'H')).toHaveLength(34)
+  })
+
+  it('every scene explains why its parts are shown; petrol why is specific (v7.56.0)', () => {
+    for (const [id, scene] of Object.entries(MIXTURE_SCENES)) {
+      expect(scene.why.length, id).toBeGreaterThan(40)
+    }
+    expect(mixtureSceneOf('petrol')!.why).toMatch(/100\+ different hydrocarbons/)
+    expect(mixtureSceneOf('petrol')!.why).toMatch(/octane rating/i)
+    expect(mixtureSceneOf('petrol')!.why).toMatch(/not.*pure octane/i)
+    expect(mixtureSceneOf('lpg')!.why).toMatch(/propane and butane/i)
+  })
+
+  it('shared-pair count: one per single bond, two per double, none dashed (v7.56.0)', () => {
+    // LPG: propane 10 single bonds + butane 13 single bonds = 23 pairs.
+    expect(sceneSharedPairs(mixtureSceneOf('lpg')!)).toBe(23)
+    // Petrol: octane 25 + heptane 22 + toluene (ring 3 double+3 single=9,
+    // 5 C-H + C-CH3 + 3 methyl H = 9) = 25+22+18 = 65 pairs.
+    expect(sceneSharedPairs(mixtureSceneOf('petrol')!)).toBe(65)
+    // Steel lattice bonds are all dashed metallic contacts: no shared pairs.
+    expect(sceneSharedPairs(mixtureSceneOf('steel')!)).toBe(0)
   })
 
   it('every scene is honest and structurally valid', () => {
