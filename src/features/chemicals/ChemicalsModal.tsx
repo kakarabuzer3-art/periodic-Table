@@ -39,7 +39,8 @@ import { LEARN_SECTIONS } from './learnLessons.ts'
  * as mixtures; pH values are approximate ranges with their condition.
  */
 
-type Filter = ChemicalSection | 'all'
+type Filter = ChemicalSection
+const NEXT_SECTION: Record<ChemicalSection, ChemicalSection> = { acids: 'bases', bases: 'chemicals', chemicals: 'acids' }
 
 /** Honest form label: a polymer/class/material is not a mixture. */
 export function formLabelOf(entry: ChemicalEntry): string | null {
@@ -1643,7 +1644,7 @@ function DetailPage({
 }
 
 export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<Filter>('acids')
   const [acidGroup, setAcidGroup] = useState<string>('all')
   const [baseGroup, setBaseGroup] = useState<string>('all')
   const [chemGroup, setChemGroup] = useState<string>('all')
@@ -1660,8 +1661,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const closeRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const listScrollTop = useRef(0)
-  const clearFilters = () => { setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery(''); setSelectedId(null) }
-  const hasActiveFilter = filter !== 'all' || acidGroup !== 'all' || baseGroup !== 'all' || chemGroup !== 'all' || query.trim() !== ''
+  const clearFilters = () => { setFilter('acids'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery(''); setSelectedId(null) }
+  const hasActiveFilter = filter !== 'acids' || acidGroup !== 'all' || baseGroup !== 'all' || chemGroup !== 'all' || query.trim() !== ''
 
   useEffect(() => {
     if (!isOpen) return
@@ -1705,7 +1706,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     const norm = (t: string) => t.toLowerCase().replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (c) => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(c))).replace(/aluminum/g, 'aluminium').replace(/cesium/g, 'caesium').replace(/sulfur/g, 'sulphur')
     const tokens = norm(query.trim()).split(/\s+/).filter(Boolean)
     return ACID_BASE_CHEMICALS.filter((e) => {
-      if (filter !== 'all' && e.section !== filter) return false
+      if (e.section !== filter) return false
       if (filter === 'acids' && acidGroup !== 'all' && !e.typeLabel.startsWith(acidGroup)) return false
       if (filter === 'bases' && baseGroup !== 'all' && !e.typeLabel.startsWith(baseGroup)) return false
       if (filter === 'chemicals' && chemGroup !== 'all' && !e.typeLabel.startsWith(chemGroup)) return false
@@ -1746,6 +1747,10 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     setReturnToLearn(true)
     setShowLearn(false)
     setSelectedId(id)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
+  }, [])
+  const goToSection = useCallback((section: ChemicalSection) => {
+    setFilter(section); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery(''); setSelectedId(null)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
   }, [])
   const displayed = visible.slice(0, visibleCount)
@@ -1851,7 +1856,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 type="button"
                 aria-pressed={active}
                 aria-label={`${section.label}, ${countBySection(section.id)} items`}
-                onClick={() => { setFilter(active ? 'all' : section.id); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all') }}
+                onClick={() => goToSection(section.id)}
                 className={`rounded-xl border-2 bg-ink/40 p-4 text-left transition-colors ${SECTION_CARD[section.id]} ${
                   active ? SECTION_ACTIVE[section.id] : ''
                 }`}
@@ -1867,7 +1872,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 </span>
                 <span className="mt-1.5 block text-sm leading-relaxed text-muted">{section.meaning}</span>
                 <span className="mt-2 block text-xs font-semibold text-accent">
-                  {active ? 'Showing this section — tap to show all' : `Show ${section.label.toLowerCase()}`}
+                  {active ? 'You are in this section' : `Go to ${section.label}`}
                 </span>
               </button>
             )
@@ -1896,7 +1901,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
         <div className="sticky top-0 z-20 -mx-4 mt-4 border-b border-line/70 bg-ink/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           <label className="relative min-w-56 flex-1">
-            <span className="sr-only">Search acids, bases and chemicals</span>
+            <span className="sr-only">{`Search in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter}`}</span>
             <Search
               size={16}
               aria-hidden="true"
@@ -1906,23 +1911,11 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
               type="search"
               value={query}
               onChange={(ev) => setQuery(ev.target.value)}
-              placeholder="Search name, formula or use — e.g. vinegar, NaOH, petrol"
+              placeholder={`Search in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} — name, formula or use`}
               aria-label="Search acids, bases and chemicals"
               className="min-h-11 w-full rounded-lg border border-line bg-panel-2 pl-9 pr-3 text-sm text-text placeholder:text-muted focus:border-accent focus:outline-none"
             />
           </label>
-          <button
-            type="button"
-            aria-pressed={filter === 'all'}
-            onClick={() => { setFilter('all'); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all') }}
-            className={`min-h-11 rounded-lg border px-3.5 text-sm font-bold transition-colors ${
-              filter === 'all'
-                ? 'border-accent bg-accent/15 text-accent'
-                : 'border-line bg-panel-2 text-text hover:border-accent'
-            }`}
-          >
-            Show all ({ACID_BASE_CHEMICALS.length})
-          </button>
           {hasActiveFilter && (
             <button type="button" onClick={clearFilters} className="min-h-11 rounded-lg border border-line bg-panel-2 px-3.5 text-sm font-bold text-text transition-colors hover:border-accent">
               Clear filters
@@ -1991,19 +1984,20 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
         )}
 
         <p className="mt-3 text-xs text-muted" role="status">
-          {`Showing ${visible.length} of ${ACID_BASE_CHEMICALS.length}${
-            filter !== 'all'
-              ? ` in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter}`
-              : ''
-          }${query.trim() ? ` matching “${query.trim()}”` : ''}.`}
+          {`Showing ${displayed.length} of ${visible.length} in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} (${countBySection(filter)} in this section)${query.trim() ? ` matching “${query.trim()}”` : ''}. Only this section is shown.`}
         </p>
         </div>
 
         {visible.length === 0 ? (
           <div className="mt-4 rounded-xl border border-warn/40 bg-warn/10 p-5 text-center">
-            <p className="text-base font-bold text-text">Nothing matches your search.</p>
-            <p className="mt-1 text-sm text-muted">Try a shorter word — for example “acid”, “NaOH” or “petrol” — or clear the filters.</p>
-            <button type="button" onClick={clearFilters} className="mt-3 min-h-11 rounded-lg border border-accent bg-accent/15 px-4 text-sm font-bold text-accent">Clear search and filters</button>
+            <p className="text-base font-bold text-text">Not in {CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} — nothing matches your search here.</p>
+            <p className="mt-1 text-sm text-muted">Search only looks inside this section. Try a shorter word, clear the filters, or look in another section:</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <button type="button" onClick={clearFilters} className="min-h-11 rounded-lg border border-accent bg-accent/15 px-4 text-sm font-bold text-accent">Clear search and filters</button>
+              {CHEMICAL_SECTIONS.filter((s) => s.id !== filter).map((s) => (
+                <button key={s.id} type="button" onClick={() => goToSection(s.id)} className="min-h-11 rounded-lg border border-line bg-panel-2 px-4 text-sm font-bold text-text transition-colors hover:border-accent">Try {s.label} ({countBySection(s.id)})</button>
+              ))}
+            </div>
           </div>
         ) : (
           <>
@@ -2019,14 +2013,36 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                   onClick={() => setPage({ key: pageKey, count: visibleCount + PAGE_SIZE })}
                   className="min-h-11 rounded-lg border border-accent bg-accent/15 px-5 text-sm font-bold text-accent transition-colors hover:bg-accent/25"
                 >
-                  Load more ({visible.length - visibleCount} remaining)
+                  Load more {CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} ({visible.length - visibleCount} left in this section)
                 </button>
                 <p className="mt-2 text-xs text-muted">
-                  Showing first {displayed.length} of {visible.length} — load more or search to find
-                  any of the {ACID_BASE_CHEMICALS.length} entries.
+                  Showing {displayed.length} of {visible.length} in this section — load more to keep
+                  going. The next section appears only after this one finishes.
                 </p>
               </div>
             )}
+            {visibleCount >= visible.length && (() => {
+              const next = NEXT_SECTION[filter]
+              const nextLabel = CHEMICAL_SECTIONS.find((s) => s.id === next)?.label ?? next
+              const thisLabel = CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter
+              const filtered = query.trim() !== '' || acidGroup !== 'all' || baseGroup !== 'all' || chemGroup !== 'all'
+              return (
+                <div className="mt-6 rounded-xl border-2 border-accent/60 bg-accent/10 p-5 text-center" role="region" aria-label={`${thisLabel} section finished`}>
+                  <p className="text-lg font-bold text-text">
+                    {filtered ? `End of this list — ${visible.length} shown in ${thisLabel}.` : `${thisLabel} finished — you have seen all ${visible.length} ${thisLabel.toLowerCase()}.`}
+                  </p>
+                  <p className="mt-1 text-sm text-muted">Do you want to go to the {nextLabel} section now?</p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    <button type="button" onClick={() => goToSection(next)} className="min-h-12 w-full rounded-lg border-2 border-accent bg-accent/25 px-5 text-base font-bold text-accent transition-colors hover:bg-accent/35 sm:w-auto">
+                      Yes, go to {nextLabel} ({countBySection(next)})
+                    </button>
+                    <button type="button" onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })} className="min-h-12 w-full rounded-lg border border-line bg-panel-2 px-5 text-sm font-bold text-text transition-colors hover:border-accent sm:w-auto">
+                      Stay in {thisLabel}
+                    </button>
+                  </div>
+                </div>
+              )
+            })()}
           </>
         )}
 
