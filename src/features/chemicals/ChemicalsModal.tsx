@@ -1324,16 +1324,8 @@ function MixtureModel3D({ scene, name }: { scene: MixtureScene; name: string }) 
         }}
         onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0; drag.current = null }}
       />
-      <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Parts of this mixture">
-        {scene.components.map((c) => (
-          <li key={c.label} className="rounded-full border border-accent/50 bg-accent/10 px-2.5 py-1 text-xs font-semibold text-text">
-            {c.label} <FormulaText formula={c.formula} /> — {c.share}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2.5 rounded-lg border border-sky-400/40 bg-sky-400/10 p-3 text-sm leading-relaxed">
-        <strong className="font-semibold text-text">Why these parts?</strong> {scene.why}
-      </p>
+      {/* Order (Abuzer v7.56.1): 3D view -> controls directly under it ->
+          component chips -> Why detail. */}
       <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="3D view controls">
         <span className="text-xs font-semibold text-muted">Scroll or pinch to zoom · drag to rotate</span>
         <button type="button" aria-label="Toggle electrons" aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v }} className={controlClass}>
@@ -1344,6 +1336,21 @@ function MixtureModel3D({ scene, name }: { scene: MixtureScene; name: string }) 
         </button>
       </div>
       {showElectrons && <p className="mt-2 text-xs" role="status">Yellow pair on a bond = 2 shared electrons. This scene shows <strong className="text-text">{sharedPairs} shared pairs</strong> ({sharedPairs * 2} shared electrons) — one pair for a single bond, two for a double bond. Dashed contacts share no pair, and lone pairs on atoms are not drawn in this mixture view.</p>}
+      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Parts of this mixture">
+        {scene.components.map((c) => (
+          <li key={c.label} className="rounded-full border border-accent/50 bg-accent/10 px-2.5 py-1 text-xs font-semibold text-text">
+            {c.label} <FormulaText formula={c.formula} /> — {c.share}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2.5 rounded-lg border border-sky-400/40 bg-sky-400/10 p-3 text-sm leading-relaxed">
+        <p className="font-semibold text-text">Why these parts?</p>
+        <ul className="mt-1.5 list-disc space-y-1 pl-5">
+          {scene.why.map((point) => (
+            <li key={point.label}><strong className="font-semibold text-text">{point.label}</strong> {point.text}</li>
+          ))}
+        </ul>
+      </div>
       <p className="mt-2 text-xs">Each ball is one atom; one stick is a single bond, two sticks a double bond, dashed is an ionic/metallic contact or “the chain continues”. Ball sizes are schematic, not exact atomic sizes.</p>
     </div>
   )
