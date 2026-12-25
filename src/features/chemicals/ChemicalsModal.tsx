@@ -1650,6 +1650,35 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const [chemGroup, setChemGroup] = useState<string>('all')
   const [query, setQuery] = useState('')
   const [showTop, setShowTop] = useState(false)
+  // Compact collapsing header (v7.54.1): scrolling down hides the title
+  // description + group chips so cards get the screen; a slim bar with
+  // section tabs + search stays. Scroll up (or back to top) brings it back.
+  const [headerCollapsed, setHeaderCollapsed] = useState(false)
+  const lastScrollTop = useRef(0)
+  const scrollUpDistance = useRef(0)
+  const headerToggleAt = useRef(0)
+  const handleListScroll = (ev: React.UIEvent<HTMLDivElement>) => {
+    const top = ev.currentTarget.scrollTop
+    setShowTop(top > 600)
+    const delta = top - lastScrollTop.current
+    lastScrollTop.current = top
+    if (top < 72) { setHeaderCollapsed(false); scrollUpDistance.current = 0; return }
+    // Anti-dance: collapsing/expanding changes the sticky bar height, and
+    // scroll anchoring then shifts scrollTop by itself. Ignore direction
+    // for a short window after each toggle so that shift cannot re-trigger
+    // the opposite toggle; lastScrollTop above stays in sync meanwhile.
+    if (performance.now() - headerToggleAt.current < 450) return
+    if (delta > 4 && top > 220) { setHeaderCollapsed(true); headerToggleAt.current = performance.now(); scrollUpDistance.current = 0 }
+    else if (delta < -4) {
+      scrollUpDistance.current += -delta
+      if (scrollUpDistance.current > 70) { setHeaderCollapsed(false); headerToggleAt.current = performance.now(); scrollUpDistance.current = 0 }
+    } else if (delta > 0) scrollUpDistance.current = 0
+  }
+  const resetHeaderForScroll = (top: number) => {
+    lastScrollTop.current = top
+    scrollUpDistance.current = 0
+    setHeaderCollapsed(top > 220)
+  }
   const [page, setPage] = useState<{ key: string; count: number }>({ key: '', count: PAGE_SIZE })
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showLearn, setShowLearn] = useState(false)
@@ -1693,8 +1722,10 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
       }
       if (ev.key === 'Escape') {
         if (typing && st.query) { setQuery(''); return }
-        if (st.selectedId) { setSelectedId(null); if (st.returnToLearn) { setShowLearn(true); setReturnToLearn(false) } else requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) }
-        else if (st.showLearn) { setShowLearn(false); requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) }
+        if (st.selectedId) { setSelectedId(null); if (st.returnToLearn) { setShowLearn(true); setReturnToLearn(false) } else resetHeaderForScroll(listScrollTop.current)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) }
+        else if (st.showLearn) { setShowLearn(false); resetHeaderForScroll(listScrollTop.current)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) }
         else onCloseRef.current()
       }
     }
@@ -1722,40 +1753,51 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const openDetail = useCallback((entry: ChemicalEntry) => {
     listScrollTop.current = scrollRef.current?.scrollTop ?? 0
     setSelectedId(entry.id)
+    resetHeaderForScroll(0)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
   }, [])
   const backToList = useCallback(() => {
     if (returnToLearn) { setSelectedId(null); setShowLearn(true); setReturnToLearn(false); return }
     setPage((pg) => ({ key: pageKey, count: Math.max(pg.key === pageKey ? pg.count : PAGE_SIZE, selectedIndexEarly + 1) }))
     setSelectedId(null)
+    resetHeaderForScroll(listScrollTop.current)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current })
   }, [returnToLearn, pageKey, selectedIndexEarly])
   const goToEntry = useCallback((id: string) => {
     setSelectedId(id)
+    resetHeaderForScroll(0)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
   }, [])
   const openLearn = useCallback(() => {
     listScrollTop.current = scrollRef.current?.scrollTop ?? 0
     setShowLearn(true)
+    resetHeaderForScroll(0)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
   }, [])
   const backFromLearn = useCallback(() => {
     setShowLearn(false)
+    resetHeaderForScroll(listScrollTop.current)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current })
   }, [])
   const openEntryFromLearn = useCallback((id: string) => {
     setReturnToLearn(true)
     setShowLearn(false)
     setSelectedId(id)
+    resetHeaderForScroll(0)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
   }, [])
   const goToSection = useCallback((section: ChemicalSection) => {
     setFilter(section); setAcidGroup('all'); setBaseGroup('all'); setChemGroup('all'); setQuery(''); setSelectedId(null)
+    resetHeaderForScroll(0)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
   }, [])
   const displayed = visible.slice(0, visibleCount)
   const selectedIndex = selectedId ? visible.findIndex((e) => e.id === selectedId) : -1
   const selected = selectedIndex >= 0 ? visible[selectedIndex]! : selectedId ? ACID_BASE_CHEMICALS.find((e) => e.id === selectedId) ?? null : null
+
+  // Detail/Learn pages always get the slim band (close + their own back bar
+  // stay visible); the list collapses/expands with scroll direction.
+  const slimHeader = headerCollapsed || selected !== null || showLearn
 
   if (!isOpen) return null
 
@@ -1768,20 +1810,22 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
       data-fullscreen="true"
       ref={dialogRef}
     >
-      <header className="flex-none border-b border-line bg-panel/95 px-4 py-3 backdrop-blur sm:px-6">
+      <header data-testid="chemicals-header" data-collapsed={slimHeader} className={`flex-none border-b border-line bg-panel/95 px-4 backdrop-blur transition-[padding] duration-300 motion-reduce:transition-none sm:px-6 ${slimHeader ? 'py-1.5' : 'py-2'}`}>
         <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-xl font-bold text-text sm:text-2xl">
-              <FlaskConical size={24} aria-hidden="true" className="flex-none text-accent" />
+            <h2 className={`flex items-center gap-2 font-bold text-text transition-[font-size] duration-300 motion-reduce:transition-none ${slimHeader ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'}`}>
+              <FlaskConical size={24} aria-hidden="true" className={`flex-none text-accent transition-all duration-300 motion-reduce:transition-none ${slimHeader ? 'h-5 w-5' : 'h-6 w-6'}`} />
               Acids, Bases &amp; Chemicals
-              <span className="hidden rounded-full border border-line bg-panel-2 px-2.5 py-0.5 text-xs font-bold text-muted sm:inline-flex">
+              <span className={`rounded-full border border-line bg-panel-2 px-2.5 py-0.5 text-xs font-bold text-muted ${slimHeader ? 'hidden' : 'hidden sm:inline-flex'}`}>
                 {ACID_BASE_CHEMICALS.length} entries
               </span>
             </h2>
-            <p className="mt-0.5 hidden max-w-3xl text-sm text-muted md:block">
-              Real chemicals from home, kitchen, farm and factory — in simple words. Pick a section,
-              search, then tap any card — a clean detail page opens. Mixtures like petrol honestly have no single formula.
-            </p>
+            <div aria-hidden={slimHeader} className={`hidden transition-all duration-300 motion-reduce:transition-none md:grid ${slimHeader ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`}>
+              <p className="mt-0.5 max-w-3xl overflow-hidden text-xs leading-relaxed text-muted">
+                Real chemicals from home, kitchen, farm and factory — in simple words. Pick a section,
+                search, then tap any card — a clean detail page opens. Mixtures like petrol honestly have no single formula.
+              </p>
+            </div>
           </div>
           <button
             ref={closeRef}
@@ -1798,7 +1842,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
       <div
         ref={scrollRef}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-        onScroll={(ev) => setShowTop(ev.currentTarget.scrollTop > 600)}
+        data-testid="chemicals-scroll"
+        onScroll={handleListScroll}
       >
         {selected ? (
           <DetailPage
@@ -1898,9 +1943,34 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           </span>
         </button>
 
-        <div className="sticky top-0 z-20 -mx-4 mt-4 border-b border-line/70 bg-ink/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div data-testid="chemicals-toolbar" data-collapsed={headerCollapsed} className={`sticky top-0 z-20 -mx-4 mt-4 border-b border-line/70 bg-ink/95 px-4 backdrop-blur transition-[padding] duration-300 motion-reduce:transition-none sm:-mx-6 sm:px-6 ${headerCollapsed ? 'py-2' : 'py-3'}`}>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="relative min-w-56 flex-1">
+          {/* Slim section tabs: only in the collapsed bar, so the section can
+              still be switched while the big cards are scrolled away. */}
+          <div
+            role="group"
+            aria-label="Sections"
+            aria-hidden={!headerCollapsed}
+            inert={!headerCollapsed}
+            className={`flex flex-none items-center gap-1 overflow-hidden transition-all duration-300 motion-reduce:transition-none ${headerCollapsed ? 'max-w-80 opacity-100' : 'pointer-events-none max-w-0 opacity-0'}`}
+          >
+            {CHEMICAL_SECTIONS.map((section) => (
+              <button
+                key={section.id}
+                type="button"
+                aria-pressed={filter === section.id}
+                aria-label={`${section.label} section`}
+                onClick={() => goToSection(section.id)}
+                className={`min-h-11 whitespace-nowrap rounded-full border px-2.5 text-xs font-bold transition-colors sm:px-3 ${filter === section.id ? `${SECTION_CARD[section.id]} ${SECTION_ACTIVE[section.id]} text-text` : 'border-line bg-panel-2 text-muted hover:border-accent'}`}
+              >
+                {section.label}
+              </button>
+            ))}
+            <span className="hidden whitespace-nowrap text-xs font-bold text-muted lg:inline" role="status">
+              {displayed.length}/{visible.length} shown
+            </span>
+          </div>
+          <label className="relative min-w-36 flex-1">
             <span className="sr-only">{`Search in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter}`}</span>
             <Search
               size={16}
@@ -1923,6 +1993,11 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           )}
         </div>
 
+        <div
+          aria-hidden={headerCollapsed}
+          inert={headerCollapsed}
+          className={`overflow-hidden transition-all duration-300 motion-reduce:transition-none ${headerCollapsed ? 'pointer-events-none max-h-0 opacity-0' : 'max-h-72 opacity-100'}`}
+        >
         {filter === 'bases' && (
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Base groups">
             {['all', 'Hydroxides', 'Oxides', 'Amines & organic', 'Very strong bases', 'Superbases', 'Amphoteric & special'].map((g) => (
@@ -1931,7 +2006,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 type="button"
                 aria-pressed={baseGroup === g}
                 onClick={() => setBaseGroup(g)}
-                className={`min-h-11 rounded-full border px-3 text-xs font-bold transition-colors ${
+                className={`min-h-11 rounded-full border px-3 text-xs font-bold sm:min-h-9 transition-colors ${
                   baseGroup === g
                     ? 'border-violet-400 bg-violet-400/15 text-text'
                     : 'border-line bg-panel-2 text-muted hover:border-violet-400'
@@ -1951,7 +2026,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 type="button"
                 aria-pressed={acidGroup === g}
                 onClick={() => setAcidGroup(g)}
-                className={`min-h-11 rounded-full border px-3 text-xs font-bold transition-colors ${
+                className={`min-h-11 rounded-full border px-3 text-xs font-bold sm:min-h-9 transition-colors ${
                   acidGroup === g
                     ? 'border-rose-400 bg-rose-400/15 text-text'
                     : 'border-line bg-panel-2 text-muted hover:border-rose-400'
@@ -1971,7 +2046,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 type="button"
                 aria-pressed={chemGroup === g}
                 onClick={() => setChemGroup(g)}
-                className={`min-h-11 rounded-full border px-3 text-xs font-bold transition-colors ${
+                className={`min-h-11 rounded-full border px-3 text-xs font-bold sm:min-h-9 transition-colors ${
                   chemGroup === g
                     ? 'border-emerald-400 bg-emerald-400/15 text-text'
                     : 'border-line bg-panel-2 text-muted hover:border-emerald-400'
@@ -1986,6 +2061,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
         <p className="mt-3 text-xs text-muted" role="status">
           {`Showing ${displayed.length} of ${visible.length} in ${CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} (${countBySection(filter)} in this section)${query.trim() ? ` matching “${query.trim()}”` : ''}. Only this section is shown.`}
         </p>
+        </div>
         </div>
 
         {visible.length === 0 ? (

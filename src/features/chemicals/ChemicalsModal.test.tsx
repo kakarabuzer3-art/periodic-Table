@@ -405,6 +405,41 @@ describe('performance paging + detail page mode', () => {
     expect(screen.getByText(/yellow pair on an atom = lone pair \(not in a bond\)/i)).toBeVisible()
   })
 
+  it('header collapses on scroll down to a slim tabs+search bar, returns on scroll up/top', () => {
+    // Advance the clock past the 450ms anti-dance window on every read.
+    let clock = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000))
+    render(<ChemicalsModal isOpen onClose={() => {}} />)
+    const header = screen.getByTestId('chemicals-header')
+    const toolbar = screen.getByTestId('chemicals-toolbar')
+    const scroller = screen.getByTestId('chemicals-scroll')
+    expect(header).toHaveAttribute('data-collapsed', 'false')
+    expect(toolbar).toHaveAttribute('data-collapsed', 'false')
+    // Scroll down past the big intro: title description + group chips hide,
+    // slim section tabs appear next to search so cards get the screen.
+    Object.defineProperty(scroller, 'scrollTop', { value: 900, configurable: true })
+    fireEvent.scroll(scroller)
+    expect(header).toHaveAttribute('data-collapsed', 'true')
+    expect(toolbar).toHaveAttribute('data-collapsed', 'true')
+    expect(screen.getByRole('button', { name: 'Bases section' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Search acids, bases and chemicals/i)).toBeInTheDocument()
+    // A small scroll up does not flap it open; a clear scroll up does.
+    Object.defineProperty(scroller, 'scrollTop', { value: 880, configurable: true })
+    fireEvent.scroll(scroller)
+    expect(header).toHaveAttribute('data-collapsed', 'true')
+    Object.defineProperty(scroller, 'scrollTop', { value: 700, configurable: true })
+    fireEvent.scroll(scroller)
+    expect(header).toHaveAttribute('data-collapsed', 'false')
+    // Collapse again, then jumping to the top always expands.
+    Object.defineProperty(scroller, 'scrollTop', { value: 1200, configurable: true })
+    fireEvent.scroll(scroller)
+    expect(header).toHaveAttribute('data-collapsed', 'true')
+    Object.defineProperty(scroller, 'scrollTop', { value: 0, configurable: true })
+    fireEvent.scroll(scroller)
+    expect(header).toHaveAttribute('data-collapsed', 'false')
+    vi.restoreAllMocks()
+  })
+
   it('acids load more to the end, then next-section button goes to Bases only', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
