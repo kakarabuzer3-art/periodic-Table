@@ -1,0 +1,118 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { StudyModal } from './StudyModal'
+import { STUDY_CHAPTERS, STUDY_PARTS } from './studyLessons'
+import { STUDY_FAMILIES } from './studyFamilies'
+import { classify } from '../../domain/classification'
+
+describe('Chemistry Study data', () => {
+  it('has 17 lessons in 4 chapters: basics, then Federal Board chemistry order', () => {
+    expect(STUDY_CHAPTERS).toHaveLength(17)
+    expect(new Set(STUDY_CHAPTERS.map((c) => c.id)).size).toBe(17)
+    expect(STUDY_PARTS).toEqual([
+      'Chapter 1 · Chemistry Basics',
+      'Chapter 2 · Periodic Table',
+      'Chapter 3 · Chemical Reactions and Bonding',
+      'Chapter 4 · Acids, Bases and Salts',
+    ])
+    for (const part of STUDY_PARTS) {
+      expect(STUDY_CHAPTERS.some((c) => c.part === part)).toBe(true)
+    }
+    const ids = STUDY_CHAPTERS.map((c) => c.id)
+    expect(ids[0]).toBe('matter-states')
+    expect(ids.indexOf('changes-separation')).toBeLessThan(ids.indexOf('periodic-table'))
+    expect(ids.indexOf('metals-nonmetals')).toBeLessThan(ids.indexOf('ionic-bonding'))
+    expect(ids.indexOf('formulas-valency')).toBeLessThan(ids.indexOf('acids-bases-indicators'))
+    expect(ids[ids.length - 1]).toBe('salts-uses')
+    // chapters appear in order, never interleaved
+    const partOrder = STUDY_CHAPTERS.map((c) => STUDY_PARTS.indexOf(c.part as typeof STUDY_PARTS[number]))
+    expect(partOrder).toEqual([...partOrder].sort((a, b) => a - b))
+  })
+
+  it('every lesson has simple definition, points, real example, mistake and its own visual', () => {
+    for (const c of STUDY_CHAPTERS) {
+      expect(c.definition.length, c.id).toBeGreaterThan(60)
+      expect(c.points.length, c.id).toBeGreaterThanOrEqual(4)
+      expect(c.example.length, c.id).toBeGreaterThan(40)
+      expect(c.mistake.length, c.id).toBeGreaterThan(40)
+      expect(c.visualCaption.length, c.id).toBeGreaterThan(20)
+    }
+    // Abuzer v7.52.0: each lesson's 3D example is different and topic-matched,
+    // code-bound by visual kind — no repeats, and the solid/liquid/gas
+    // example lives only in the Chapter 1 basics lesson.
+    const visuals = STUDY_CHAPTERS.map((c) => c.visual)
+    expect(new Set(visuals).size).toBe(STUDY_CHAPTERS.length)
+    expect(visuals.filter((v) => v === 'states')).toHaveLength(1)
+    expect(STUDY_CHAPTERS[visuals.indexOf('states')]!.id).toBe('matter-states')
+  })
+
+  it('has no class-level wording and no quiz', () => {
+    const all = JSON.stringify(STUDY_CHAPTERS)
+    expect(all).not.toMatch(/Class 9|9th|10th/i)
+    expect(all.toLowerCase()).not.toContain('quiz')
+  })
+
+  it('has all 10 families with dataset-exact counts summing to 118', () => {
+    expect(STUDY_FAMILIES).toHaveLength(10)
+    expect(STUDY_FAMILIES.map((f) => f.count)).toEqual([6, 6, 38, 12, 6, 7, 6, 7, 15, 15])
+    expect(STUDY_FAMILIES.reduce((a, f) => a + f.count, 0)).toBe(118)
+    for (const f of STUDY_FAMILIES) {
+      const actual = Array.from({ length: 118 }, (_, i) => i + 1)
+        .filter((z) => classify(z).category === f.id).length
+      expect(actual, f.id).toBe(f.count)
+      expect(f.definition.length, f.id).toBeGreaterThan(80)
+      expect(f.properties.length, f.id).toBeGreaterThanOrEqual(3)
+      expect(f.reactivity.length, f.id).toBeGreaterThan(60)
+      expect(f.uses.length, f.id).toBeGreaterThan(40)
+      expect(f.safety.length, f.id).toBeGreaterThan(40)
+      expect(f.example.length, f.id).toBeGreaterThan(40)
+      const rep = f.representative
+      expect(rep.shells.reduce((a, b) => a + b, 0), f.id).toBe(rep.protons)
+      expect(classify(rep.protons).category, f.id).toBe(f.id)
+    }
+  })
+})
+
+describe('StudyModal', () => {
+  it('opens at chapter 1 lesson 1, navigates next/previous and searches', () => {
+    render(<StudyModal isOpen onClose={vi.fn()} />)
+    expect(screen.getByRole('dialog', { name: 'Chemistry Study' })).toBeTruthy()
+    expect(screen.getByText(/Step 1 of 17/)).toBeTruthy()
+    expect(screen.getAllByText(/Matter and its states/i).length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('button', { name: /Next step/i }))
+    expect(screen.getByText(/Step 2 of 17/)).toBeTruthy()
+    expect(screen.getAllByText(/Element, compound or mixture/i).length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('button', { name: /Previous/i }))
+    expect(screen.getByText(/Step 1 of 17/)).toBeTruthy()
+
+    const search = screen.getAllByPlaceholderText(/Search lessons/i)[0]!
+    fireEvent.change(search, { target: { value: 'neutralisation' } })
+    const hit = screen.getAllByRole('button', { name: /Neutralisation/i })[0]!
+    fireEvent.click(hit)
+    expect(screen.getByText(/Step 16 of 17/)).toBeTruthy()
+  })
+
+  it('family explorer inside the families lesson switches families', () => {
+    render(<StudyModal isOpen onClose={vi.fn()} />)
+    fireEvent.click(screen.getAllByRole('button', { name: /Element families/i })[0]!)
+    expect(screen.getByText(/Step 7 of 17/)).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /Alkali metals\s*6/i })).toBeTruthy()
+    expect(screen.getByText(/Members \(6\)/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: /Halogens\s*6/i }))
+    expect(screen.getAllByText(/salt-maker/i).length).toBeGreaterThan(0)
+    expect(screen.getByText(/Safety:/i)).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: /Transition metals\s*38/i }))
+    expect(screen.getByText(/Members \(38\)/)).toBeTruthy()
+  })
+
+  it('visual controls exist with motion off by default', () => {
+    render(<StudyModal isOpen onClose={vi.fn()} />)
+    const play = screen.getByRole('button', { name: /^Play$/i })
+    expect(play.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(play)
+    expect(screen.getByRole('button', { name: /Pause/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Zoom in/i })).toBeTruthy()
+  })
+})

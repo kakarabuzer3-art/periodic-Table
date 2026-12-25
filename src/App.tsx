@@ -28,10 +28,10 @@ const QuantumPeriodicTableModal = quantumSection.Component
 const ReactionSynthesisModal = reactionSection.Component
 const CompareExportModal = compareSection.Component
 const ChemicalsModal = chemicalsSection.Component
-const class9Section = createLazySection(() =>
-  import('./features/class9/Class9Modal.tsx').then((m) => ({ default: m.Class9Modal })),
+const studySection = createLazySection(() =>
+  import('./features/study/StudyModal.tsx').then((m) => ({ default: m.StudyModal })),
 )
-const Class9Modal = class9Section.Component
+const StudyModal = studySection.Component
 
 type ThemeMode = 'dark' | 'light'
 
@@ -66,7 +66,7 @@ export default function App() {
   const [isReactionLabOpen, setIsReactionLabOpen] = useState(false)
   const [isCompareOpen, setIsCompareOpen] = useState(false)
   const [isChemicalsOpen, setIsChemicalsOpen] = useState(false)
-  const [isClass9Open, setIsClass9Open] = useState(false)
+  const [isStudyOpen, setIsStudyOpen] = useState(false)
   // Main-table heat dimmer value: Quantum opens at this temperature
   // instead of always resetting to 298 K (Kakar live finding v7.51.0).
   const [mainTempK, setMainTempK] = useState(298)
@@ -84,7 +84,7 @@ export default function App() {
         quantumSection.preload,
         reactionSection.preload,
         compareSection.preload,
-        class9Section.preload,
+        studySection.preload,
       ]),
     [],
   )
@@ -227,23 +227,23 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => { markOpened('class9'); setIsClass9Open(true) }}
-              onMouseEnter={() => void class9Section.preload()}
-              onFocus={() => void class9Section.preload()}
-              onTouchStart={() => void class9Section.preload()}
-              title="Open Chemistry A to Z — Class 9/10, step by step in simple words with 3D examples"
+              onClick={() => { markOpened('study'); setIsStudyOpen(true) }}
+              onMouseEnter={() => void studySection.preload()}
+              onFocus={() => void studySection.preload()}
+              onTouchStart={() => void studySection.preload()}
+              title="Open Chemistry Study: periodic table, reactions and bonding, acids bases and salts — simple words with 3D examples"
               className="group rounded-xl border border-accent/60 bg-accent/10 p-3.5 text-left motion-safe:transition hover:border-accent hover:bg-accent/20"
             >
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] font-bold uppercase tracking-wider text-accent">
-                  <BookOpen size={13} aria-hidden="true" /> Chemistry A to Z
+                  <BookOpen size={13} aria-hidden="true" /> Study
                 </span>
                 <span className="text-[0.65rem] text-muted group-hover:text-accent">Open &rarr;</span>
               </div>
-              <p className="mt-1 font-semibold text-text">Class 9/10 — Chemistry A to Z, Step by Step</p>
+              <p className="mt-1 font-semibold text-text">Chemistry Study — 4 Chapters, Step by Step</p>
               <p className="mt-0.5 text-[0.7rem] text-muted">
-                Start from what chemistry is, then atom, electrons and the periodic table — 22 simple
-                steps with 3D examples for Class 9 and 10 students.
+                Chapter 1 Chemistry Basics, then Periodic Table, Chemical Reactions and Bonding, and
+                Acids, Bases and Salts — 17 simple lessons, each with its own 3D example.
               </p>
             </button>
           </div>
@@ -279,9 +279,9 @@ export default function App() {
             <ChemicalsModal isOpen={isChemicalsOpen} onClose={() => setIsChemicalsOpen(false)} />
           </Suspense></SectionErrorBoundary>
         )}
-        {everOpened.has('class9') && (
-          <SectionErrorBoundary label="Chemistry A to Z — Class 9/10" onClose={() => setIsClass9Open(false)}><Suspense fallback={<SectionLoadingFallback label="Chemistry A to Z — Class 9/10" />}>
-            <Class9Modal isOpen={isClass9Open} onClose={() => setIsClass9Open(false)} />
+        {everOpened.has('study') && (
+          <SectionErrorBoundary label="Chemistry Study" onClose={() => setIsStudyOpen(false)}><Suspense fallback={<SectionLoadingFallback label="Chemistry Study" />}>
+            <StudyModal isOpen={isStudyOpen} onClose={() => setIsStudyOpen(false)} />
           </Suspense></SectionErrorBoundary>
         )}
         {everOpened.has('reaction') && (

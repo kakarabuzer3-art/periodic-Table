@@ -1,22 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Check, Lightbulb, Search, TriangleAlert, X } from 'lucide-react'
-import { CLASS9_CHAPTERS, CLASS9_PARTS } from './class9Lessons'
-import { Class9Visual } from './Class9Visual'
-import { Class9FamilyExplorer } from './Class9FamilyExplorer'
+import { STUDY_CHAPTERS, STUDY_PARTS } from './studyLessons'
+import { StudyVisual } from './StudyVisual'
+import { StudyFamilyExplorer } from './StudyFamilyExplorer'
 import { loadJson, saveJson } from '../../lib/storage'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 
-const DONE_KEY = 'pt-class9-done-v1'
+const DONE_KEY = 'pt-study-done-v1'
 const isStringArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === 'string')
 
 /**
- * Chemistry A to Z — Class 9/10 (v7.47.0, restored v7.50.0): full-screen course
- * from the footer. 22 steps in 4 parts, chemistry first, then slowly
- * deeper. Simple English, real example, 3D-style visual, remember point.
- * No quiz. Progress is saved on this device.
+ * Chemistry Study (v7.52.0): full-screen study section from the footer.
+ * Chapter 1 Chemistry Basics, then the Federal Board General Science
+ * chemistry chapters in book order (Periodic Table, Chemical Reactions
+ * and Bonding, Acids Bases and Salts) — 17 lessons, simple English, real example, a different topic-matched
+ * 3D visual per lesson, remember point. No quiz. Progress saved on device.
  */
-export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export function StudyModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [index, setIndex] = useState(0)
   const [query, setQuery] = useState('')
   const [done, setDone] = useState<string[]>(() => loadJson(DONE_KEY, isStringArray, []))
@@ -25,12 +26,12 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
   const rootRef = useRef<HTMLDivElement>(null)
   useFocusTrap(rootRef, isOpen)
 
-  const chapter = CLASS9_CHAPTERS[index]!
+  const chapter = STUDY_CHAPTERS[index]!
   const doneSet = useMemo(() => new Set(done), [done])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return CLASS9_CHAPTERS.map((c, i) => ({ c, i })).filter(({ c }) => {
+    return STUDY_CHAPTERS.map((c, i) => ({ c, i })).filter(({ c }) => {
       if (!q) return true
       const hay = `${c.title} ${c.subtitle} ${c.definition} ${c.points.join(' ')} ${c.example} ${c.keywords}`.toLowerCase()
       return q.split(/\s+/).every((w) => hay.includes(w))
@@ -65,7 +66,7 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
 
   if (!isOpen) return null
 
-  const go = (i: number) => setIndex(Math.max(0, Math.min(CLASS9_CHAPTERS.length - 1, i)))
+  const go = (i: number) => setIndex(Math.max(0, Math.min(STUDY_CHAPTERS.length - 1, i)))
   const toggleDone = (id: string) => {
     setDone((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
@@ -73,32 +74,32 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
       return next
     })
   }
-  const pct = Math.round((doneSet.size / CLASS9_CHAPTERS.length) * 100)
+  const pct = Math.round((doneSet.size / STUDY_CHAPTERS.length) * 100)
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       ref={rootRef}
-      aria-label="Chemistry A to Z — Class 9/10"
+      aria-label="Chemistry Study"
       className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-ink text-text"
     >
       <header className="flex flex-wrap items-center gap-3 border-b border-line/80 bg-panel/80 px-4 py-3 sm:px-6">
         <BookOpen size={24} aria-hidden="true" className="flex-none text-accent" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-bold leading-tight sm:text-xl">Chemistry A to Z — Class 9/10</h2>
+          <h2 className="text-lg font-bold leading-tight sm:text-xl">Chemistry Study</h2>
           <p className="text-xs text-muted sm:text-sm">
-            Chemistry A to Z in simple words · 22 steps · start from the beginning, go slowly deeper
+            4 chapters · 17 lessons in simple words · Basics → Periodic Table → Reactions and Bonding → Acids, Bases and Salts
           </p>
         </div>
         <span className="rounded-full border border-accent/50 bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
-          Step {index + 1} of {CLASS9_CHAPTERS.length}
+          Step {index + 1} of {STUDY_CHAPTERS.length}
         </span>
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
-          aria-label="Close Learn Chemistry"
+          aria-label="Close Chemistry Study"
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-line bg-panel text-text hover:border-accent"
         >
           <X size={20} aria-hidden="true" />
@@ -123,7 +124,7 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
             />
           </label>
           <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
-            {CLASS9_PARTS.map((part) => {
+            {STUDY_PARTS.map((part) => {
               const items = visible.filter(({ c }) => c.part === part)
               if (!items.length) return null
               return (
@@ -154,11 +155,11 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
               )
             })}
             {visible.length === 0 && (
-              <p className="px-2 py-6 text-sm text-muted">No lesson matches “{query}”. Try “atom”, “bond” or “pH”.</p>
+              <p className="px-2 py-6 text-sm text-muted">No lesson matches “{query}”. Try “group”, “bond” or “pH”.</p>
             )}
           </div>
           <p className="border-t border-line/70 px-4 py-3 text-xs text-muted">
-            {doneSet.size} of {CLASS9_CHAPTERS.length} steps done ({pct}%)
+            {doneSet.size} of {STUDY_CHAPTERS.length} steps done ({pct}%)
           </p>
         </nav>
 
@@ -198,7 +199,7 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
             </p>
 
             <div className="mt-5">
-              <Class9Visual kind={chapter.visual} caption={chapter.visualCaption} />
+              <StudyVisual kind={chapter.visual} caption={chapter.visualCaption} />
             </div>
 
             <h4 className="mt-6 text-base font-bold">Key points — simple words</h4>
@@ -211,13 +212,13 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
               ))}
             </ul>
 
-            {(chapter.id === 'periodic-table' || chapter.id === 'metals-nonmetals') && (
-              <Class9FamilyExplorer />
+            {(chapter.id === 'element-families' || chapter.id === 'metals-nonmetals') && (
+              <StudyFamilyExplorer />
             )}
 
-            {chapter.id === 'acids-bases-salts' && (
+            {chapter.id === 'ph-scale' && (
               <p className="mt-5 rounded-2xl border border-line bg-panel/70 p-4 text-sm leading-relaxed text-text/90">
-                Want more, without repeating this step? The{' '}
+                Want more, without repeating this lesson? The{' '}
                 <strong>Acids, Bases &amp; Chemicals</strong> section (footer card) has the full
                 Learn area on acids, bases and chemicals in daily life, with 399 real chemicals,
                 photos and 3D bond models.
@@ -233,7 +234,7 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
               </div>
               <div className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4">
                 <p className="flex items-center gap-2 text-sm font-bold text-amber-300">
-                  <TriangleAlert size={16} aria-hidden="true" /> Remember — common mistake
+                  <TriangleAlert size={16} aria-hidden="true" /> Remember — common mistake / limit
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-text/90">{chapter.mistake}</p>
               </div>
@@ -264,13 +265,13 @@ export function Class9Modal({ isOpen, onClose }: { isOpen: boolean; onClose: () 
               <button
                 type="button"
                 onClick={() => go(index + 1)}
-                disabled={index === CLASS9_CHAPTERS.length - 1}
+                disabled={index === STUDY_CHAPTERS.length - 1}
                 className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent/70 bg-accent/20 px-4 text-sm font-bold text-accent hover:bg-accent/30 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next step <ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
-            {index === CLASS9_CHAPTERS.length - 1 && (
+            {index === STUDY_CHAPTERS.length - 1 && (
               <p className="pb-6 text-sm leading-relaxed text-muted">
                 Last step. Next, explore the main periodic table, Quantum Table and Reaction Lab on
                 this site — and the Acids, Bases &amp; Chemicals section for real chemicals in daily life.

@@ -1,20 +1,20 @@
 import { useMemo, useState } from 'react'
 import { Lightbulb, ShieldAlert, TriangleAlert } from 'lucide-react'
-import { CLASS9_FAMILIES } from './class9Families'
-import { Class9Visual } from './Class9Visual'
+import { STUDY_FAMILIES } from './studyFamilies'
+import { StudyVisual } from './StudyVisual'
 import { classify } from '../../domain/classification'
 import { CANONICAL_ELEMENTS } from '../../domain/canonical'
 
 /**
- * Element family explorer inside the Part 3 periodic-table steps (v7.48.0).
+ * Element family explorer inside the Chapter 1 periodic-table lessons (v7.48.0, Study v7.52.0).
  * The 10 families from the main table legend, same colours, tap a family
  * card to learn it: definition, members, properties, reactivity, uses,
  * safety, real example — with a 3D-style mini table highlighting where
  * the family sits plus a representative atom. No extra sections.
  */
-export function Class9FamilyExplorer() {
-  const [selectedId, setSelectedId] = useState(CLASS9_FAMILIES[0]!.id)
-  const family = CLASS9_FAMILIES.find((f) => f.id === selectedId) ?? CLASS9_FAMILIES[0]!
+export function StudyFamilyExplorer() {
+  const [selectedId, setSelectedId] = useState(STUDY_FAMILIES[0]!.id)
+  const family = STUDY_FAMILIES.find((f) => f.id === selectedId) ?? STUDY_FAMILIES[0]!
 
   const members = useMemo(
     () =>
@@ -32,7 +32,7 @@ export function Class9FamilyExplorer() {
       </p>
 
       <div className="mt-3.5 flex flex-wrap gap-2" role="tablist" aria-label="Element families">
-        {CLASS9_FAMILIES.map((f) => (
+        {STUDY_FAMILIES.map((f) => (
           <button
             key={f.id}
             type="button"
@@ -71,7 +71,7 @@ export function Class9FamilyExplorer() {
         <p className="mt-2.5 leading-relaxed">{family.definition}</p>
 
         <div className="mt-4">
-          <Class9Visual
+          <StudyVisual
             kind="family"
             family={family}
             caption={`Mini table: ${family.label.toLowerCase()} highlighted where they sit. Right: a ${family.representative.name.toLowerCase()} atom. ${family.representative.note}`}

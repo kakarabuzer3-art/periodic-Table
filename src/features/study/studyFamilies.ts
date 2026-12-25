@@ -1,14 +1,14 @@
 import type { CategoryId } from '../../domain/classification'
 
 /**
- * Element families for the Class 9 periodic-table steps (v7.48.0).
+ * Element families for the Chemistry Study periodic-table chapter (v7.48.0, Study v7.52.0).
  * The 10 families Abuzer circled on the main table, taught inside the
- * existing Part 3 steps — no extra sections. Member lists and counts are
+ * existing Chapter 1 lessons — no extra sections. Member lists and counts are
  * NOT hand-written here: the explorer derives them from classify() and the
  * canonical element list, so they always match the dataset (118 total).
  * Simple English, one real example and one safety note per family.
  */
-export interface Class9Family {
+export interface StudyFamily {
   id: CategoryId
   label: string
   /** Expected member count — test-locked against the dataset categories. */
@@ -32,7 +32,7 @@ export interface Class9Family {
   }
 }
 
-export const CLASS9_FAMILIES: Class9Family[] = [
+export const STUDY_FAMILIES: StudyFamily[] = [
   {
     id: 'alkali-metal',
     label: 'Alkali metals',
