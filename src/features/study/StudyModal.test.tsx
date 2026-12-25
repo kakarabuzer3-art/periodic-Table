@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { StudyModal } from './StudyModal'
-import { STUDY_CHAPTERS, STUDY_PARTS } from './studyLessons'
+import { MINI_PERIODIC_TABLE, MINI_TABLE_GROUP_LABELS, STUDY_CHAPTERS, STUDY_PARTS } from './studyLessons'
 import { STUDY_FAMILIES } from './studyFamilies'
 import { classify } from '../../domain/classification'
 
@@ -115,6 +115,30 @@ describe('Chemistry Study data', () => {
       expect(rep.shells.reduce((a, b) => a + b, 0), f.id).toBe(rep.protons)
       expect(classify(rep.protons).category, f.id).toBe(f.id)
     }
+  })
+
+  it('mini periodic table columns are the true groups (v7.57.0)', () => {
+    // 8 columns = groups 1, 2, 13-18. O/S/Se/Te sit in group 16,
+    // halogens in 17, noble gases in 18 — never O under noble gases.
+    expect(MINI_TABLE_GROUP_LABELS).toEqual(['1', '2', '13', '14', '15', '16', '17', '18'])
+    const column = (c: number) => MINI_PERIODIC_TABLE.map((row) => row[c])
+    expect(column(0)).toEqual(['H', 'Li', 'Na', 'K', 'Rb'])
+    expect(column(5)).toEqual(['', 'O', 'S', 'Se', 'Te'])
+    expect(column(6)).toEqual(['', 'F', 'Cl', 'Br', 'I'])
+    expect(column(7)).toEqual(['He', 'Ne', 'Ar', 'Kr', 'Xe'])
+  })
+
+  it('pH lesson: strength is not concentration, 0-14 are not walls (v7.57.0)', () => {
+    const ph = STUDY_CHAPTERS.find((c) => c.id === 'ph-scale')!
+    const text = JSON.stringify(ph)
+    expect(text).toMatch(/Strength and concentration are different ideas/)
+    expect(text).toMatch(/concentrated weak acid can have a lower pH than a very dilute strong acid/)
+    expect(text).toMatch(/below 0 or above 14/)
+    expect(text).toMatch(/about pH 7 at 25 °C/)
+    expect(text).not.toMatch(/exactly 7 is neutral/)
+    expect(text).not.toMatch(/lower the number, the stronger the acid/)
+    expect(text).not.toMatch(/higher the number, the stronger the alkali/)
+    expect(text).not.toMatch(/runs from 0 to 14/)
   })
 })
 
