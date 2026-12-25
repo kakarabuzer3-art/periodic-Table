@@ -52,8 +52,10 @@ export function formLabelOf(entry: ChemicalEntry): string | null {
   return null
 }
 
-/** Render in pages so opening the section never mounts all 400 cards at once. */
-const PAGE_SIZE = 48
+/** Render in batches so opening the section never mounts all 400 cards at
+ * once; scrolling loads the next batch automatically (v7.55.1, Abuzer:
+ * no Load more button — scrolling must keep going until the section ends). */
+const PAGE_SIZE = 24
 
 const SECTION_DOT: Record<ChemicalSection, string> = {
   acids: 'bg-rose-400',
@@ -1854,9 +1856,23 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   const lastScrollTop = useRef(0)
   const scrollUpDistance = useRef(0)
   const headerToggleAt = useRef(0)
+  // Infinite scroll (v7.55.1): an IntersectionObserver sentinel below the
+  // grid loads the next batch; where IO is unavailable this scroll handler
+  // is the fallback. pagingRef mirrors the current list for the handler,
+  // which is defined before the filtered list below.
+  const [page, setPage] = useState<{ key: string; count: number }>({ key: '', count: PAGE_SIZE })
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const pagingRef = useRef({ key: '', count: PAGE_SIZE, total: 0 })
+  const loadNextBatch = useCallback(() => {
+    const { key, count, total } = pagingRef.current
+    if (!key || count >= total) return
+    setPage({ key, count: Math.min(count + PAGE_SIZE, total) })
+  }, [])
   const handleListScroll = (ev: React.UIEvent<HTMLDivElement>) => {
-    const top = ev.currentTarget.scrollTop
+    const el = ev.currentTarget
+    const top = el.scrollTop
     setShowTop(top > 600)
+    if (typeof IntersectionObserver === 'undefined' && el.scrollHeight > el.clientHeight && el.scrollHeight - top - el.clientHeight < 800) loadNextBatch()
     const delta = top - lastScrollTop.current
     lastScrollTop.current = top
     if (top < 72) { setHeaderCollapsed(false); scrollUpDistance.current = 0; return }
@@ -1876,7 +1892,6 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     scrollUpDistance.current = 0
     setHeaderCollapsed(top > 220)
   }
-  const [page, setPage] = useState<{ key: string; count: number }>({ key: '', count: PAGE_SIZE })
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showLearn, setShowLearn] = useState(false)
   const [returnToLearn, setReturnToLearn] = useState(false)
@@ -1946,6 +1961,22 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
 
   const pageKey = [filter, acidGroup, baseGroup, chemGroup, query].join('|')
   const visibleCount = page.key === pageKey ? page.count : PAGE_SIZE
+  useEffect(() => { pagingRef.current = { key: pageKey, count: visibleCount, total: visible.length } })
+  // Auto-load the next batch when the sentinel nears the viewport (800px
+  // early, so scrolling never waits). Re-observing after each batch chains
+  // loads while the sentinel is still in range — e.g. a short filtered
+  // list on a tall screen fills itself until the end card shows.
+  useEffect(() => {
+    if (!isOpen || selectedId || showLearn || visibleCount >= visible.length) return
+    const sentinel = sentinelRef.current
+    if (!sentinel || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => { if (entries.some((e) => e.isIntersecting)) loadNextBatch() },
+      { root: scrollRef.current, rootMargin: '800px 0px' },
+    )
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [isOpen, selectedId, showLearn, visibleCount, visible.length, pageKey, loadNextBatch])
   const selectedIndexEarly = selectedId ? visible.findIndex((e) => e.id === selectedId) : -1
   const openDetail = useCallback((entry: ChemicalEntry) => {
     listScrollTop.current = scrollRef.current?.scrollTop ?? 0
@@ -2161,6 +2192,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 className={`min-h-11 whitespace-nowrap rounded-full border px-2.5 text-xs font-bold transition-colors sm:px-3 ${filter === section.id ? `${SECTION_CARD[section.id]} ${SECTION_ACTIVE[section.id]} text-text` : 'border-line bg-panel-2 text-muted hover:border-accent'}`}
               >
                 {section.label}
+                {filter === section.id && <span className="ml-1 font-semibold text-muted lg:hidden">{displayed.length}/{visible.length}</span>}
               </button>
             ))}
             <span className="hidden whitespace-nowrap text-xs font-bold text-muted lg:inline" role="status">
@@ -2280,37 +2312,62 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
               ))}
             </div>
             {visibleCount < visible.length && (
-              <div className="mt-6 text-center">
-                <button
-                  type="button"
-                  onClick={() => setPage({ key: pageKey, count: visibleCount + PAGE_SIZE })}
-                  className="min-h-11 rounded-lg border border-accent bg-accent/15 px-5 text-sm font-bold text-accent transition-colors hover:bg-accent/25"
-                >
-                  Load more {CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} ({visible.length - visibleCount} left in this section)
-                </button>
+              <div ref={sentinelRef} data-testid="chemicals-scroll-sentinel" className="mt-6 text-center" role="status">
+                <div className="mx-auto h-1.5 w-full max-w-md overflow-hidden rounded-full bg-panel-2" aria-hidden="true">
+                  <div className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${Math.round((displayed.length / visible.length) * 100)}%` }} />
+                </div>
                 <p className="mt-2 text-xs text-muted">
-                  Showing {displayed.length} of {visible.length} in this section — load more to keep
-                  going. The next section appears only after this one finishes.
+                  Showing {displayed.length} of {visible.length} in this section — keep scrolling,
+                  more {CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter} load automatically.
+                  The other sections appear only after this one finishes.
                 </p>
               </div>
             )}
             {visibleCount >= visible.length && (() => {
-              const next = NEXT_SECTION[filter]
-              const nextLabel = CHEMICAL_SECTIONS.find((s) => s.id === next)?.label ?? next
               const thisLabel = CHEMICAL_SECTIONS.find((s) => s.id === filter)?.label ?? filter
               const filtered = query.trim() !== '' || acidGroup !== 'all' || baseGroup !== 'all' || chemGroup !== 'all'
+              const others = [NEXT_SECTION[filter], ...CHEMICAL_SECTIONS.map((s) => s.id).filter((id) => id !== filter && id !== NEXT_SECTION[filter])]
               return (
                 <div className="mt-6 rounded-xl border-2 border-accent/60 bg-accent/10 p-5 text-center" role="region" aria-label={`${thisLabel} section finished`}>
                   <p className="text-lg font-bold text-text">
                     {filtered ? `End of this list — ${visible.length} shown in ${thisLabel}.` : `${thisLabel} finished — you have seen all ${visible.length} ${thisLabel.toLowerCase()}.`}
                   </p>
-                  <p className="mt-1 text-sm text-muted">Do you want to go to the {nextLabel} section now?</p>
+                  {filtered ? (
+                    <p className="mt-1 text-sm text-muted">That is every match in {thisLabel}. Clear the search or filters to see the whole section.</p>
+                  ) : (
+                    <p className="mt-1 text-sm text-muted">Which section do you want to see now?</p>
+                  )}
+                  {!filtered && (
+                  <div className="mx-auto mt-4 grid max-w-2xl gap-3 sm:grid-cols-2">
+                    {others.map((id) => {
+                      const meta = CHEMICAL_SECTIONS.find((s) => s.id === id)!
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => goToSection(id)}
+                          aria-label={`Switch to ${meta.label} section (${countBySection(id)} entries)`}
+                          className="min-h-12 rounded-xl border-2 border-accent/70 bg-panel p-4 text-left transition-colors hover:border-accent hover:bg-accent/15 focus-visible:outline-2 focus-visible:outline-accent"
+                        >
+                          <span className="flex items-center justify-between gap-2">
+                            <span className="text-base font-bold text-text">{meta.label}</span>
+                            <span className="rounded-full border border-line bg-panel-2 px-2.5 py-0.5 text-xs font-bold text-muted">{countBySection(id)} items</span>
+                          </span>
+                          <span className="mt-1 block text-xs leading-relaxed text-muted">{meta.meaning}</span>
+                          <span className="mt-2 block text-sm font-bold text-accent">Switch to {meta.label} →</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                  )}
                   <div className="mt-3 flex flex-wrap justify-center gap-2">
-                    <button type="button" onClick={() => goToSection(next)} className="min-h-12 w-full rounded-lg border-2 border-accent bg-accent/25 px-5 text-base font-bold text-accent transition-colors hover:bg-accent/35 sm:w-auto">
-                      Yes, go to {nextLabel} ({countBySection(next)})
-                    </button>
-                    <button type="button" onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })} className="min-h-12 w-full rounded-lg border border-line bg-panel-2 px-5 text-sm font-bold text-text transition-colors hover:border-accent sm:w-auto">
-                      Stay in {thisLabel}
+                    {filtered && (
+                      <button type="button" onClick={clearFilters} className="min-h-11 rounded-lg border border-accent bg-accent/15 px-5 text-sm font-bold text-accent transition-colors hover:bg-accent/25">
+                        Clear search and filters
+                      </button>
+                    )}
+                    <button type="button" onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })} className="min-h-11 rounded-lg border border-line bg-panel-2 px-5 text-sm font-bold text-text transition-colors hover:border-accent">
+                      Stay in {thisLabel} — back to top
                     </button>
                   </div>
                 </div>
