@@ -24,14 +24,25 @@ describe('mixture representative 3D scenes (v7.55.0)', () => {
     expect(cetane.atoms.filter((a) => a.symbol === 'H')).toHaveLength(34)
   })
 
-  it('every scene explains why its parts are shown; petrol why is specific (v7.56.0)', () => {
+  it('every scene explains why its parts are shown, in short labelled bullets (v7.56.1)', () => {
+    const whyText = (id: string) => mixtureSceneOf(id)!.why.map((w) => `${w.label} ${w.text}`).join(' ')
     for (const [id, scene] of Object.entries(MIXTURE_SCENES)) {
-      expect(scene.why.length, id).toBeGreaterThan(40)
+      expect(scene.why.length, id).toBeGreaterThanOrEqual(3)
+      for (const point of scene.why) {
+        expect(point.label.length, id).toBeGreaterThan(2)
+        expect(point.text.length, id).toBeGreaterThan(10)
+        // No paragraph wall: each bullet stays short.
+        expect(point.text.length, `${id}: ${point.label}`).toBeLessThan(260)
+      }
+      expect(scene.why.some((w) => /remember/i.test(w.label)), id).toBe(true)
     }
-    expect(mixtureSceneOf('petrol')!.why).toMatch(/100\+ different hydrocarbons/)
-    expect(mixtureSceneOf('petrol')!.why).toMatch(/octane rating/i)
-    expect(mixtureSceneOf('petrol')!.why).toMatch(/not.*pure octane/i)
-    expect(mixtureSceneOf('lpg')!.why).toMatch(/propane and butane/i)
+    expect(whyText('petrol')).toMatch(/100\+ different hydrocarbons/)
+    expect(whyText('petrol')).toMatch(/octane rating/i)
+    expect(whyText('petrol')).toMatch(/not mean the petrol is pure octane/i)
+    expect(mixtureSceneOf('petrol')!.why.map((w) => w.label)).toEqual([
+      'What is petrol?', 'Why 3 pieces?', 'Octane + heptane', 'Toluene', 'Real example', 'Remember',
+    ])
+    expect(whyText('lpg')).toMatch(/propane and butane/i)
   })
 
   it('shared-pair count: one per single bond, two per double, none dashed (v7.56.0)', () => {

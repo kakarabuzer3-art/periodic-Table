@@ -196,6 +196,12 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByText(/Why these parts\?/i)).toBeVisible()
     expect(screen.getAllByText(/100\+ different hydrocarbons/i).length).toBeGreaterThan(0)
     expect(screen.getByText(/octane rating/i)).toBeVisible()
+    expect(screen.getByText(/What is petrol\?/i)).toBeVisible()
+    expect(screen.getByText(/Why 3 pieces\?/i)).toBeVisible()
+    // Order (Abuzer v7.56.1): controls directly under 3D, before chips/Why.
+    const electronsBtn = screen.getByRole('button', { name: /Toggle electrons/i })
+    const whyHeading = screen.getByText(/Why these parts\?/i)
+    expect(electronsBtn.compareDocumentPosition(whyHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Zoom in 3D view/i })).not.toBeInTheDocument()
     const electrons = screen.getByRole('button', { name: /Toggle electrons/i })
     expect(electrons).toHaveTextContent(/Show electrons/i)
