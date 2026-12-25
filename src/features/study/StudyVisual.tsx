@@ -215,7 +215,8 @@ export function StudyVisual({ kind, caption, family }: { kind: VisualKind; capti
               })
             }
           })
-          text('orange = outer shell · group = outer electrons · period = shells', cx, y0 + chh * 3 + 22, 13, '#94a3b8')
+          text('orange = outer shell · period = shells · outer electrons show the group pattern', cx, y0 + chh * 3 + 20, 13, '#94a3b8')
+          text('halogens: 7 outer → group 17 · noble gases: full shell → group 18', cx, y0 + chh * 3 + 42, 13, '#fbbf24', true)
           break
         }
         case 'elementbox': {
@@ -301,6 +302,14 @@ export function StudyVisual({ kind, caption, family }: { kind: VisualKind; capti
           break
         }
         case 'covalent': {
+          // v7.52.1 audit fix: a shared pair (two yellow dots) on EVERY
+          // bond — 2 in water + 4 in methane = 6 bonds, 6 pairs.
+          const sharedPair = (x1: number, y1: number, x2: number, y2: number) => {
+            const px = (x1 + x2) / 2, py = (y1 + y2) / 2
+            const len = Math.hypot(x2 - x1, y2 - y1) || 1
+            const nx = (-(y2 - y1) / len) * 7, ny = ((x2 - x1) / len) * 7
+            ball(px + nx, py + ny, 5.5, '#facc15'); ball(px - nx, py - ny, 5.5, '#facc15')
+          }
           const dx = Math.min(185, w * 0.29), rot = st.angle
           const ox = cx - dx
           const hx = [ox + Math.cos(rot) * 80, ox + Math.cos(rot + 1.85) * 80]
@@ -308,17 +317,20 @@ export function StudyVisual({ kind, caption, family }: { kind: VisualKind; capti
           stick(ox, cy - 16, hx[0]!, hy[0]!); stick(ox, cy - 16, hx[1]!, hy[1]!)
           ball(ox, cy - 16, 36, '#ef4444', 'O')
           ball(hx[0]!, hy[0]!, 21, '#f8fafc', 'H'); ball(hx[1]!, hy[1]!, 21, '#f8fafc', 'H')
-          const px = (ox + hx[0]!) / 2, py = (cy - 16 + hy[0]!) / 2
-          ball(px - 6, py, 5, '#facc15'); ball(px + 6, py, 5, '#facc15')
+          sharedPair(ox, cy - 16, hx[0]!, hy[0]!)
+          sharedPair(ox, cy - 16, hx[1]!, hy[1]!)
           text('WATER H₂O', ox, cy + 66, 16, '#7dd3fc', true)
-          text('shared pair = 1 bond', ox, cy + 90, 12, '#94a3b8')
+          text('each shared pair = 1 bond', ox, cy + 90, 12, '#94a3b8')
           const mx = cx + dx
+          const mh: Array<[number, number]> = []
           for (let i = 0; i < 4; i++) {
             const a = rot + (i / 4) * Math.PI * 2
             const x = mx + Math.cos(a) * 76, y = cy - 16 + Math.sin(a) * 48
+            mh.push([x, y])
             stick(mx, cy - 16, x, y); ball(x, y, 20, '#f8fafc', 'H')
           }
           ball(mx, cy - 16, 32, '#334155', 'C')
+          mh.forEach(([x, y]) => sharedPair(mx, cy - 16, x, y))
           text('METHANE CH₄', mx, cy + 66, 16, '#fbbf24', true)
           text('carbon shares 4 pairs', mx, cy + 90, 12, '#94a3b8')
           break

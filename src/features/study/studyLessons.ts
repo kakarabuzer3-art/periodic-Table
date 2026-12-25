@@ -19,7 +19,7 @@ export interface StudyChapter {
 }
 
 /**
- * Chemistry Study (v7.52.0): Chapter 1 Chemistry Basics first (states of
+ * Chemistry Study (v7.52.0, audit fixes v7.52.1): Chapter 1 Chemistry Basics first (states of
  * matter live only there), then the three chemistry chapters of the
  * Federal Board (FBISE) General Science book published by the National
  * Book Foundation in book order — book Chapter 5 Periodic Table, book
@@ -30,17 +30,17 @@ export interface StudyChapter {
  * No quiz, no class-level wording.
  */
 export const STUDY_PARTS = [
-  'Chapter 1 · Chemistry Basics',
-  'Chapter 2 · Periodic Table',
-  'Chapter 3 · Chemical Reactions and Bonding',
-  'Chapter 4 · Acids, Bases and Salts',
+  'Chapter 1 · Chemistry Basics (start here — foundation before the book)',
+  'Chapter 2 · Periodic Table (Book Chapter 5)',
+  'Chapter 3 · Chemical Reactions and Bonding (Book Chapter 6)',
+  'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
 ] as const
 
 export const STUDY_CHAPTERS: StudyChapter[] = [
   // ---------- Chapter 1 · Chemistry Basics ----------
   {
     id: 'matter-states',
-    part: 'Chapter 1 · Chemistry Basics',
+    part: 'Chapter 1 · Chemistry Basics (start here — foundation before the book)',
     title: 'Matter and its states — solid, liquid, gas',
     subtitle: 'Start here — everything around you',
     definition:
@@ -61,7 +61,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'element-compound-mixture',
-    part: 'Chapter 1 · Chemistry Basics',
+    part: 'Chapter 1 · Chemistry Basics (start here — foundation before the book)',
     title: 'Element, compound or mixture?',
     subtitle: 'Three kinds of substances',
     definition:
@@ -82,7 +82,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'changes-separation',
-    part: 'Chapter 1 · Chemistry Basics',
+    part: 'Chapter 1 · Chemistry Basics (start here — foundation before the book)',
     title: 'Changes and separating mixtures',
     subtitle: 'Physical or chemical? Filter or evaporate?',
     definition:
@@ -105,13 +105,13 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   // ---------- Chapter 2 · Periodic Table (book Chapter 5) ----------
   {
     id: 'periodic-table',
-    part: 'Chapter 2 · Periodic Table',
+    part: 'Chapter 2 · Periodic Table (Book Chapter 5)',
     title: 'The periodic table — groups and periods',
     subtitle: 'A map of all 118 elements',
     definition:
       'The periodic table arranges all known elements in order of atomic number. Columns are called groups and rows are called periods. Elements in the same group behave in similar ways.',
     points: [
-      'Group = vertical column. Same group means the same number of outer electrons, so similar reactions.',
+      'Group = vertical column. Same group means the same outer-electron pattern, so similar reactions. Halogens have 7 outer electrons and sit in group 17; noble gases have a full outer shell in group 18.',
       'Period = horizontal row. Same period means the same number of electron shells.',
       'Group 1 metals react strongly with water. Group 17 elements are reactive non-metals. Group 18 gases hardly react at all.',
       'Properties change slowly across a period, then the pattern repeats in the next period — that is why it is called periodic.',
@@ -120,14 +120,14 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
     example:
       'Sodium and potassium are both in group 1. Both are soft metals, both react fast with water, and potassium reacts even faster — same family, same behaviour.',
     mistake:
-      'Group number is not the number of shells — that is the period. Group tells outer electrons; period tells shells.',
+      'Group is the column, period is the row. Outer electrons show the group pattern — halogens 7 outer electrons in group 17, noble gases a full shell in group 18 — while the period tells the number of shells. Chlorine is not in group 7.',
     visual: 'table',
     visualCaption: 'A small map of the table: groups go down, periods go across. Press Play and drag to explore.',
     keywords: 'periodic table groups periods columns rows atomic number families alkali halogens noble gases',
   },
   {
     id: 'electron-arrangement',
-    part: 'Chapter 2 · Periodic Table',
+    part: 'Chapter 2 · Periodic Table (Book Chapter 5)',
     title: 'Atomic number and electron arrangement (first 18)',
     subtitle: 'Why the table is arranged this way',
     definition:
@@ -136,7 +136,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
       'Fill the lowest shell first: 2, then 8, then 8.',
       'Arrangement is written shell by shell: sodium (11 electrons) is 2, 8, 1.',
       'The period number equals the number of shells used: sodium 2,8,1 has 3 shells, so it is in period 3.',
-      'The group number equals the outer electrons for these elements: chlorine 2,8,7 is in group 17.',
+      'Outer electrons show the group pattern: chlorine 2,8,7 has 7 outer electrons and is in group 17, while noble gases with a full outer shell are in group 18. For groups 13–18, outer electrons = group number − 10.',
       'First 18: H 1 · He 2 · Li 2,1 · Be 2,2 · B 2,3 · C 2,4 · N 2,5 · O 2,6 · F 2,7 · Ne 2,8 · Na 2,8,1 · Mg 2,8,2 · Al 2,8,3 · Si 2,8,4 · P 2,8,5 · S 2,8,6 · Cl 2,8,7 · Ar 2,8,8.',
     ],
     example:
@@ -149,7 +149,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'read-element-box',
-    part: 'Chapter 2 · Periodic Table',
+    part: 'Chapter 2 · Periodic Table (Book Chapter 5)',
     title: 'How to read an element box',
     subtitle: 'Symbol, number and mass',
     definition:
@@ -158,7 +158,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
       'Big letters: the symbol. One capital letter, sometimes one small letter: Na, Cl, Fe.',
       'Small whole number: atomic number = protons = electrons in a neutral atom.',
       'Decimal number: relative atomic mass, the average mass of its isotopes.',
-      'Position also speaks: group tells outer electrons, period tells shells.',
+      'Position also speaks: the group column follows the outer-electron pattern (halogens 7 outer, group 17; noble gases full shell, group 18), and the period tells the shells.',
       'Example box Na, 11, 23.0: 11 protons, 11 electrons, arrangement 2,8,1, group 1, period 3.',
     ],
     example:
@@ -171,7 +171,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'element-families',
-    part: 'Chapter 2 · Periodic Table',
+    part: 'Chapter 2 · Periodic Table (Book Chapter 5)',
     title: 'Element families',
     subtitle: 'Ten families, one table',
     definition:
@@ -194,7 +194,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'metals-nonmetals',
-    part: 'Chapter 2 · Periodic Table',
+    part: 'Chapter 2 · Periodic Table (Book Chapter 5)',
     title: 'Metals, non-metals, metalloids — and their uses',
     subtitle: 'Three kinds of elements',
     definition:
@@ -217,7 +217,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   // ---------- Chapter 3 · Chemical Reactions and Bonding (book Chapter 6) ----------
   {
     id: 'ionic-bonding',
-    part: 'Chapter 3 · Chemical Reactions and Bonding',
+    part: 'Chapter 3 · Chemical Reactions and Bonding (Book Chapter 6)',
     title: 'Ionic bonding — giving and taking electrons',
     subtitle: 'Metal gives, non-metal takes',
     definition:
@@ -239,7 +239,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'covalent-bonding',
-    part: 'Chapter 3 · Chemical Reactions and Bonding',
+    part: 'Chapter 3 · Chemical Reactions and Bonding (Book Chapter 6)',
     title: 'Covalent bonding — sharing electrons',
     subtitle: 'Non-metals share pairs',
     definition:
@@ -261,7 +261,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'chemical-reactions',
-    part: 'Chapter 3 · Chemical Reactions and Bonding',
+    part: 'Chapter 3 · Chemical Reactions and Bonding (Book Chapter 6)',
     title: 'Chemical reactions — new substances form',
     subtitle: 'Signs and everyday examples',
     definition:
@@ -283,7 +283,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'equations-balancing',
-    part: 'Chapter 3 · Chemical Reactions and Bonding',
+    part: 'Chapter 3 · Chemical Reactions and Bonding (Book Chapter 6)',
     title: 'Chemical equations and balancing',
     subtitle: 'Atoms are never created or destroyed',
     definition:
@@ -306,7 +306,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'formulas-valency',
-    part: 'Chapter 3 · Chemical Reactions and Bonding',
+    part: 'Chapter 3 · Chemical Reactions and Bonding (Book Chapter 6)',
     title: 'Writing formulas with valency',
     subtitle: 'From names to symbols',
     definition:
@@ -330,7 +330,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   // ---------- Chapter 4 · Acids, Bases and Salts (book Chapter 7) ----------
   {
     id: 'acids-bases-indicators',
-    part: 'Chapter 4 · Acids, Bases and Salts',
+    part: 'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
     title: 'Acids, bases and indicators',
     subtitle: 'Sour, soapy, and colour clues',
     definition:
@@ -353,7 +353,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'ph-scale',
-    part: 'Chapter 4 · Acids, Bases and Salts',
+    part: 'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
     title: 'The pH scale',
     subtitle: 'Measuring how acidic or alkaline',
     definition:
@@ -375,7 +375,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'neutralisation',
-    part: 'Chapter 4 · Acids, Bases and Salts',
+    part: 'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
     title: 'Neutralisation — acid + base → salt + water',
     subtitle: 'Cancelling acid with base',
     definition:
@@ -397,7 +397,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
   },
   {
     id: 'salts-uses',
-    part: 'Chapter 4 · Acids, Bases and Salts',
+    part: 'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
     title: 'Salts — making them and using them',
     subtitle: 'More than table salt',
     definition:

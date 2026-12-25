@@ -9,11 +9,14 @@ describe('Chemistry Study data', () => {
   it('has 17 lessons in 4 chapters: basics, then Federal Board chemistry order', () => {
     expect(STUDY_CHAPTERS).toHaveLength(17)
     expect(new Set(STUDY_CHAPTERS.map((c) => c.id)).size).toBe(17)
+    // v7.52.1 audit fix: book chapter numbers visible in the UI so a
+    // student can match Study chapters to the book (5/6/7); basics is
+    // labelled as the foundation before the book.
     expect(STUDY_PARTS).toEqual([
-      'Chapter 1 · Chemistry Basics',
-      'Chapter 2 · Periodic Table',
-      'Chapter 3 · Chemical Reactions and Bonding',
-      'Chapter 4 · Acids, Bases and Salts',
+      'Chapter 1 · Chemistry Basics (start here — foundation before the book)',
+      'Chapter 2 · Periodic Table (Book Chapter 5)',
+      'Chapter 3 · Chemical Reactions and Bonding (Book Chapter 6)',
+      'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
     ])
     for (const part of STUDY_PARTS) {
       expect(STUDY_CHAPTERS.some((c) => c.part === part)).toBe(true)
@@ -44,6 +47,16 @@ describe('Chemistry Study data', () => {
     expect(new Set(visuals).size).toBe(STUDY_CHAPTERS.length)
     expect(visuals.filter((v) => v === 'states')).toHaveLength(1)
     expect(STUDY_CHAPTERS[visuals.indexOf('states')]!.id).toBe('matter-states')
+  })
+
+  it('group wording is correct: halogens 7 outer in group 17, noble full shell group 18 (v7.52.1 audit)', () => {
+    const all = JSON.stringify(STUDY_CHAPTERS)
+    expect(all).not.toMatch(/group = outer electrons|group tells outer electrons|group number equals the outer/i)
+    expect(all).toContain('7 outer electrons and is in group 17')
+    expect(all).toContain('full outer shell')
+    expect(all).toContain('group 18')
+    const arrangement = STUDY_CHAPTERS.find((c) => c.id === 'electron-arrangement')!
+    expect(arrangement.points.join(' ')).toContain('outer electrons = group number − 10')
   })
 
   it('has no class-level wording and no quiz', () => {
