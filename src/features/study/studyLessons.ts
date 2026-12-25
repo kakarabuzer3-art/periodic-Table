@@ -2,7 +2,8 @@ export type VisualKind =
   | 'states' | 'mixture' | 'separation'
   | 'table' | 'arrangement' | 'elementbox' | 'families' | 'metals'
   | 'ions' | 'covalent' | 'reaction' | 'equation' | 'formula'
-  | 'indicators' | 'ph' | 'neutralisation' | 'salt' | 'family'
+  | 'indicators' | 'formulaid' | 'ph' | 'neutralisation' | 'salt' | 'family'
+  | 'methane' | 'methyl' | 'alkyl' | 'alkane'
 
 export interface StudyChapter {
   id: string
@@ -19,12 +20,14 @@ export interface StudyChapter {
 }
 
 /**
- * Chemistry Study (v7.52.0, audit fixes v7.52.1): Chapter 1 Chemistry Basics first (states of
- * matter live only there), then the three chemistry chapters of the
- * Federal Board (FBISE) General Science book published by the National
- * Book Foundation in book order — book Chapter 5 Periodic Table, book
- * Chapter 6 Chemical Reactions and Bonding, book Chapter 7 Acids, Bases
- * and Salts. Written in our own simple words (not copied from the book).
+ * Chemistry Study (v7.52.0, audit fixes v7.52.1, organic basics v7.53.0):
+ * Chapter 1 Chemistry Basics first (states of matter live only there),
+ * then the three chemistry chapters of the Federal Board (FBISE)
+ * General Science book published by the National Book Foundation in
+ * book order — book Chapter 5 Periodic Table, book Chapter 6 Chemical
+ * Reactions and Bonding, book Chapter 7 Acids, Bases and Salts — then
+ * Chapter 5 Organic Basics (methane, methyl, alkyl, alkanes A to Z).
+ * Written in our own simple words (not copied from the book).
  * Every lesson: definition, detail points, real example, its own
  * different topic-matched 3D visual, remember point with honest limit.
  * No quiz, no class-level wording.
@@ -34,6 +37,7 @@ export const STUDY_PARTS = [
   'Chapter 2 · Periodic Table (Book Chapter 5)',
   'Chapter 3 · Chemical Reactions and Bonding (Book Chapter 6)',
   'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
+  'Chapter 5 · Organic Basics — Methane, Methyl and Alkyl (extra chapter, beyond the book)',
 ] as const
 
 export const STUDY_CHAPTERS: StudyChapter[] = [
@@ -352,6 +356,29 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
     keywords: 'acids bases alkalis indicators litmus universal indicator sour soapy strong weak',
   },
   {
+    id: 'identify-acid-base-formula',
+    part: 'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
+    title: 'Acid or base? Read the formula',
+    subtitle: 'Peek at the formula first',
+    definition:
+      'An acid makes H⁺ ions in water; a base neutralises an acid, and a soluble base (alkali) makes OH⁻ ions. You can often guess from the formula before any test: hydrogen first, or a –COOH ending, usually means acid; a metal joined to OH, or a metal oxide, usually means base.',
+    points: [
+      'ACID clue 1 — H written first: HCl hydrochloric acid, HNO₃ nitric acid, H₂SO₄ sulfuric acid, H₃PO₄ phosphoric acid. That first H can leave as H⁺ in water.',
+      'ACID clue 2 — ends with –COOH: CH₃COOH is ethanoic acid (vinegar). The H of the –COOH group is the acidic hydrogen, even though H is not written first.',
+      'BASE clue 1 — metal + OH: NaOH sodium hydroxide, KOH potassium hydroxide, Ca(OH)₂ calcium hydroxide. In water they release OH⁻, so they are alkalis.',
+      'BASE clue 2 — metal oxide or carbonate: CaO (quicklime), MgO and Na₂CO₃ (washing soda) neutralise acids, so they are bases even with no OH in the formula.',
+      'Ammonia NH₃ is a weak base with no OH in its formula: in water NH₃ + H₂O ⇌ NH₄⁺ + OH⁻, so it makes OH⁻ and turns litmus blue.',
+      'Formula alone is a clue, not proof — confirm with an indicator or pH. Salts can be neutral (NaCl), acidic (NH₄Cl) or alkaline (CH₃COONa) in solution.',
+    ],
+    example:
+      'Read three formulas like a detective: HNO₃ starts with H → acid. Ca(OH)₂ is calcium + OH → base (alkali). CH₃COOH ends with –COOH → acid, the vinegar acid. Then check with litmus: red, blue, red.',
+    mistake:
+      'Remember the exceptions: CH₄ (methane) and NH₃ contain H but methane is not an acid — its H never leaves as H⁺. Water H₂O is neutral, and NaHCO₃ (baking soda) can act as both a weak base and a very weak acid. When in doubt, test — never taste.',
+    visual: 'formulaid',
+    visualCaption: 'Formula detective: H first or –COOH means acid; metal + OH means base. Ammonia and salts are the honest exceptions.',
+    keywords: 'identify acid base formula hydrogen first COOH hydroxide metal oxide ammonia exception litmus detective',
+  },
+  {
     id: 'ph-scale',
     part: 'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
     title: 'The pH scale',
@@ -416,5 +443,99 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
     visual: 'salt',
     visualCaption: 'A salt crystal lattice: positive and negative ions in a regular pattern, like Na⁺ and Cl⁻ in table salt.',
     keywords: 'salts crystal lattice crystallisation fertiliser plaster copper sulfate sodium chloride uses',
+  },
+  // ---------- Chapter 5 · Organic Basics — Methane, Methyl and Alkyl (extra chapter, beyond the book) ----------
+  {
+    id: 'methane',
+    part: 'Chapter 5 · Organic Basics — Methane, Methyl and Alkyl (extra chapter, beyond the book)',
+    title: 'Methane CH₄ — the simplest hydrocarbon',
+    subtitle: 'One carbon, four hydrogens, a perfect pyramid',
+    definition:
+      'Methane is the simplest hydrocarbon: one carbon atom joined by single covalent bonds to four hydrogen atoms, CH₄. A hydrocarbon contains only carbon and hydrogen. Carbon always makes 4 bonds, and in methane all four go to hydrogen.',
+    points: [
+      'Shape: the 4 hydrogens sit at the corners of a tetrahedron (a triangular pyramid) around the carbon, with bond angles of about 109.5° — as far apart as possible. Drag the model to see it from every side.',
+      'Saturated: every bond is a single bond, so methane cannot add more atoms. It is the first member of the alkane family.',
+      'Real world: methane is the main gas in natural gas (Sui gas) for cooking and heating, and in biogas made from dung and rotting waste.',
+      'Burning: CH₄ + 2O₂ → CO₂ + 2H₂O. A clean blue flame when there is plenty of air.',
+      'Colourless and odourless by itself: gas companies add a smelly chemical so leaks can be noticed. Methane is also a greenhouse gas, so leaks warm the planet.',
+      'Lighter than air and only slightly soluble in water — it bubbles out of marshes and rice fields, which is why it is also called marsh gas.',
+    ],
+    example:
+      'Turn on a home gas stove: the blue flame is mostly methane burning. One methane molecule needs two oxygen molecules and makes one carbon dioxide and two water molecules — count the atoms and they balance exactly.',
+    mistake:
+      'Remember: methane is not an acid even though its formula has hydrogen. Its H atoms are locked in covalent bonds and never leave as H⁺ ions. And never test a gas leak with a flame — methane mixed with air can explode.',
+    visual: 'methane',
+    visualCaption: 'Methane in 3D: one carbon in the centre, four hydrogens at tetrahedron corners (109.5°). Drag to rotate, Play to spin.',
+    keywords: 'methane CH4 hydrocarbon alkane tetrahedron natural gas biogas fuel marsh gas organic',
+  },
+  {
+    id: 'methyl-group',
+    part: 'Chapter 5 · Organic Basics — Methane, Methyl and Alkyl (extra chapter, beyond the book)',
+    title: 'Methyl –CH₃ — methane with one hand free',
+    subtitle: 'Remove one H, get a building block',
+    definition:
+      'A methyl group, written –CH₃, is what remains when you remove one hydrogen atom from methane. The carbon still has 3 hydrogens and one free bond — like one free hand — ready to join to something else.',
+    points: [
+      'Methane CH₄ minus one H = methyl –CH₃. The dash shows the free bond where it attaches to the rest of a molecule.',
+      'On its own, •CH₃ is a methyl radical: very reactive and short-lived, because the free bond wants a partner immediately.',
+      'Inside molecules it is stable and everywhere: ethane is CH₃–CH₃ (two methyls joined), methanol is CH₃–OH, and vinegar acid CH₃COOH starts with a methyl group.',
+      'Naming: one carbon = meth-. Methane (CH₄), methanol (CH₃OH) and methyl (–CH₃) all start with the same one-carbon root.',
+      'Real world: methyl groups sit in fuels, medicines, plastics and even in DNA, where adding a methyl group can switch a gene on or off.',
+      'Do not confuse: methyl –CH₃ (3 H, one free bond) is not methylene =CH₂ (2 H, two free bonds) and not methyne ≡CH (1 H, three free bonds).',
+    ],
+    example:
+      'Take ethane, C₂H₆, and split it in your mind between the two carbons: CH₃–CH₃. Each half is a methyl group, and the bond between them is exactly where their two free hands joined.',
+    mistake:
+      'Remember: methyl is a group, not a complete stable molecule. Writing CH₃ alone in an equation usually means the reactive radical — in a real substance it is always attached to something.',
+    visual: 'methyl',
+    visualCaption: 'Methyl –CH₃: carbon with three hydrogens and one free bond (dashed) reaching out to join a partner. Drag to rotate.',
+    keywords: 'methyl CH3 radical group methane remove hydrogen methanol ethane free bond organic',
+  },
+  {
+    id: 'alkyl-group',
+    part: 'Chapter 5 · Organic Basics — Methane, Methyl and Alkyl (extra chapter, beyond the book)',
+    title: 'Alkyl groups — the alkane family with one hand free',
+    subtitle: 'Methyl, ethyl, propyl, butyl…',
+    definition:
+      'An alkyl group is formed by removing one hydrogen atom from an alkane, giving the general formula CₙH₂ₙ₊₁–. Methyl is simply the first and smallest alkyl group. Each alkyl group has one free bond to attach to another atom or group.',
+    points: [
+      'The series: methyl –CH₃ (1 C), ethyl –CH₂CH₃ (2 C), propyl –C₃H₇ (3 C), butyl –C₄H₉ (4 C). One more carbon each time.',
+      'Naming rule: take the alkane name and change –ane to –yl. Methane → methyl, ethane → ethyl, propane → propyl, butane → butyl.',
+      'General formula check: for n carbons an alkyl group has 2n + 1 hydrogens. Ethyl: n = 2, so 5 H — C₂H₅–. Correct.',
+      'Alkyl groups are building blocks: attach –OH and you get an alcohol (CH₃OH methanol, C₂H₅OH ethanol), attach –COOH and you get an acid (CH₃COOH vinegar acid).',
+      'Real world: ethanol C₂H₅OH is in hand sanitiser and drinks; long alkyl chains make soaps and detergents grip grease with their oily carbon tail.',
+      'Bigger alkyl group = bigger, oilier molecule: methyl is tiny and water-friendly partners dominate, while a long chain like C₁₇H₃₅– in soap loves oil and hates water.',
+    ],
+    example:
+      'Soap is an alkyl chain with a water-loving head. The long carbon tail (the alkyl part) buries itself in grease, the head stays in water, and together they pull the dirt away when you rinse.',
+    mistake:
+      'Remember: alkyl (with a y) is the group with a free bond; alkane is the complete molecule. Ethyl C₂H₅– is a group, ethane C₂H₆ is the gas. One hydrogen makes all the difference.',
+    visual: 'alkyl',
+    visualCaption: 'Alkyl groups growing: methyl, ethyl, propyl, butyl — one carbon more each time, one free bond at the end.',
+    keywords: 'alkyl group methyl ethyl propyl butyl CnH2n+1 naming yl alcohol soap chain organic',
+  },
+  {
+    id: 'alkane-series',
+    part: 'Chapter 5 · Organic Basics — Methane, Methyl and Alkyl (extra chapter, beyond the book)',
+    title: 'Alkanes A to Z — methane to butane and beyond',
+    subtitle: 'One family, one general formula',
+    definition:
+      'Alkanes are saturated hydrocarbons with only single bonds and the general formula CₙH₂ₙ₊₂. Methane, ethane, propane and butane are the first four. They form a homologous series: same general formula, similar reactions, properties changing gradually.',
+    points: [
+      'Count with the formula: methane CH₄ (n=1), ethane C₂H₆ (n=2), propane C₃H₈ (n=3), butane C₄H₁₀ (n=4), pentane C₅H₁₂ (n=5). Hydrogens are always 2n + 2.',
+      'Naming prefixes count carbons: meth- 1, eth- 2, prop- 3, but- 4, pent- 5, hex- 6. Add –ane for the alkane family.',
+      'Real world fuels: methane is natural gas, propane and butane are LPG in cylinders and lighters, and petrol is a mixture of longer alkanes (about C₅–C₁₂).',
+      'As the chain grows: boiling point rises and the alkane changes from gas (C₁–C₄) to liquid (petrol, kerosene) to waxy solid (paraffin wax, candle).',
+      'All alkanes burn in oxygen to give carbon dioxide and water, and all are fairly unreactive otherwise — single bonds are hard to break.',
+      'From alkanes to plastic: ethane from natural gas is cracked to ethene, and ethene molecules join into long chains to make poly(ethene) — the plastic of bags and bottles.',
+      'Remove one H from any alkane and you get its alkyl group (previous lesson): butane C₄H₁₀ → butyl –C₄H₉.',
+    ],
+    example:
+      'A gas cylinder at home holds LPG — mostly propane C₃H₈ and butane C₄H₁₀ squeezed into liquid. Open the valve and it boils back to gas, ready to burn, exactly like methane but with longer carbon chains.',
+    mistake:
+      'Remember the limit: alkanes are only one organic family. Alkenes (C=C double bond, e.g. ethene C₂H₄) and alcohols (with –OH) follow different formulas — do not force every carbon compound into CₙH₂ₙ₊₂.',
+    visual: 'alkane',
+    visualCaption: 'The alkane series in 3D: methane, ethane, propane, butane — the carbon chain grows by one each time. Drag to rotate.',
+    keywords: 'alkanes series methane ethane propane butane pentane CnH2n+2 homologous LPG petrol naming prefixes organic',
   },
 ]

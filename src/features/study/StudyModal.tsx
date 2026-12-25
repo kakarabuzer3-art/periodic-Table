@@ -11,10 +11,11 @@ const isStringArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === 'string')
 
 /**
- * Chemistry Study (v7.52.0): full-screen study section from the footer.
+ * Chemistry Study (v7.52.0, organic basics v7.53.0): full-screen study section from the footer.
  * Chapter 1 Chemistry Basics, then the Federal Board General Science
  * chemistry chapters in book order (Periodic Table, Chemical Reactions
- * and Bonding, Acids Bases and Salts) — 17 lessons, simple English, real example, a different topic-matched
+ * and Bonding, Acids Bases and Salts), then Chapter 5 Organic Basics
+ * (methane, methyl, alkyl, alkanes) — 22 lessons, simple English, real example, a different topic-matched
  * 3D visual per lesson, remember point. No quiz. Progress saved on device.
  */
 export function StudyModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
@@ -89,7 +90,7 @@ export function StudyModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-bold leading-tight sm:text-xl">Chemistry Study</h2>
           <p className="text-xs text-muted sm:text-sm">
-            4 chapters · 17 lessons in simple words · Basics → Periodic Table → Reactions and Bonding → Acids, Bases and Salts
+            5 chapters · 22 lessons in simple words · Basics → Periodic Table → Reactions and Bonding → Acids, Bases and Salts → Organic Basics
           </p>
         </div>
         <span className="rounded-full border border-accent/50 bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
