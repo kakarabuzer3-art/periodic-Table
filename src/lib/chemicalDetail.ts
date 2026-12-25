@@ -183,31 +183,49 @@ export interface PhPosition {
 }
 
 /**
- * Parses an approximate pH range out of the entry's own pH text.
- * "below 1" → 0–1, "above 14 equivalent" → off-scale above,
- * "2.4–3.4" → 2.4–3.4, "pH 7 in water" → 7–7. Returns null when the
- * text gives no usable number (e.g. amino-acid zwitterion note).
+ * Structured pH marker parsing (v7.57.0). ONLY the entry's own leading
+ * "Approx. pH …" statement may place a marker — prose numbers later in
+ * the note belong to something else and must never become this entry's
+ * marker (caffeine's note mentions coffee pH 4.5–6, which is coffee's
+ * pH, not caffeine's). "pH about 5" parses to 5 (boric acid, H2S, HCN
+ * used to get no marker). Words like "near neutral" or "varies" give
+ * NO marker — inventing 6–8 for amino acids was a teacher-audit
+ * mistake. Two explicit non-leading forms are honoured because they
+ * state this entry's own solution value in so many words: limewater
+ * "forms limewater at approx. pH 12.4" and insoluble suspensions
+ * "stays near neutral (approx. pH 7)".
  */
 export function phPositionOf(phText: string | undefined): PhPosition | null {
   if (!phText) return null
-  const text = phText.toLowerCase()
-  // "no single range is stated here" must not become a marker range.
-  if (text.includes('no single range')) return null
-  if (/above 14/.test(text)) return { low: 14, high: 14, offScale: 'above' }
-  const below = text.match(/below\s+(\d+(?:\.\d+)?)/)
+  const text = phText.trim().toLowerCase()
+  let clause: string | null = null
+  // Anchored patterns below only read the start of the remainder, so
+  // trailing prose (and decimal points in "2.4–3.4") cannot leak in.
+  const leading = text.match(/^approx\. ph\s+(.+)$/)
+  if (leading) clause = leading[1]!
+  else {
+    const explicit = text.match(/(?:forms limewater at|stays near neutral \()\s*approx\. ph\s+(\d+(?:\.\d+)?)/)
+    if (explicit) {
+      const v = Math.max(0, Math.min(14, Number(explicit[1])))
+      return { low: v, high: v, offScale: null }
+    }
+    return null
+  }
+  if (/^(depends|in water varies|varies)/.test(clause)) return null
+  if (/^above 14/.test(clause)) return { low: 14, high: 14, offScale: 'above' }
+  const below = clause.match(/^below\s+(\d+(?:\.\d+)?)/)
   if (below) return { low: 0, high: Math.min(14, Number(below[1])), offScale: Number(below[1]) <= 0 ? 'below' : null }
-  const above = text.match(/above\s+(\d+(?:\.\d+)?)/)
+  const above = clause.match(/^above\s+(\d+(?:\.\d+)?)/)
   if (above) return { low: Math.min(14, Number(above[1])), high: 14, offScale: null }
-  const range = text.match(/ph[^0-9]*(\d+(?:\.\d+)?)\s*[–—-]\s*(\d+(?:\.\d+)?)/)
+  const range = clause.match(/^(?:about\s+)?(\d+(?:\.\d+)?)\s*[–—-]\s*(\d+(?:\.\d+)?)/)
   if (range) {
     return { low: Math.max(0, Number(range[1])), high: Math.min(14, Number(range[2])), offScale: null }
   }
-  const single = text.match(/ph\s*(?:approx\.\s*)?(\d+(?:\.\d+)?)/)
+  const single = clause.match(/^(?:about\s+)?(\d+(?:\.\d+)?)/)
   if (single) {
     const v = Math.max(0, Math.min(14, Number(single[1])))
     return { low: v, high: v, offScale: null }
   }
-  if (/near neutral/.test(text)) return { low: 6, high: 8, offScale: null }
   return null
 }
 
@@ -296,9 +314,14 @@ export function oxyacidContext(
   const oxygenCount = rows.find((r) => r.symbol === 'O')?.count ?? 0
   const hydrogenCount = rows.find((r) => r.symbol === 'H')?.count ?? 0
   const nonHydrogen = rows.filter((r) => r.symbol !== 'H')
-  if (oxygenCount < 2 || !nonHydrogen.every((r) => r.symbol === centre || r.symbol === 'O')) return null
-  // One oxygen stays terminal (=O): H3PO3 has 2 OH + 1 P-H, H3PO2 1 OH + 2 P-H.
-  return { centre, oxygenCount, hydrogenCount, hydroxylCount: Math.min(hydrogenCount, Math.max(0, oxygenCount - 1)) }
+  if (oxygenCount < 1 || !nonHydrogen.every((r) => r.symbol === centre || r.symbol === 'O')) return null
+  // One oxygen stays terminal (=O): H3PO3 has 2 OH + 1 P-H, H3PO2 1 OH +
+  // 2 P-H, H2SO3 is (HO)2S=O (2 OH), HNO2 is HO-N=O (1 OH). The single-
+  // oxygen hypohalous acids are HO-Cl / HO-Br / HO-I: the only O is OH.
+  const hydroxylCount = oxygenCount === 1
+    ? Math.min(hydrogenCount, 1)
+    : Math.min(hydrogenCount, oxygenCount - 1)
+  return { centre, oxygenCount, hydrogenCount, hydroxylCount }
 }
 
 export interface ElectronInfo {
@@ -310,11 +333,15 @@ export interface ElectronInfo {
   readonly explanation: string
 }
 
-/** Electrons shared/transferred, honestly labelled approximate. */
+/** Electrons shared/transferred, honestly labelled approximate.
+ * entryId (when known) lets network/element forms (graphite, diamond,
+ * sulfur, phosphorus, silica, fullerene) be explained as the bonded
+ * networks they are, not as lone atoms from the bare formula. */
 export function electronInfoOf(
   composition: Composition | null,
   typeLabel: string,
   isMixture: boolean,
+  entryId?: string,
 ): ElectronInfo {
   if (isMixture || !composition) {
     return { kind: 'mixture', totalValence: null, rows: [], sharedPairs: null,
@@ -342,6 +369,12 @@ export function electronInfoOf(
     (rowCount('H') >= 4 || rowCount('C') >= 4) &&
     (rowCount('O') >= 1 || rowCount('Cl') >= 1 || rowCount('S') >= 1 || rowCount('P') >= 1)
   if (ammoniumLike) kind = 'ionic'
+  // Organic salts whose label never says "salt": sodium sulfonate dyes
+  // (methyl orange = Na+ next to a -SO3- dye anion, never covalent Na-O
+  // or S-H) and cationic dye chlorides (methylene blue = dye+ Cl-).
+  const alkaliMetal = rows.some((r) => ['Li', 'Na', 'K', 'Rb', 'Cs'].includes(r.symbol))
+  if (alkaliMetal && rowCount('S') >= 1 && rowCount('O') >= 3 && rowCount('C') >= 1) kind = 'ionic'
+  if (entryId === 'methylene-blue') kind = 'ionic'
   let sharedPairs: number | null = null
   const electronDeficient = rows.some((r) => r.symbol === 'B') || (rows.some((r) => r.symbol === 'Al') && rows.some((r) => ['F','Cl','Br'].includes(r.symbol)))
   const singleAtom = composition.totalAtoms <= 1
@@ -358,8 +391,20 @@ export function electronInfoOf(
       sharedPairs = Math.round(need / 2)
     }
   }
+  // Network/element forms: the bare formula (C, S, P, SiO2) is a ratio,
+  // not a lone atom or a small molecule (v7.57.0).
+  const networkExplanation: Record<string, string> = {
+    graphite: 'Covalent network: each carbon is bonded to 3 neighbours in flat honeycomb layers, and its fourth outer electron is delocalised over the layer — that moving electron is why graphite conducts. The formula C is a ratio, not one lone atom; the 3D view shows a representative layer fragment.',
+    diamond: 'Covalent network: each carbon is bonded to 4 neighbours in a rigid 3D tetrahedral network, sharing all 4 outer electrons — no free electrons, so diamond is hard and does not conduct. The formula C is a ratio, not one lone atom; the 3D view shows a representative fragment.',
+    sulfur: 'Covalent: ordinary sulfur is S8 crown-shaped rings — each sulfur bonded to 2 neighbours, sharing 2 electrons and keeping 4 lone. The formula S is a ratio; the 3D view shows one S8 ring.',
+    phosphorus: 'Covalent: white phosphorus is P4 tetrahedra (each P bonded to the other 3, sharing 3 electrons, 2 lone); red phosphorus is those units linked into chains/networks. The formula P is a ratio, not one lone atom.',
+    silica: 'Covalent network: every silicon is bonded to 4 oxygens and every oxygen bridges 2 silicons (Si-O-Si), giving the SiO2 ratio — there is no O=Si=O molecule in quartz or sand. Per SiO2 unit there are 4 shared Si-O pairs.',
+    fullerene: 'Covalent cage: 60 carbons in a football-shaped cage, each bonded to 3 neighbours (90 bonds in total: 30 double + 60 single in one resonance picture = 120 shared pairs).',
+  }
   const explanation =
-    kind === 'covalent'
+    entryId && networkExplanation[entryId]
+      ? networkExplanation[entryId]!
+      : kind === 'covalent'
       ? sharedPairs === null ? 'Covalent bonding: atoms share electrons in pairs, but a shared-pair count is not stated here — the formula alone does not fix the structure (for example electron-deficient or single-atom cases).' : `Covalent bonding: atoms SHARE electrons in pairs. Approx. ${sharedPairs} shared pairs (${sharedPairs * 2} shared electrons) — a schematic Lewis estimate; the exact structure can differ by compound.`
       : kind === 'ionic'
         ? ammoniumLike
@@ -415,17 +460,18 @@ export function electronegativityInfo(
   typeLabel: string,
   isMixture: boolean,
   formula?: string,
+  entryId?: string,
 ): ElectronegativityInfo {
   if (isMixture || !composition) {
     return { rows: [], pairs: [], explanation: 'This is a mixture, not one molecule, so no single electronegativity pull can honestly be given.' }
   }
-  const kind = electronInfoOf(composition, typeLabel, isMixture).kind
+  const kind = electronInfoOf(composition, typeLabel, isMixture, entryId).kind
   const rows = composition.rows
     .map((r) => ({ symbol: r.symbol, name: r.name, en: ELECTRONEGATIVITY[r.symbol] ?? null }))
     .sort((x, y) => (y.en ?? -1) - (x.en ?? -1))
   const pairs: ElectronegativityPair[] = []
   const { balls } = atomBalls(composition)
-  const bondedPairs = [...new Set(schematicBonds(balls, kind, formula).map(([x, y]) => [balls[x]!.symbol, balls[y]!.symbol].sort().join('-')))]
+  const bondedPairs = [...new Set(schematicBonds(balls, kind, formula, entryId).map(([x, y]) => [balls[x]!.symbol, balls[y]!.symbol].sort().join('-')))]
     .map((k) => k.split('-') as [string, string])
     .filter(([a, b]) => a !== b)
   for (const [a, b] of bondedPairs) {
@@ -504,9 +550,10 @@ export function atomElectronRows(
   composition: Composition | null,
   typeLabel: string,
   isMixture: boolean,
+  entryId?: string,
 ): AtomElectronRow[] {
   if (isMixture || !composition) return []
-  const info = electronInfoOf(composition, typeLabel, isMixture)
+  const info = electronInfoOf(composition, typeLabel, isMixture, entryId)
   // Inert-pair hydroxides: Pb(OH)2 / Sn(OH)2 are Pb2+/Sn2+, TlOH is Tl+ —
   // the 6s2/5s2 pair stays on the metal, it is not transferred.
   const inertPairCharge = (sym: string): number | null => {
@@ -543,8 +590,27 @@ export function atomElectronRows(
     const totalAtoms = info.rows.reduce((sum, x) => sum + x.count, 0)
     const ammoniumN = r.symbol === 'N' && info.kind === 'ionic' && (info.rows.find((x) => x.symbol === 'H')?.count ?? 0) >= 4
     const halideAnion = info.kind === 'ionic' && ['F','Cl','Br','I'].includes(r.symbol) && info.rows.some((x) => x.symbol === 'N')
+    // Network/element forms (v7.57.0): formula C / S / P / SiO2 is a
+    // ratio in a bonded network, never a lone atom with no bonds.
+    const networkRole: Record<string, [number, string]> = {
+      graphite: [3, 'each carbon bonds to 3 neighbours in a honeycomb layer and puts 3 electrons into shared pairs; the 4th outer electron is delocalised over the layer (it is not a lone dot on one atom)'],
+      diamond: [4, 'each carbon bonds to 4 neighbours in the 3D network and puts all 4 outer electrons into shared pairs, keeping 0 lone'],
+      sulfur: [2, 'each sulfur in the S8 ring bonds to 2 neighbours, puts 2 electrons into shared pairs and keeps 4 lone (two lone pairs)'],
+      phosphorus: [3, 'each phosphorus in white-phosphorus P4 bonds to the other 3 atoms, puts 3 electrons into shared pairs and keeps 2 lone; red phosphorus links these units further'],
+      fullerene: [3, 'each carbon bonds to 3 neighbours in the C60 cage; with one double bond in the resonance picture it puts 4 electrons into shared pairs and keeps 0 lone'],
+    }
     if (v === null) {
       role = 'outer electrons depend on the compound — no fixed number is honestly given'
+    } else if (entryId && networkRole[entryId] && r.symbol !== 'O') {
+      contributedEach = entryId === 'fullerene' ? 4 : networkRole[entryId]![0]
+      role = networkRole[entryId]![1]
+      charge = '0 (neutral)'
+    } else if (entryId === 'silica') {
+      contributedEach = r.symbol === 'Si' ? 4 : 2
+      role = r.symbol === 'Si'
+        ? 'each silicon bonds to 4 oxygens and puts all 4 outer electrons into shared Si-O pairs, keeping 0 lone'
+        : 'each oxygen bridges 2 silicons (Si-O-Si), puts 2 electrons into shared pairs and keeps 4 lone — it is not a terminal =O'
+      charge = '0 (neutral)'
     } else if (totalAtoms <= 1) {
       contributedEach = 0
       role = `a single ${r.symbol} atom on its own — no bond, so it shares 0 electrons and keeps all ${v} outer electrons`
@@ -641,7 +707,7 @@ export const MAX_BALLS = 60
  * Small molecules use a graph layout: centre atom in the middle, its bonded
  * neighbours around it, H outside its oxygen/heteroatom — so HClO4 reads as
  * Cl centre with 4 O around and H on one O, not three separate groups. */
-export function atomBalls(composition: Composition, formula?: string, kind: ElectronInfo['kind'] = 'covalent'): { balls: AtomBall[]; scaled: boolean } {
+export function atomBalls(composition: Composition, formula?: string, kind: ElectronInfo['kind'] = 'covalent', entryId?: string): { balls: AtomBall[]; scaled: boolean } {
   const total = composition.totalAtoms
   const scaled = total > MAX_BALLS
   const balls: AtomBall[] = []
@@ -668,8 +734,8 @@ export function atomBalls(composition: Composition, formula?: string, kind: Elec
       })
       return { balls, scaled }
     }
-    layoutFromBondGraph(balls, kind, formula)
-    if (n > 12) relaxLayout(balls, kind, formula)
+    layoutFromBondGraph(balls, kind, formula, entryId)
+    if (n > 12) relaxLayout(balls, kind, formula, entryId)
     return { balls, scaled }
   }
   return { balls, scaled }
@@ -717,8 +783,8 @@ function centreDirections(count: number, bentWater = false): Vec[] {
   })
 }
 
-function layoutFromBondGraph(balls: AtomBall[], kind: ElectronInfo['kind'] = 'covalent', formula?: string): void {
-  const bonds = schematicBonds(balls, kind, formula)
+function layoutFromBondGraph(balls: AtomBall[], kind: ElectronInfo['kind'] = 'covalent', formula?: string, entryId?: string): void {
+  const bonds = schematicBonds(balls, kind, formula, entryId)
   const neighbours: number[][] = balls.map(() => [])
   for (const [a, b] of bonds) {
     neighbours[a]!.push(b)
@@ -794,8 +860,8 @@ function layoutFromBondGraph(balls: AtomBall[], kind: ElectronInfo['kind'] = 'co
  * 3D depth) so the default view reads like a clean ball-and-stick diagram.
  * Same input always gives the same layout — no randomness, no motion.
  */
-function relaxLayout(balls: AtomBall[], kind: ElectronInfo['kind'] = 'covalent', formula?: string): void {
-  const bonds = schematicBonds(balls, kind, formula)
+function relaxLayout(balls: AtomBall[], kind: ElectronInfo['kind'] = 'covalent', formula?: string, entryId?: string): void {
+  const bonds = schematicBonds(balls, kind, formula, entryId)
   const n = balls.length
   const bonded = new Set(bonds.map(([a, b]) => Math.min(a, b) * 1000 + Math.max(a, b)))
   const isH = balls.map((b) => b.symbol === 'H')
@@ -879,7 +945,13 @@ function degreeCap(symbol: string, kind: ElectronInfo['kind'], counts: Map<strin
       !counts.has('C') && !counts.has('S') && !counts.has('P') && !counts.has('N')
     return oxyCentre ? Math.min(7, oxygenCount) : 1
   }
-  if (symbol === 'N') return 4
+  if (symbol === 'N') {
+    // Nitrate nitrogen bonds to exactly 3 oxygens (Pb(NO3)2 was drawn
+    // with one N bonded to 4 O and the other to 2, v7.57.0).
+    const oxygens = counts.get('O') ?? 0
+    if (oxygens >= 3 && !counts.has('C') && !counts.has('H')) return 3
+    return 4
+  }
   if (['B', 'C', 'Si'].includes(symbol)) return 4
   if (METALS.has(symbol)) return Math.max(1, v)
   return Math.max(1, bondContributionOf(symbol) ?? 1)
@@ -1076,6 +1148,87 @@ const CURATED_BONDS: Record<string, (i: Occurrence) => [number, number][]> = {
     [i('C', 8), i('H', 9)], [i('C', 8), i('H', 10)],
     [i('C', 9), i('H', 11)], [i('C', 9), i('H', 12)], [i('C', 9), i('H', 13)],
   ],
+  // Sodium acetate: CH3-C(=O)-O- Na+ (dashed ionic contact, locked in
+  // v7.57.0 so the carboxylate can never drift).
+  C2H3NaO2: (i) => [
+    [i('C', 1), i('O', 0)],
+    [i('C', 0), i('C', 1)], [i('C', 1), i('O', 1)], [i('O', 1), i('Na', 0)],
+    [i('C', 0), i('H', 0)], [i('C', 0), i('H', 1)], [i('C', 0), i('H', 2)],
+  ],
+  // Sodium benzoate: closed benzene ring + -C(=O)-O- Na+ (v7.57.0:
+  // the generic graph left the ring open as a chain).
+  C7H5NaO2: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('C', 5)],
+    [i('C', 6), i('O', 0)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('C', 5), i('C', 0)],
+    [i('C', 0), i('C', 6)], [i('C', 6), i('O', 1)], [i('O', 1), i('Na', 0)],
+    ...[1, 2, 3, 4, 5].map((n, k) => [i('C', n), i('H', k)] as [number, number]),
+  ],
+  // Methyl orange: (CH3)2N-phenyl-N=N-phenyl-SO3- Na+ (v7.57.0: was
+  // covalent Na-O, S-H bonds and open rings). Desired doubles first.
+  C14H14N3NaO3S: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('C', 5)],
+    [i('C', 6), i('C', 7)], [i('C', 8), i('C', 9)], [i('C', 10), i('C', 11)],
+    [i('N', 1), i('N', 2)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('C', 5), i('C', 0)],
+    [i('C', 7), i('C', 8)], [i('C', 9), i('C', 10)], [i('C', 11), i('C', 6)],
+    [i('C', 0), i('N', 0)], [i('N', 0), i('C', 12)], [i('N', 0), i('C', 13)],
+    [i('C', 3), i('N', 1)], [i('N', 2), i('C', 6)],
+    [i('C', 9), i('S', 0)],
+    [i('S', 0), i('O', 0)], [i('S', 0), i('O', 1)], [i('S', 0), i('O', 2)],
+    [i('O', 2), i('Na', 0)],
+    ...[1, 2, 4, 5, 7, 8, 10, 11].map((n, k) => [i('C', n), i('H', k)] as [number, number]),
+    ...[0, 1, 2].map((k) => [i('C', 12), i('H', 8 + k)] as [number, number]),
+    ...[0, 1, 2].map((k) => [i('C', 13), i('H', 11 + k)] as [number, number]),
+  ],
+  // Methylene blue: phenothiazinium dye cation + Cl- (v7.57.0: was
+  // C-Cl covalent with an S-H bond). Two benzene rings fused to a
+  // central S/N ring, dimethylamino group on each outer ring.
+  C16H18ClN3S: (i) => [
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('C', 5), i('C', 0)],
+    [i('C', 7), i('C', 8)], [i('C', 9), i('C', 10)], [i('C', 11), i('C', 6)],
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('C', 5)],
+    [i('C', 6), i('C', 7)], [i('C', 8), i('C', 9)], [i('C', 10), i('C', 11)],
+    [i('S', 0), i('C', 0)], [i('S', 0), i('C', 6)],
+    [i('N', 0), i('C', 5)], [i('N', 0), i('C', 11)], [i('N', 0), i('Cl', 0)],
+    [i('C', 3), i('N', 1)], [i('N', 1), i('C', 12)], [i('N', 1), i('C', 13)],
+    [i('C', 9), i('N', 2)], [i('N', 2), i('C', 14)], [i('N', 2), i('C', 15)],
+    ...[1, 2, 4, 7, 8, 10].map((n, k) => [i('C', n), i('H', k)] as [number, number]),
+    ...[12, 13, 14, 15].flatMap((c, k) => [0, 1, 2].map((h) => [i('C', c), i('H', 6 + k * 3 + h)] as [number, number])),
+  ],
+}
+
+/** Entry-specific curated connectivity where one formula is two real
+ * structures (v7.57.0): glucose is a 6-membered pyranose ring (5C+O,
+ * CH2OH arm), fructose a 5-membered furanose ring (4C+O, two CH2OH
+ * arms, anomeric carbon with no H). Same formula C6H12O6, different
+ * arrangement — the formula alone cannot tell them apart. */
+const CURATED_ENTRY_BONDS: Record<string, (i: Occurrence) => [number, number][]> = {
+  glucose: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 1), i('C', 2)], [i('C', 2), i('C', 3)],
+    [i('C', 3), i('C', 4)], [i('C', 4), i('O', 0)], [i('O', 0), i('C', 0)],
+    [i('C', 4), i('C', 5)],
+    [i('C', 0), i('O', 1)], [i('O', 1), i('H', 0)],
+    [i('C', 1), i('O', 2)], [i('O', 2), i('H', 1)],
+    [i('C', 2), i('O', 3)], [i('O', 3), i('H', 2)],
+    [i('C', 3), i('O', 4)], [i('O', 4), i('H', 3)],
+    [i('C', 5), i('O', 5)], [i('O', 5), i('H', 4)],
+    ...[0, 1, 2, 3, 4].map((n, k) => [i('C', n), i('H', 5 + k)] as [number, number]),
+    [i('C', 5), i('H', 10)], [i('C', 5), i('H', 11)],
+  ],
+  fructose: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 1), i('C', 2)], [i('C', 2), i('C', 3)],
+    [i('C', 3), i('O', 0)], [i('O', 0), i('C', 0)],
+    [i('C', 0), i('C', 4)], [i('C', 3), i('C', 5)],
+    [i('C', 0), i('O', 1)], [i('O', 1), i('H', 0)],
+    [i('C', 1), i('O', 2)], [i('O', 2), i('H', 1)],
+    [i('C', 2), i('O', 3)], [i('O', 3), i('H', 2)],
+    [i('C', 4), i('O', 4)], [i('O', 4), i('H', 3)],
+    [i('C', 5), i('O', 5)], [i('O', 5), i('H', 4)],
+    ...[1, 2, 3].map((n, k) => [i('C', n), i('H', 5 + k)] as [number, number]),
+    [i('C', 4), i('H', 8)], [i('C', 4), i('H', 9)],
+    [i('C', 5), i('H', 10)], [i('C', 5), i('H', 11)],
+  ],
 }
 
 export const hasCuratedBonds = (formula?: string) => !!formula && formula in CURATED_BONDS
@@ -1084,9 +1237,11 @@ export function schematicBonds(
   balls: AtomBall[],
   kind: ElectronInfo['kind'] = 'covalent',
   formula?: string,
+  entryId?: string,
 ): [number, number][] {
   if (isComplexStructure(formula)) return []
-  if (formula && CURATED_BONDS[formula]) {
+  const curated = (entryId && CURATED_ENTRY_BONDS[entryId]) || (formula && CURATED_BONDS[formula])
+  if (curated) {
     const occurrence: Occurrence = (symbol, n) => {
       let seen = -1
       for (let idx = 0; idx < balls.length; idx++) {
@@ -1094,7 +1249,7 @@ export function schematicBonds(
       }
       return -1
     }
-    return CURATED_BONDS[formula]!(occurrence).filter(([a, b]) => a >= 0 && b >= 0)
+    return curated(occurrence).filter(([a, b]) => a >= 0 && b >= 0)
   }
   const bonds: [number, number][] = []
   const seen = new Set<string>()
@@ -1206,7 +1361,10 @@ export function schematicBonds(
         // acid C–Cl, chlorosulfonic acid S–Cl — never Cl–O).
         return carbonCount > 0 || counts.has('S') || counts.has('P') ? 100 : 0
       }
-      if (other === 'C') return 2
+      // Carbonate/bicarbonate carbon is the polyatomic centre: it bonds
+      // to ALL its oxygens before the metal grabs one (MgCO3 was drawn
+      // with carbon bonded to only 2 of its 3 oxygens, v7.57.0).
+      if (other === 'C') return carbonCount === 1 && oxygenCount >= 3 ? -1 : 2
       // Centre–O bonds form before metal···O contacts, so sulfate keeps
       // all 4 S–O bonds instead of losing one oxygen to the metal.
       if (OXY_CENTRES.has(other)) return -1
@@ -1321,6 +1479,22 @@ export function schematicBonds(
   // ammonium/quaternary cation centre to anion oxygen/halogen, water
   // oxygen to its metal. These show attraction, not a shared pair.
   const contactTargets = heavy.filter((i) => !reserved.has(i) && ['O', 'Cl', 'Br', 'F', 'I'].includes(balls[i]!.symbol))
+  // Polyatomic salts: the metal keeps ionic contacts to anion oxygens
+  // up to its valence (MgCO3: Mg···O x2 next to a complete CO3 group;
+  // the tree alone left Mg with one contact after centre-first growth).
+  if (kind === 'ionic' && oxygenCount >= 3) {
+    for (const m of heavy.filter((i) => METALS.has(balls[i]!.symbol))) {
+      const oxygens = oxygenIdx.filter((i) => !reserved.has(i))
+        .sort((x, y) => degree[x]! - degree[y]! || x - y)
+      // Only metals with a known fixed valence (Na 1, Mg/Ca 2, Al 3):
+      // transition-metal coordination is not invented here.
+      const metalCap = VALENCE_ELECTRONS[balls[m]!.symbol] ?? 0
+      for (const o of oxygens) {
+        if (degree[m]! >= metalCap) break
+        add(m, o, true)
+      }
+    }
+  }
   for (const n of ammoniumN) {
     const target = contactTargets.sort((x, y) => degree[x]! - degree[y]!)[0]
     if (target !== undefined) add(n, target, true)
@@ -1422,12 +1596,12 @@ export function schematicBonds(
       const rank = (sym: string) => (sym === 'C' ? 0 : sym === 'N' ? 1 : sym === 'O' ? 2 : 3)
       return rank(balls[x.i]!.symbol) - rank(balls[y.i]!.symbol) || x.i - y.i
     })
-  // Oxyacid OH count from centre valence: H3PO2 has 1 OH + 2 P–H, not 2 OH.
+  // Oxyacid OH count: H3PO2 has 1 OH + 2 P–H, H2SO3 has 2 OH + S=O,
+  // HNO2 has 1 OH, HOCl's only oxygen is the OH (v7.57.0: the old
+  // centre-valence formula put H on S in sulfurous acid and on N in
+  // nitrous acid).
   const oxyCtx = oxyacidContext([...counts.entries()].map(([symbol, count]) => ({ symbol, count })))
-  let ohLeft = oxyCtx
-    ? Math.max(0, Math.min(hydrogenCount, Math.round((2 * oxyCtx.oxygenCount + hydrogenCount - (VALENCE_ELECTRONS[oxyCtx.centre] ?? 0)) / 2)))
-    : Infinity
-  if (oxyCtx && oxyCtx.centre === 'Cl' && oxyCtx.oxygenCount === 1) ohLeft = hydrogenCount
+  let ohLeft = oxyCtx ? oxyCtx.hydroxylCount : Infinity
   for (const s of slots) {
     if (hCursor >= hydrogenIdx.length) break
     let n = Math.min(s.slot, hydrogenIdx.length - hCursor)
@@ -1493,8 +1667,9 @@ export function electronAccounting(
   balls: readonly AtomBall[],
   bonds: readonly [number, number][],
   scaled = false,
+  entryId?: string,
 ): ElectronAccounting {
-  const info = electronInfoOf(composition, typeLabel, isMixture)
+  const info = electronInfoOf(composition, typeLabel, isMixture, entryId)
   const empty: ElectronAccounting = {
     kind: info.kind, renderable: false, totalValence: info.totalValence,
     totalDots: null, sharedPairDots: 0, loneDots: 0, transferredDots: 0,
@@ -1530,6 +1705,13 @@ export function electronAccounting(
     const isContact = (a: number, b: number): boolean => {
       if (METALS.has(balls[a]!.symbol) || METALS.has(balls[b]!.symbol)) return true
       const pair = [balls[a]!.symbol, balls[b]!.symbol].sort().join('-')
+      // Cationic dye chloride (methylene blue): Cl- is a separate ion,
+      // its stick to the dye cation is attraction only. A halogen bonded
+      // to O inside an oxyanion (OCl-, ClO3-) stays a real shared bond.
+      if (pair === 'Cl-N' || pair === 'Br-N') {
+        const hal = ['Cl', 'Br'].includes(balls[a]!.symbol) ? a : b
+        if (neighbours[hal]!.length === 1) return true
+      }
       if (pair === 'N-O' || pair === 'Cl-N' || pair === 'Br-N') {
         const n = balls[a]!.symbol === 'N' ? a : b
         const hNeighbours = neighbours[n]!.filter((x) => balls[x]!.symbol === 'H').length
@@ -1546,9 +1728,16 @@ export function electronAccounting(
     })
     // Polyatomic centre double bonds (sulfate S=O x2, carbonate C=O,
     // nitrate N=O, phosphate P=O) — resonance schematic, counts exact.
-    const centreCap = (sym: string): number =>
-      sym === 'S' || sym === 'Se' ? 6 : sym === 'P' || sym === 'As' ? 5
-      : ['Cl', 'Br', 'I'].includes(sym) ? 7 : sym === 'N' || sym === 'C' ? 4 : 0
+    // Centre cap depends on how many neighbours it has (v7.57.0):
+    // hypochlorite Cl-O is SINGLE (cap 1, bleach was drawn Cl=O),
+    // chlorite cap 3, chlorate cap 5, perchlorate cap 7, sulfite S
+    // cap 4 (one S=O + lone pair), sulfate cap 6.
+    const centreCap = (centre: number): number => {
+      const sym = balls[centre]!.symbol
+      if (!['S', 'Se', 'P', 'As', 'Cl', 'Br', 'I', 'N', 'C'].includes(sym)) return 0
+      const degree = neighbours[centre]!.filter((x) => !METALS.has(balls[x]!.symbol)).length
+      return Math.min(valence[centre]!, Math.max(degree, 2 * degree - 2))
+    }
     let guard = 0
     while (guard++ < 50) {
       let progressed = false
@@ -1559,7 +1748,7 @@ export function electronAccounting(
         const centre = oIdx === a ? b : a
         const oHasH = neighbours[oIdx]!.some((x) => balls[x]!.symbol === 'H')
         if (oHasH || contributed[oIdx]! >= 2) return
-        if (contributed[centre]! < centreCap(balls[centre]!.symbol)) {
+        if (contributed[centre]! < centreCap(centre)) {
           bondOrders[bi] = 2
           contributed[a]!++; contributed[b]!++; sharedPairDots += 2
           progressed = true
@@ -1567,6 +1756,21 @@ export function electronAccounting(
       })
       if (!progressed) break
     }
+    // Ring / azo double bonds inside an organic ion (benzoate ring,
+    // methyl orange rings + N=N, methylene blue rings): curated bond
+    // lists put desired doubles first, and the valence caps stop the
+    // alternating singles from doubling too (v7.57.0).
+    const ringCap = (idx: number): number =>
+      balls[idx]!.symbol === 'C' ? 4 : balls[idx]!.symbol === 'N' ? 3 : 0
+    bonds.forEach(([a, b], bi) => {
+      if (bondOrders[bi] !== 1) return
+      const pair = [balls[a]!.symbol, balls[b]!.symbol].sort().join('-')
+      if (pair !== 'C-C' && pair !== 'C-N' && pair !== 'N-N') return
+      if (contributed[a]! < ringCap(a) && contributed[b]! < ringCap(b)) {
+        bondOrders[bi] = 2
+        contributed[a]!++; contributed[b]!++; sharedPairDots += 2
+      }
+    })
   } else {
     // Covalent: one pair per stick, extra pairs (double/triple bonds) first
     // on terminal oxygens (Cl=O in HClO4, S=O in H2SO4, C=O), never by

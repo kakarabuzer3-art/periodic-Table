@@ -318,9 +318,9 @@ describe('chemical detail helpers', () => {
       if (!entry.formula || entry.isMixture) continue
       const comp = compositionOf(entry.formula)
       if (!comp) continue
-      const info = electronInfoOf(comp, entry.typeLabel, false)
-      const { balls, scaled } = atomBalls(comp, entry.formula, info.kind)
-      const bonds = schematicBonds(balls, info.kind, entry.formula)
+      const info = electronInfoOf(comp, entry.typeLabel, false, entry.id)
+      const { balls, scaled } = atomBalls(comp, entry.formula, info.kind, entry.id)
+      const bonds = schematicBonds(balls, info.kind, entry.formula, entry.id)
       if (isComplexStructure(entry.formula)) { expect(bonds, `${entry.name} complex: no invented sticks`).toEqual([]); continue }
       const adj = balls.map(() => [] as number[])
       bonds.forEach(([a, b]) => { adj[a]!.push(b); adj[b]!.push(a) })
@@ -337,8 +337,128 @@ describe('chemical detail helpers', () => {
       if (!['H2O2', 'O2', 'O3', 'H2S2O8', 'H2SO5'].includes(entry.formula)) {
         expect(oo, `${entry.name} ${entry.formula} no fake O-O`).toBe(0)
       }
-      const acc = electronAccounting(comp, entry.typeLabel, false, balls, bonds, scaled)
+      const acc = electronAccounting(comp, entry.typeLabel, false, balls, bonds, scaled, entry.id)
       if (acc.renderable) expect(acc.totalDots, entry.formula).toBe(acc.totalValence)
+    }
+  })
+
+  it('structured pH markers: prose numbers never become the entry marker (v7.57.0)', () => {
+    const phOf = (id: string) => phPositionOf(ACID_BASE_CHEMICALS.find((e) => e.id === id)!.ph)
+    // Caffeine's note mentions coffee pH — that is not caffeine's marker.
+    expect(phOf('caffeine')).toBeNull()
+    // Amino acids: no invented 6-8 from the words "near neutral".
+    for (const id of ['glycine', 'alanine', 'valine', 'leucine', 'methionine', 'tryptophan']) {
+      expect(phOf(id), id).toBeNull()
+    }
+    // "pH about X" parses (boric acid, H2S, HCN used to get no marker).
+    expect(phOf('boric-acid')).toEqual({ low: 5, high: 5, offScale: null })
+    expect(phOf('hydrosulfuric-acid')).toEqual({ low: 4, high: 4, offScale: null })
+    expect(phOf('hydrocyanic-acid')).toEqual({ low: 5, high: 5, offScale: null })
+    expect(phPositionOf('Approx. pH depends on concentration; no single range is stated here.')).toBeNull()
+    expect(phPositionOf('Approx. pH: basic amino acid; solution pH depends on concentration and form. Isoelectric point approx. 9.7.')).toBeNull()
+    // Explicit own-solution values still parse.
+    expect(phPositionOf('No pH as a dry solid; after adding water it forms limewater at approx. pH 12.4.'))
+      .toEqual({ low: 12.4, high: 12.4, offScale: null })
+    expect(phPositionOf('Approx. pH 2.4–3.4 for kitchen vinegar (depends on strength).'))
+      .toEqual({ low: 2.4, high: 3.4, offScale: null })
+  })
+
+  it('curated connectivity: benzoate ring, methyl orange, MgCO3, bleach (v7.57.0)', () => {
+    const graphOf = (id: string) => {
+      const entry = ACID_BASE_CHEMICALS.find((e) => e.id === id)!
+      const comp = compositionOf(entry.formula!)!
+      const info = electronInfoOf(comp, entry.typeLabel, false, entry.id)
+      const { balls, scaled } = atomBalls(comp, entry.formula!, info.kind, entry.id)
+      const bonds = schematicBonds(balls, info.kind, entry.formula!, entry.id)
+      const acc = electronAccounting(comp, entry.typeLabel, false, balls, bonds, scaled, entry.id)
+      const pairs: Record<string, number> = {}
+      bonds.forEach(([a, b], i) => {
+        const k = `${[balls[a]!.symbol, balls[b]!.symbol].sort().join('-')}x${acc.bondOrders[i]}`
+        pairs[k] = (pairs[k] ?? 0) + 1
+      })
+      const degree = balls.map(() => 0)
+      bonds.forEach(([a, b]) => { degree[a]!++; degree[b]!++ })
+      return { entry, info, balls, bonds, acc, pairs, degree }
+    }
+    // Sodium acetate: CH3-C(=O)-O- Na+ (dashed contact).
+    expect(graphOf('sodium-acetate').pairs).toMatchObject({ 'C-Cx1': 1, 'C-Ox2': 1, 'C-Ox1': 1, 'Na-Ox0': 1, 'C-Hx1': 3 })
+    // Sodium benzoate: CLOSED ring (6 ring C-C + 1 ipso-carboxyl), 3 ring doubles.
+    const benzoate = graphOf('sodium-benzoate')
+    expect(benzoate.pairs).toMatchObject({ 'C-Cx2': 3, 'C-Cx1': 4, 'C-Ox2': 1, 'C-Ox1': 1, 'Na-Ox0': 1, 'C-Hx1': 5 })
+    expect(benzoate.balls.every((b, i) => b.symbol !== 'C' || benzoate.degree[i] === 3)).toBe(true)
+    // Methyl orange: ionic Na+ sulfonate, N=N double, no S-H, no covalent Na.
+    const methylOrange = graphOf('methyl-orange')
+    expect(methylOrange.info.kind).toBe('ionic')
+    expect(methylOrange.pairs).toMatchObject({ 'N-Nx2': 1, 'O-Sx2': 2, 'O-Sx1': 1, 'Na-Ox0': 1, 'C-Sx1': 1 })
+    expect(Object.keys(methylOrange.pairs).some((k) => k.startsWith('H-S'))).toBe(false)
+    // Methylene blue: dye cation + Cl- contact, no S-H.
+    const methyleneBlue = graphOf('methylene-blue')
+    expect(methyleneBlue.info.kind).toBe('ionic')
+    expect(methyleneBlue.pairs['Cl-Nx0']).toBe(1)
+    expect(Object.keys(methyleneBlue.pairs).some((k) => k.startsWith('H-S'))).toBe(false)
+    // MgCO3: carbonate carbon bonded to ALL THREE oxygens.
+    const mgco3 = graphOf('magnesium-carbonate')
+    expect(mgco3.pairs).toMatchObject({ 'C-Ox2': 1, 'C-Ox1': 2, 'Mg-Ox0': 2 })
+    // Bleach: hypochlorite Cl-O is a SINGLE bond, never Cl=O.
+    expect(graphOf('bleach').pairs).toEqual({ 'Cl-Ox1': 1, 'Na-Ox0': 1 })
+    // Oxyacid OH placement: sulfurous (HO)2S=O, nitrous HO-N=O.
+    expect(graphOf('sulfurous-acid').pairs).toMatchObject({ 'H-Ox1': 2, 'O-Sx2': 1, 'O-Sx1': 2 })
+    expect(graphOf('nitrous-acid').pairs).toMatchObject({ 'H-Ox1': 1, 'N-Ox2': 1, 'N-Ox1': 1 })
+    // Lead nitrate: each nitrate N bonded to exactly 3 oxygens.
+    const leadNitrate = graphOf('lead-nitrate')
+    expect(leadNitrate.balls.filter((b, i) => b.symbol === 'N' && leadNitrate.degree[i] !== 3)).toEqual([])
+  })
+
+  it('glucose and fructose entries draw different ring structures (v7.57.0)', () => {
+    const carbonsWithoutH = (id: string) => {
+      const entry = ACID_BASE_CHEMICALS.find((e) => e.id === id)!
+      const comp = compositionOf(entry.formula!)!
+      const info = electronInfoOf(comp, entry.typeLabel, false, entry.id)
+      const { balls } = atomBalls(comp, entry.formula!, info.kind, entry.id)
+      const bonds = schematicBonds(balls, info.kind, entry.formula!, entry.id)
+      return balls.filter((b, i) => b.symbol === 'C' && !bonds.some(([a, bb]) =>
+        (a === i && balls[bb]!.symbol === 'H') || (bb === i && balls[a]!.symbol === 'H'))).length
+    }
+    expect(carbonsWithoutH('glucose')).toBe(0)
+    expect(carbonsWithoutH('fructose')).toBe(1)
+  })
+
+  it('network forms are explained as networks, not lone atoms (v7.57.0)', () => {
+    for (const [id, pattern] of [
+      ['graphite', /honeycomb layers/],
+      ['diamond', /tetrahedral network/],
+      ['sulfur', /S8 crown/],
+      ['phosphorus', /P4 tetrahedra/],
+      ['silica', /no O=Si=O molecule/],
+      ['fullerene', /90 bonds/],
+    ] as const) {
+      const entry = ACID_BASE_CHEMICALS.find((e) => e.id === id)!
+      const info = electronInfoOf(compositionOf(entry.formula!), entry.typeLabel, false, entry.id)
+      expect(info.explanation, id).toMatch(pattern)
+      const rows = atomElectronRows(compositionOf(entry.formula!), entry.typeLabel, false, entry.id)
+      expect(rows[0]!.role, id).not.toMatch(/single .* atom on its own/)
+    }
+  })
+
+  it('valence audit: no entry atom exceeds its bond-order cap (v7.57.0)', () => {
+    const cap: Record<string, number> = {
+      H: 1, C: 4, N: 4, O: 2, F: 1, B: 4, Si: 6, P: 6, S: 6, Cl: 7, Br: 7, I: 7,
+    }
+    for (const entry of ACID_BASE_CHEMICALS) {
+      if (!entry.formula || entry.isMixture || isComplexStructure(entry.formula)) continue
+      const comp = compositionOf(entry.formula)
+      if (!comp) continue
+      const info = electronInfoOf(comp, entry.typeLabel, false, entry.id)
+      const { balls, scaled } = atomBalls(comp, entry.formula, info.kind, entry.id)
+      const bonds = schematicBonds(balls, info.kind, entry.formula, entry.id)
+      const acc = electronAccounting(comp, entry.typeLabel, false, balls, bonds, scaled, entry.id)
+      const sums = balls.map(() => 0)
+      bonds.forEach(([a, b], i) => { sums[a]! += acc.bondOrders[i] ?? 0; sums[b]! += acc.bondOrders[i] ?? 0 })
+      balls.forEach((ball, i) => {
+        if (cap[ball.symbol] !== undefined) {
+          expect(sums[i], `${entry.id} ${entry.formula} ${ball.symbol}#${i}`).toBeLessThanOrEqual(cap[ball.symbol]!)
+        }
+      })
     }
   })
 })
