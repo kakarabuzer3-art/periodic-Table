@@ -1,7 +1,7 @@
 {
   "name": "periodic-table-explorer",
   "private": true,
-  "version": "7.54.0",
+  "version": "7.54.1",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
