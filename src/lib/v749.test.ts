@@ -24,9 +24,9 @@ describe('v7.49.0 ten-mistake round', () => {
     expect(prettyFormula('[Fe(CN)6]4-')).toBe('[Fe(CN)₆]⁴⁻')
   })
 
-  it('triflic acid and glyphosate draw no false bond sticks', () => {
-    expect(isComplexStructure('CF3SO3H')).toBe(true)
-    expect(isComplexStructure('C3H8NO5P')).toBe(true)
+  it('triflic acid and glyphosate draw curated true bonds, no false sticks (v7.55.0)', () => {
+    expect(isComplexStructure('CF3SO3H')).toBe(false)
+    expect(isComplexStructure('C3H8NO5P')).toBe(false)
   })
 
   it('indium seawater abundance is the measured trace value', () => {

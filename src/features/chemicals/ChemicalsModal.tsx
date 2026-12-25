@@ -29,6 +29,7 @@ import {
 } from '../../lib/chemicalDetail.ts'
 import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
 import { ATOM_ZOOM_MAX, ATOM_ZOOM_MIN, atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, atomZoomPercent, clampAtomZoom } from '../../lib/atomZoom.ts'
+import { mixtureSceneOf, type MixtureScene } from '../../lib/mixtureStructures.ts'
 import { LearnSection } from './LearnSection.tsx'
 import { LEARN_SECTIONS } from './learnLessons.ts'
 
@@ -1102,6 +1103,200 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
 }
 
 /** Electrons shared / transferred — beginner panel, exact accounting. */
+/**
+ * Representative multi-molecule 3D scene for mixtures / polymers /
+ * materials (v7.55.0, Abuzer: petrol, diesel, CNG, LPG ka 3D structure).
+ * A mixture has no single molecule, so its typical main parts stand side
+ * by side, each labelled with its typical share. Drag rotates, zoom with
+ * buttons or wheel, motion off until Rotate. Dashed = ionic contact,
+ * metallic lattice, or "chain continues" for polymer fragments.
+ */
+function MixtureModel3D({ scene, name }: { scene: MixtureScene; name: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const rotation = useRef({ x: 0.18, y: 0.3 })
+  const drag = useRef<{ px: number; py: number } | null>(null)
+  const zoomRef = useRef(1)
+  const [zoom, setZoom] = useState(1)
+  const [autoRotate, setAutoRotate] = useState(false)
+  const autoRef = useRef(false)
+  useEffect(() => { autoRef.current = autoRotate }, [autoRotate])
+  const [prevName, setPrevName] = useState(name)
+  if (prevName !== name) { setPrevName(name); setZoom(1); setAutoRotate(false) }
+  useEffect(() => { rotation.current = { x: 0.18, y: 0.3 }; zoomRef.current = 1 }, [name])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    let raf = 0
+    let last = performance.now()
+    const draw = () => {
+      const rect = canvas.getBoundingClientRect()
+      const width = Math.max(1, Math.round(rect.width))
+      const height = Math.max(1, Math.round(rect.height))
+      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3)
+      if (canvas.width !== Math.round(width * dpr)) {
+        canvas.width = Math.round(width * dpr)
+        canvas.height = Math.round(height * dpr)
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, width, height)
+      const bg = ctx.createRadialGradient(width / 2, height / 2, 10, width / 2, height / 2, Math.max(width, height) * 0.62)
+      bg.addColorStop(0, 'rgba(56,189,248,0.10)')
+      bg.addColorStop(1, 'rgba(2,6,23,0)')
+      ctx.fillStyle = bg
+      ctx.fillRect(0, 0, width, height)
+      const { x: rx, y: ry } = rotation.current
+      const cosX = Math.cos(rx); const sinX = Math.sin(rx)
+      const cosY = Math.cos(ry); const sinY = Math.sin(ry)
+      const project = (x: number, y: number, z: number) => {
+        const x1 = x * cosY + z * sinY
+        const z1 = -x * sinY + z * cosY
+        return { x: x1, y: y * cosX - z1 * sinX, z: y * sinX + z1 * cosX }
+      }
+      const all = scene.components.flatMap((c) => c.atoms.map((a) => project(a.x, a.y, a.z)))
+      const spanX = Math.max(0.001, Math.max(...all.map((p) => p.x)) - Math.min(...all.map((p) => p.x)))
+      const spanY = Math.max(0.001, Math.max(...all.map((p) => p.y)) - Math.min(...all.map((p) => p.y))) + 1.6
+      const midX = (Math.max(...all.map((p) => p.x)) + Math.min(...all.map((p) => p.x))) / 2
+      const midY = (Math.max(...all.map((p) => p.y)) + Math.min(...all.map((p) => p.y))) / 2
+      const scale = Math.min(width / (spanX + 1.6), height / (spanY + 1.2)) * zoomRef.current
+      const toScreen = (p: { x: number; y: number }) => ({ cx: width / 2 + (p.x - midX) * scale, cy: height / 2 + (p.y - midY) * scale })
+      const light = document.documentElement.dataset.theme === 'light'
+      for (const component of scene.components) {
+        const projected = component.atoms.map((a) => ({ ...project(a.x, a.y, a.z), symbol: a.symbol }))
+        const screen = projected.map(toScreen)
+        // Sticks first.
+        for (const bond of component.bonds) {
+          const pa = screen[bond.a]!
+          const pb = screen[bond.b]!
+          const dx = pb.cx - pa.cx; const dy = pb.cy - pa.cy
+          const len = Math.hypot(dx, dy) || 1
+          const px = -dy / len; const py = dx / len
+          const lanes = bond.order === 2 ? [-3.4, 3.4] : bond.order === 3 ? [-5, 0, 5] : [0]
+          ctx.save()
+          ctx.lineCap = 'round'
+          ctx.setLineDash(bond.order === 0 ? [5, 5] : [])
+          for (const lane of lanes) {
+            ctx.beginPath()
+            ctx.moveTo(pa.cx + px * lane, pa.cy + py * lane)
+            ctx.lineTo(pb.cx + px * lane, pb.cy + py * lane)
+            ctx.lineWidth = bond.order <= 1 ? 4 : 2.8
+            ctx.strokeStyle = light ? 'rgba(51,65,85,0.85)' : 'rgba(226,232,240,0.9)'
+            ctx.stroke()
+          }
+          ctx.restore()
+        }
+        // Balls back to front.
+        const ordered = projected.map((p, i) => ({ p, i })).sort((a, b) => a.p.z - b.p.z)
+        for (const { p, i } of ordered) {
+          const d = screen[i]!
+          if (p.symbol === '…') {
+            ctx.save()
+            ctx.font = '800 18px system-ui, sans-serif'
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+            ctx.fillStyle = light ? '#334155' : '#e2e8f0'
+            ctx.fillText('…', d.cx, d.cy)
+            ctx.restore()
+            continue
+          }
+          const info = ELEMENT_INFO[p.symbol] ?? { color: '#94a3b8', radius: 0.9, name: p.symbol, weight: 0 }
+          const radius = Math.max(4.5, Math.min(30, info.radius * scale * 0.21))
+          const grad = ctx.createRadialGradient(d.cx - radius * 0.35, d.cy - radius * 0.4, radius * 0.15, d.cx, d.cy, radius)
+          grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.35, info.color); grad.addColorStop(1, info.color)
+          ctx.save()
+          ctx.beginPath(); ctx.arc(d.cx, d.cy, radius, 0, Math.PI * 2)
+          ctx.fillStyle = grad; ctx.fill()
+          ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.stroke()
+          if (radius >= 8) {
+            const dark = p.symbol === 'H' || p.symbol === 'S' || p.symbol === 'F'
+            ctx.font = `800 ${Math.max(9, Math.round(radius * (p.symbol.length > 1 ? 0.66 : 0.85)))}px system-ui, sans-serif`
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+            ctx.lineWidth = 3; ctx.strokeStyle = dark ? 'rgba(255,255,255,0.8)' : 'rgba(2,6,23,0.55)'
+            ctx.strokeText(p.symbol, d.cx, d.cy + 0.5)
+            ctx.fillStyle = dark ? '#1e293b' : '#ffffff'
+            ctx.fillText(p.symbol, d.cx, d.cy + 0.5)
+          }
+          ctx.restore()
+        }
+        // Component label under its molecule.
+        const labelPos = toScreen(project(component.cx, component.cy, 0))
+        ctx.save()
+        ctx.font = '700 12.5px system-ui, sans-serif'
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+        const text = `${component.label} · ${component.formula}`
+        const w = ctx.measureText(text).width + 16
+        ctx.beginPath(); ctx.roundRect(labelPos.cx - w / 2, labelPos.cy - 11, w, 22, 11)
+        ctx.fillStyle = light ? 'rgba(255,255,255,0.88)' : 'rgba(2,6,23,0.78)'; ctx.fill()
+        ctx.strokeStyle = 'rgba(56,189,248,0.55)'; ctx.lineWidth = 1; ctx.stroke()
+        ctx.fillStyle = light ? '#0f172a' : '#e2e8f0'
+        ctx.fillText(text, labelPos.cx, labelPos.cy + 0.5)
+        ctx.restore()
+      }
+    }
+    const loop = (now: number) => {
+      const dt = Math.min(50, now - last)
+      last = now
+      if (autoRef.current) rotation.current.y += dt * 0.00045
+      draw()
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    const onWheel = (ev: WheelEvent) => {
+      ev.preventDefault()
+      zoomRef.current = Math.min(3, Math.max(0.4, zoomRef.current * (ev.deltaY < 0 ? 1.12 : 0.89)))
+      setZoom(zoomRef.current)
+    }
+    canvas.addEventListener('wheel', onWheel, { passive: false })
+    return () => { cancelAnimationFrame(raf); canvas.removeEventListener('wheel', onWheel) }
+  }, [scene])
+
+  const changeZoom = (next: number) => {
+    zoomRef.current = Math.min(3, Math.max(0.4, next))
+    setZoom(zoomRef.current)
+  }
+  const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
+  return (
+    <div>
+      <p className="font-semibold text-text">3D structure — {scene.title}</p>
+      <p className="mt-0.5 text-xs">{scene.intro} Drag to rotate; zoom with the − and + buttons or mouse wheel. Motion is off until you press Rotate.</p>
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label={`Representative 3D structure of ${name}: ${scene.components.map((c) => `${c.label} ${c.formula}, ${c.share}`).join('; ')}`}
+        className="mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing sm:h-[420px]"
+        onPointerDown={(ev) => { drag.current = { px: ev.clientX, py: ev.clientY }; ev.currentTarget.setPointerCapture?.(ev.pointerId) }}
+        onPointerMove={(ev) => {
+          if (!drag.current) return
+          rotation.current.y += (ev.clientX - drag.current.px) * 0.008
+          rotation.current.x += (ev.clientY - drag.current.py) * 0.008
+          rotation.current.x = Math.max(-1.2, Math.min(1.2, rotation.current.x))
+          drag.current = { px: ev.clientX, py: ev.clientY }
+        }}
+        onPointerUp={() => { drag.current = null }}
+        onPointerCancel={() => { drag.current = null }}
+      />
+      <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Parts of this mixture">
+        {scene.components.map((c) => (
+          <li key={c.label} className="rounded-full border border-accent/50 bg-accent/10 px-2.5 py-1 text-xs font-semibold text-text">
+            {c.label} <FormulaText formula={c.formula} /> — {c.share}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="3D view controls">
+        <button type="button" aria-label="Zoom out 3D view" disabled={zoom <= 0.41} onClick={() => changeZoom(zoomRef.current * 0.8)} className={controlClass}><Minus size={18} aria-hidden="true" /> Zoom out</button>
+        <span className="min-w-14 text-center text-sm font-bold text-text" aria-live="polite">{Math.round(zoom * 100)}%</span>
+        <button type="button" aria-label="Reset zoom to 100 percent" disabled={zoom === 1} onClick={() => changeZoom(1)} className={controlClass}>100%</button>
+        <button type="button" aria-label="Zoom in 3D view" disabled={zoom >= 2.99} onClick={() => changeZoom(zoomRef.current * 1.25)} className={controlClass}><Plus size={18} aria-hidden="true" /> Zoom in</button>
+        <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
+          {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />} {autoRotate ? 'Pause' : 'Rotate'}
+        </button>
+      </div>
+      <p className="mt-2 text-xs">Each ball is one atom; one stick is a single bond, two sticks a double bond, dashed is an ionic/metallic contact or “the chain continues”. Ball sizes are schematic, not exact atomic sizes.</p>
+    </div>
+  )
+}
+
 function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
   const composition = useMemo(
     () => (entry.formula && !entry.isMixture ? compositionOf(entry.formula) : null),
@@ -1590,6 +1785,8 @@ function DetailPage({
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
             {composition ? (
               <AtomModel3D composition={composition} name={entry.name} typeLabel={entry.typeLabel} formula={entry.formula ?? undefined} />
+            ) : mixtureSceneOf(entry.id) ? (
+              <MixtureModel3D scene={mixtureSceneOf(entry.id)!} name={entry.name} />
             ) : (
               <>
                 <p className="font-semibold text-text">3D atom view</p>

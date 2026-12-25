@@ -15,13 +15,17 @@ const E = (s: string) => getElementBySymbol(s)!
 const entry = (id: string) => ACID_BASE_CHEMICALS.find((e) => e.id === id)!
 
 describe('v7.42.0 honest fixes', () => {
-  it('complex ring structures show atom count only, no invented sticks', () => {
-    for (const f of ['C7H5N3O6', 'C3H5N3O9', 'C8H10N4O2', 'C5H5N', 'H2SO5', 'HBF4', 'CaSO4·1/2H2O']) {
-      expect(isComplexStructure(f), f).toBe(true)
+  it('complex ring structures now draw curated exact bonds (v7.55.0); only fractional plaster stays atom-count', () => {
+    for (const f of ['C7H5N3O6', 'C3H5N3O9', 'C8H10N4O2', 'C5H5N', 'H2SO5', 'HBF4']) {
+      expect(isComplexStructure(f), f).toBe(false)
       const comp = compositionOf(f)!
       const { balls } = atomBalls(comp, f, 'covalent')
-      expect(schematicBonds(balls, 'covalent', f), f).toEqual([])
+      expect(schematicBonds(balls, 'covalent', f).length, f).toBeGreaterThan(3)
     }
+    expect(isComplexStructure('CaSO4·1/2H2O')).toBe(true)
+    const comp = compositionOf('CaSO4·1/2H2O')!
+    const { balls } = atomBalls(comp, 'CaSO4·1/2H2O', 'covalent')
+    expect(schematicBonds(balls, 'covalent', 'CaSO4·1/2H2O')).toEqual([])
   })
   it('Pb/Sn/Tl hydroxides keep the inert pair: Pb2+/Sn2+/Tl+, never Pb4+', () => {
     for (const [f, sym, charge] of [['Pb(OH)2', 'Pb', '2+'], ['Sn(OH)2', 'Sn', '2+'], ['TlOH', 'Tl', '1+']] as const) {

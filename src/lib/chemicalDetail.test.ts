@@ -326,9 +326,15 @@ describe('chemical detail helpers', () => {
       bonds.forEach(([a, b]) => { adj[a]!.push(b); adj[b]!.push(a) })
       const seen = new Set([0]); const queue = [0]
       while (queue.length) { const x = queue.pop()!; for (const y of adj[x]!) if (!seen.has(y)) { seen.add(y); queue.push(y) } }
-      expect(seen.size, `${entry.name} ${entry.formula} connected`).toBe(balls.length)
+      // Fluorometallate acids are H+ next to a fluoro-anion: the proton
+      // balls are honestly separate, everything else must connect.
+      const separateProtons = ['HBF4', 'H2SiF6', 'HPF6', 'HSbF6'].includes(entry.formula)
+        ? balls.filter((b) => b.symbol === 'H').length
+        : 0
+      expect(seen.size, `${entry.name} ${entry.formula} connected`).toBe(balls.length - separateProtons)
       const oo = bonds.filter(([a, b]) => balls[a]!.symbol === 'O' && balls[b]!.symbol === 'O').length
-      if (!['H2O2', 'O2', 'O3'].includes(entry.formula)) {
+      // Peroxide O–O is real in H2O2/O2/O3 and the peroxo acids (v7.55.0 curated).
+      if (!['H2O2', 'O2', 'O3', 'H2S2O8', 'H2SO5'].includes(entry.formula)) {
         expect(oo, `${entry.name} ${entry.formula} no fake O-O`).toBe(0)
       }
       const acc = electronAccounting(comp, entry.typeLabel, false, balls, bonds, scaled)
