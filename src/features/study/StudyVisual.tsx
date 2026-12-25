@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
-import type { VisualKind } from './studyLessons'
+import { MINI_PERIODIC_TABLE, MINI_TABLE_GROUP_LABELS, type VisualKind } from './studyLessons'
 import type { StudyFamily } from './studyFamilies'
 import { classify } from '../../domain/classification'
 import { positionOf } from '../../domain/layout'
@@ -12,6 +12,7 @@ import { CANONICAL_ELEMENTS } from '../../domain/canonical'
  * Motion is OFF until the student presses Play. Drag rotates the
  * atom / molecule models. Zoom buttons scale every visual.
  */
+
 export function StudyVisual({ kind, caption, family }: { kind: VisualKind; caption: string; family?: StudyFamily }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -174,21 +175,24 @@ export function StudyVisual({ kind, caption, family }: { kind: VisualKind; capti
           break
         }
         case 'table': {
-          const cols = 9, rows = 5, cw = Math.min(52, w / 11), chh = 44
-          const x0 = cx - (cols * cw) / 2, y0 = cy - (rows * chh) / 2 - 10
-          const names = ['H', '', '', '', '', '', '', '', 'He', 'Li', 'Be', '', '', '', 'B', 'C', 'N', 'O', 'Na', 'Mg', '', '', '', 'Al', 'Si', 'P', 'S', 'K', 'Ca', '', '', '', 'Ga', 'Ge', 'As', 'Se', 'Rb', 'Sr', '', '', '', 'In', 'Sn', 'Sb', 'Te']
+          const cols = 8, rows = MINI_PERIODIC_TABLE.length, cw = Math.min(56, w / 10.5), chh = 44
+          const x0 = cx - (cols * cw) / 2, y0 = cy - (rows * chh) / 2 - 6
           for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-            const name = names[r * cols + c]
+            const name = MINI_PERIODIC_TABLE[r]![c]
             if (!name) continue
             const x = x0 + c * cw, y = y0 + r * chh
-            ctx.fillStyle = c === 0 ? 'rgba(245,158,11,0.35)' : c === 8 ? 'rgba(167,139,250,0.35)' : c >= 6 ? 'rgba(56,189,248,0.28)' : 'rgba(34,197,94,0.28)'
+            ctx.fillStyle = c === 0 ? 'rgba(245,158,11,0.35)' : c === 7 ? 'rgba(167,139,250,0.35)' : c === 6 ? 'rgba(74,222,128,0.30)' : c >= 4 ? 'rgba(56,189,248,0.28)' : 'rgba(34,197,94,0.28)'
             ctx.strokeStyle = 'rgba(226,232,240,0.35)'
             ctx.beginPath(); ctx.roundRect(x + 2, y + 2, cw - 4, chh - 4, 6); ctx.fill(); ctx.stroke()
             text(name, x + cw / 2, y + chh / 2, 15, '#f1f5f9', true)
           }
-          text('Groups ↓  ·  Periods →', cx, y0 + rows * chh + 26, 15, '#7dd3fc', true)
-          text('Group 1', x0 + cw / 2, y0 - 20, 12, '#fbbf24', true)
-          text('Noble gases', x0 + 8.5 * cw, y0 - 20, 12, '#c4b5fd', true)
+          MINI_TABLE_GROUP_LABELS.forEach((label, c) => {
+            text(label, x0 + c * cw + cw / 2, y0 - 14, 12, '#94a3b8', true)
+          })
+          text('Groups → (columns)  ·  Periods ↓ (rows)', cx, y0 + rows * chh + 28, 15, '#7dd3fc', true)
+          text('Group 1', x0 + cw / 2, y0 - 34, 12, '#fbbf24', true)
+          text('17 halogens · 18 noble gases', x0 + 6.9 * cw, y0 - 34, 12, '#c4b5fd', true)
+          text('short table: transition metals (groups 3–12) are skipped here', cx, y0 + rows * chh + 50, 12, '#94a3b8')
           break
         }
         case 'arrangement': {
@@ -418,9 +422,9 @@ export function StudyVisual({ kind, caption, family }: { kind: VisualKind; capti
           ctx.beginPath(); ctx.roundRect(x0, cy - 26, bw, 52, 12); ctx.fill()
           for (let i = 0; i <= 14; i++) text(String(i), x0 + (i / 14) * bw, cy, 13, '#0f172a', true)
           text('ACID', x0 + bw * 0.18, cy - 58, 16, '#fca5a5', true)
-          text('NEUTRAL 7', cx, cy - 58, 16, '#86efac', true)
+          text('NEUTRAL ~7 at 25 °C', cx, cy - 58, 16, '#86efac', true)
           text('ALKALI', x0 + bw * 0.82, cy - 58, 16, '#c4b5fd', true)
-          text('lemon ~2 · vinegar ~3 · water 7 · soap ~9 · bleach ~12', cx, cy + 62, 14, '#cbd5e1')
+          text('lemon ~2 · vinegar ~3 · pure water ~7 · soap ~9 · bleach ~12', cx, cy + 62, 14, '#cbd5e1')
           break
         }
         case 'neutralisation': {
@@ -436,7 +440,7 @@ export function StudyVisual({ kind, caption, family }: { kind: VisualKind; capti
           ball(rx - 40, cy - 34 + wob, 30, '#38bdf8', 'H₂O')
           ball(rx + 42, cy - 34 - wob, 30, '#f8fafc', 'NaCl')
           text('water + salt', rx, cy + 24, 13, '#e2e8f0', true)
-          text('H⁺ + OH⁻ → H₂O · pH moves to 7', cx, cy + 76, 16, '#f1f5f9', true)
+          text('H⁺ + OH⁻ → H₂O · pH moves towards neutral', cx, cy + 76, 16, '#f1f5f9', true)
           break
         }
         case 'salt': {

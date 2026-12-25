@@ -5,6 +5,20 @@ export type VisualKind =
   | 'indicators' | 'formulaid' | 'ph' | 'neutralisation' | 'salt' | 'family'
   | 'methane' | 'methyl' | 'alkyl' | 'alkane'
 
+/**
+ * Mini periodic table for the 'table' visual (v7.57.0): 8 columns =
+ * groups 1, 2, 13, 14, 15, 16, 17, 18 (transition metals skipped, as
+ * in school short tables). The old 9-column grid put O, S, Se, Te in
+ * the noble-gas column and F/Cl/Br/I were missing entirely.
+ */
+export const MINI_PERIODIC_TABLE: readonly (readonly string[])[] = [
+  ['H', '', '', '', '', '', '', 'He'],
+  ['Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne'],
+  ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'],
+  ['K', 'Ca', 'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr'],
+  ['Rb', 'Sr', 'In', 'Sn', 'Sb', 'Te', 'I', 'Xe'],
+]
+export const MINI_TABLE_GROUP_LABELS = ['1', '2', '13', '14', '15', '16', '17', '18'] as const
 export interface StudyChapter {
   id: string
   part: string
@@ -384,20 +398,21 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
     title: 'The pH scale',
     subtitle: 'Measuring how acidic or alkaline',
     definition:
-      'The pH scale measures how acidic or alkaline a solution is. It runs from 0 to 14: below 7 is acidic, exactly 7 is neutral, above 7 is alkaline.',
+      'pH measures how acidic or alkaline a solution is — it is linked to the concentration of H⁺ ions in the solution. School scales are usually drawn from 0 to 14, with neutral pure water at about pH 7 at 25 °C: below that is acidic, above it is alkaline.',
     points: [
-      'pH 0–6: acid. The lower the number, the stronger the acid.',
-      'pH 7: neutral. Pure water is pH 7 at room temperature.',
-      'pH 8–14: alkali. The higher the number, the stronger the alkali.',
-      'Each pH step is 10 times more H⁺ ions: pH 2 is 100 times more acidic than pH 4.',
-      'Everyday values: stomach acid ~1–2, lemon ~2, vinegar ~3, rain ~5.6, soap ~9, bleach ~12.',
+      'Lower pH = higher H⁺ concentration in that solution. It does NOT by itself mean a stronger acid.',
+      'Strength and concentration are different ideas: strength is how fully an acid splits into ions (strong = almost fully, weak = only partly); concentration is how much acid is dissolved in each litre.',
+      'So a concentrated weak acid can have a lower pH than a very dilute strong acid — pH depends on both together.',
+      'Neutral is about pH 7 only near 25 °C. Neutral pH changes with temperature (it is lower in hot water), because water itself splits into ions more when hot.',
+      'Each pH step is 10 times the H⁺ concentration: pH 2 has 100 times the H⁺ concentration of pH 4.',
+      'Everyday approximate values: stomach acid ~1–2, lemon ~2, vinegar ~3, rain ~5.6, soap solution ~9, bleach ~12. Exact values depend on concentration and temperature.',
     ],
     example:
       'Farmers test soil pH before planting. If the soil is too acidic, they add slaked lime (a base) to bring the pH up so crops grow well.',
     mistake:
-      'Neutral does not always mean exactly 7 at every temperature, and rain is naturally slightly acidic (about pH 5.6) because of dissolved carbon dioxide.',
+      'Remember the limits: 0 and 14 are not walls — very concentrated acids and alkalis can have pH below 0 or above 14. Neutral does not always mean exactly 7, weak does not mean dilute or safe, and rain is naturally slightly acidic (about pH 5.6) because of dissolved carbon dioxide.',
     visual: 'ph',
-    visualCaption: 'The pH scale: acid on the left, neutral in the middle, alkali on the right.',
+    visualCaption: 'The school pH scale: acid on the left, neutral (about 7 at 25 °C) in the middle, alkali on the right. The 0–14 line is a guide, not a hard limit.',
     keywords: 'ph scale acid alkali neutral 0 14 universal indicator soil stomach',
   },
   {
@@ -406,7 +421,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
     title: 'Neutralisation — acid + base → salt + water',
     subtitle: 'Cancelling acid with base',
     definition:
-      'Neutralisation is the reaction of an acid with a base to form a salt and water. The H⁺ ions from the acid and OH⁻ ions from the base join to make water, and the pH moves towards 7.',
+      'Neutralisation is the reaction of an acid with a base to form a salt and water. The H⁺ ions from the acid and OH⁻ ions from the base join to make water, and the pH moves towards the neutral point (about 7 at room temperature).',
     points: [
       'General equation: acid + base → salt + water. HCl + NaOH → NaCl + H₂O.',
       'Acid + metal → salt + hydrogen. Zinc + sulfuric acid → zinc sulfate + hydrogen.',
@@ -415,7 +430,7 @@ export const STUDY_CHAPTERS: StudyChapter[] = [
       'The first part of the salt name comes from the metal or base: sodium, calcium, ammonium.',
     ],
     example:
-      'Stomach acid is about pH 1–2. An antacid tablet contains a base that neutralises some of the acid, bringing the pH up towards 7 and easing the burning feeling.',
+      'Stomach acid is about pH 1–2. An antacid tablet contains a base that neutralises some of the acid, bringing the pH up towards neutral and easing the burning feeling.',
     mistake:
       'Neutralisation does not destroy the acid atoms. They end up in the salt and water — mass is conserved, as always.',
     visual: 'neutralisation',

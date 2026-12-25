@@ -29,7 +29,7 @@ import {
 } from '../../lib/chemicalDetail.ts'
 import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
 import { atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, clampAtomZoom } from '../../lib/atomZoom.ts'
-import { mixtureSceneOf, sceneSharedPairs, type MixtureScene } from '../../lib/mixtureStructures.ts'
+import { mixtureSceneOf, REPRESENTATIVE_FRAGMENT_IDS, sceneSharedPairs, type MixtureScene } from '../../lib/mixtureStructures.ts'
 import { LearnSection } from './LearnSection.tsx'
 import { LEARN_SECTIONS } from './learnLessons.ts'
 
@@ -184,7 +184,7 @@ const ORDER_WORD = ['', 'single', 'double', 'triple'] as const
  * keyboard +/−, 30%–500%. Motion off until Rotate is pressed.
  * No bounding frame, no Reset button.
  */
-function AtomModel3D({ composition, name, typeLabel, formula }: { composition: Composition; name: string; typeLabel: string; formula?: string }) {
+function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { composition: Composition; name: string; typeLabel: string; formula?: string; entryId?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rotation = useRef({ x: 0.22, y: 0.38 })
   const drag = useRef<{ startX: number; startY: number; px: number; py: number; moved: boolean } | null>(null)
@@ -198,7 +198,7 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
   const [showElectrons, setShowElectrons] = useState(false)
   const electronsRef = useRef(false)
   const complexStructure = isComplexStructure(formula)
-  const electronKind = useMemo(() => electronInfoOf(composition, typeLabel, false).kind, [composition, typeLabel])
+  const electronKind = useMemo(() => electronInfoOf(composition, typeLabel, false, entryId).kind, [composition, typeLabel, entryId])
   const [highlight, setHighlight] = useState<string | null>(null)
   const highlightRef = useRef<string | null>(null)
   const [selectedAtom, setSelectedAtom] = useState<number | null>(null)
@@ -227,11 +227,11 @@ function AtomModel3D({ composition, name, typeLabel, formula }: { composition: C
   const [autoRotate, setAutoRotate] = useState(false)
   const autoRef = useRef(autoRotate)
   useEffect(() => { autoRef.current = autoRotate }, [autoRotate])
-  const { balls, scaled } = useMemo(() => atomBalls(composition, formula, electronKind), [composition, formula, electronKind])
-  const bonds = useMemo(() => schematicBonds(balls, electronKind, formula), [balls, electronKind, formula])
+  const { balls, scaled } = useMemo(() => atomBalls(composition, formula, electronKind, entryId), [composition, formula, electronKind, entryId])
+  const bonds = useMemo(() => schematicBonds(balls, electronKind, formula, entryId), [balls, electronKind, formula, entryId])
   const accounting = useMemo(
-    () => electronAccounting(composition, typeLabel, false, balls, bonds, scaled),
-    [composition, typeLabel, balls, bonds, scaled],
+    () => electronAccounting(composition, typeLabel, false, balls, bonds, scaled, entryId),
+    [composition, typeLabel, balls, bonds, scaled, entryId],
   )
   // Beginner reading of an ionic model (Abuzer RbOH screenshot 2026-12-24:
   // "dots bond ka kya matlab, electron kahan, oxygen ka electron kahan ja
@@ -1361,9 +1361,9 @@ function ElectronsPanel({ entry }: { entry: ChemicalEntry }) {
     () => (entry.formula && !entry.isMixture ? compositionOf(entry.formula) : null),
     [entry.formula, entry.isMixture],
   )
-  const info = electronInfoOf(composition, entry.typeLabel, entry.isMixture ?? false)
-  const atomRows = atomElectronRows(composition, entry.typeLabel, entry.isMixture ?? false)
-  const en = electronegativityInfo(composition, entry.typeLabel, entry.isMixture ?? false, entry.formula ?? undefined)
+  const info = electronInfoOf(composition, entry.typeLabel, entry.isMixture ?? false, entry.id)
+  const atomRows = atomElectronRows(composition, entry.typeLabel, entry.isMixture ?? false, entry.id)
+  const en = electronegativityInfo(composition, entry.typeLabel, entry.isMixture ?? false, entry.formula ?? undefined, entry.id)
   return (
     <div>
       <p className="font-semibold text-text">Electrons — how many are shared or transferred</p>
@@ -1504,7 +1504,7 @@ function CompositionDetail({ entry }: { entry: ChemicalEntry }) {
           ))}
         </ul>
         <p className="mt-1 text-xs">
-          Total {composition.totalAtoms} atoms in the formula as written (one molecule for a molecular substance, one formula unit for an ionic solid). Mass % uses CIAAW 2024 atomic
+          Total {composition.totalAtoms} atoms in the formula as written (one molecule for a molecular substance, one formula unit for an ionic solid, or the simplest ratio for a network/element form like graphite or silica). Mass % uses CIAAW 2024 atomic
           weights.
           {composition.variablePart &&
             ' The “·xH2O” water part is variable, so it is not counted and no single molar mass is claimed.'}
@@ -1841,8 +1841,8 @@ function DetailPage({
         <div className="min-w-0 space-y-5">
           <RealWorldPhoto key={entry.id} entry={entry} />
           <section className="rounded-xl border border-line bg-panel p-5 text-sm leading-relaxed text-muted">
-            {composition ? (
-              <AtomModel3D composition={composition} name={entry.name} typeLabel={entry.typeLabel} formula={entry.formula ?? undefined} />
+            {composition && !REPRESENTATIVE_FRAGMENT_IDS.has(entry.id) ? (
+              <AtomModel3D composition={composition} name={entry.name} typeLabel={entry.typeLabel} formula={entry.formula ?? undefined} entryId={entry.id} />
             ) : mixtureSceneOf(entry.id) ? (
               <MixtureModel3D scene={mixtureSceneOf(entry.id)!} name={entry.name} />
             ) : (
