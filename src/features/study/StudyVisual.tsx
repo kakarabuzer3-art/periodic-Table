@@ -7,7 +7,7 @@ import { positionOf } from '../../domain/layout'
 import { CANONICAL_ELEMENTS } from '../../domain/canonical'
 
 /**
- * Lightweight canvas 3D-style visuals for Chemistry Study lessons (v7.52.0):
+ * Lightweight canvas 3D-style visuals for Chemistry Study lessons (v7.52.0, organic v7.53.0):
  * every lesson has its own different, topic-matched visual.
  * Motion is OFF until the student presses Play. Drag rotates the
  * atom / molecule models. Zoom buttons scale every visual.
@@ -456,6 +456,141 @@ export function StudyVisual({ kind, caption, family }: { kind: VisualKind; capti
             ball(x, y + bob, na ? 19 : 23, na ? '#a78bfa' : '#22c55e', na ? 'Na⁺' : 'Cl⁻')
           }
           text('regular lattice · opposite charges attract in every direction', cx, y0 + n * gap * 0.86 + 26, 14, '#94a3b8', true)
+          break
+        }
+        case 'formulaid': {
+          const cols: Array<[string, string, string[]]> = [
+            ['ACID', '#ef4444', ['HCl', 'HNO₃', 'H₂SO₄', 'CH₃COOH']],
+            ['BASE', '#38bdf8', ['NaOH', 'KOH', 'Ca(OH)₂', 'CaO']],
+            ['CAREFUL!', '#f59e0b', ['NH₃ base', 'H₂O neutral', 'NaCl neutral', 'CH₄ not acid']],
+          ]
+          const notes = ['H first · or –COOH end', 'metal + OH · metal oxide', 'formula is a clue — test it']
+          cols.forEach(([label, color, formulas], k) => {
+            const ox = cx + (k - 1) * Math.min(205, w * 0.32)
+            text(label, ox, cy - 128, 17, color, true)
+            formulas.forEach((f, i) => {
+              const y = cy - 88 + i * 52
+              const pulse = st.playing ? 0.85 + 0.15 * Math.sin(t * 3 + i + k * 2) : 1
+              ctx.globalAlpha = pulse
+              ctx.fillStyle = 'rgba(30,41,59,0.9)'; ctx.strokeStyle = color; ctx.lineWidth = 1.6
+              ctx.beginPath(); ctx.roundRect(ox - 82, y - 20, 164, 40, 10); ctx.fill(); ctx.stroke()
+              ctx.globalAlpha = 1
+              text(f, ox, y, 17, '#f1f5f9', true)
+            })
+            text(notes[k]!, ox, cy + 136, 12, '#94a3b8')
+          })
+          break
+        }
+        case 'methane': {
+          // True tetrahedron: 4 H at (1,1,1) (1,-1,-1) (-1,1,-1) (-1,-1,1),
+          // rotated by drag angle (+ spin on Play), depth-sorted so the
+          // molecule reads as real 3D. Bond angle 109.5°.
+          const spin = st.angle + 0.85 + (st.playing ? t * 0.9 : 0)
+          const tiltA = st.tilt - 0.45 + 0.62
+          const verts: Array<[number, number, number]> = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]
+          const R = Math.min(94, w * 0.16)
+          const pts = verts.map(([x, y, z]) => {
+            const x1 = x * Math.cos(spin) + z * Math.sin(spin)
+            const z1 = -x * Math.sin(spin) + z * Math.cos(spin)
+            const y2 = y * Math.cos(tiltA) - z1 * Math.sin(tiltA)
+            const z2 = y * Math.sin(tiltA) + z1 * Math.cos(tiltA)
+            return { x: cx + x1 * R * 0.82, y: cy - 18 + y2 * R * 0.82, z: z2 }
+          })
+          const order = pts.map((p, i) => ({ p, i })).sort((a, b) => a.p.z - b.p.z)
+          order.forEach(({ p }) => stick(cx, cy - 18, p.x, p.y, 6, p.z < 0 ? '#64748b' : '#cbd5e1'))
+          order.forEach(({ p }) => ball(p.x, p.y, p.z < 0 ? 21 : 27, '#f8fafc', 'H'))
+          ball(cx, cy - 18, 34, '#334155', 'C')
+          text('METHANE CH₄', cx, cy + 118, 19, '#fbbf24', true)
+          text('tetrahedron · every H–C–H angle = 109.5°', cx, cy + 144, 13, '#94a3b8')
+          break
+        }
+        case 'methyl': {
+          // Methyl –CH3: carbon, 3 H, and one dashed free bond reaching
+          // to a ghost partner. Rotates with drag / Play.
+          const spin = st.angle + (st.playing ? t * 0.9 : 0)
+          const R = Math.min(112, w * 0.19)
+          const hs = [0, 1, 2].map((i) => {
+            const a = spin + (i / 3) * Math.PI * 2
+            return { x: cx - 40 + Math.cos(a) * R, y: cy - 18 + Math.sin(a) * R * 0.62, z: Math.sin(a) }
+          })
+          hs.forEach((p) => stick(cx - 40, cy - 18, p.x, p.y, 6, p.z < 0 ? '#64748b' : '#cbd5e1'))
+          // dashed free bond to the right
+          const fx = cx - 40 + R + 62
+          ctx.setLineDash([8, 7])
+          stick(cx - 40 + 34, cy - 18, fx - 30, cy - 18, 5, '#facc15')
+          ctx.setLineDash([])
+          const pulse = st.playing ? 26 + Math.sin(t * 4) * 4 : 26
+          ctx.strokeStyle = 'rgba(250,204,21,0.85)'; ctx.lineWidth = 2.5
+          ctx.beginPath(); ctx.arc(fx, cy - 18, pulse, 0, Math.PI * 2); ctx.stroke()
+          text('?', fx, cy - 18, 22, '#facc15', true)
+          text('partner', fx, cy + 34, 12, '#94a3b8')
+          hs.forEach((p) => ball(p.x, p.y, p.z < 0 ? 21 : 27, '#f8fafc', 'H'))
+          ball(cx - 40, cy - 18, 34, '#334155', 'C')
+          text('METHYL –CH₃', cx, cy + 118, 19, '#fbbf24', true)
+          text('methane minus 1 H · one free bond (dashed)', cx, cy + 144, 13, '#94a3b8')
+          break
+        }
+        case 'alkyl': {
+          // Alkyl series: chains grow by one carbon, free bond at the end.
+          const rows: Array<[string, string, number]> = [
+            ['methyl', '–CH₃', 1], ['ethyl', '–C₂H₅', 2], ['propyl', '–C₃H₇', 3], ['butyl', '–C₄H₉', 4],
+          ]
+          const gap = Math.min(74, w * 0.12)
+          rows.forEach(([name, formula, n], r) => {
+            const y = cy - 108 + r * 62
+            const x0 = cx - Math.min(215, w * 0.34)
+            ctx.textAlign = 'left'
+            ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 15px system-ui'
+            ctx.fillText(name, x0, y - 2)
+            ctx.fillStyle = '#94a3b8'; ctx.font = '13px system-ui'
+            ctx.fillText(formula, x0, y + 18)
+            ctx.textAlign = 'center'
+            const cx0 = x0 + Math.min(150, w * 0.24)
+            for (let i = 0; i < n; i++) {
+              const x = cx0 + i * gap
+              const yy = y + (i % 2 === 0 ? -10 : 10)
+              if (i > 0) stick(cx0 + (i - 1) * gap, y + ((i - 1) % 2 === 0 ? -10 : 10), x, yy, 5)
+              const bob = st.playing ? Math.sin(t * 3 + i + r) * 2.5 : 0
+              ball(x, yy + bob, 21, '#334155', 'C')
+              ball(x, yy - 26 + bob, 10, '#f8fafc', 'H')
+              ball(x, yy + 26 + bob, 10, '#f8fafc', 'H')
+            }
+            const endX = cx0 + (n - 1) * gap
+            const endY = y + ((n - 1) % 2 === 0 ? -10 : 10)
+            ctx.setLineDash([7, 6])
+            stick(endX + 22, endY, endX + 58, endY, 5, '#facc15')
+            ctx.setLineDash([])
+            ball(endX + 70, endY, 6, '#facc15')
+          })
+          text('alkyl = alkane − 1 H · CₙH₂ₙ₊₁– · –ane becomes –yl', cx, cy + 152, 14, '#94a3b8', true)
+          break
+        }
+        case 'alkane': {
+          // Alkane series: 4 molecules, carbon chain grows by one.
+          const mols: Array<[string, string, number]> = [
+            ['methane', 'CH₄', 1], ['ethane', 'C₂H₆', 2], ['propane', 'C₃H₈', 3], ['butane', 'C₄H₁₀', 4],
+          ]
+          mols.forEach(([name, formula, n], k) => {
+            const ox = cx + (k - 1.5) * Math.min(168, w * 0.26)
+            const gap = 44
+            const y0 = cy - ((n - 1) * gap) / 2 - 26
+            for (let i = 0; i < n; i++) {
+              const x = ox + (i % 2 === 0 ? -16 : 16)
+              const y = y0 + i * gap
+              if (i > 0) stick(ox + ((i - 1) % 2 === 0 ? -16 : 16), y0 + (i - 1) * gap, x, y, 6)
+              const sway = st.playing ? Math.sin(t * 2.4 + i + k * 1.7) * 3 : 0
+              ball(x - 38 + sway, y, 13, '#f8fafc', 'H')
+              ball(x + 38 + sway, y, 13, '#f8fafc', 'H')
+              stick(x, y, x - 30 + sway, y, 4); stick(x, y, x + 30 + sway, y, 4)
+              ball(x, y, 22, '#334155', 'C')
+            }
+            if (n === 1) {
+              ball(ox, y0 - 46, 13, '#f8fafc', 'H'); ball(ox, y0 + 46, 13, '#f8fafc', 'H')
+            }
+            text(name, ox, cy + 104, 15, '#f1f5f9', true)
+            text(formula, ox, cy + 128, 14, '#fbbf24', true)
+          })
+          text('alkanes CₙH₂ₙ₊₂ · gas → liquid → wax as the chain grows', cx, cy + 156, 13, '#94a3b8')
           break
         }
         case 'family': {

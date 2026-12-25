@@ -231,7 +231,7 @@ export default function App() {
               onMouseEnter={() => void studySection.preload()}
               onFocus={() => void studySection.preload()}
               onTouchStart={() => void studySection.preload()}
-              title="Open Chemistry Study: periodic table, reactions and bonding, acids bases and salts — simple words with 3D examples"
+              title="Open Chemistry Study: periodic table, reactions and bonding, acids bases and salts, methane methyl alkyl — simple words with 3D examples"
               className="group rounded-xl border border-accent/60 bg-accent/10 p-3.5 text-left motion-safe:transition hover:border-accent hover:bg-accent/20"
             >
               <div className="flex items-center justify-between">
@@ -240,7 +240,7 @@ export default function App() {
                 </span>
                 <span className="text-[0.65rem] text-muted group-hover:text-accent">Open &rarr;</span>
               </div>
-              <p className="mt-1 font-semibold text-text">Chemistry Study — 4 Chapters, Step by Step</p>
+              <p className="mt-1 font-semibold text-text">Chemistry Study — 5 Chapters, Step by Step</p>
               <p className="mt-0.5 text-[0.7rem] text-muted">
                 Chapter 1 Chemistry Basics, then Periodic Table, Chemical Reactions and Bonding, and
                 Acids, Bases and Salts — 17 simple lessons, each with its own 3D example.

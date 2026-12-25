@@ -6,9 +6,9 @@ import { STUDY_FAMILIES } from './studyFamilies'
 import { classify } from '../../domain/classification'
 
 describe('Chemistry Study data', () => {
-  it('has 17 lessons in 4 chapters: basics, then Federal Board chemistry order', () => {
-    expect(STUDY_CHAPTERS).toHaveLength(17)
-    expect(new Set(STUDY_CHAPTERS.map((c) => c.id)).size).toBe(17)
+  it('has 22 lessons in 5 chapters: basics, Federal Board chemistry order, then organic basics', () => {
+    expect(STUDY_CHAPTERS).toHaveLength(22)
+    expect(new Set(STUDY_CHAPTERS.map((c) => c.id)).size).toBe(22)
     // v7.52.1 audit fix: book chapter numbers visible in the UI so a
     // student can match Study chapters to the book (5/6/7); basics is
     // labelled as the foundation before the book.
@@ -17,6 +17,7 @@ describe('Chemistry Study data', () => {
       'Chapter 2 · Periodic Table (Book Chapter 5)',
       'Chapter 3 · Chemical Reactions and Bonding (Book Chapter 6)',
       'Chapter 4 · Acids, Bases and Salts (Book Chapter 7)',
+      'Chapter 5 · Organic Basics — Methane, Methyl and Alkyl (extra chapter, beyond the book)',
     ])
     for (const part of STUDY_PARTS) {
       expect(STUDY_CHAPTERS.some((c) => c.part === part)).toBe(true)
@@ -26,7 +27,9 @@ describe('Chemistry Study data', () => {
     expect(ids.indexOf('changes-separation')).toBeLessThan(ids.indexOf('periodic-table'))
     expect(ids.indexOf('metals-nonmetals')).toBeLessThan(ids.indexOf('ionic-bonding'))
     expect(ids.indexOf('formulas-valency')).toBeLessThan(ids.indexOf('acids-bases-indicators'))
-    expect(ids[ids.length - 1]).toBe('salts-uses')
+    expect(ids[ids.length - 1]).toBe('alkane-series')
+    expect(ids.indexOf('acids-bases-indicators')).toBeLessThan(ids.indexOf('identify-acid-base-formula'))
+    expect(ids.indexOf('salts-uses')).toBeLessThan(ids.indexOf('methane'))
     // chapters appear in order, never interleaved
     const partOrder = STUDY_CHAPTERS.map((c) => STUDY_PARTS.indexOf(c.part as typeof STUDY_PARTS[number]))
     expect(partOrder).toEqual([...partOrder].sort((a, b) => a - b))
@@ -57,6 +60,35 @@ describe('Chemistry Study data', () => {
     expect(all).toContain('group 18')
     const arrangement = STUDY_CHAPTERS.find((c) => c.id === 'electron-arrangement')!
     expect(arrangement.points.join(' ')).toContain('outer electrons = group number − 10')
+  })
+
+
+  it('organic basics + formula identification are correct (v7.53.0)', () => {
+    const byId = (id: string) => STUDY_CHAPTERS.find((c) => c.id === id)!
+    const formula = byId('identify-acid-base-formula')
+    const ftext = JSON.stringify(formula)
+    expect(formula.visual).toBe('formulaid')
+    expect(ftext).toContain('–COOH')
+    expect(ftext).toContain('Ca(OH)₂')
+    expect(ftext).toContain('NH₃')
+    expect(ftext).toContain('CH₄ (methane)')
+    const methane = byId('methane')
+    expect(methane.visual).toBe('methane')
+    expect(JSON.stringify(methane)).toContain('109.5°')
+    expect(JSON.stringify(methane)).toContain('CH₄ + 2O₂ → CO₂ + 2H₂O')
+    const methyl = byId('methyl-group')
+    expect(methyl.visual).toBe('methyl')
+    expect(JSON.stringify(methyl)).toContain('–CH₃')
+    expect(JSON.stringify(methyl)).toContain('CH₃–CH₃')
+    const alkyl = byId('alkyl-group')
+    expect(alkyl.visual).toBe('alkyl')
+    expect(JSON.stringify(alkyl)).toContain('CₙH₂ₙ₊₁')
+    expect(JSON.stringify(alkyl)).toContain('ethyl')
+    const alkane = byId('alkane-series')
+    expect(alkane.visual).toBe('alkane')
+    const atext = JSON.stringify(alkane)
+    expect(atext).toContain('CₙH₂ₙ₊₂')
+    for (const f of ['CH₄', 'C₂H₆', 'C₃H₈', 'C₄H₁₀']) expect(atext).toContain(f)
   })
 
   it('has no class-level wording and no quiz', () => {
@@ -90,27 +122,27 @@ describe('StudyModal', () => {
   it('opens at chapter 1 lesson 1, navigates next/previous and searches', () => {
     render(<StudyModal isOpen onClose={vi.fn()} />)
     expect(screen.getByRole('dialog', { name: 'Chemistry Study' })).toBeTruthy()
-    expect(screen.getByText(/Step 1 of 17/)).toBeTruthy()
+    expect(screen.getByText(/Step 1 of 22/)).toBeTruthy()
     expect(screen.getAllByText(/Matter and its states/i).length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('button', { name: /Next step/i }))
-    expect(screen.getByText(/Step 2 of 17/)).toBeTruthy()
+    expect(screen.getByText(/Step 2 of 22/)).toBeTruthy()
     expect(screen.getAllByText(/Element, compound or mixture/i).length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('button', { name: /Previous/i }))
-    expect(screen.getByText(/Step 1 of 17/)).toBeTruthy()
+    expect(screen.getByText(/Step 1 of 22/)).toBeTruthy()
 
     const search = screen.getAllByPlaceholderText(/Search lessons/i)[0]!
     fireEvent.change(search, { target: { value: 'neutralisation' } })
     const hit = screen.getAllByRole('button', { name: /Neutralisation/i })[0]!
     fireEvent.click(hit)
-    expect(screen.getByText(/Step 16 of 17/)).toBeTruthy()
+    expect(screen.getByText(/Step 17 of 22/)).toBeTruthy()
   })
 
   it('family explorer inside the families lesson switches families', () => {
     render(<StudyModal isOpen onClose={vi.fn()} />)
     fireEvent.click(screen.getAllByRole('button', { name: /Element families/i })[0]!)
-    expect(screen.getByText(/Step 7 of 17/)).toBeTruthy()
+    expect(screen.getByText(/Step 7 of 22/)).toBeTruthy()
     expect(screen.getByRole('tab', { name: /Alkali metals\s*6/i })).toBeTruthy()
     expect(screen.getByText(/Members \(6\)/)).toBeTruthy()
     fireEvent.click(screen.getByRole('tab', { name: /Halogens\s*6/i }))
