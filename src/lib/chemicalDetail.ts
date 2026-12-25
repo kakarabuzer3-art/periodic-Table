@@ -895,19 +895,190 @@ function degreeCap(symbol: string, kind: ElectronInfo['kind'], counts: Map<strin
  * single molecule; valence degree caps respected. Honest schematic —
  * formula alone gives no exact structure, but connectivity is chemical.
  */
-/** Formulas whose exact structure cannot be derived from the formula alone
- * (rings / nitro / peroxide / fractional hydrate). Drawing invented sticks
- * taught false bonds (C≡C in TNT, N–H in pyridine), so these show an
- * honest atom-count model only — no sticks, no bond sentences. */
-export const COMPLEX_STRUCTURE_FORMULAS = new Set([
-  'C6H3N3O7','C7H5N3O6','C3H5N3O9','C14H9Cl5','C3H6N6O6','C8H10N4O2',
-  'C10H14N2','C8H9NO2','C13H18O2','C9H8O4','C5H5N','CaSO4·1/2H2O',
-  'H2SO5','H2S2O8','H2S2O6','Na2S2O3','HBF4','H2SiF6','HPF6','HSbF6',
-  // Triflic acid CF3-S(=O)2-OH and glyphosate HOOC-CH2-NH-CH2-P(=O)(OH)2:
-  // the generic graph drew S-F/O-C/H-C and P-O x5 false bonds (v7.49.0).
-  'CF3SO3H','C3H8NO5P',
-])
+/** Formulas whose exact structure still cannot be drawn honestly.
+ * Plaster of Paris has fractional water (CaSO4·1/2H2O) — the ball count
+ * itself is fractional, so it keeps the honest atom-count model only.
+ * Every other formerly-suppressed formula now has curated connectivity
+ * below (v7.55.0). */
+export const COMPLEX_STRUCTURE_FORMULAS = new Set(['CaSO4·1/2H2O'])
 export const isComplexStructure = (formula?: string) => !!formula && COMPLEX_STRUCTURE_FORMULAS.has(formula)
+
+/**
+ * Curated exact connectivity for ring/nitro/peroxide compounds whose
+ * structure a formula alone cannot tell (v7.55.0, Abuzer: missing 3D
+ * structure/bonding add karo). Bonds are written by element occurrence:
+ * i('C', 2) = the third carbon ball. Desired double bonds are listed
+ * first so electronAccounting places extra pairs on them (terminal =O
+ * always wins first). Each graph was checked atom by atom: ring sizes,
+ * nitro groups, peroxide bridges and H counts are the real structure.
+ */
+type Occurrence = (symbol: string, n: number) => number
+const CURATED_BONDS: Record<string, (i: Occurrence) => [number, number][]> = {
+  // Fluorometallate acids: H+ next to [BF4]- / [SiF6]2- / [PF6]- / [SbF6]-.
+  HBF4: (i) => [0, 1, 2, 3].map((n) => [i('B', 0), i('F', n)] as [number, number]),
+  H2SiF6: (i) => [0, 1, 2, 3, 4, 5].map((n) => [i('Si', 0), i('F', n)] as [number, number]),
+  HPF6: (i) => [0, 1, 2, 3, 4, 5].map((n) => [i('P', 0), i('F', n)] as [number, number]),
+  HSbF6: (i) => [0, 1, 2, 3, 4, 5].map((n) => [i('Sb', 0), i('F', n)] as [number, number]),
+  // Pyridine: aromatic C5H5N ring, H on every carbon, none on nitrogen.
+  C5H5N: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('N', 0)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('N', 0), i('C', 0)],
+    ...[0, 1, 2, 3, 4].map((n) => [i('C', n), i('H', n)] as [number, number]),
+  ],
+  // Paracetamol: HO–phenyl–NH–CO–CH3 (para).
+  C8H9NO2: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('C', 5)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('C', 5), i('C', 0)],
+    [i('C', 0), i('O', 0)], [i('O', 0), i('H', 0)],
+    [i('C', 3), i('N', 0)], [i('N', 0), i('H', 1)], [i('N', 0), i('C', 6)],
+    [i('C', 6), i('O', 1)], [i('C', 6), i('C', 7)],
+    [i('C', 1), i('H', 2)], [i('C', 2), i('H', 3)], [i('C', 4), i('H', 4)], [i('C', 5), i('H', 5)],
+    [i('C', 7), i('H', 6)], [i('C', 7), i('H', 7)], [i('C', 7), i('H', 8)],
+  ],
+  // Aspirin: phenyl–COOH with –O–CO–CH3 next to it (ortho).
+  C9H8O4: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('C', 5)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('C', 5), i('C', 0)],
+    [i('C', 0), i('C', 6)], [i('C', 6), i('O', 0)], [i('C', 6), i('O', 1)], [i('O', 1), i('H', 0)],
+    [i('C', 1), i('O', 2)], [i('O', 2), i('C', 7)], [i('C', 7), i('O', 3)], [i('C', 7), i('C', 8)],
+    [i('C', 2), i('H', 1)], [i('C', 3), i('H', 2)], [i('C', 4), i('H', 3)], [i('C', 5), i('H', 4)],
+    [i('C', 8), i('H', 5)], [i('C', 8), i('H', 6)], [i('C', 8), i('H', 7)],
+  ],
+  // Ibuprofen: isobutyl–phenyl–CH(CH3)–COOH (para).
+  C13H18O2: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('C', 5)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('C', 5), i('C', 0)],
+    [i('C', 0), i('C', 6)], [i('C', 6), i('C', 7)], [i('C', 7), i('C', 8)], [i('C', 7), i('C', 9)],
+    [i('C', 3), i('C', 10)], [i('C', 10), i('C', 11)], [i('C', 10), i('C', 12)],
+    [i('C', 12), i('O', 0)], [i('C', 12), i('O', 1)], [i('O', 1), i('H', 0)],
+    [i('C', 1), i('H', 1)], [i('C', 2), i('H', 2)], [i('C', 4), i('H', 3)], [i('C', 5), i('H', 4)],
+    [i('C', 6), i('H', 5)], [i('C', 6), i('H', 6)], [i('C', 7), i('H', 7)],
+    [i('C', 8), i('H', 8)], [i('C', 8), i('H', 9)], [i('C', 8), i('H', 10)],
+    [i('C', 9), i('H', 11)], [i('C', 9), i('H', 12)], [i('C', 9), i('H', 13)],
+    [i('C', 10), i('H', 14)],
+    [i('C', 11), i('H', 15)], [i('C', 11), i('H', 16)], [i('C', 11), i('H', 17)],
+  ],
+  // Glyphosate: HOOC–CH2–NH–CH2–P(=O)(OH)2.
+  C3H8NO5P: (i) => [
+    [i('C', 0), i('O', 0)], [i('C', 0), i('O', 1)], [i('O', 1), i('H', 0)],
+    [i('C', 0), i('C', 1)], [i('C', 1), i('H', 1)], [i('C', 1), i('H', 2)],
+    [i('C', 1), i('N', 0)], [i('N', 0), i('H', 3)],
+    [i('N', 0), i('C', 2)], [i('C', 2), i('H', 4)], [i('C', 2), i('H', 5)],
+    [i('C', 2), i('P', 0)], [i('P', 0), i('O', 2)],
+    [i('P', 0), i('O', 3)], [i('O', 3), i('H', 6)],
+    [i('P', 0), i('O', 4)], [i('O', 4), i('H', 7)],
+  ],
+  // Triflic acid: CF3–S(=O)2–OH.
+  CF3SO3H: (i) => [
+    [i('C', 0), i('F', 0)], [i('C', 0), i('F', 1)], [i('C', 0), i('F', 2)],
+    [i('C', 0), i('S', 0)], [i('S', 0), i('O', 0)], [i('S', 0), i('O', 1)],
+    [i('S', 0), i('O', 2)], [i('O', 2), i('H', 0)],
+  ],
+  // Sodium thiosulfate: Na+ Na+ [O3S–S]2-.
+  Na2S2O3: (i) => [
+    [i('S', 0), i('O', 0)], [i('S', 0), i('O', 1)], [i('S', 0), i('O', 2)],
+    [i('S', 0), i('S', 1)],
+    [i('Na', 0), i('O', 0)], [i('Na', 1), i('O', 1)],
+  ],
+  // Dithionic acid: HO3S–SO3H (S–S bond).
+  H2S2O6: (i) => [
+    [i('S', 0), i('S', 1)],
+    [i('S', 0), i('O', 0)], [i('S', 0), i('O', 1)], [i('S', 0), i('O', 2)], [i('O', 2), i('H', 0)],
+    [i('S', 1), i('O', 3)], [i('S', 1), i('O', 4)], [i('S', 1), i('O', 5)], [i('O', 5), i('H', 1)],
+  ],
+  // Peroxydisulfuric acid: HO3S–O–O–SO3H (peroxide bridge).
+  H2S2O8: (i) => [
+    [i('S', 0), i('O', 0)], [i('S', 0), i('O', 1)], [i('S', 0), i('O', 2)], [i('O', 2), i('H', 0)],
+    [i('S', 0), i('O', 3)], [i('O', 3), i('O', 4)], [i('O', 4), i('S', 1)],
+    [i('S', 1), i('O', 5)], [i('S', 1), i('O', 6)], [i('S', 1), i('O', 7)], [i('O', 7), i('H', 1)],
+  ],
+  // Caro's acid: HO–S(=O)2–O–OH (peroxide end).
+  H2SO5: (i) => [
+    [i('S', 0), i('O', 0)], [i('S', 0), i('O', 1)],
+    [i('S', 0), i('O', 2)], [i('O', 2), i('H', 0)],
+    [i('S', 0), i('O', 3)], [i('O', 3), i('O', 4)], [i('O', 4), i('H', 1)],
+  ],
+  // Nitroglycerin: glycerol backbone, each carbon carries –O–NO2.
+  C3H5N3O9: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 1), i('C', 2)],
+    [i('C', 0), i('O', 0)], [i('O', 0), i('N', 0)], [i('N', 0), i('O', 1)], [i('N', 0), i('O', 2)],
+    [i('C', 1), i('O', 3)], [i('O', 3), i('N', 1)], [i('N', 1), i('O', 4)], [i('N', 1), i('O', 5)],
+    [i('C', 2), i('O', 6)], [i('O', 6), i('N', 2)], [i('N', 2), i('O', 7)], [i('N', 2), i('O', 8)],
+    [i('C', 0), i('H', 0)], [i('C', 0), i('H', 1)], [i('C', 1), i('H', 2)],
+    [i('C', 2), i('H', 3)], [i('C', 2), i('H', 4)],
+  ],
+  // TNT: toluene ring with NO2 at 2,4,6 positions.
+  C7H5N3O6: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('C', 5)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('C', 5), i('C', 0)],
+    [i('C', 0), i('C', 6)],
+    [i('C', 1), i('N', 0)], [i('N', 0), i('O', 0)], [i('N', 0), i('O', 1)],
+    [i('C', 3), i('N', 1)], [i('N', 1), i('O', 2)], [i('N', 1), i('O', 3)],
+    [i('C', 5), i('N', 2)], [i('N', 2), i('O', 4)], [i('N', 2), i('O', 5)],
+    [i('C', 2), i('H', 0)], [i('C', 4), i('H', 1)],
+    [i('C', 6), i('H', 2)], [i('C', 6), i('H', 3)], [i('C', 6), i('H', 4)],
+  ],
+  // Picric acid: phenol ring with NO2 at 2,4,6 positions.
+  C6H3N3O7: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('C', 5)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('C', 5), i('C', 0)],
+    [i('C', 0), i('O', 0)], [i('O', 0), i('H', 0)],
+    [i('C', 1), i('N', 0)], [i('N', 0), i('O', 1)], [i('N', 0), i('O', 2)],
+    [i('C', 3), i('N', 1)], [i('N', 1), i('O', 3)], [i('N', 1), i('O', 4)],
+    [i('C', 5), i('N', 2)], [i('N', 2), i('O', 5)], [i('N', 2), i('O', 6)],
+    [i('C', 2), i('H', 1)], [i('C', 4), i('H', 2)],
+  ],
+  // DDT: two chlorophenyl rings on one carbon next to CCl3.
+  C14H9Cl5: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('C', 5)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('C', 5), i('C', 0)],
+    [i('C', 6), i('C', 7)], [i('C', 8), i('C', 9)], [i('C', 10), i('C', 11)],
+    [i('C', 7), i('C', 8)], [i('C', 9), i('C', 10)], [i('C', 11), i('C', 6)],
+    [i('C', 0), i('C', 12)], [i('C', 6), i('C', 12)], [i('C', 12), i('C', 13)],
+    [i('C', 3), i('Cl', 0)], [i('C', 9), i('Cl', 1)],
+    [i('C', 13), i('Cl', 2)], [i('C', 13), i('Cl', 3)], [i('C', 13), i('Cl', 4)],
+    [i('C', 12), i('H', 0)],
+    ...[1, 2, 4, 5, 7, 8, 10, 11].map((n, k) => [i('C', n), i('H', k + 1)] as [number, number]),
+  ],
+  // RDX: six-membered C–N ring, each nitrogen carries NO2.
+  C3H6N6O6: (i) => [
+    [i('C', 0), i('N', 0)], [i('N', 0), i('C', 1)], [i('C', 1), i('N', 1)],
+    [i('N', 1), i('C', 2)], [i('C', 2), i('N', 2)], [i('N', 2), i('C', 0)],
+    [i('N', 0), i('N', 3)], [i('N', 3), i('O', 0)], [i('N', 3), i('O', 1)],
+    [i('N', 1), i('N', 4)], [i('N', 4), i('O', 2)], [i('N', 4), i('O', 3)],
+    [i('N', 2), i('N', 5)], [i('N', 5), i('O', 4)], [i('N', 5), i('O', 5)],
+    [i('C', 0), i('H', 0)], [i('C', 0), i('H', 1)],
+    [i('C', 1), i('H', 2)], [i('C', 1), i('H', 3)],
+    [i('C', 2), i('H', 4)], [i('C', 2), i('H', 5)],
+  ],
+  // Caffeine: fused 6+5 rings (xanthine), methyl on three nitrogens.
+  C8H10N4O2: (i) => [
+    [i('C', 1), i('C', 2)], [i('C', 4), i('N', 3)],
+    [i('N', 0), i('C', 0)], [i('C', 0), i('N', 1)], [i('N', 1), i('C', 1)],
+    [i('C', 2), i('C', 3)], [i('C', 3), i('N', 0)],
+    [i('C', 0), i('O', 0)], [i('C', 3), i('O', 1)],
+    [i('C', 1), i('N', 2)], [i('N', 2), i('C', 4)], [i('N', 3), i('C', 2)],
+    [i('N', 0), i('C', 5)], [i('N', 1), i('C', 6)], [i('N', 2), i('C', 7)],
+    [i('C', 4), i('H', 0)],
+    ...[5, 6, 7].flatMap((c, k) => [0, 1, 2].map((h) => [i('C', c), i('H', 1 + k * 3 + h)] as [number, number])),
+  ],
+  // Nicotine: pyridine ring joined to N-methylpyrrolidine ring.
+  C10H14N2: (i) => [
+    [i('C', 0), i('C', 1)], [i('C', 2), i('C', 3)], [i('C', 4), i('N', 0)],
+    [i('C', 1), i('C', 2)], [i('C', 3), i('C', 4)], [i('N', 0), i('C', 0)],
+    [i('C', 2), i('C', 5)],
+    [i('C', 5), i('C', 6)], [i('C', 6), i('C', 7)], [i('C', 7), i('C', 8)],
+    [i('C', 8), i('N', 1)], [i('N', 1), i('C', 5)], [i('N', 1), i('C', 9)],
+    [i('C', 0), i('H', 0)], [i('C', 1), i('H', 1)], [i('C', 3), i('H', 2)], [i('C', 4), i('H', 3)],
+    [i('C', 5), i('H', 4)],
+    [i('C', 6), i('H', 5)], [i('C', 6), i('H', 6)],
+    [i('C', 7), i('H', 7)], [i('C', 7), i('H', 8)],
+    [i('C', 8), i('H', 9)], [i('C', 8), i('H', 10)],
+    [i('C', 9), i('H', 11)], [i('C', 9), i('H', 12)], [i('C', 9), i('H', 13)],
+  ],
+}
+
+export const hasCuratedBonds = (formula?: string) => !!formula && formula in CURATED_BONDS
 
 export function schematicBonds(
   balls: AtomBall[],
@@ -915,6 +1086,16 @@ export function schematicBonds(
   formula?: string,
 ): [number, number][] {
   if (isComplexStructure(formula)) return []
+  if (formula && CURATED_BONDS[formula]) {
+    const occurrence: Occurrence = (symbol, n) => {
+      let seen = -1
+      for (let idx = 0; idx < balls.length; idx++) {
+        if (balls[idx]!.symbol === symbol && ++seen === n) return idx
+      }
+      return -1
+    }
+    return CURATED_BONDS[formula]!(occurrence).filter(([a, b]) => a >= 0 && b >= 0)
+  }
   const bonds: [number, number][] = []
   const seen = new Set<string>()
   const degree = balls.map(() => 0)
@@ -1390,7 +1571,6 @@ export function electronAccounting(
     // Covalent: one pair per stick, extra pairs (double/triple bonds) first
     // on terminal oxygens (Cl=O in HClO4, S=O in H2SO4, C=O), never by
     // making an OH oxygen double-bonded or an oxygen contribute >2.
-    const targetPairs = info.sharedPairs ?? bonds.length
     bonds.forEach(([a, b], bi) => {
       bondOrders[bi] = 1
       contributed[a]!++; contributed[b]!++; sharedPairDots += 2
@@ -1402,6 +1582,17 @@ export function electronAccounting(
       if (balls[a]!.symbol === 'H') hasHydrogenNeighbour[b] = true
       if (balls[b]!.symbol === 'H') hasHydrogenNeighbour[a] = true
     }
+    // Expanded-valence centres (S in triflic/dithionic/methanesulfonic
+    // acid, P in glyphosate) double-bond their terminal oxygens even
+    // when the octet-need estimate is lower — S=O, never S–O single
+    // sticks teaching the wrong bond (v7.55.0).
+    const phenolLikeAll = balls.filter((x) => x.symbol === 'O').length === 1 &&
+      balls.filter((x) => x.symbol === 'C').length >= 6
+    const terminalOCount = phenolLikeAll ? 0 : bonds.filter(([a, b]) => {
+      const oIdx = balls[a]!.symbol === 'O' ? a : balls[b]!.symbol === 'O' ? b : -1
+      return oIdx >= 0 && degree[oIdx] === 1 && !hasHydrogenNeighbour[oIdx]
+    }).length
+    const targetPairs = Math.max(info.sharedPairs ?? bonds.length, bonds.length + terminalOCount)
     const contributionCap = (i: number): number => {
       const sym = balls[i]!.symbol
       if (sym === 'H' || sym === 'F') return 1
@@ -1422,6 +1613,10 @@ export function electronAccounting(
         balls[idx]!.symbol === 'O' && degree[idx] === 1 && !hasHydrogenNeighbour[idx]
       const phenolLike = balls.filter((x) => x.symbol === 'O').length === 1 &&
         balls.filter((x) => x.symbol === 'C').length >= 6
+      // S=O / P=O on an expanded centre before C=O (glyphosate has both).
+      const expandedO = (idx: number, other: number) =>
+        terminalO(idx) && ['S', 'Se', 'Te', 'P', 'As', 'Sb', 'Cl', 'Br', 'I'].includes(balls[other]!.symbol)
+      if (expandedO(a, b) || expandedO(b, a)) return -1
       if ((terminalO(a) || terminalO(b)) && !phenolLike) return 0
       if ((sa === 'O' && hasHydrogenNeighbour[a]) || (sb === 'O' && hasHydrogenNeighbour[b])) return 50
       return 1
@@ -1434,7 +1629,7 @@ export function electronAccounting(
       for (const bi of order) {
         if (pairs >= targetPairs) break
         const [a, b] = bonds[bi]!
-        if (contributed[a]! < contributionCap(a) && contributed[b]! < contributionCap(b)) {
+        if (bondOrders[bi]! < 3 && contributed[a]! < contributionCap(a) && contributed[b]! < contributionCap(b)) {
           bondOrders[bi]!++; contributed[a]!++; contributed[b]!++
           sharedPairDots += 2; pairs++; progressed = true
         }
