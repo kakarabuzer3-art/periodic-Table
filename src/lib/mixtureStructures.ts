@@ -52,8 +52,15 @@ export interface SceneComponent {
 export interface MixtureScene {
   readonly title: string
   readonly intro: string
+  /** Simple-English answer to "why are these parts shown?" (v7.56.0). */
+  readonly why: string
   readonly components: readonly SceneComponent[]
 }
+
+/** Total shared electron pairs drawn for a scene: one pair per single
+ * bond, two per double, three per triple; dashed contacts share none. */
+export const sceneSharedPairs = (scene: MixtureScene): number =>
+  scene.components.reduce((sum, c) => sum + c.bonds.reduce((n, b) => n + b.order, 0), 0)
 
 interface Part {
   atoms: SceneAtom[]
@@ -317,7 +324,7 @@ interface ComponentSpec {
 const comp = (label: string, formula: string, share: string, part: Part): ComponentSpec => ({ label, formula, share, part })
 
 /** Lay components side by side in rows, centred, with breathing room. */
-function scene(title: string, intro: string, specs: ComponentSpec[]): MixtureScene {
+function scene(title: string, intro: string, specs: ComponentSpec[], why?: string): MixtureScene {
   const widths = specs.map((s) => {
     const xs = s.part.atoms.map((a) => a.x)
     return Math.max(1.6, Math.max(...xs) - Math.min(...xs) + 1.5)
@@ -358,7 +365,12 @@ function scene(title: string, intro: string, specs: ComponentSpec[]): MixtureSce
     }
   })
   void totalWidth
-  return { title, intro, components }
+  return {
+    title,
+    intro,
+    why: why ?? `This is not one single molecule, so showing one fake molecule would be wrong. The ${specs.length === 1 ? 'part' : `${specs.length} parts`} above ${specs.length === 1 ? 'is a typical example' : 'are typical examples'} of what is really inside — like showing a few different fruits from a mixed fruit basket instead of pretending the basket is one fruit. Real proportions vary.`,
+    components,
+  }
 }
 
 const MIX = 'Representative 3D — this is a mixture, so there is no single molecule. These are its typical main parts; real proportions vary.'
@@ -369,16 +381,16 @@ export const MIXTURE_SCENES: Record<string, MixtureScene> = {
   lpg: scene('Inside LPG — two gases squeezed into liquid', MIX, [
     comp('Propane', 'C3H8', 'typically ~40–60% of LPG', alkane(3)),
     comp('Butane', 'C4H10', 'typically ~40–60% of LPG', alkane(4)),
-  ]),
+  ], 'LPG is mainly two gases, propane and butane, squeezed into a liquid inside the cylinder. That is why two molecules are shown: open the valve and both escape together as gas and burn. The exact propane–butane mix varies by country and season.'),
   petrol: scene('Inside petrol — many hydrocarbons, C4–C12', MIX + ' Real petrol has 100+ different hydrocarbons; three typical examples are shown.', [
     comp('Octane (example)', 'C8H18', 'one of many C4–C12 chains', alkane(8)),
     comp('Heptane (example)', 'C7H16', 'one of many C4–C12 chains', alkane(7)),
     comp('Toluene (ring example)', 'C7H8', 'aromatic ring part', aromatic(['CH3', 'H', 'H', 'H', 'H', 'H'])),
-  ]),
+  ], 'Petrol is a mixture of 100+ different hydrocarbons, not one compound — so there is no single petrol molecule to draw. These three are real examples of the kinds inside: octane and heptane are straight chains, and toluene is a ring-shaped aromatic. Real example: the octane rating on a petrol pump (like 92 or 95) compares how smoothly the fuel burns against a scale where iso-octane is 100 and heptane is 0 — it does not mean the petrol is pure octane. Every drop of petrol is many chain and ring molecules mixed together, and the exact mix changes with the refinery and season.'),
   diesel: scene('Inside diesel — longer chains than petrol, C10–C20', MIX + ' Longer chains = heavier fuel that ignites by compression.', [
     comp('Cetane (example)', 'C16H34', 'typical long diesel chain', alkane(16)),
     comp('Dodecane (example)', 'C12H26', 'shorter diesel chain', alkane(12)),
-  ]),
+  ], 'Diesel is also a mixture, of longer hydrocarbon chains than petrol (about C10–C20). Cetane is the reference chain for the cetane number, like octane rating for petrol: it shows how easily diesel ignites under compression. The two chains shown are typical examples, not the whole fuel.'),
   kerosene: scene('Inside kerosene — medium chains, C10–C16', MIX, [
     comp('Dodecane (example)', 'C12H26', 'typical kerosene chain', alkane(12)),
     comp('Decane (example)', 'C10H22', 'shorter kerosene chain', alkane(10)),
@@ -387,7 +399,7 @@ export const MIXTURE_SCENES: Record<string, MixtureScene> = {
     comp('Methane', 'CH4', 'typically ~70–90% of natural gas', alkane(1)),
     comp('Ethane', 'C2H6', 'small part', alkane(2)),
     comp('Propane', 'C3H8', 'small part', alkane(3)),
-  ]),
+  ], 'Natural gas is mostly methane with smaller amounts of ethane and propane, so three real parts are shown. CNG is this same mixture compressed into a strong cylinder for vehicles — compressing changes the pressure, not the molecules.'),
   biogas: scene('Inside biogas — methane + carbon dioxide', MIX, [
     comp('Methane', 'CH4', 'typically ~55–65% of biogas', alkane(1)),
     comp('Carbon dioxide', 'CO2', 'typically ~35–45% of biogas', mol('CO2')),
