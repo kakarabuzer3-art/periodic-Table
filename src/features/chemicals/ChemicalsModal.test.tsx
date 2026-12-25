@@ -1,7 +1,25 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ChemicalsModal } from './ChemicalsModal.tsx'
+
+// Infinite scroll (v7.55.1): capture the sentinel observer so tests can
+// fire it the way scrolling near the bottom would.
+let ioCallback: ((entries: IntersectionObserverEntry[]) => void) | null = null
+class MockIntersectionObserver {
+  constructor(cb: (entries: IntersectionObserverEntry[]) => void) { ioCallback = cb }
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+function mockIntersectionObserver() {
+  const original = globalThis.IntersectionObserver
+  globalThis.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver
+  return () => { globalThis.IntersectionObserver = original; ioCallback = null }
+}
+function scrollSentinelIntoView() {
+  act(() => { ioCallback?.([{ isIntersecting: true } as IntersectionObserverEntry]) })
+}
 
 describe('Acids, Bases & Chemicals modal', () => {
   it('opens with three big option cards with counts and beginner meanings', () => {
@@ -13,7 +31,7 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(within(dialog).getByRole('button', { name: /Chemicals, 198 items/i })).toBeVisible()
     expect(within(dialog).getAllByText(/pH below 7/i).length).toBeGreaterThan(0)
     expect(within(dialog).getByText(/dissolves in water is called an alkali/i)).toBeVisible()
-    expect(within(dialog).getByText(/Showing 48 of 122 in Acids \(122 in this section\)/i)).toBeVisible()
+    expect(within(dialog).getByText(/Showing 24 of 122 in Acids \(122 in this section\)/i)).toBeVisible()
     expect(within(dialog).queryByRole('button', { name: /Show all/i })).not.toBeInTheDocument()
     expect(within(dialog).getByText(/Major known acids/i)).toBeVisible()
     expect(within(dialog).getByText(/thousands\s+of organic acids/i)).toBeVisible()
@@ -36,7 +54,7 @@ describe('Acids, Bases & Chemicals modal', () => {
     await user.click(screen.getByRole('button', { name: /Bases, 79 items/i }))
     expect(screen.getByText(/Sodium hydroxide/i)).toBeVisible()
     expect(screen.queryByText(/Hydrochloric acid/i)).not.toBeInTheDocument()
-    expect(screen.getByText(/Showing 48 of 79 in Bases \(79 in this section\)/i)).toBeVisible()
+    expect(screen.getByText(/Showing 24 of 79 in Bases \(79 in this section\)/i)).toBeVisible()
     expect(screen.queryByText(/Hydrochloric acid/i)).not.toBeInTheDocument()
   })
 
@@ -184,22 +202,38 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(screen.getByText(/Not in Acids — nothing matches your search here/i)).toBeVisible()
     expect(screen.getByRole('button', { name: /Try Bases \(79\)/i })).toBeVisible()
     await user.click(screen.getByRole('button', { name: /Clear search and filters/i }))
-    expect(screen.getByText(/Showing 48 of 122 in Acids/i)).toBeVisible()
+    expect(screen.getByText(/Showing 24 of 122 in Acids/i)).toBeVisible()
     await user.keyboard('{Escape}')
     expect(onClose).toHaveBeenCalled()
   })
 })
 
 describe('performance paging + detail page mode', () => {
-  it('renders only first 48 cards, Load more adds 48, filter resets paging', async () => {
-    const user = userEvent.setup()
+  it('renders only first 24 cards, scrolling auto-loads 24 more (no Load more button), filter resets paging', async () => {
+    const restoreIO = mockIntersectionObserver()
+    try {
+      const user = userEvent.setup()
+      render(<ChemicalsModal isOpen onClose={() => {}} />)
+      expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(24)
+      expect(screen.queryByRole('button', { name: /Load more/i })).not.toBeInTheDocument()
+      expect(screen.getByText(/keep scrolling, more Acids load automatically/i)).toBeVisible()
+      scrollSentinelIntoView()
+      expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(48)
+      await user.click(screen.getByRole('button', { name: /Bases, 79 items/i }))
+      expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(24)
+      expect(screen.getByText(/Showing 24 of 79 in Bases/i)).toBeVisible()
+    } finally { restoreIO() }
+  })
+
+  it('without IntersectionObserver, scrolling near the bottom still auto-loads (fallback)', () => {
     render(<ChemicalsModal isOpen onClose={() => {}} />)
+    expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(24)
+    const scroller = screen.getByTestId('chemicals-scroll')
+    Object.defineProperty(scroller, 'scrollHeight', { value: 5600, configurable: true })
+    Object.defineProperty(scroller, 'clientHeight', { value: 800, configurable: true })
+    Object.defineProperty(scroller, 'scrollTop', { value: 4500, configurable: true })
+    fireEvent.scroll(scroller)
     expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(48)
-    await user.click(screen.getByRole('button', { name: /Load more Acids \(74 left in this section\)/i }))
-    expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(96)
-    await user.click(screen.getByRole('button', { name: /Bases, 79 items/i }))
-    expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(48)
-    expect(screen.getByText(/Showing 48 of 79 in Bases/i)).toBeVisible()
   })
 
   it('detail page replaces grid, breadcrumb, prev/next, back preserves filter', async () => {
@@ -215,7 +249,7 @@ describe('performance paging + detail page mode', () => {
     await user.click(screen.getByRole('button', { name: /Previous entry/i }))
     expect(screen.getByLabelText(/Hydrochloric acid detail page/i)).toBeVisible()
     await user.click(screen.getByRole('button', { name: /Back to list/i }))
-    expect(screen.getByText(/Showing 48 of 122 in Acids/i)).toBeVisible()
+    expect(screen.getByText(/Showing 24 of 122 in Acids/i)).toBeVisible()
     expect(screen.getByRole('button', { name: /Hydrochloric acid — view detail/i })).toBeVisible()
   })
 
@@ -441,18 +475,45 @@ describe('performance paging + detail page mode', () => {
     vi.restoreAllMocks()
   })
 
-  it('acids load more to the end, then next-section button goes to Bases only', async () => {
+  it('acids auto-scroll to the end, then both other sections offer switch cards', async () => {
+    const restoreIO = mockIntersectionObserver()
+    try {
+      const user = userEvent.setup()
+      render(<ChemicalsModal isOpen onClose={() => {}} />)
+      expect(screen.queryByText(/Sodium hydroxide/i)).not.toBeInTheDocument()
+      for (let i = 0; i < 5; i++) scrollSentinelIntoView()
+      expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(122)
+      expect(screen.getByText(/Acids finished — you have seen all 122 acids/i)).toBeVisible()
+      expect(screen.getByText(/Which section do you want to see now/i)).toBeVisible()
+      expect(screen.getByRole('button', { name: /Switch to Bases section \(79 entries\)/i })).toBeVisible()
+      expect(screen.getByRole('button', { name: /Switch to Chemicals section \(198 entries\)/i })).toBeVisible()
+      await user.click(screen.getByRole('button', { name: /Switch to Bases section \(79 entries\)/i }))
+      expect(screen.getByText(/Showing 24 of 79 in Bases/i)).toBeVisible()
+      expect(screen.getByText(/Sodium hydroxide/i)).toBeVisible()
+      expect(screen.queryByText(/Hydrochloric acid/i)).not.toBeInTheDocument()
+    } finally { restoreIO() }
+  })
+
+  it('search shows all matches with no switch cards at the end', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
-    expect(screen.queryByText(/Sodium hydroxide/i)).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: /Load more Acids \(74 left in this section\)/i }))
-    await user.click(screen.getByRole('button', { name: /Load more Acids \(26 left in this section\)/i }))
-    expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(122)
-    expect(screen.getByText(/Acids finished — you have seen all 122 acids/i)).toBeVisible()
-    expect(screen.getByText(/Do you want to go to the Bases section now/i)).toBeVisible()
-    await user.click(screen.getByRole('button', { name: /Yes, go to Bases \(79\)/i }))
-    expect(screen.getByText(/Showing 48 of 79 in Bases/i)).toBeVisible()
-    expect(screen.getByText(/Sodium hydroxide/i)).toBeVisible()
-    expect(screen.queryByText(/Hydrochloric acid/i)).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'hydrochloric')
+    expect(screen.getByText(/End of this list/i)).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Switch to/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Clear search and filters/i })).toBeVisible()
+  })
+
+  it('chemicals auto-scroll to the end, then Acids and Bases switch cards show', async () => {
+    const restoreIO = mockIntersectionObserver()
+    try {
+      const user = userEvent.setup()
+      render(<ChemicalsModal isOpen onClose={() => {}} />)
+      await user.click(screen.getByRole('button', { name: /Chemicals, 198 items/i }))
+      for (let i = 0; i < 8; i++) scrollSentinelIntoView()
+      expect(screen.getAllByRole('button', { name: /— view detail$/i })).toHaveLength(198)
+      expect(screen.getByText(/Chemicals finished — you have seen all 198 chemicals/i)).toBeVisible()
+      expect(screen.getByRole('button', { name: /Switch to Acids section \(122 entries\)/i })).toBeVisible()
+      expect(screen.getByRole('button', { name: /Switch to Bases section \(79 entries\)/i })).toBeVisible()
+    } finally { restoreIO() }
   })
 })
