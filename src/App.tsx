@@ -242,8 +242,8 @@ export default function App() {
               </div>
               <p className="mt-1 font-semibold text-text">Chemistry Study — 5 Chapters, Step by Step</p>
               <p className="mt-0.5 text-[0.7rem] text-muted">
-                Chapter 1 Chemistry Basics, then Periodic Table, Chemical Reactions and Bonding, and
-                Acids, Bases and Salts — 17 simple lessons, each with its own 3D example.
+                Chapter 1 Chemistry Basics, then Periodic Table, Chemical Reactions and Bonding,
+                Acids, Bases and Salts, and Organic Basics — 22 simple lessons, each with its own 3D example.
               </p>
             </button>
           </div>

@@ -38,6 +38,12 @@ describe('footer version (v7.51.0)', () => {
     render(<App />)
     expect(screen.getByText(`v${APP_VERSION}`)).toBeInTheDocument()
   })
+
+  it('Study card lesson count matches the 22 lessons (v7.53.1 stale-count fix)', () => {
+    render(<App />)
+    expect(screen.getByText(/22 simple lessons/)).toBeInTheDocument()
+    expect(screen.queryByText(/17 simple lessons/)).not.toBeInTheDocument()
+  })
 })
 
 describe('colour modes', () => {
