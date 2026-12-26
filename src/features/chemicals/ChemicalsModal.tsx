@@ -196,6 +196,7 @@ function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { compo
   const [showBonds, setShowBonds] = useState(true)
   const bondsRef = useRef(true)
   const [showElectrons, setShowElectrons] = useState(false)
+  const [legendOpen, setLegendOpen] = useState(false)
   const electronsRef = useRef(false)
   const complexStructure = isComplexStructure(formula)
   const electronKind = useMemo(() => electronInfoOf(composition, typeLabel, false, entryId).kind, [composition, typeLabel, entryId])
@@ -854,7 +855,7 @@ function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { compo
     return () => canvas.removeEventListener('wheel', onWheel)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
+  const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-line bg-panel-2 px-2.5 text-xs font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
   const setHover = (indices: readonly number[] | null) => {
     setHoverBonds(indices)
     hoverRef.current = indices
@@ -875,14 +876,14 @@ function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { compo
     requestAnimationFrame(redraw)
   }
   const stickMark = (lanes: number[]) => (
-    <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true" className="flex-none">
+    <svg width="26" height="12" viewBox="0 0 34 14" aria-hidden="true" className="flex-none">
       {lanes.map((y) => (
         <line key={y} x1="2" y1={y} x2="32" y2={y} stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
       ))}
     </svg>
   )
   const pairMark = (
-    <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true" className="flex-none">
+    <svg width="26" height="12" viewBox="0 0 34 14" aria-hidden="true" className="flex-none">
       <rect x="6" y="1.5" width="22" height="11" rx="5.5" fill="rgba(2,6,23,0.72)" stroke="#fde047" />
       <circle cx="13" cy="7" r="2.8" fill="#fde047" />
       <circle cx="21" cy="7" r="2.8" fill="#fde047" />
@@ -892,7 +893,7 @@ function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { compo
   return (
     <div>
       <p className="font-semibold text-text">3D atom view — drag to rotate, tap an atom</p>
-      <p className="mt-0.5 text-xs">Each ball is one atom and the letter is its element symbol (C = Carbon, H = Hydrogen, O = Oxygen). One stick is a single bond, two sticks a double bond, three sticks a triple bond. Motion is off until you press Rotate. Scroll or pinch to zoom · drag to rotate · double-tap to fit again. Press Show electrons when you want to see the electron pairs.</p>
+      <p className="mt-0.5 text-[11px] leading-snug">Ball = atom · stick = bond (1/2/3 sticks = single/double/triple). Drag to rotate · scroll/pinch to zoom.</p>
       {ionicReading && (
         <p className="mt-2 rounded-lg border border-sky-400/40 bg-sky-400/10 p-3 text-sm leading-relaxed">
           <strong className="font-semibold text-text">The story in one line:</strong>{' '}
@@ -917,7 +918,7 @@ function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { compo
           else if (ev.key === '-' || ev.key === '_') { ev.preventDefault(); changeZoom(atomZoomOut(zoomTargetRef.current)) }
         }}
         onDoubleClick={() => changeZoom(atomZoomDoubleTap(zoomTargetRef.current))}
-        className="atom-canvas mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing fullscreen:mt-0 fullscreen:h-auto fullscreen:min-h-0 fullscreen:flex-1 sm:h-[420px]"
+        className="atom-canvas mt-2 block h-[380px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing fullscreen:mt-0 fullscreen:h-auto fullscreen:min-h-0 fullscreen:flex-1 sm:h-[480px]"
         onPointerDown={(ev) => {
           pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
           if (pointers.current.size === 2) {
@@ -971,13 +972,14 @@ function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { compo
         }}
         onPointerCancel={(ev) => { pointers.current.delete(ev.pointerId); pinchDist.current = 0; drag.current = null }}
       />
-      <p className="mt-2 min-h-5 text-sm font-semibold text-text" role="status">
-        {selectedSentence ? `Highlighted in amber: ${selectedSentence.label}. Tap the same line again to clear.` : selectedCaption ?? 'Tap an atom, or tap a bond line below, to highlight it here.'}
+      <p className="mt-1.5 min-h-4 text-xs font-semibold text-text" role="status">
+        {selectedSentence ? `Highlighted in amber: ${selectedSentence.label}. Tap the same line again to clear.` : selectedCaption ?? 'Tap an atom or bond line to highlight.'}
       </p>
-      <ul className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted" aria-label="How to read the 3D model">
+      <button type="button" aria-expanded={legendOpen} onClick={() => setLegendOpen((v) => !v)} className="mt-1 inline-flex min-h-11 items-center rounded-full border border-line bg-panel-2 px-2.5 text-[11px] font-bold text-muted sm:hidden">{legendOpen ? 'Hide legend' : 'Legend — tap to open'}</button>
+      <ul className={`mt-1 ${legendOpen ? 'flex' : 'hidden'} flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-tight text-muted sm:flex`} aria-label="How to read the 3D model">
         {composition.rows.map((row) => (
           <li key={row.symbol} className="inline-flex items-center gap-1.5">
-            <span className="h-3.5 w-3.5 rounded-full border border-black/30" style={{ background: ELEMENT_INFO[row.symbol]!.color }} aria-hidden="true" />
+            <span className="h-3 w-3 rounded-full border border-black/30" style={{ background: ELEMENT_INFO[row.symbol]!.color }} aria-hidden="true" />
             {row.symbol} = {row.name}
           </li>
         ))}
@@ -986,18 +988,18 @@ function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { compo
         <li className="inline-flex items-center gap-1.5 text-slate-200">{stickMark([2.5, 7, 11.5])}<span className="text-muted">triple bond</span></li>
         {electronKind === 'ionic' && (
           <li className="inline-flex items-center gap-1.5">
-            <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true" className="flex-none"><line x1="2" y1="7" x2="32" y2="7" stroke="#94a3b8" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" /></svg>
-            <span className="text-muted">dashed = + / − ionic attraction (not a stick, not a shared pair)</span>
+            <svg width="26" height="12" viewBox="0 0 34 14" aria-hidden="true" className="flex-none"><line x1="2" y1="7" x2="32" y2="7" stroke="#94a3b8" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" /></svg>
+            <span className="text-muted">dashed = ionic attraction</span>
           </li>
         )}
         <li className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-8 flex-none rounded-full bg-amber-400" aria-hidden="true" />
-          <span className="text-muted">amber = highlighted bond</span>
+          <span className="inline-block h-2 w-6 flex-none rounded-full bg-amber-400" aria-hidden="true" />
+          <span className="text-muted">amber = highlighted</span>
         </li>
         {showElectrons && (
           <>
-            <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on a bond = shared electrons</li>
-            <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on an atom = lone pair (not in a bond)</li>
+            <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on bond = shared pair</li>
+            <li className="inline-flex items-center gap-1.5">{pairMark} yellow pair on atom = lone pair</li>
             {electronKind === 'ionic' && ionicReading && (
               <li className="inline-flex items-center gap-1.5">
                 <span className="inline-block h-3 w-3 flex-none rounded-full border border-yellow-900 bg-yellow-300" aria-hidden="true" />
@@ -1007,10 +1009,10 @@ function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { compo
           </>
         )}
       </ul>
-      <div className="mt-2.5 flex flex-wrap items-center gap-2 fullscreen:shrink-0" aria-label="3D view controls">
-        <span className="text-xs font-semibold text-muted">Scroll or pinch to zoom · drag to rotate</span>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 fullscreen:shrink-0" aria-label="3D view controls">
+        <span className="text-[11px] font-semibold text-muted">Scroll/pinch zoom · drag rotate</span>
         <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
-          {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+          {autoRotate ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
           {autoRotate ? 'Pause' : 'Rotate'}
         </button>
         <button type="button" aria-label="Toggle bonds" aria-pressed={showBonds} onClick={() => { const v = !showBonds; setShowBonds(v); bondsRef.current = v; requestAnimationFrame(redraw) }} className={controlClass}>
@@ -1021,10 +1023,9 @@ function AtomModel3D({ composition, name, typeLabel, formula, entryId }: { compo
         </button>
 {typeof document !== 'undefined' && document.fullscreenEnabled && (
         <button type="button" aria-label="Fullscreen 3D view" onClick={() => { void wrapRef.current?.requestFullscreen?.().catch(() => undefined) }} className={controlClass}>
-          <Maximize2 size={16} aria-hidden="true" /> Fullscreen
+          <Maximize2 size={14} aria-hidden="true" /> Fullscreen
         </button>)}
       </div>
-      <p className="mt-1.5 text-xs">In fullscreen the bond lines below are not shown — exit fullscreen to tap a bond line; the amber highlight stays on the model.</p>
       </div>
       <div className="mt-3">
         {complexStructure ? (
@@ -1277,16 +1278,16 @@ function MixtureModel3D({ scene, name }: { scene: MixtureScene; name: string }) 
   }, [scene])
 
   const sharedPairs = sceneSharedPairs(scene)
-  const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
+  const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-line bg-panel-2 px-2.5 text-xs font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
   return (
     <div>
       <p className="font-semibold text-text">3D structure — {scene.title}</p>
-      <p className="mt-0.5 text-xs">{scene.intro} Scroll or pinch to zoom · drag to rotate · double-tap to fit again. Motion is off until you press Rotate.</p>
+      <p className="mt-0.5 text-[11px] leading-snug">{scene.intro} Drag to rotate · scroll/pinch to zoom.</p>
       <canvas
         ref={canvasRef}
         role="img"
         aria-label={`Representative 3D structure of ${name}: ${scene.components.map((c) => `${c.label} ${c.formula}, ${c.share}`).join('; ')}`}
-        className="mt-2 block h-[340px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing sm:h-[420px]"
+        className="mt-2 block h-[380px] w-full cursor-grab touch-none rounded-xl border border-line/60 bg-ink/60 active:cursor-grabbing sm:h-[480px]"
         onDoubleClick={() => { zoomRef.current = zoomRef.current > 1.05 ? 1 : 1.8 }}
         onPointerDown={(ev) => {
           pointers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY })
@@ -1326,13 +1327,13 @@ function MixtureModel3D({ scene, name }: { scene: MixtureScene; name: string }) 
       />
       {/* Order (Abuzer v7.56.1): 3D view -> controls directly under it ->
           component chips -> Why detail. */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-2" aria-label="3D view controls">
-        <span className="text-xs font-semibold text-muted">Scroll or pinch to zoom · drag to rotate</span>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5" aria-label="3D view controls">
+        <span className="text-[11px] font-semibold text-muted">Scroll/pinch zoom · drag rotate</span>
         <button type="button" aria-label="Toggle electrons" aria-pressed={showElectrons} onClick={() => { const v = !showElectrons; setShowElectrons(v); electronsRef.current = v }} className={controlClass}>
           {showElectrons ? 'Hide electrons' : 'Show electrons'}
         </button>
         <button type="button" aria-label={autoRotate ? 'Pause auto-rotate' : 'Play auto-rotate'} aria-pressed={autoRotate} onClick={() => setAutoRotate((v) => !v)} className={controlClass}>
-          {autoRotate ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />} {autoRotate ? 'Pause' : 'Rotate'}
+          {autoRotate ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />} {autoRotate ? 'Pause' : 'Rotate'}
         </button>
       </div>
       {showElectrons && <p className="mt-2 text-xs" role="status">Yellow pair on a bond = 2 shared electrons. This scene shows <strong className="text-text">{sharedPairs} shared pairs</strong> ({sharedPairs * 2} shared electrons) — one pair for a single bond, two for a double bond. Dashed contacts share no pair, and lone pairs on atoms are not drawn in this mixture view.</p>}
@@ -1792,7 +1793,7 @@ function DetailPage({
       <div className="sticky top-0 z-20 -mx-4 border-b border-line/70 bg-ink/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button ref={backRef} type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-accent bg-accent/15 px-4 text-sm font-bold text-accent transition-colors hover:bg-accent/25 focus-visible:outline-2 focus-visible:outline-accent">
-            <ArrowLeft size={16} aria-hidden="true" /> Back to list
+            <ArrowLeft size={14} aria-hidden="true" /> Back to list
           </button>
           <nav aria-label="Breadcrumb" className="order-3 w-full text-xs font-semibold text-muted sm:order-none sm:w-auto sm:text-sm">
             <ol className="flex flex-wrap items-center gap-1.5">
@@ -1804,10 +1805,10 @@ function DetailPage({
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-muted">{positionLabel}</span>
             <button type="button" disabled={!onPrev} onClick={onPrev ?? undefined} aria-label="Previous entry" className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text hover:border-accent disabled:cursor-not-allowed disabled:opacity-40">
-              <ArrowLeft size={16} aria-hidden="true" /> Previous
+              <ArrowLeft size={14} aria-hidden="true" /> Previous
             </button>
             <button type="button" disabled={!onNext} onClick={onNext ?? undefined} aria-label="Next entry" className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-line bg-panel-2 px-3 text-sm font-bold text-text hover:border-accent disabled:cursor-not-allowed disabled:opacity-40">
-              Next <ArrowRight size={16} aria-hidden="true" />
+              Next <ArrowRight size={14} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -2264,7 +2265,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           <label className="relative min-w-36 flex-1">
             <span className="sr-only">Search all sections — Acids, Bases and Chemicals</span>
             <Search
-              size={16}
+              size={14}
               aria-hidden="true"
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
             />
