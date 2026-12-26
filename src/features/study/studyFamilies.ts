@@ -288,7 +288,7 @@ export const STUDY_FAMILIES: StudyFamily[] = [
     remember:
       'They are placed below the table only to save width. In a wide table they sit in period 6, between barium and hafnium.',
     representative: {
-      symbol: 'Nd', name: 'Neodymium', protons: 60, neutrons: 84, shells: [2, 8, 18, 22, 8, 2],
+      symbol: 'Nd', name: 'Neodymium', protons: 60, neutrons: 82, shells: [2, 8, 18, 22, 8, 2],
       note: 'Neodymium — the inner f-shell fills across this row while the outside stays similar.',
     },
   },
