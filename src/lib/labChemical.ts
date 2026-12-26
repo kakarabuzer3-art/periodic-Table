@@ -1,5 +1,5 @@
 /**
- * Send-to-Lab bridge (v7.57.6) — pick/drop lives ONLY inside a chemical's
+ * Send-to-Lab bridge (v7.57.7) — pick/drop lives ONLY inside a chemical's
  * View Detail page (Abuzer correction: cards stay clean), with Quantum
  * Lab Measure-style settings: state, amount + correct unit, concentration.
  *
@@ -21,17 +21,19 @@ export interface LabChemicalSupport {
   defaultAmount: number
   concentration?: number
   concentrationOptions?: number[]
+  molarMass: number
+  density: number | null
 }
 
 /** Periodic entry id -> Lab panel chemical. Keep in sync with the Lab
  *  panel's PERIODIC_ID_MAP (chemistry-lab repo). */
 export const LAB_SUPPORTED: Record<string, LabChemicalSupport> = {
-  'hydrochloric-acid': { labId: 'hcl', state: 'liquid', unit: 'mL', defaultAmount: 25, concentration: 0.1, concentrationOptions: [0.1, 1] },
-  'acetic-acid': { labId: 'acetic', state: 'liquid', unit: 'mL', defaultAmount: 25, concentration: 0.1, concentrationOptions: [0.1, 1] },
-  'sodium-hydroxide': { labId: 'naoh-pellets', state: 'solid', unit: 'g', defaultAmount: 0.4 },
-  'sodium-chloride': { labId: 'nacl', state: 'solid', unit: 'g', defaultAmount: 5 },
-  oxygen: { labId: 'oxygen', state: 'gas', unit: 'mol', defaultAmount: 0.01 },
-  water: { labId: 'water', state: 'liquid', unit: 'mL', defaultAmount: 100 },
+  'hydrochloric-acid': { labId: 'hcl', state: 'liquid', unit: 'mL', defaultAmount: 25, concentration: 0.1, concentrationOptions: [0.1, 1], molarMass: 36.46, density: null },
+  'acetic-acid': { labId: 'acetic', state: 'liquid', unit: 'mL', defaultAmount: 25, concentration: 0.1, concentrationOptions: [0.1, 1], molarMass: 60.05, density: null },
+  'sodium-hydroxide': { labId: 'naoh-pellets', state: 'solid', unit: 'g', defaultAmount: 0.4, molarMass: 40.0, density: 2.13 },
+  'sodium-chloride': { labId: 'nacl', state: 'solid', unit: 'g', defaultAmount: 5, molarMass: 58.44, density: 2.16 },
+  oxygen: { labId: 'oxygen', state: 'gas', unit: 'mol', defaultAmount: 0.01, molarMass: 32.0, density: null },
+  water: { labId: 'water', state: 'liquid', unit: 'mL', defaultAmount: 100, molarMass: 18.015, density: 1.0 },
 }
 
 export function labSupportOf(entryId: string): LabChemicalSupport | null {
