@@ -79,14 +79,14 @@ export class SectionErrorBoundary extends Component<BoundaryProps, BoundaryState
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-xl bg-accent px-5 py-3 font-semibold text-white"
+              className="min-h-11 rounded-xl bg-accent px-5 py-3 font-semibold text-[var(--on-accent)]"
             >
               Reload
             </button>
             {this.props.onClose && (
               <button
                 type="button"
-                onClick={this.props.onClose}
+                onClick={() => { this.setState({ hasError: false }); this.props.onClose?.() }}
                 className="rounded-xl border border-line px-5 py-3 font-semibold text-text"
               >
                 Close
@@ -128,7 +128,7 @@ export function createLazySection<T extends ComponentType<any>>(
 /** Preload during idle time; skipped on Save-Data / slow connections (hover still preloads). */
 export function scheduleIdlePreload(preloads: readonly (() => Promise<void>)[]): () => void {
   const conn = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
-  if (conn?.saveData || conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g') return () => {}
+  if (conn?.saveData || conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g' || conn?.effectiveType === '3g') return () => {}
   let cancelled = false
   const timers: number[] = []
   preloads.forEach((preload, i) => {
@@ -138,5 +138,5 @@ export function scheduleIdlePreload(preloads: readonly (() => Promise<void>)[]):
     if (ric) timers.push(ric(run, { timeout: 2500 + i * 1200 }))
     else timers.push(window.setTimeout(run, 1200 + i * 1200))
   })
-  return () => { cancelled = true; timers.forEach((t) => window.clearTimeout(t)) }
+  return () => { cancelled = true; const cic = (window as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback; timers.forEach((t) => { if (cic) cic(t); window.clearTimeout(t) }) }
 }

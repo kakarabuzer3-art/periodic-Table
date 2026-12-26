@@ -126,7 +126,7 @@ function readCachedFx(): CachedFx | null {
     const rates = sanitizeRates(parsed.rates)
     const codeOk = SUPPORTED_CURRENCIES.some((c) => c.code === parsed.currencyCode)
     if (age >= 0 && age < 30 * 60 * 1000 && codeOk && Object.keys(rates).length > 0) {
-      return { ...parsed, rates, countryName: String(parsed.countryName ?? '').slice(0, 60) }
+      return { ...parsed, rates, countryName: String(parsed.countryName ?? '').slice(0, 60), lastUpdated: typeof parsed.lastUpdated === 'string' ? parsed.lastUpdated.slice(0, 80) : 'Baseline Market Reference' }
     }
   } catch {
     // Ignore storage errors

@@ -80,6 +80,7 @@ export function indicatorState(ind: Indicator, ph: number): IndicatorState {
   return 'changing'
 }
 export function indicatorResult(ind: Indicator, ph: number): string {
+  if (ind.name === 'Phenolphthalein' && clampPh(ph) > 12) return 'fades back to colourless (very strong alkali)'
   const s = indicatorState(ind, ph)
   if (s === 'acid') return ind.acidLabel
   if (s === 'base') return ind.baseLabel

@@ -41,9 +41,10 @@ describe('v7.57.1 ten small mistakes', () => {
   })
   it('index.html has canonical, og:url and pre-paint theme', () => {
     const html = read('../../index.html')
-    expect(html).toContain('rel="canonical" href="https://periodic-table-eta-lac.vercel.app/"')
-    expect(html).toContain('property="og:url"')
-    expect(html).toContain("localStorage.getItem('pt-theme-v1')")
+    // v7.58.0: canonical/og:url come only from the SEO plugin (no duplicate),
+    // theme init is an external file so CSP script-src 'self' allows it.
+    expect(html).not.toContain('rel="canonical"')
+    expect(html).toContain('<script src="/theme-init.js"></script>')
   })
   it('skip link targets the one main landmark', () => {
     const app = read('../App.tsx')
@@ -77,7 +78,7 @@ describe('v7.57.1 ten small mistakes', () => {
   })
   it('service worker precaches static chunks only and prunes old assets', () => {
     const sw = read('../../public/sw.js')
-    expect(sw).toContain("const CACHE = 'periodic-table-v3'")
+    expect(sw).toContain("const CACHE = 'periodic-table-v4'")
     expect(sw).toContain('STATIC imports')
     expect(sw).toContain('cache.delete(req)')
   })
