@@ -10,11 +10,11 @@ interface Props {
   onSelectElement: (z: number) => void
 }
 
-const SPOTLIGHTS: readonly { z: number; tag: string; hook: string }[] = [
-  { z: 6, tag: 'Organic & C-14', hook: 'Backbone of life and radiocarbon dating' },
-  { z: 26, tag: 'd-Block Core', hook: '3d⁶ 4s² magnetism and stellar fusion limit' },
-  { z: 79, tag: 'Relativistic', hook: '6s contraction creates its signature gold hue' },
-  { z: 118, tag: 'Z = 118', hook: 'Predicted relativistic shell, [294] mass number' },
+const SPOTLIGHTS: readonly { z: number; name: string; tag: string; hook: string }[] = [
+  { z: 6, name: 'Carbon', tag: 'Organic & C-14', hook: 'Backbone of life and radiocarbon dating' },
+  { z: 26, name: 'Iron', tag: 'd-Block Core', hook: '3d⁶ 4s² magnetism and stellar fusion limit' },
+  { z: 79, name: 'Gold', tag: 'Relativistic', hook: '6s contraction creates its signature gold hue' },
+  { z: 118, name: 'Oganesson', tag: 'Z = 118', hook: 'Predicted relativistic shell, [294] mass number' },
 ]
 
 function MiniBohrSvg({ shells, symbol }: { shells: readonly number[]; symbol: string }) {
@@ -167,6 +167,7 @@ export function ElementSpotlight({ hoveredElement, onSelectElement }: Props) {
               key={item.z}
               type="button"
               onClick={() => onSelectElement(item.z)}
+              aria-label={`Open ${item.name}, atomic number ${item.z}`}
               className="group rounded-lg border border-line bg-ink/40 p-2.5 text-left transition hover:border-accent hover:bg-panel-2"
             >
               <div className="flex items-baseline justify-between gap-1">

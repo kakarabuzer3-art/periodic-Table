@@ -24,10 +24,10 @@ describe('labMeasureData — every compound measurable (v7.57.9)', () => {
     expect(c.massG).toBe(10)
     expect(c.moles).toBeNull()
   })
-  it('gas measured by volume/mol at approx STP', () => {
+  it('gas measured by volume/mol at room-temperature molar volume', () => {
     const m = labMeasureOf(byId('methane'))
     expect(m.state).toBe('gas')
-    const c = measureConvert(m, 22.4, 'L')
+    const c = measureConvert(m, 24.45, 'L')
     expect(c.moles).toBeCloseTo(1, 5)
     expect(c.massG).toBeCloseTo(16.04, 1)
   })

@@ -357,7 +357,7 @@ function HeatingPanel({
               type="button"
               onClick={() => setTempK(k)}
               aria-pressed={tempK === k}
-              className={`min-h-7 rounded-lg border px-2 py-0.5 font-mono text-[0.68rem] font-bold ${
+              className={`min-h-8 rounded-lg border px-2 py-0.5 font-mono text-[0.68rem] font-bold ${
                 tempK === k ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200' : 'border-line bg-panel-2 text-text'
               }`}
             >

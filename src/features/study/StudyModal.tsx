@@ -28,7 +28,7 @@ export function StudyModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =
   useFocusTrap(rootRef, isOpen)
 
   const chapter = STUDY_CHAPTERS[index]!
-  const doneSet = useMemo(() => new Set(done), [done])
+  const doneSet = useMemo(() => new Set(done.filter((id) => STUDY_CHAPTERS.some((c) => c.id === id))), [done])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()

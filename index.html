@@ -12,17 +12,9 @@
       name="description"
       content="Interactive periodic table of all 118 elements with CIAAW 2024 atomic weights, 3,557 isotopes, provenance labels, and a 3D shell and orbital atom viewer."
     />
-    <link rel="canonical" href="https://periodic-table-eta-lac.vercel.app/" />
-    <meta property="og:url" content="https://periodic-table-eta-lac.vercel.app/" />
-    <script>
-      // Apply the saved theme before first paint, or light-theme users get a dark flash.
-      try {
-        var savedTheme = JSON.parse(localStorage.getItem('pt-theme-v1') || '"dark"')
-        if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.dataset.theme = savedTheme
-      } catch (e) {}
-    </script>
-    <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin />
-    <link rel="preconnect" href="https://thumb.wikimedia.org" crossorigin />
+    <script src="/theme-init.js"></script>
+    <link rel="preconnect" href="https://upload.wikimedia.org" />
+    <link rel="preconnect" href="https://thumb.wikimedia.org" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta property="og:site_name" content="Periodic Table Explorer" />

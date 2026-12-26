@@ -33,7 +33,7 @@ export function ElementList({ elements, selected, tones, onSelect }: Props) {
               data-cat={tone ? undefined : e.category}
               aria-current={selected === e.number ? 'true' : undefined}
               onClick={() => onSelect(e.number)}
-              className="flex w-full items-center gap-3 rounded-lg border border-line bg-panel px-3 py-2 text-left hover:bg-panel-2 aria-[current=true]:border-white"
+              className="flex w-full items-center gap-3 rounded-lg border border-line bg-panel px-3 py-2 text-left hover:bg-panel-2 aria-[current=true]:border-accent"
               style={toneStyle(tone)}
             >
               <span

@@ -15,7 +15,7 @@ describe('v7.49.0 ten-mistake round', () => {
     // Charge-1 conventions must not regress.
     expect(parseFormula('NH4+', valid)).toMatchObject({ counts: { N: 1, H: 4 }, charge: 1 })
     expect(parseFormula('NO3-', valid)).toMatchObject({ counts: { N: 1, O: 3 }, charge: -1 })
-    expect(parseFormula('O2-', valid)).toMatchObject({ counts: { O: 2 }, charge: -1 })
+    expect(parseFormula('O2-', valid)).toMatchObject({ counts: { O: 1 }, charge: -2 }) // oxide; superoxide is O2^-
     expect(balanceEquation('Ba2+ + SO42- -> BaSO4', elements).ok).toBe(true)
     expect(balanceEquation('Fe3+ + e- -> Fe2+', elements).ok).toBe(true)
   })

@@ -59,6 +59,7 @@ const LIQUID = new Set([
   'triflic-acid','chlorosulfonic-acid','dithionic-acid','caros-acid',
   'hexafluorophosphoric-acid','pyrophosphoric-acid','hypobromous-acid','hypoiodous-acid',
   'methanesulfonic-acid','trifluoroacetic-acid','tin-iv-chloride',
+  'silicic-acid','arsenous-acid','bromic-acid','permanganic-acid', // solution-only, unstable pure
   // liquid bases / solutions
   'choline-hydroxide','tetrabutylammonium-hydroxide','tetramethylammonium-hydroxide',
   'benzyltrimethylammonium-hydroxide','tetraethylammonium-hydroxide','hydrazine',
@@ -77,8 +78,7 @@ const LIQUID = new Set([
 
 /** Curated densities g/cm3 (room temp, common form). Approx = mixture/typical. */
 const DENSITY: Record<string, [number, boolean]> = {
-  water: [1.0, false], 'sulfuric-acid': [1.84, false], 'nitric-acid': [1.41, true],
-  'acetic-acid': [1.05, false], 'phosphoric-acid': [1.685, false], 'formic-acid': [1.22, false],
+  water: [1.0, false], // conc-dependent solution densities (sulfuric/nitric/acetic/phosphoric) omitted: moles would overstate solute 'formic-acid': [1.22, false],
   'lactic-acid': [1.21, false], 'oleic-acid': [0.895, false], phenol: [1.07, false],
   ethanol: [0.789, false], methanol: [0.792, false], acetone: [0.784, false],
   glycerol: [1.26, false], benzene: [0.877, false], toluene: [0.867, false],
@@ -152,7 +152,7 @@ export function measureConvert(
   } else if (unit === 'mL' || unit === 'L') {
     volumeMl = amount * (unit === 'L' ? 1000 : 1)
     if (measure.state === 'gas') {
-      moles = volumeMl / 22400 // approx. STP, labelled in UI
+      moles = volumeMl / 24450 // approx. room temp 25C molar volume 24.45 L/mol
       massG = measure.molarMass ? moles * measure.molarMass : null
     } else if (concentration) {
       moles = concentration * (volumeMl / 1000)
@@ -164,7 +164,7 @@ export function measureConvert(
   } else if (unit === 'mmol' || unit === 'mol') {
     moles = amount * (unit === 'mmol' ? 0.001 : 1)
     massG = measure.molarMass ? moles * measure.molarMass : null
-    volumeMl = measure.state === 'gas' ? moles * 22400
+    volumeMl = measure.state === 'gas' ? moles * 24450
       : massG !== null && measure.density ? massG / measure.density : null
   }
   return { massG, volumeMl, moles }

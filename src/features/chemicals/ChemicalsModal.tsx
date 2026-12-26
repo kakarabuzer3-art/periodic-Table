@@ -1592,7 +1592,7 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
             {preset.v} {preset.u}
           </button>))}
       </div>
-      {measure.state==='gas'&&<p className="mt-3 rounded-lg border border-line bg-ink/40 px-3 py-2 text-xs"><strong className="text-text">Pressure (gas volume)</strong> 1 atm = 1.013 bar · 101.3 kPa — moles from volume use approx. STP (22.4 L per mole).</p>}
+      {measure.state==='gas'&&<p className="mt-3 rounded-lg border border-line bg-ink/40 px-3 py-2 text-xs"><strong className="text-text">Pressure (gas volume)</strong> 1 atm = 1.013 bar · 101.3 kPa — moles from volume use approx. room-temperature molar volume (24.45 L per mole at 25 °C).</p>}
       {!amountValid&&<p role="alert" className="mt-2 text-xs font-semibold text-amber-500">Set an amount above 0 first — the tray needs a real amount.</p>}
       <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
         {cards.map(([label,value])=>(

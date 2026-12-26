@@ -95,6 +95,15 @@ export function formatHalfLife(h: NonNullable<Isotope['halfLife']>): string {
 export const DECAY_LABELS: Record<string, string> = {
   A: 'alpha decay', 'B-': 'beta-minus decay', 'B+': 'beta-plus decay', EC: 'electron capture', IT: 'isomeric transition',
   SF: 'spontaneous fission', N: 'neutron emission', P: 'proton emission', '2N': 'two-neutron emission', '2P': 'two-proton emission',
+  n: 'neutron emission', p: 'proton emission', '2n': 'two-neutron emission', '2p': 'two-proton emission',
+  'B-n': 'beta-minus then neutron emission', 'B+p': 'beta-plus then proton emission',
+  '2B-': 'double beta-minus decay', '2B+': 'double beta-plus decay', '2EC': 'double electron capture',
+}
+export function decayLabel(mode: string): string {
+  if (DECAY_LABELS[mode]) return DECAY_LABELS[mode]
+  const cluster = mode.match(/^(\d+)([A-Z][a-z]?)$/)
+  if (cluster) return `cluster decay (emits ${cluster[1]}${cluster[2]})`
+  return mode
 }
 
 

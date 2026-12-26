@@ -154,7 +154,7 @@ export function ThermalPhaseTransformer({
                 onClick={() => setUnit('C')}
                 aria-pressed={unit === 'C'}
                 className={`min-h-[28px] min-w-[32px] rounded-md px-2 py-1 text-xs font-bold transition-colors ${
-                  unit === 'C' ? 'bg-accent text-slate-950 shadow-sm' : 'text-muted hover:text-text'
+                  unit === 'C' ? 'bg-accent text-[var(--on-accent)] shadow-sm' : 'text-muted hover:text-text'
                 }`}
               >
                 &deg;C
@@ -164,7 +164,7 @@ export function ThermalPhaseTransformer({
                 onClick={() => setUnit('K')}
                 aria-pressed={unit === 'K'}
                 className={`min-h-[28px] min-w-[32px] rounded-md px-2 py-1 text-xs font-bold transition-colors ${
-                  unit === 'K' ? 'bg-accent text-slate-950 shadow-sm' : 'text-muted hover:text-text'
+                  unit === 'K' ? 'bg-accent text-[var(--on-accent)] shadow-sm' : 'text-muted hover:text-text'
                 }`}
               >
                 K
@@ -205,7 +205,7 @@ export function ThermalPhaseTransformer({
             onClick={() => setViewMode('photo')}
             className={`inline-flex min-h-[34px] items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
               viewMode === 'photo'
-                ? 'bg-accent text-slate-950 shadow-sm'
+                ? 'bg-accent text-[var(--on-accent)] shadow-sm'
                 : 'text-muted hover:text-text hover:bg-panel/60'
             }`}
           >
@@ -220,7 +220,7 @@ export function ThermalPhaseTransformer({
             onClick={() => setViewMode('structure')}
             className={`inline-flex min-h-[34px] items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
               viewMode === 'structure'
-                ? 'bg-accent text-slate-950 shadow-sm'
+                ? 'bg-accent text-[var(--on-accent)] shadow-sm'
                 : 'text-muted hover:text-text hover:bg-panel/60'
             }`}
           >

@@ -86,7 +86,7 @@ export const ElementPhotoViewer = memo(function ElementPhotoViewer({ element: e,
             type="button"
             onClick={() => setIsZoomed(true)}
             aria-label={`Zoom photograph of ${e.name}`}
-            className="absolute bottom-2 right-2 rounded-lg border border-line bg-panel/85 p-1.5 text-text backdrop-blur-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:border-accent hover:text-accent transition-all shadow-sm"
+            className="absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-lg border border-line bg-panel/85 text-text backdrop-blur-md hover:border-accent hover:text-accent transition-all shadow-sm"
           >
             <Maximize2 size={13} aria-hidden="true" />
           </button>

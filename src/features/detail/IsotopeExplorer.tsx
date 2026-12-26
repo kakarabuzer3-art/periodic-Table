@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { weightedAtomicMass } from '../../data/isotopeLoader.ts'
-import { DECAY_LABELS, HALF_LIFE_UNITS, formatHalfLife, neutronsOf, stabilityOf, type Isotope, type IsotopeFile, type Stability } from '../../domain/isotopes.ts'
+import { decayLabel, HALF_LIFE_UNITS, formatHalfLife, neutronsOf, stabilityOf, type Isotope, type IsotopeFile, type Stability } from '../../domain/isotopes.ts'
 import type { ElementRecord } from '../../domain/schema.ts'
 import { inInterval } from '../../domain/atomicWeight.ts'
 import { formatInterval, formatUncertainty } from '../../lib/format.ts'
@@ -111,7 +111,7 @@ export function IsotopeExplorer({ element, file, failed, list, selected, onSelec
           <Row label={<Term id="radioactive-decay">Decay</Term>}>
             {observed.length ? (
               <ul>{observed.map((d, k) => (
-                <li key={k}>{DECAY_LABELS[d.mode] ?? d.mode}</li>
+                <li key={k}>{decayLabel(d.mode)}</li>
               ))}</ul>
             ) : selected.decay.length ? (
               <span className="text-muted">None observed. Some modes are energetically allowed but have never been seen.</span>

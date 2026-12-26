@@ -49,10 +49,9 @@ export function parseFormula(input: string, validSymbols: ReadonlySet<string>): 
   // SO42-, CO32-, PO43-. A lone metal symbol + digit is its charge (not
   // Ba2); two trailing digits split as subscript + charge (SO4 2-).
   // NH4+/NO3- keep charge 1: single digit after a multi-element formula.
-  const METAL_CATIONS = new Set(['Li','Be','Na','Mg','Al','K','Ca','Cr','Mn','Fe','Co','Ni','Cu','Zn','Sr','Ag','Cd','Sn','Ba','Pb','Hg'])
   const plainMetal = formula.match(/^([A-Z][a-z]?)(\d)([+-])$/)
   const plainPoly = formula.match(/^(.+\d)(\d)([+-])$/)
-  if (plainMetal && METAL_CATIONS.has(plainMetal[1]!)) {
+  if (plainMetal && validSymbols.has(plainMetal[1]!)) { // lone element+digit+sign = charge for every element (Au3+, O2- oxide); superoxide write O2^-
     formula = plainMetal[1]! + '^' + plainMetal[2]! + plainMetal[3]!
   } else if (plainPoly && /[A-Za-z]/.test(plainPoly[1]!) && !formula.includes('^')) {
     formula = plainPoly[1]! + '^' + plainPoly[2]! + plainPoly[3]!
