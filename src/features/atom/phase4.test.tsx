@@ -238,7 +238,7 @@ describe('Step 2-4 Upgrades — Observatory UX, Temperature Simulator, Ionizatio
     await user.click(screen.getByRole('button', { name: '298 K' }))
 
     // Idle docked spotlight has a quick button for Carbon (#6)
-    await user.click(screen.getByRole('button', { name: /Organic & C-14/i }))
+    await user.click(screen.getByRole('button', { name: /Open Carbon/i }))
     const aside = screen.getByRole('complementary', { name: 'Element details' })
     expect(aside.querySelector('h2')).toHaveTextContent('Carbon')
     expect(aside).toHaveTextContent(/Successive ionization energies/i)
