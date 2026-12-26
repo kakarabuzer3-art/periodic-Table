@@ -534,7 +534,7 @@ describe('performance paging + detail page mode', () => {
     } finally { restoreIO() }
   })
 
-  it('cards are clean; pick/drop settings live only in View Detail (v7.57.6)', async () => {
+  it('cards clean, no Scientific Method banner; Lab Measure tray only in View Detail (v7.57.7)', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
     await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'hydrochloric')
@@ -542,12 +542,16 @@ describe('performance paging + detail page mode', () => {
     expect(screen.queryByRole('link', { name: /Send Hydrochloric acid to Chemistry Lab/i })).toBeNull()
     expect(screen.queryByText(/Lab ready/i)).toBeNull()
     expect(screen.queryByText(/Lab reaction not built yet/i)).toBeNull()
+    expect(screen.queryByText(/Scientific Method: Observation/i)).toBeNull()
     const cardButton = screen.getByRole('button', { name: /Hydrochloric acid — view detail/i })
     expect(cardButton.closest('article')).not.toHaveAttribute('draggable')
     // Detail: Quantum-style settings — state, amount+unit, concentration, chip, send.
     await user.click(cardButton)
     const page = screen.getByLabelText(/Hydrochloric acid detail page/i)
-    expect(within(page).getByText(/Pick \/ drop into Chemistry Lab/i)).toBeVisible()
+    expect(within(page).getByText(/Lab Measure — pick it, drop it in the tray/i)).toBeVisible()
+    expect(within(page).getAllByText(/Lab drop tray/i).length).toBeGreaterThan(0)
+    expect(within(page).getByText(/Moles \(n\)/i)).toBeVisible()
+    expect(within(page).getByText(/Drag me into the tray/i)).toBeVisible()
     expect(within(page).getByText(/Lab ready · liquid/i)).toBeVisible()
     const amount = within(page).getByLabelText(/Hydrochloric acid amount for Lab/i)
     expect(amount).toHaveValue(25)
@@ -559,10 +563,12 @@ describe('performance paging + detail page mode', () => {
     await user.type(amount, '50')
     await user.selectOptions(within(page).getByLabelText(/Hydrochloric acid concentration for Lab/i), '1')
     expect(send).toHaveAttribute('href', 'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid&amount=50&conc=1')
-    expect(within(page).getByLabelText(/Drag specimen: Hydrochloric acid, 50 mL, 1 M, liquid/i)).toBeVisible()
+    expect(within(page).getByRole('button', { name: /Specimen Hydrochloric acid, 50 mL, 1 M/i })).toBeVisible()
+    await user.click(within(page).getByRole('button', { name: /Specimen Hydrochloric acid/i }))
+    expect(within(page).getByText(/In the tray: Hydrochloric acid/i)).toBeVisible()
   })
 
-  it('unsupported detail shows honest label, no invented amount settings (v7.57.6)', async () => {
+  it('unsupported detail shows honest Not known cards, no invented amount (v7.57.7)', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
     await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'sulfuric acid')
@@ -571,6 +577,7 @@ describe('performance paging + detail page mode', () => {
     const page = screen.getByLabelText(/Sulfuric acid detail page/i)
     expect(within(page).getByText(/Lab reaction not built yet/i)).toBeVisible()
     expect(within(page).queryByLabelText(/Sulfuric acid amount for Lab/i)).toBeNull()
+    expect(within(page).getAllByText(/Not known/i).length).toBeGreaterThan(3)
     expect(within(page).getByRole('link', { name: /Send Sulfuric acid to Chemistry Lab/i })).toHaveAttribute(
       'href',
       'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=sulfuric-acid',
