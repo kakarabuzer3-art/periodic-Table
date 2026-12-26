@@ -24,7 +24,7 @@ describe('data export', () => {
   it('CSV has note header, column header and 118 data lines', () => {
     const csv = buildCsv(elements, new Date('2026-12-19T00:00:00Z'))
     const lines = csv.trimEnd().split('\n')
-    expect(lines[0]).toContain('v7.57.3')
+    expect(lines[0]).toContain('v7.57.4')
     expect(lines.some((l) => l.startsWith('atomicNumber,symbol,name'))).toBe(true)
     expect(lines.filter((l) => !l.startsWith('#'))).toHaveLength(119)
   })

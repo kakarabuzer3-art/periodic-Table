@@ -29,7 +29,7 @@ describe('Acids, Bases & Chemicals modal', () => {
     expect(within(dialog).getByRole('button', { name: /Acids, 122 items/i })).toBeVisible()
     expect(within(dialog).getByRole('button', { name: /Bases, 79 items/i })).toBeVisible()
     expect(within(dialog).getByRole('button', { name: /Chemicals, 198 items/i })).toBeVisible()
-    expect(within(dialog).getAllByText(/pH below 7/i).length).toBeGreaterThan(0)
+    expect(within(dialog).getAllByText(/Below 7 acidic/i).length).toBeGreaterThan(0)
     expect(within(dialog).getByText(/dissolves in water is called an alkali/i)).toBeVisible()
     expect(within(dialog).getByText(/Showing 24 of 122 in Acids \(122 in this section\)/i)).toBeVisible()
     expect(within(dialog).queryByRole('button', { name: /Show all/i })).not.toBeInTheDocument()
