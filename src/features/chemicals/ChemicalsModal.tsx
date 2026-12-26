@@ -30,7 +30,7 @@ import {
 import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
 import { atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, clampAtomZoom } from '../../lib/atomZoom.ts'
 import { mixtureSceneOf, REPRESENTATIVE_FRAGMENT_IDS, sceneSharedPairs, type MixtureScene } from '../../lib/mixtureStructures.ts'
-import { labSendUrl, labSupportOf, setLabChemicalDragData } from '../../lib/labChemical.ts'
+import { labSupportOf, setLabChemicalDragData } from '../../lib/labChemical.ts'
 import { LearnSection } from './LearnSection.tsx'
 import { PhSimulator } from './PhSimulator.tsx'
 import { CompoundScienceTabs } from './ScientificMethodSection.tsx'
@@ -1537,7 +1537,9 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
   const [amountText,setAmountText]=useState(String(support?.defaultAmount??''))
   const [unit,setUnit]=useState<string>(support?.unit??'g')
   const [conc,setConc]=useState(support?.concentration??support?.concentrationOptions?.[0])
-  const [inTray,setInTray]=useState(false)
+  const [trayItems,setTrayItems]=useState<{id:number;label:string}[]>([])
+  const [dragging,setDragging]=useState(false)
+  const [justDropped,setJustDropped]=useState(false)
   const [dragOver,setDragOver]=useState(false)
   const raw=Number(amountText)
   const factor=unit==='L'||unit==='kg'?1000:unit==='mg'||unit==='mmol'?0.001:1
@@ -1571,7 +1573,7 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
     ['Density','Not known'],['Molar mass',composition?.molarMass?`${composition.molarMass.toFixed(2)} g/mol`:'Not known'],
     ['State','Not known'],['Lab reaction','Not built yet'],
   ]
-  const dropIn=()=>{if(support&&!amountValid)return;setInTray(true)}
+  const dropIn=()=>{if(support&&!amountValid)return;setTrayItems((items)=>[...items,{id:Date.now()+items.length,label:`${entry.name}${support&&amountValid?` — ${fmtNum(amount)} ${support.unit}${conc?` · ${conc} M`:''}`:' — amount not known'}`}]);setJustDropped(true);window.setTimeout(()=>setJustDropped(false),900)}
   return(
     <section aria-label={`Lab Measure and drop tray for ${entry.name}`} className="mt-6 rounded-xl border border-line bg-panel p-4 text-sm leading-relaxed text-muted sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1581,17 +1583,17 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
       </div>
       {support?(
       <>
-      <p className="mt-1 text-xs">Same system as the Quantum Table: measure {entry.name} as a {support.state} in {support.unit}{support.concentrationOptions?' with a concentration':''}, drag the specimen into the Lab drop tray, then send it to the Chemistry Lab.</p>
+      <p className="mt-1 text-xs">Same system as the Quantum Table: measure {entry.name} as a {support.state} in {support.unit}{support.concentrationOptions?' with a concentration':''}, pick the specimen on the left and drop it into the tray on the right — exactly like the Quantum Table.</p>
       <div className="mt-3 flex flex-wrap items-stretch gap-2">
         <input aria-label={`${entry.name} amount for Lab`} type="number" min="0" step="any" inputMode="decimal" value={amountText}
-          onChange={(ev)=>{setAmountText(ev.target.value);setInTray(false)}} aria-invalid={!amountValid}
+          onChange={(ev)=>{setAmountText(ev.target.value);}} aria-invalid={!amountValid}
           className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-ink/40 px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none"/>
-        <select aria-label={`${entry.name} amount unit`} value={unit} onChange={(ev)=>{setUnit(ev.target.value);setInTray(false)}}
+        <select aria-label={`${entry.name} amount unit`} value={unit} onChange={(ev)=>{setUnit(ev.target.value);}}
           className="h-11 rounded-lg border border-line bg-ink/40 px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none">
           {unitOptions.map((u)=><option key={u} value={u}>{u}</option>)}
         </select>
         {support.concentrationOptions&&(
-          <select aria-label={`${entry.name} concentration for Lab`} value={conc} onChange={(ev)=>{setConc(Number(ev.target.value));setInTray(false)}}
+          <select aria-label={`${entry.name} concentration for Lab`} value={conc} onChange={(ev)=>{setConc(Number(ev.target.value));}}
             className="h-11 rounded-lg border border-line bg-ink/40 px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none">
             {support.concentrationOptions.map((c)=><option key={c} value={c}>{c} M</option>)}
           </select>)}
@@ -1599,7 +1601,7 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
       <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Quick amounts">
         {presets.map((preset)=>(
           <button key={`${preset.v}${preset.u}`} type="button" aria-pressed={raw===preset.v&&unit===preset.u}
-            onClick={()=>{setAmountText(String(preset.v));setUnit(preset.u);setInTray(false)}}
+            onClick={()=>{setAmountText(String(preset.v));setUnit(preset.u);}}
             className={`min-h-11 rounded-lg border px-3 font-mono text-xs font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent ${raw===preset.v&&unit===preset.u?'border-accent bg-accent/15':'border-line bg-panel-2'}`}>
             {preset.v} {preset.u}
           </button>))}
@@ -1607,7 +1609,7 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
       {support.state==='gas'&&<p className="mt-3 rounded-lg border border-line bg-ink/40 px-3 py-2 text-xs"><strong className="text-text">Pressure (gas volume)</strong> 1 atm = 1.013 bar · 101.3 kPa — volume card is the approx. STP volume.</p>}
       {!amountValid&&<p role="alert" className="mt-2 text-xs font-semibold text-amber-500">Set an amount above 0 first — the tray needs a real amount.</p>}
       </>
-      ):<p className="mt-1 text-xs">Honest limit: the Lab engine does not understand {entry.name} yet, so no state, amount or reaction is invented here. You can still drop it in the tray and send it — the Lab will say the same honestly and add nothing fake.</p>}
+      ):<p className="mt-1 text-xs">Honest limit: the Lab engine does not understand {entry.name} yet, so no state, amount or reaction is invented here. You can still drop it in the tray to test the pick/drop — no reaction is invented.</p>}
       <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
         {cards.map(([label,value])=>(
           <div key={label} className="rounded-lg border border-line bg-ink/40 px-3 py-2">
@@ -1617,10 +1619,10 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <button type="button" draggable={support?amountValid:true}
-          onDragStart={(ev)=>setLabChemicalDragData(ev.dataTransfer,entry,options)}
+          onDragStart={(ev)=>{setDragging(true);setLabChemicalDragData(ev.dataTransfer,entry,options)}} onDragEnd={()=>setDragging(false)}
           onClick={dropIn} onKeyDown={(ev)=>{if(ev.key==='Enter'){ev.preventDefault();dropIn()}}}
           aria-label={`Specimen ${entry.name}${support&&amountValid?`, ${amount} ${support.unit}${conc?`, ${conc} M`:''}`:''}. Drag into the Lab drop tray, or press Enter.`}
-          className={`flex min-h-11 items-center gap-3 rounded-xl border-2 border-line bg-ink/40 p-3 text-left focus-visible:outline-2 focus-visible:outline-accent ${support&&!amountValid?'opacity-50':'cursor-grab active:cursor-grabbing'}`}>
+          className={`group flex min-h-11 items-center gap-3 rounded-2xl border-2 bg-gradient-to-br from-panel to-ink/60 p-3 text-left shadow-lg transition duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-accent ${dragging?'scale-[0.97] -rotate-1 border-accent shadow-[0_18px_40px_-16px_var(--color-accent)]':support&&!amountValid?'border-line opacity-50':'cursor-grab border-line hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-[0_16px_36px_-18px_var(--color-accent)] active:cursor-grabbing'}`}>
           <span className="flex h-14 w-14 flex-none flex-col items-center justify-center rounded-lg border border-line bg-panel-2 px-1 text-center">
             <span className="max-w-full truncate font-mono text-xs font-bold text-text">{entry.formula??'?'}</span>
             <span className="text-[0.6rem] font-bold uppercase text-muted">{support?support.state:'unknown'}</span>
@@ -1628,23 +1630,31 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
           <span className="min-w-0">
             <span className="block truncate font-bold text-text">{entry.formula??entry.name} {entry.name}</span>
             <span className="block font-mono text-sm font-bold text-text">{support?(amountValid?`${fmtNum(amount)} ${support.unit}${conc?` · ${conc} M`:''}`:'—'):'No amount yet'}</span>
-            <span className="block text-xs">⠿ Drag me into the tray →</span>
+            <span className="block text-xs font-bold text-accent transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none">⠿ Pick me — drag into the tray →</span><span className="block text-[0.68rem]">Touch: tap me, or press Enter.</span>
           </span>
         </button>
         <div role="status" aria-label="Lab drop tray"
           onDragOver={(ev)=>{ev.preventDefault();setDragOver(true)}}
           onDragLeave={()=>setDragOver(false)}
-          onDrop={(ev)=>{ev.preventDefault();setDragOver(false);dropIn()}}
-          className={`rounded-xl border-2 border-dashed p-3 transition-colors ${dragOver?'border-accent bg-accent/15':inTray?'border-teal-300/70 bg-teal-400/10':'border-line bg-ink/40'}`}>
-          <p className="flex items-center gap-1.5 font-bold text-text"><FlaskConical size={15} aria-hidden="true"/> Lab drop tray</p>
-          {inTray?<p className="mt-1 text-xs">✓ In the tray: {entry.name}{support&&amountValid?` — ${fmtNum(amount)} ${support.unit}${conc?` · ${conc} M`:''}`:''}. Now send it to the Lab{!support?' (Lab will honestly say the reaction is not built yet)':''}.</p>
-          :<p className="mt-1 text-xs">Drop the specimen here to test. In Chemistry Lab this same drop will place the chemical into equipment. Touch / keyboard: focus the specimen and press Enter.</p>}
-          <a href={labSendUrl(entry.id,options)} target="_blank" rel="noopener noreferrer"
-            aria-label={`Send ${entry.name} to Chemistry Lab`} aria-disabled={support?!amountValid:false}
-            onClick={(ev)=>{if(support&&!amountValid)ev.preventDefault()}}
-            className={`mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-teal-300/60 bg-teal-400/20 px-4 text-sm font-bold text-text transition-colors hover:bg-teal-400/30 focus-visible:outline-2 focus-visible:outline-accent ${support&&!amountValid?'opacity-50':''}`}>
-            <FlaskConical size={15} aria-hidden="true"/> Send to Lab
-          </a>
+          onDrop={(ev)=>{ev.preventDefault();setDragOver(false);setDragging(false);dropIn()}}
+          className={`relative overflow-hidden rounded-2xl border-2 border-dashed p-3 transition duration-300 motion-reduce:transition-none ${dragOver?'scale-[1.015] border-accent bg-accent/15 shadow-[0_0_36px_-8px_var(--color-accent)]':trayItems.length?'border-teal-300/70 bg-teal-400/10':'border-line/70 bg-gradient-to-b from-panel/80 to-ink/70'}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-1.5 h-1 rounded-full bg-white/10"/>
+          <p className="flex items-center gap-1.5 font-bold text-text"><FlaskConical size={15} className="text-accent" aria-hidden="true"/> Lab drop tray
+            {trayItems.length>0&&<span className={`rounded-full bg-teal-300 px-1.5 py-px font-mono text-[0.62rem] font-extrabold text-slate-950 ${justDropped?'animate-bounce':''}`}>{trayItems.length}</span>}
+          </p>
+          {trayItems.length===0?<p className="mt-1.5 text-xs leading-relaxed">{dragOver?'Release to drop the specimen here.':'Drop the specimen here — it stays present in the tray, like the Quantum Table. Touch / keyboard: tap the specimen or focus it and press Enter.'}</p>
+          :<>
+            <p className="mt-1 text-xs font-semibold text-text">✓ Present in the tray{!support?' — honest limit: Lab reaction not built yet, nothing fake added':''}</p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {trayItems.map((item)=>(
+                <li key={item.id} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-300/60 bg-panel px-2.5 py-1 text-xs font-bold text-text shadow">
+                  <span className="grid h-5 min-w-5 place-items-center rounded-md bg-teal-400/25 px-1 font-mono text-[0.62rem] font-extrabold">{entry.formula??'?'}</span>
+                  {item.label}
+                  <button type="button" aria-label={`Remove ${item.label} from tray`} onClick={()=>setTrayItems((items)=>items.filter((i)=>i.id!==item.id))} className="grid h-7 w-7 place-items-center rounded-full text-muted transition hover:bg-panel-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent">×</button>
+                </li>))}
+            </ul>
+            <button type="button" onClick={()=>setTrayItems([])} className="mt-2 min-h-11 rounded-full border border-line bg-panel-2 px-4 text-xs font-bold text-text transition hover:border-accent focus-visible:outline-2 focus-visible:outline-accent">Clear tray</button>
+          </>}
         </div>
       </div>
     </section>
