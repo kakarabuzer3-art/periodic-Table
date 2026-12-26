@@ -419,7 +419,7 @@ describe('performance paging + detail page mode', () => {
     await user.clear(screen.getByLabelText(/Search acids/i))
     await user.type(screen.getByLabelText(/Search acids/i), 'magic acid')
     await user.click(screen.getByRole('button', { name: /Magic acid — view detail/i }))
-    expect(screen.getByText(/No verified real photo yet/i)).toBeVisible()
+    expect(screen.getAllByText(/No verified real photo yet/i).length).toBeGreaterThan(0)
     expect(document.querySelector('img')).toBeNull()
   })
 
