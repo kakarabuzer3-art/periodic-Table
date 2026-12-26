@@ -139,9 +139,9 @@ export function FullScreenDetailModal({
 
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 id={headingId} className={titleClass}>
+                <h2 id={headingId} className={titleClass}>
                   {e.name}
-                </h1>
+                </h2>
                 <span className="font-mono text-lg font-bold text-accent">({e.symbol})</span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-2 px-2.5 py-0.5 text-xs font-semibold text-text shadow-sm">
                   <span
@@ -179,7 +179,7 @@ export function FullScreenDetailModal({
       </header>
 
       {/* Main Full-Screen Body */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <div data-text-scale="xlarge" className="w-full">
         {/* Hero 3D Stage Section with Generous Vertical Height and Fullscreen Theater Launcher */}
         <section id="fs-sec-atom-top" aria-label="3D Quantum Theater" className="mb-8 rounded-2xl border border-line bg-panel p-4 shadow-xl sm:p-6">
@@ -237,7 +237,7 @@ export function FullScreenDetailModal({
           {detailContent}
         </section>
         </div>
-      </main>
+      </div>
 
       {/* Fullscreen 3D Quantum Theater Dedicated Modal */}
       {is3DFullscreen && (

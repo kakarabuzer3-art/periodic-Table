@@ -301,7 +301,7 @@ export function RealWorldVault({ element: e, idPrefix = '' }: Props) {
         <div className="mt-4 space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-line bg-gradient-to-br from-ink/80 to-ink/40 p-3.5">
-              <span className="block text-xs font-medium text-muted">Benchmark Market Price</span>
+              <span className="block text-xs font-medium text-muted">Benchmark Market Price (indicative, not a live spot price)</span>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="font-mono text-lg font-extrabold text-accent sm:text-xl">
                   {specimen.priceBenchmark.formattedPrice}
@@ -318,6 +318,10 @@ export function RealWorldVault({ element: e, idPrefix = '' }: Props) {
                     )}{' '}
                     / kg
                   </strong>
+                  <span className="block text-muted">
+                    Benchmark is a static indicative value; only the currency conversion is{' '}
+                    {currency.source === 'live-api' ? 'from a live exchange rate' : currency.source === 'cached' ? 'from a cached exchange rate' : 'from a baseline exchange rate'}.
+                  </span>
                 </div>
               )}
               <p className="mt-1.5 text-[0.7rem] text-muted">
