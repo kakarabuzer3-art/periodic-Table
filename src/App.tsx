@@ -97,6 +97,12 @@ export default function App() {
   return (
     <GlossaryProvider>
       <div className="mx-auto flex min-h-screen max-w-[1760px] flex-col px-3 sm:px-5">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-panel focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-accent"
+        >
+          Skip to periodic table
+        </a>
         <header className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div className="flex min-w-0 items-center gap-3">
             <AtomMark />
@@ -121,7 +127,7 @@ export default function App() {
           </button>
         </header>
 
-        <main className="flex-1 pb-4">
+        <main id="main-content" tabIndex={-1} className="flex-1 pb-4 outline-none">
           <ExploreScreen
             onTempChange={setMainTempK}
             filterRightSlot={
