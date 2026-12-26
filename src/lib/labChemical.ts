@@ -1,6 +1,7 @@
 /**
- * Send-to-Lab bridge (v7.57.5) — Acids/Bases/Chemicals pick/drop to the
- * Chemistry Lab, the same idea as the Quantum Table element specimen.
+ * Send-to-Lab bridge (v7.57.6) — pick/drop lives ONLY inside a chemical's
+ * View Detail page (Abuzer correction: cards stay clean), with Quantum
+ * Lab Measure-style settings: state, amount + correct unit, concentration.
  *
  * Honesty rule: only the chemicals the Lab engine really understands are
  * "Lab ready". Every other entry can still be sent, but it is labelled
@@ -19,13 +20,14 @@ export interface LabChemicalSupport {
   unit: 'mL' | 'g' | 'mol'
   defaultAmount: number
   concentration?: number
+  concentrationOptions?: number[]
 }
 
 /** Periodic entry id -> Lab panel chemical. Keep in sync with the Lab
  *  panel's PERIODIC_ID_MAP (chemistry-lab repo). */
 export const LAB_SUPPORTED: Record<string, LabChemicalSupport> = {
-  'hydrochloric-acid': { labId: 'hcl', state: 'liquid', unit: 'mL', defaultAmount: 25, concentration: 0.1 },
-  'acetic-acid': { labId: 'acetic', state: 'liquid', unit: 'mL', defaultAmount: 25, concentration: 0.1 },
+  'hydrochloric-acid': { labId: 'hcl', state: 'liquid', unit: 'mL', defaultAmount: 25, concentration: 0.1, concentrationOptions: [0.1, 1] },
+  'acetic-acid': { labId: 'acetic', state: 'liquid', unit: 'mL', defaultAmount: 25, concentration: 0.1, concentrationOptions: [0.1, 1] },
   'sodium-hydroxide': { labId: 'naoh-pellets', state: 'solid', unit: 'g', defaultAmount: 0.4 },
   'sodium-chloride': { labId: 'nacl', state: 'solid', unit: 'g', defaultAmount: 5 },
   oxygen: { labId: 'oxygen', state: 'gas', unit: 'mol', defaultAmount: 0.01 },
@@ -41,8 +43,24 @@ export function isLabReady(entryId: string): boolean {
 }
 
 /** Deep link into a fresh Lab bench with this chemical pre-loaded in the tray. */
-export function labSendUrl(entryId: string): string {
-  return `${LAB_URL}?fresh=1&chemical=${encodeURIComponent(entryId)}`
+export interface LabSendOptions {
+  amount?: number
+  concentration?: number
+}
+
+export function labSendUrl(entryId: string, options: LabSendOptions = {}): string {
+  const params = new URLSearchParams({ fresh: '1', chemical: entryId })
+  if (options.amount !== undefined && Number.isFinite(options.amount) && options.amount > 0) {
+    params.set('amount', String(options.amount))
+  }
+  if (
+    options.concentration !== undefined &&
+    Number.isFinite(options.concentration) &&
+    options.concentration > 0
+  ) {
+    params.set('conc', String(options.concentration))
+  }
+  return `${LAB_URL}?${params.toString()}`
 }
 
 export interface LabChemicalPayload {
@@ -57,11 +75,13 @@ export interface LabChemicalPayload {
   state: string | null
   unit: string | null
   defaultAmount: number | null
+  /** Amount the user chose in View Detail (falls back to default). */
+  amount: number | null
   concentration: number | null
   url: string
 }
 
-export function labChemicalPayload(entry: ChemicalEntry): LabChemicalPayload {
+export function labChemicalPayload(entry: ChemicalEntry, options: LabSendOptions = {}): LabChemicalPayload {
   const support = labSupportOf(entry.id)
   return {
     schema: 1,
@@ -75,8 +95,17 @@ export function labChemicalPayload(entry: ChemicalEntry): LabChemicalPayload {
     state: support?.state ?? null,
     unit: support?.unit ?? null,
     defaultAmount: support?.defaultAmount ?? null,
-    concentration: support?.concentration ?? null,
-    url: labSendUrl(entry.id),
+    amount:
+      options.amount !== undefined && Number.isFinite(options.amount) && options.amount > 0
+        ? options.amount
+        : (support?.defaultAmount ?? null),
+    concentration:
+      options.concentration !== undefined &&
+      Number.isFinite(options.concentration) &&
+      options.concentration > 0
+        ? options.concentration
+        : (support?.concentration ?? null),
+    url: labSendUrl(entry.id, options),
   }
 }
 
@@ -85,8 +114,9 @@ export function labChemicalPayload(entry: ChemicalEntry): LabChemicalPayload {
 export function setLabChemicalDragData(
   dataTransfer: DataTransfer,
   entry: ChemicalEntry,
+  options: LabSendOptions = {},
 ): void {
-  const payload = labChemicalPayload(entry)
+  const payload = labChemicalPayload(entry, options)
   dataTransfer.setData(LAB_CHEMICAL_MIME, JSON.stringify(payload))
   dataTransfer.setData('text/plain', payload.url)
   dataTransfer.setData('text/uri-list', payload.url)

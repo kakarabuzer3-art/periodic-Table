@@ -534,26 +534,46 @@ describe('performance paging + detail page mode', () => {
     } finally { restoreIO() }
   })
 
-  it('card and detail Send to Lab: HCl lab-ready deep link, sulfuric honest label (v7.57.5)', async () => {
+  it('cards are clean; pick/drop settings live only in View Detail (v7.57.6)', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
     await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'hydrochloric')
-    const send = screen.getByRole('link', { name: /Send Hydrochloric acid to Chemistry Lab/i })
-    expect(send).toHaveAttribute('href', 'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid')
-    expect(send).toHaveAttribute('target', '_blank')
-    expect(screen.getByText(/Lab ready · liquid · 25 mL · 0\.1 M in tray/i)).toBeVisible()
-    await user.click(screen.getByRole('button', { name: /Hydrochloric acid — view detail/i }))
+    // Card: no Send to Lab, no Lab labels, not draggable.
+    expect(screen.queryByRole('link', { name: /Send Hydrochloric acid to Chemistry Lab/i })).toBeNull()
+    expect(screen.queryByText(/Lab ready/i)).toBeNull()
+    expect(screen.queryByText(/Lab reaction not built yet/i)).toBeNull()
+    const cardButton = screen.getByRole('button', { name: /Hydrochloric acid — view detail/i })
+    expect(cardButton.closest('article')).not.toHaveAttribute('draggable')
+    // Detail: Quantum-style settings — state, amount+unit, concentration, chip, send.
+    await user.click(cardButton)
     const page = screen.getByLabelText(/Hydrochloric acid detail page/i)
-    expect(within(page).getByRole('link', { name: /Send Hydrochloric acid to Chemistry Lab/i })).toBeVisible()
-    expect(within(page).getByText(/Drag this button onto the Lab tray/i)).toBeVisible()
+    expect(within(page).getByText(/Pick \/ drop into Chemistry Lab/i)).toBeVisible()
+    expect(within(page).getByText(/Lab ready · liquid/i)).toBeVisible()
+    const amount = within(page).getByLabelText(/Hydrochloric acid amount for Lab/i)
+    expect(amount).toHaveValue(25)
+    expect(within(page).getByLabelText(/Hydrochloric acid concentration for Lab/i)).toHaveValue('0.1')
+    const send = within(page).getByRole('link', { name: /Send Hydrochloric acid to Chemistry Lab/i })
+    expect(send).toHaveAttribute('href', 'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid&amount=25&conc=0.1')
+    // Changing amount + concentration updates chip and link together.
+    await user.clear(amount)
+    await user.type(amount, '50')
+    await user.selectOptions(within(page).getByLabelText(/Hydrochloric acid concentration for Lab/i), '1')
+    expect(send).toHaveAttribute('href', 'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid&amount=50&conc=1')
+    expect(within(page).getByLabelText(/Drag specimen: Hydrochloric acid, 50 mL, 1 M, liquid/i)).toBeVisible()
   })
 
-  it('unsupported chemical still sends but is labelled not built yet (v7.57.5)', async () => {
+  it('unsupported detail shows honest label, no invented amount settings (v7.57.6)', async () => {
     const user = userEvent.setup()
     render(<ChemicalsModal isOpen onClose={() => {}} />)
     await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'sulfuric acid')
-    const send = screen.getByRole('link', { name: /Send Sulfuric acid to Chemistry Lab/i })
-    expect(send).toHaveAttribute('href', 'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=sulfuric-acid')
-    expect(screen.getAllByText(/Lab reaction not built yet/i).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('link', { name: /Send Sulfuric acid to Chemistry Lab/i })).toBeNull()
+    await user.click(screen.getByRole('button', { name: /^Sulfuric acid — view detail$/i }))
+    const page = screen.getByLabelText(/Sulfuric acid detail page/i)
+    expect(within(page).getByText(/Lab reaction not built yet/i)).toBeVisible()
+    expect(within(page).queryByLabelText(/Sulfuric acid amount for Lab/i)).toBeNull()
+    expect(within(page).getByRole('link', { name: /Send Sulfuric acid to Chemistry Lab/i })).toHaveAttribute(
+      'href',
+      'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=sulfuric-acid',
+    )
   })
 })
