@@ -31,6 +31,7 @@ import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
 import { atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, clampAtomZoom } from '../../lib/atomZoom.ts'
 import { mixtureSceneOf, REPRESENTATIVE_FRAGMENT_IDS, sceneSharedPairs, type MixtureScene } from '../../lib/mixtureStructures.ts'
 import { labSupportOf, setLabChemicalDragData } from '../../lib/labChemical.ts'
+import { labMeasureOf, measureConvert } from '../../lib/labMeasureData.ts'
 import { LearnSection } from './LearnSection.tsx'
 import { PhSimulator } from './PhSimulator.tsx'
 import { CompoundScienceTabs } from './ScientificMethodSection.tsx'
@@ -1533,66 +1534,51 @@ function fmtNum(n:number|null,digits=4):string{
 }
 function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
   const support=labSupportOf(entry.id)
-  const composition=useMemo(()=>entry.formula&&!entry.isMixture?compositionOf(entry.formula):null,[entry.formula,entry.isMixture])
-  const [amountText,setAmountText]=useState(String(support?.defaultAmount??''))
-  const [unit,setUnit]=useState<string>(support?.unit??'g')
+  const measure=useMemo(()=>labMeasureOf(entry),[entry])
+  const [amountText,setAmountText]=useState(String(support?.defaultAmount??measure.defaultAmount))
+  const [unit,setUnit]=useState<string>(support?.unit??measure.defaultUnit)
   const [conc,setConc]=useState(support?.concentration??support?.concentrationOptions?.[0])
   const [trayItems,setTrayItems]=useState<{id:number;label:string}[]>([])
   const [dragging,setDragging]=useState(false)
   const [justDropped,setJustDropped]=useState(false)
   const [dragOver,setDragOver]=useState(false)
   const raw=Number(amountText)
-  const factor=unit==='L'||unit==='kg'?1000:unit==='mg'||unit==='mmol'?0.001:1
-  const amount=raw*factor // in support.unit
-  const amountValid=support!==null&&Number.isFinite(amount)&&amount>0
-  const options=amountValid?{amount,concentration:conc}:{}
-  const presets=support?.unit==='mL'?[{v:10,u:'mL'},{v:25,u:'mL'},{v:50,u:'mL'},{v:100,u:'mL'},{v:1,u:'L'}]
-    :support?.unit==='g'?[{v:100,u:'mg'},{v:1,u:'g'},{v:5,u:'g'},{v:10,u:'g'},{v:100,u:'g'},{v:1,u:'kg'}]
-    :support?.unit==='mol'?[{v:1,u:'mmol'},{v:5,u:'mmol'},{v:10,u:'mmol'},{v:50,u:'mmol'},{v:1,u:'mol'}]:[]
-  const unitOptions=support?.unit==='mL'?['mL','L']:support?.unit==='g'?['mg','g','kg']:['mmol','mol']
-  // Honest computed values for supported 6 only.
-  let moles:number|null=null,mass:number|null=null,volumeMl:number|null=null
-  if(support&&amountValid){
-    if(support.concentrationOptions&&conc){moles=conc*(amount/1000);mass=moles*support.molarMass;volumeMl=amount}
-    else if(support.unit==='g'){mass=amount;moles=amount/support.molarMass;volumeMl=support.density?amount/support.density:null}
-    else if(support.unit==='mol'){moles=amount;mass=amount*support.molarMass;volumeMl=amount*22400}
-    else if(support.unit==='mL'){volumeMl=amount;mass=support.density?amount*support.density:null;moles=mass!==null?mass/support.molarMass:null}
-  }
-  const particles=moles!==null?moles*6.02214076e23:null
-  const cards:[string,string][]=support?[
-    [support.concentrationOptions?'Mass of solute':'Mass (balance)',mass!==null?`${fmtNum(mass)} g`:'Not known'],
-    ['Moles (n)',moles!==null?`${fmtNum(moles)} mol`:'Not known'],
-    [support.state==='gas'?'Volume (gas, approx. STP)':'Volume',volumeMl!==null?`${fmtNum(volumeMl)} mL`:'Not known'],
-    ['Particles',particles!==null?fmtNum(particles,3):'Not known'],
-    ['Density',support.density?`${support.density} g/cm³`:'Solution — depends on concentration'],
-    ['Molar mass',`${support.molarMass} g/mol`],
-    ['State',support.state.toUpperCase()],
-    ['Concentration',conc?`${conc} M`:'Pure substance'],
-  ]:[
-    ['Mass (balance)','Not known'],['Moles (n)','Not known'],['Volume','Not known'],['Particles','Not known'],
-    ['Density','Not known'],['Molar mass',composition?.molarMass?`${composition.molarMass.toFixed(2)} g/mol`:'Not known'],
-    ['State','Not known'],['Lab reaction','Not built yet'],
+  const amountValid=Number.isFinite(raw)&&raw>0
+  const amountLabel=amountValid?`${fmtNum(raw)} ${unit}${support?.concentrationOptions&&conc?` · ${conc} M`:''}`:'—'
+  const options=amountValid?{amount:raw,concentration:support?.concentrationOptions?conc:undefined}:{}
+  const presets=measure.state==='liquid'?[{v:10,u:'mL'},{v:25,u:'mL'},{v:50,u:'mL'},{v:100,u:'mL'},{v:1,u:'L'}]
+    :measure.state==='gas'?[{v:100,u:'mL'},{v:1,u:'L'},{v:10,u:'L'},{v:10,u:'mmol'},{v:1,u:'mol'}]
+    :[{v:100,u:'mg'},{v:1,u:'g'},{v:10,u:'g'},{v:100,u:'g'},{v:1,u:'kg'},{v:1,u:'tonne'}]
+  const conv=amountValid?measureConvert(measure,raw,unit,support?.concentrationOptions?conc:undefined):{massG:null,volumeMl:null,moles:null}
+  const particles=conv.moles!==null?conv.moles*6.02214076e23:null
+  const cards:[string,string][]=[
+    [support?.concentrationOptions?'Mass of solute':'Mass (balance)',conv.massG!==null?`${fmtNum(conv.massG)} g`:'Not known'],
+    ['Moles (n)',conv.moles!==null?`${fmtNum(conv.moles)} mol`:(measure.molarMassNote??'Not known')],
+    [measure.state==='gas'?'Volume (gas, approx. STP)':'Volume',conv.volumeMl!==null?`${fmtNum(conv.volumeMl)} mL`:'Not known'],
+    ['Particles',particles!==null?fmtNum(particles,3):(measure.molarMassNote??'Not known')],
+    ['Density',measure.density?`${measure.densityApprox?'approx. ':''}${measure.density} g/cm³`:(support?.concentrationOptions?'Solution — depends on concentration':'Not known')],
+    ['Molar mass',measure.molarMass?`${measure.molarMass.toFixed(2)} g/mol`:(measure.molarMassNote??'Not known')],
+    ['State',measure.formLabel.toUpperCase()],
+    support?['Concentration',conc?`${conc} M`:'Pure substance']:['Lab reaction','Not built yet'],
   ]
-  const dropIn=()=>{if(support&&!amountValid)return;setTrayItems((items)=>[...items,{id:Date.now()+items.length,label:`${entry.name}${support&&amountValid?` — ${fmtNum(amount)} ${support.unit}${conc?` · ${conc} M`:''}`:' — amount not known'}`}]);setJustDropped(true);window.setTimeout(()=>setJustDropped(false),900)}
+  const dropIn=()=>{if(!amountValid)return;setTrayItems((items)=>[...items,{id:Date.now()+items.length,label:`${entry.name} — ${amountLabel}`}]);setJustDropped(true);window.setTimeout(()=>setJustDropped(false),900)}
   return(
     <section aria-label={`Lab Measure and drop tray for ${entry.name}`} className="mt-6 rounded-xl border border-line bg-panel p-4 text-sm leading-relaxed text-muted sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="flex items-center gap-1.5 font-bold text-text"><FlaskConical size={16} aria-hidden="true"/> Lab Measure — pick it, drop it in the tray</h4>
-        {support?<span className="rounded-full border border-teal-300/60 bg-teal-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">Lab ready · {support.state}</span>
+        {support?<span className="rounded-full border border-teal-300/60 bg-teal-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">Lab ready · {measure.state}</span>
         :<span className="rounded-full border border-amber-400/60 bg-amber-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">Lab reaction not built yet</span>}
       </div>
-      {support?(
-      <>
-      <p className="mt-1 text-xs">Same system as the Quantum Table: measure {entry.name} as a {support.state} in {support.unit}{support.concentrationOptions?' with a concentration':''}, pick the specimen on the left and drop it into the tray on the right — exactly like the Quantum Table.</p>
+      <p className="mt-1 text-xs">Same system as the Quantum Table: {entry.name} is a {measure.formLabel} at room temperature, so measure it in {measure.units.join(' / ')}{support?.concentrationOptions?' with a concentration':''}. Pick the specimen on the left and drop it into the tray on the right.{!support?' Measuring is real; only the Lab reaction is not built yet — no reaction is invented.':''}</p>
       <div className="mt-3 flex flex-wrap items-stretch gap-2">
         <input aria-label={`${entry.name} amount for Lab`} type="number" min="0" step="any" inputMode="decimal" value={amountText}
           onChange={(ev)=>{setAmountText(ev.target.value);}} aria-invalid={!amountValid}
           className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-ink/40 px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none"/>
         <select aria-label={`${entry.name} amount unit`} value={unit} onChange={(ev)=>{setUnit(ev.target.value);}}
           className="h-11 rounded-lg border border-line bg-ink/40 px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none">
-          {unitOptions.map((u)=><option key={u} value={u}>{u}</option>)}
+          {measure.units.map((u)=><option key={u} value={u}>{u}</option>)}
         </select>
-        {support.concentrationOptions&&(
+        {support?.concentrationOptions&&(
           <select aria-label={`${entry.name} concentration for Lab`} value={conc} onChange={(ev)=>{setConc(Number(ev.target.value));}}
             className="h-11 rounded-lg border border-line bg-ink/40 px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none">
             {support.concentrationOptions.map((c)=><option key={c} value={c}>{c} M</option>)}
@@ -1606,10 +1592,8 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
             {preset.v} {preset.u}
           </button>))}
       </div>
-      {support.state==='gas'&&<p className="mt-3 rounded-lg border border-line bg-ink/40 px-3 py-2 text-xs"><strong className="text-text">Pressure (gas volume)</strong> 1 atm = 1.013 bar · 101.3 kPa — volume card is the approx. STP volume.</p>}
+      {measure.state==='gas'&&<p className="mt-3 rounded-lg border border-line bg-ink/40 px-3 py-2 text-xs"><strong className="text-text">Pressure (gas volume)</strong> 1 atm = 1.013 bar · 101.3 kPa — moles from volume use approx. STP (22.4 L per mole).</p>}
       {!amountValid&&<p role="alert" className="mt-2 text-xs font-semibold text-amber-500">Set an amount above 0 first — the tray needs a real amount.</p>}
-      </>
-      ):<p className="mt-1 text-xs">Honest limit: the Lab engine does not understand {entry.name} yet, so no state, amount or reaction is invented here. You can still drop it in the tray to test the pick/drop — no reaction is invented.</p>}
       <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
         {cards.map(([label,value])=>(
           <div key={label} className="rounded-lg border border-line bg-ink/40 px-3 py-2">
@@ -1618,18 +1602,18 @@ function LabMeasureDrop({entry}:{entry:ChemicalEntry}){
           </div>))}
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <button type="button" draggable={support?amountValid:true}
+        <button type="button" draggable={amountValid}
           onDragStart={(ev)=>{setDragging(true);setLabChemicalDragData(ev.dataTransfer,entry,options)}} onDragEnd={()=>setDragging(false)}
           onClick={dropIn} onKeyDown={(ev)=>{if(ev.key==='Enter'){ev.preventDefault();dropIn()}}}
-          aria-label={`Specimen ${entry.name}${support&&amountValid?`, ${amount} ${support.unit}${conc?`, ${conc} M`:''}`:''}. Drag into the Lab drop tray, or press Enter.`}
-          className={`group flex min-h-11 items-center gap-3 rounded-2xl border-2 bg-gradient-to-br from-panel to-ink/60 p-3 text-left shadow-lg transition duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-accent ${dragging?'scale-[0.97] -rotate-1 border-accent shadow-[0_18px_40px_-16px_var(--color-accent)]':support&&!amountValid?'border-line opacity-50':'cursor-grab border-line hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-[0_16px_36px_-18px_var(--color-accent)] active:cursor-grabbing'}`}>
+          aria-label={`Specimen ${entry.name}${amountValid?`, ${amountLabel}`:''}. Drag into the Lab drop tray, or press Enter.`}
+          className={`group flex min-h-11 items-center gap-3 rounded-2xl border-2 bg-gradient-to-br from-panel to-ink/60 p-3 text-left shadow-lg transition duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-accent ${dragging?'scale-[0.97] -rotate-1 border-accent shadow-[0_18px_40px_-16px_var(--color-accent)]':!amountValid?'border-line opacity-50':'cursor-grab border-line hover:-translate-y-0.5 hover:border-accent/70 hover:shadow-[0_16px_36px_-18px_var(--color-accent)] active:cursor-grabbing'}`}>
           <span className="flex h-14 w-14 flex-none flex-col items-center justify-center rounded-lg border border-line bg-panel-2 px-1 text-center">
             <span className="max-w-full truncate font-mono text-xs font-bold text-text">{entry.formula??'?'}</span>
-            <span className="text-[0.6rem] font-bold uppercase text-muted">{support?support.state:'unknown'}</span>
+            <span className="text-[0.6rem] font-bold uppercase text-muted">{measure.state}</span>
           </span>
           <span className="min-w-0">
             <span className="block truncate font-bold text-text">{entry.formula??entry.name} {entry.name}</span>
-            <span className="block font-mono text-sm font-bold text-text">{support?(amountValid?`${fmtNum(amount)} ${support.unit}${conc?` · ${conc} M`:''}`:'—'):'No amount yet'}</span>
+            <span className="block font-mono text-sm font-bold text-text">{amountLabel}</span>
             <span className="block text-xs font-bold text-accent transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none">⠿ Pick me — drag into the tray →</span><span className="block text-[0.68rem]">Touch: tap me, or press Enter.</span>
           </span>
         </button>
