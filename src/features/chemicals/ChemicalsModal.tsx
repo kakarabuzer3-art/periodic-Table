@@ -31,6 +31,7 @@ import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
 import { atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, clampAtomZoom } from '../../lib/atomZoom.ts'
 import { mixtureSceneOf, REPRESENTATIVE_FRAGMENT_IDS, sceneSharedPairs, type MixtureScene } from '../../lib/mixtureStructures.ts'
 import { LearnSection } from './LearnSection.tsx'
+import { CompoundScienceTabs, ScientificMethodSection } from './ScientificMethodSection.tsx'
 import { LEARN_SECTIONS } from './learnLessons.ts'
 
 /**
@@ -1836,6 +1837,7 @@ function DetailPage({
             <li>Remember the safety note: {entry.safety}</li>
           </ul>
         </section>
+        <CompoundScienceTabs entry={entry} hasPhoto={Boolean(CHEMICAL_PHOTOS[entry.id])} strength={strengthOf(entry.section, entry.typeLabel, entry.ph)} />
       </header>
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
@@ -1951,10 +1953,11 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   }
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showLearn, setShowLearn] = useState(false)
+  const [showMethod, setShowMethod] = useState(false)
   const [returnToLearn, setReturnToLearn] = useState(false)
-  const stateRef = useRef({ selectedId, showLearn, query, returnToLearn })
+  const stateRef = useRef({ selectedId, showLearn, showMethod, query, returnToLearn })
   const onCloseRef = useRef(onClose)
-  useEffect(() => { stateRef.current = { selectedId, showLearn, query, returnToLearn }; onCloseRef.current = onClose })
+  useEffect(() => { stateRef.current = { selectedId, showLearn, showMethod, query, returnToLearn }; onCloseRef.current = onClose })
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -1993,6 +1996,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
         if (typing && st.query) { setQuery(''); return }
         if (st.selectedId) { setSelectedId(null); if (st.returnToLearn) { setShowLearn(true); setReturnToLearn(false) } else resetHeaderForScroll(listScrollTop.current)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) }
+        else if (st.showMethod) { setShowMethod(false); resetHeaderForScroll(listScrollTop.current)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) }
         else if (st.showLearn) { setShowLearn(false); resetHeaderForScroll(listScrollTop.current)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current }) }
         else onCloseRef.current()
@@ -2030,7 +2035,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
   // loads while the sentinel is still in range — e.g. a short filtered
   // list on a tall screen fills itself until the end card shows.
   useEffect(() => {
-    if (!isOpen || selectedId || showLearn || visibleCount >= visible.length) return
+    if (!isOpen || selectedId || showLearn || showMethod || visibleCount >= visible.length) return
     const sentinel = sentinelRef.current
     if (!sentinel || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(
@@ -2039,7 +2044,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     )
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [isOpen, selectedId, showLearn, visibleCount, visible.length, pageKey, loadNextBatch])
+  }, [isOpen, selectedId, showLearn, showMethod, visibleCount, visible.length, pageKey, loadNextBatch])
   const selectedIndexEarly = selectedId ? visible.findIndex((e) => e.id === selectedId) : -1
   const openDetail = useCallback((entry: ChemicalEntry) => {
     listScrollTop.current = scrollRef.current?.scrollTop ?? 0
@@ -2070,6 +2075,17 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
     resetHeaderForScroll(listScrollTop.current)
     requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current })
   }, [])
+  const openMethod = useCallback(() => {
+    listScrollTop.current = scrollRef.current?.scrollTop ?? 0
+    setShowMethod(true)
+    resetHeaderForScroll(0)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 })
+  }, [])
+  const backFromMethod = useCallback(() => {
+    setShowMethod(false)
+    resetHeaderForScroll(listScrollTop.current)
+    requestAnimationFrame(() => { if (scrollRef.current) scrollRef.current.scrollTop = listScrollTop.current })
+  }, [])
   const openEntryFromLearn = useCallback((id: string) => {
     setReturnToLearn(true)
     setShowLearn(false)
@@ -2088,7 +2104,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
 
   // Detail/Learn pages always get the slim band (close + their own back bar
   // stay visible); the list collapses/expands with scroll direction.
-  const slimHeader = headerCollapsed || selected !== null || showLearn
+  const slimHeader = headerCollapsed || selected !== null || showLearn || showMethod
 
   if (!isOpen) return null
 
@@ -2144,6 +2160,8 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
             onPrev={selectedIndex > 0 ? () => goToEntry(visible[selectedIndex - 1]!.id) : null}
             onNext={selectedIndex >= 0 && selectedIndex < visible.length - 1 ? () => goToEntry(visible[selectedIndex + 1]!.id) : null}
           />
+        ) : showMethod ? (
+          <ScientificMethodSection onBack={backFromMethod} />
         ) : showLearn ? (
           <LearnSection onBack={backFromLearn} onOpenEntry={openEntryFromLearn} />
         ) : (
@@ -2231,6 +2249,23 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           </span>
           <span className="flex-none rounded-full border border-accent/60 bg-panel-2 px-2.5 py-0.5 text-xs font-bold text-accent">
             Start learning
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={openMethod}
+          className="mt-3 flex min-h-11 w-full items-center gap-3 rounded-xl border-2 border-emerald-400/60 bg-emerald-400/10 p-4 text-left transition-colors hover:bg-emerald-400/15 focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <FlaskConical size={24} aria-hidden="true" className="flex-none text-emerald-300" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-bold text-text">Scientific Method: Observation → Theory → Experiment</span>
+            <span className="mt-0.5 block text-sm leading-relaxed text-muted">
+              How scientists test a new idea honestly — with the real panel → tray → beaker example and its pH predictions.
+            </span>
+          </span>
+          <span className="flex-none rounded-full border border-emerald-400/60 bg-panel-2 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+            7 steps
           </span>
         </button>
 
