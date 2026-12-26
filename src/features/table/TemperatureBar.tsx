@@ -48,7 +48,7 @@ export const TemperatureBar = memo(function TemperatureBar({
         <span className="text-xs font-semibold uppercase tracking-wider text-muted">Heat Dimmer</span>
       </div>
 
-      <div className="min-w-72 flex-1 sm:max-w-xl">
+      <div className="min-w-0 flex-1 flex-1 sm:max-w-xl">
         <HeatDimmer
           tempK={tempK}
           onChangeTemp={onChangeTemp}

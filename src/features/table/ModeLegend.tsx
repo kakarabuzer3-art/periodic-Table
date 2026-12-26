@@ -52,7 +52,7 @@ export function ModeLegend({ view, activeCategoryCount, onClearCategories }: Pro
             <button
               type="button"
               onClick={onClearCategories}
-              className="rounded border border-warn/60 bg-warn/10 px-2 py-0.5 font-semibold text-text hover:bg-warn/20"
+              className="min-h-8 rounded border border-warn/60 bg-warn/10 px-2.5 py-1 font-semibold text-text hover:bg-warn/20"
             >
               Clear family filter
             </button>
