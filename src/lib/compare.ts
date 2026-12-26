@@ -1,5 +1,5 @@
 import { CATEGORIES } from '../domain/classification.ts'
-import type { ElementRecord } from '../domain/schema.ts'
+import type { ElementRecord, PropertyKey } from '../domain/schema.ts'
 import { safetyFor } from './safety.ts'
 
 export const COMPARE_MIN = 2
@@ -23,40 +23,44 @@ export interface CompareRow {
 const fmt = (n: number | null | undefined) => (n === null || n === undefined ? null : String(n))
 
 export function compareRows(list: readonly ElementRecord[]): CompareRow[] {
-  const num = (label: string, get: (e: ElementRecord) => number | null, unit?: string): CompareRow => ({
+  // Predicted values must say so: a superheavy estimate next to a measured
+  // value otherwise reads as equally certain.
+  const mark = (e: ElementRecord, key: PropertyKey | undefined, v: string | null) =>
+    v !== null && key && e.provenance[key].status === 'predicted' ? `${v} (predicted)` : v
+  const num = (label: string, get: (e: ElementRecord) => number | null, unit?: string, key?: PropertyKey): CompareRow => ({
     label,
-    values: list.map((e) => fmt(get(e))),
+    values: list.map((e) => mark(e, key, fmt(get(e)))),
     numeric: list.map(get),
     unit,
   })
-  const text = (label: string, get: (e: ElementRecord) => string | null): CompareRow => ({
+  const text = (label: string, get: (e: ElementRecord) => string | null, key?: PropertyKey): CompareRow => ({
     label,
-    values: list.map(get),
+    values: list.map((e) => mark(e, key, get(e))),
     numeric: list.map(() => null),
   })
   return [
     num('Atomic number (Z)', (e) => e.number),
     text('Category', (e) => CATEGORIES[e.category].label),
-    num('Atomic weight', (e) => e.atomicMass.value, 'u'),
-    text('Phase at 298 K', (e) => e.phase),
-    num('Melting point', (e) => e.meltingPointK, 'K'),
-    num('Boiling point', (e) => e.boilingPointK, 'K'),
+    num('Atomic weight', (e) => e.atomicMass.value, 'u', 'atomicMass'),
+    text('Phase at 298 K', (e) => e.phase, 'phase'),
+    num('Melting point', (e) => e.meltingPointK, 'K', 'meltingPoint'),
+    num('Boiling point', (e) => e.boilingPointK, 'K', 'boilingPoint'),
     // Highlight must compare one unit: gas densities are g/L, solids g/cm3.
     {
       label: 'Density',
-      values: list.map((e) => (e.density ? `${e.density.value} ${e.density.unit}` : null)),
+      values: list.map((e) => mark(e, 'density', e.density ? `${e.density.value} ${e.density.unit}` : null)),
       numeric: list.map((e) => (e.density ? (e.density.unit === 'g/L' ? e.density.value / 1000 : e.density.value) : null)),
       unit: 'highlight in g/cm³',
     },
     text('Density unit', (e) => e.density?.unit ?? null),
-    num('Electronegativity (Pauling)', (e) => e.electronegativityPauling),
-    num('1st ionization energy', (e) => e.ionizationEnergy1?.kJPerMol ?? null, 'kJ/mol'),
-    num('Electron affinity', (e) => e.electronAffinityKJPerMol, 'kJ/mol'),
+    num('Electronegativity (Pauling)', (e) => e.electronegativityPauling, undefined, 'electronegativity'),
+    num('1st ionization energy', (e) => e.ionizationEnergy1?.kJPerMol ?? null, 'kJ/mol', 'ionizationEnergy1'),
+    num('Electron affinity', (e) => e.electronAffinityKJPerMol, 'kJ/mol', 'electronAffinity'),
     num('Discovery year', (e) => e.discovery.year),
     text('Discoverers', (e) => e.discovery.discoverers ?? (e.discovery.ancient ? 'Known since antiquity' : null)),
     text('Named by', (e) => e.namedBy),
-    num('Crust abundance', (e) => e.abundanceCrustMgPerKg, 'mg/kg'),
-    num('Seawater abundance', (e) => e.abundanceSeaMgPerKg, 'mg/kg'),
+    num('Crust abundance', (e) => e.abundanceCrustMgPerKg, 'mg/kg', 'abundanceCrust'),
+    num('Seawater abundance', (e) => e.abundanceSeaMgPerKg, 'mg/kg', 'abundanceSea'),
     text('Safety (general guidance)', (e) => safetyFor(e).labels.map((l) => l.label).join('; ')),
   ]
 }

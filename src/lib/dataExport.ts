@@ -60,6 +60,9 @@ export const EXPORT_HEADERS: readonly string[] = Object.keys(exportRows(elements
 
 export function csvEscape(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return ''
+  // Numbers stay numbers: the formula-injection guard is for text cells only,
+  // or every negative value (electron affinity, discovery BCE) becomes text.
+  if (typeof value === 'number') return String(value)
   const raw = String(value)
   const s = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
   return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s

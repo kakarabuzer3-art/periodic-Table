@@ -369,7 +369,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
       </header>
 
       {model.atoms.length === 0 ? (
-        <main className="flex flex-1 items-center justify-center p-6 text-center">
+        <div className="flex flex-1 items-center justify-center p-6 text-center">
           <div>
             <p className="text-lg font-bold">No elements picked yet.</p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -384,7 +384,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
               Back to Lab — pick elements
             </button>
           </div>
-        </main>
+        </div>
       ) : (
         <>
           {/* Controls — all real, all working. */}
@@ -563,7 +563,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
             </p>
           </div>
 
-          <main className="flex flex-col lg:min-h-0 lg:flex-1 lg:flex-row">
+          <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:flex-row">
             {/* 3D view (or the 2D fallback). Drag rotates, wheel zooms. */}
             <div
               className="relative h-[45vh] shrink-0 touch-none select-none lg:h-auto lg:min-h-0 lg:flex-1"
@@ -850,7 +850,7 @@ export function Phase2FullScreen({ reactants, analysis, onClose }: Props) {
                 </div>
               </aside>
             )}
-          </main>
+          </div>
         </>
       )}
     </div>

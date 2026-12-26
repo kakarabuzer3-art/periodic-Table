@@ -175,10 +175,24 @@ export function molarMassOf(counts: AtomCounts, massBySymbol: ReadonlyMap<string
 
 const SUB: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' }
 const SUP: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻' }
-export const prettyFormula = (f: string): string => f
-  .replace(/\](\d+)([+-])$/, (_m, d: string, sign: string) => ']' + [...d].map((c) => SUP[c] ?? c).join('') + (SUP[sign] ?? sign))
-  .replace(/\^(\d*)([+-])$/, (_m, d: string, sign: string) => [...d].map((c) => SUP[c] ?? c).join('') + (SUP[sign] ?? sign))
-  .replace(/([A-Za-z)\]])(\d+)/g, (_m, pre: string, d: string) => pre + [...d].map((c) => SUB[c] ?? c).join(''))
+export const prettyFormula = (f: string): string => {
+  // Plain typed charges first, or the subscript pass turns the charge digit
+  // into a subscript (Ba2+ -> Ba\u2082+, SO42- -> SO\u2084\u2082-). Same convention as
+  // the parser: lone element + digit + sign = charge (Ba2+, Fe3+); two
+  // trailing digits split subscript + charge (SO42-, CO32-); a single digit
+  // after a multi-element formula stays a subscript (NH4+, NO3-).
+  let charge = ''
+  let body = f
+  const plain = f.match(/^([A-Z][a-z]?)(\d)([+-])$/) ?? f.match(/^(.*\D)(\d)(\d)([+-])$/)
+  if (plain && !f.includes('^') && !f.includes(']')) {
+    if (plain.length === 4) { body = plain[1]!; charge = (SUP[plain[2]!] ?? '') + (SUP[plain[3]!] ?? '') }
+    else { body = plain[1]! + plain[2]!; charge = (SUP[plain[3]!] ?? '') + (SUP[plain[4]!] ?? '') }
+  }
+  return (body + charge)
+    .replace(/\](\d+)([+-])$/, (_m, d: string, sign: string) => ']' + [...d].map((c) => SUP[c] ?? c).join('') + (SUP[sign] ?? sign))
+    .replace(/\^(\d*)([+-])$/, (_m, d: string, sign: string) => [...d].map((c) => SUP[c] ?? c).join('') + (SUP[sign] ?? sign))
+    .replace(/([A-Za-z)\]])(\d+)/g, (_m, pre: string, d: string) => pre + [...d].map((c) => SUB[c] ?? c).join(''))
+}
 
 /**
  * Balance "H2 + O2 -> H2O" (also accepts →, =, + separators).
@@ -341,6 +355,13 @@ export function stoichiometry(
   if (given.some((g) => g.index < 0 || g.index >= species.length)) return { error: 'Choose a substance from the balanced equation.' }
   if (new Set(given.map((g) => g.index)).size !== given.length) return { error: 'The same substance was given twice — give each substance once.' }
 
+  // Catalyst/spectator formulas sit on both sides and cancel: their amount
+  // is not set by the reaction, so inventing a mass for them is wrong.
+  const bothSides = new Set(
+    species.filter((s) => s.side === 'reactant' && species.some((x) => x.side === 'product' && x.formula === s.formula)).map((s) => s.formula),
+  )
+  if (given.some((g) => bothSides.has(species[g.index]!.formula)))
+    return { error: 'That substance is on both sides (catalyst or spectator): it is not used up, so its amount cannot set the reaction amounts.' }
   const extents = given.map((g) => {
     const s = species[g.index]!
     const moles = g.unit === 'mol' ? g.amount : g.amount / s.molarMass
@@ -348,7 +369,7 @@ export function stoichiometry(
   })
   const limiting = extents.reduce((a, b) => (b.extent < a.extent ? b : a))
   const extent = limiting.extent
-  const rows: StoichRow[] = species.map((s) => {
+  const rows: StoichRow[] = species.filter((s) => !bothSides.has(s.formula)).map((s) => {
     const moles = extent * s.coefficient
     return { formula: s.formula, side: s.side, coefficient: s.coefficient, molarMass: s.molarMass, moles, massG: moles * s.molarMass }
   })

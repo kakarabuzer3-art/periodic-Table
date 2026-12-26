@@ -355,9 +355,9 @@ export function QuantumPeriodicTableModal({ isOpen, onClose, carryTempK }: Props
               <Orbit size={21} aria-hidden="true" />
             </div>
             <div>
-              <h1 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
+              <h2 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
                 Quantum Architecture Periodic Table
-              </h1>
+              </h2>
               <p className="mt-0.5 text-xs text-muted">
                 Hover for live specimen &amp; {currency.currencyCode} / USD pricing &middot; Click any element for full valuation
               </p>
@@ -398,7 +398,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose, carryTempK }: Props
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1720px] flex-1 px-4 py-6 sm:px-6">
+      <div className="mx-auto w-full max-w-[1720px] flex-1 px-4 py-6 sm:px-6">
         {/* Heat: scrub temperature and watch solids melt / liquids boil.
             The Lab Measure section measures the phase at this temperature. */}
         <div className="mb-5 rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
@@ -606,7 +606,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose, carryTempK }: Props
             </div>
           </aside>
         </div>
-      </main>
+      </div>
 
       {/* CENTERED ELEMENT MODAL (2 Sections: Market Price & Lab Measure) */}
       {clickedElement && (() => {
