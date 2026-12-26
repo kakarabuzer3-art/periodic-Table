@@ -551,21 +551,23 @@ describe('performance paging + detail page mode', () => {
     expect(within(page).getByText(/Lab Measure — pick it, drop it in the tray/i)).toBeVisible()
     expect(within(page).getAllByText(/Lab drop tray/i).length).toBeGreaterThan(0)
     expect(within(page).getByText(/Moles \(n\)/i)).toBeVisible()
-    expect(within(page).getByText(/Drag me into the tray/i)).toBeVisible()
+    expect(within(page).getByText(/Pick me — drag into the tray/i)).toBeVisible()
     expect(within(page).getByText(/Lab ready · liquid/i)).toBeVisible()
     const amount = within(page).getByLabelText(/Hydrochloric acid amount for Lab/i)
     expect(amount).toHaveValue(25)
     expect(within(page).getByLabelText(/Hydrochloric acid concentration for Lab/i)).toHaveValue('0.1')
-    const send = within(page).getByRole('link', { name: /Send Hydrochloric acid to Chemistry Lab/i })
-    expect(send).toHaveAttribute('href', 'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid&amount=25&conc=0.1')
-    // Changing amount + concentration updates chip and link together.
+    // No Send to Lab anywhere (v7.57.8): left pick, right tray present.
+    expect(within(page).queryByRole('link', { name: /Send .* to Chemistry Lab/i })).toBeNull()
+    expect(within(page).queryByText(/Send to Lab/i)).toBeNull()
     await user.clear(amount)
     await user.type(amount, '50')
     await user.selectOptions(within(page).getByLabelText(/Hydrochloric acid concentration for Lab/i), '1')
-    expect(send).toHaveAttribute('href', 'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid&amount=50&conc=1')
     expect(within(page).getByRole('button', { name: /Specimen Hydrochloric acid, 50 mL, 1 M/i })).toBeVisible()
     await user.click(within(page).getByRole('button', { name: /Specimen Hydrochloric acid/i }))
-    expect(within(page).getByText(/In the tray: Hydrochloric acid/i)).toBeVisible()
+    expect(within(page).getByText(/✓ Present in the tray/i)).toBeVisible()
+    expect(within(page).getAllByText(/Hydrochloric acid — 50 mL · 1 M/i).length).toBeGreaterThan(0)
+    await user.click(within(page).getByRole('button', { name: /Clear tray/i }))
+    expect(within(page).queryByText(/✓ Present in the tray/i)).toBeNull()
   })
 
   it('unsupported detail shows honest Not known cards, no invented amount (v7.57.7)', async () => {
@@ -578,9 +580,6 @@ describe('performance paging + detail page mode', () => {
     expect(within(page).getByText(/Lab reaction not built yet/i)).toBeVisible()
     expect(within(page).queryByLabelText(/Sulfuric acid amount for Lab/i)).toBeNull()
     expect(within(page).getAllByText(/Not known/i).length).toBeGreaterThan(3)
-    expect(within(page).getByRole('link', { name: /Send Sulfuric acid to Chemistry Lab/i })).toHaveAttribute(
-      'href',
-      'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=sulfuric-acid',
-    )
+expect(within(page).queryByText(/Send to Lab/i)).toBeNull()
   })
 })
