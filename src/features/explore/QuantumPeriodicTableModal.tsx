@@ -367,14 +367,14 @@ export function QuantumPeriodicTableModal({ isOpen, onClose, carryTempK }: Props
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Currency Selector */}
-          <label className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-ink/60 px-2.5 py-1 text-xs">
+          <label className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-ink/60 px-2.5 py-1 text-xs focus-within:ring-2 focus-within:ring-accent">
             <Globe2 size={14} className="text-accent" aria-hidden="true" />
             <span className="sr-only">Select display currency</span>
             <select
               aria-label="Display currency"
               value={currencyOverride}
               onChange={(ev) => setCurrencyOverride(ev.target.value)}
-              className="bg-transparent font-mono text-xs font-bold text-text focus:outline-none cursor-pointer"
+              className="min-h-11 bg-transparent font-mono text-xs font-bold text-text cursor-pointer"
             >
               <option value="AUTO" className="bg-panel text-text">
                 Auto ({currency.detectedCode})
@@ -435,7 +435,8 @@ export function QuantumPeriodicTableModal({ isOpen, onClose, carryTempK }: Props
                       onMouseEnter={() => setHoveredBlock(b)}
                       onMouseLeave={() => setHoveredBlock(null)}
                       onClick={() => setHoveredBlock((prev) => (prev === b ? null : b))}
-                      className={`rounded-md border px-2 py-0.5 font-bold motion-safe:transition ${cls} ${
+                      aria-pressed={hoveredBlock === b}
+                      className={`min-h-8 rounded-md border px-2.5 py-1 font-bold motion-safe:transition ${cls} ${
                         hoveredBlock === b ? 'ring-2 ring-accent scale-105' : ''
                       }`}
                     >
@@ -693,7 +694,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose, carryTempK }: Props
                   onClick={() => setModalSection('price')}
                   className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                     modalSection === 'price'
-                      ? 'bg-accent text-slate-950 shadow-sm'
+                      ? 'bg-accent text-[var(--on-accent)] shadow-sm'
                       : 'text-muted hover:text-text hover:bg-panel/60'
                   }`}
                 >
@@ -709,7 +710,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose, carryTempK }: Props
                   onClick={() => setModalSection('lab')}
                   className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                     modalSection === 'lab'
-                      ? 'bg-accent text-slate-950 shadow-sm'
+                      ? 'bg-accent text-[var(--on-accent)] shadow-sm'
                       : 'text-muted hover:text-text hover:bg-panel/60'
                   }`}
                 >
@@ -1357,7 +1358,7 @@ export function QuantumPeriodicTableModal({ isOpen, onClose, carryTempK }: Props
                                 type="button"
                                 aria-label={`Remove ${item.name} from tray`}
                                 onClick={() => setTrayItems((items) => items.filter((i) => i.id !== item.id))}
-                                className="ml-0.5 text-muted hover:text-text"
+                                className="ml-0.5 grid h-8 w-8 place-items-center rounded-md text-muted hover:text-text"
                               >
                                 <X size={13} aria-hidden="true" />
                               </button>
