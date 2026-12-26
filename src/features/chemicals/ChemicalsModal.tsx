@@ -31,6 +31,7 @@ import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
 import { atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, clampAtomZoom } from '../../lib/atomZoom.ts'
 import { mixtureSceneOf, REPRESENTATIVE_FRAGMENT_IDS, sceneSharedPairs, type MixtureScene } from '../../lib/mixtureStructures.ts'
 import { LearnSection } from './LearnSection.tsx'
+import { PhSimulator } from './PhSimulator.tsx'
 import { CompoundScienceTabs, ScientificMethodSection } from './ScientificMethodSection.tsx'
 import { LEARN_SECTIONS } from './learnLessons.ts'
 
@@ -2166,25 +2167,7 @@ export function ChemicalsModal({ isOpen, onClose }: { isOpen: boolean; onClose: 
           <LearnSection onBack={backFromLearn} onOpenEntry={openEntryFromLearn} />
         ) : (
         <div className="mx-auto w-full max-w-[1600px] px-4 pb-10 sm:px-6">
-        {/* Simple pH scale for beginners */}
-        <div className="mt-4 rounded-xl border border-line bg-panel p-3.5" aria-label="Simple pH scale">
-          <div
-            className="h-3 rounded-full"
-            style={{
-              background:
-                'linear-gradient(to right, #f43f5e 0%, #fb923c 25%, #facc15 42%, #4ade80 50%, #38bdf8 65%, #818cf8 82%, #a78bfa 100%)',
-            }}
-            aria-hidden="true"
-          />
-          <div className="mt-1.5 flex justify-between text-[0.7rem] font-bold text-muted">
-            <span>0 · Very acidic</span>
-            <span>7 · About neutral</span>
-            <span>14 · Very alkaline</span>
-          </div>
-          <p className="mt-1 text-xs text-muted">
-            For a solution in water at about room temperature, pH below 7 is acidic and above 7 is alkaline. Exact pH depends on concentration (how much is dissolved) and temperature — concentration is not the same as acid/base strength — so cards give approximate ranges.
-          </p>
-        </div>
+        <PhSimulator />
 
         <p className="mt-3 rounded-lg border border-rose-400/40 bg-rose-400/10 p-3 text-xs leading-relaxed text-muted">
           <strong className="font-semibold text-text">Major known acids:</strong> chemistry has thousands
