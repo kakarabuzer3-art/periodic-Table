@@ -1519,45 +1519,165 @@ function CompositionDetail({ entry }: { entry: ChemicalEntry }) {
 }
 
 /**
- * Pick/drop to the Chemistry Lab (v7.57.5), like the Quantum Table element
- * specimen: drag the card/detail chip, or tap Send to Lab — a fresh Lab
- * bench opens with the chemical already in the tray. Only 6 chemicals have
- * a real Lab reaction today; the rest are labelled honestly, never faked.
+ * Pick/drop to the Chemistry Lab — ONLY inside View Detail (v7.57.6,
+ * Abuzer correction: cards stay clean, no card button/drag/labels).
+ * Smart settings like Quantum Lab Measure: real state, amount + correct
+ * unit, concentration for solutions, a draggable specimen chip carrying
+ * the chosen amount, and Send to Lab with amount/conc in the link.
+ * Only 6 chemicals have a real Lab reaction today; the rest are labelled
+ * honestly and no state/amount is invented for them.
  */
-function SendToLab({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean }) {
+function LabPickDrop({ entry }: { entry: ChemicalEntry }) {
   const support = labSupportOf(entry.id)
+  const [amountText, setAmountText] = useState(String(support?.defaultAmount ?? ''))
+  const [conc, setConc] = useState(support?.concentration ?? support?.concentrationOptions?.[0])
+  const amount = Number(amountText)
+  const amountValid = support !== null && Number.isFinite(amount) && amount > 0
+  const options = amountValid ? { amount, concentration: conc } : {}
+  const presets =
+    support?.unit === 'mL' ? [10, 25, 50, 100]
+    : support?.unit === 'g' ? [0.4, 1, 5, 10]
+    : support?.unit === 'mol' ? [0.001, 0.005, 0.01, 0.05]
+    : []
   return (
-    <div className={detailed ? 'mt-4 flex flex-wrap items-center gap-2.5' : 'flex flex-wrap items-center gap-2'}>
-      <a
-        href={labSendUrl(entry.id)}
-        target="_blank"
-        rel="noopener noreferrer"
-        draggable
-        onDragStart={(ev) => setLabChemicalDragData(ev.dataTransfer, entry)}
-        aria-label={`Send ${entry.name} to Chemistry Lab`}
-        title="Drag me to the Lab, or tap to open the Lab with this chemical in the tray"
-        className="inline-flex min-h-11 cursor-grab items-center gap-1.5 rounded-full border border-teal-300/60 bg-teal-400/15 px-3.5 text-sm font-bold text-text transition-colors hover:bg-teal-400/25 focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing"
-      >
-        <FlaskConical size={15} aria-hidden="true" /> Send to Lab
-      </a>
+    <section
+      aria-label={`Pick and drop ${entry.name} into the Chemistry Lab`}
+      className="mt-4 rounded-xl border border-teal-300/50 bg-teal-400/10 p-4 text-sm leading-relaxed text-muted"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="flex items-center gap-1.5 font-bold text-text">
+          <FlaskConical size={16} aria-hidden="true" /> Pick / drop into Chemistry Lab
+        </h4>
+        {support ? (
+          <span className="rounded-full border border-teal-300/60 bg-teal-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">
+            Lab ready · {support.state}
+          </span>
+        ) : (
+          <span className="rounded-full border border-amber-400/60 bg-amber-400/15 px-2 py-0.5 text-[0.68rem] font-bold text-text">
+            Lab reaction not built yet
+          </span>
+        )}
+      </div>
       {support ? (
-        <span className="text-xs font-semibold text-muted">
-          Lab ready · {support.state} · {support.defaultAmount} {support.unit}
-          {support.concentration ? ` · ${support.concentration} M` : ''} in tray
-        </span>
+        <>
+          <p className="mt-1 text-xs">
+            Measure it like the Quantum Table: {entry.name} is a {support.state}, so it is
+            measured in {support.unit}
+            {support.concentrationOptions ? ' with a concentration' : ''}. Set the amount,
+            then drag the specimen chip to the Lab tray — or tap Send to Lab.
+          </p>
+          <div className="mt-3 flex flex-wrap items-end gap-2.5">
+            <label className="block">
+              <span className="mb-1 block text-xs font-bold text-text">Amount</span>
+              <span className="flex items-center gap-1.5">
+                <input
+                  aria-label={`${entry.name} amount for Lab`}
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputMode="decimal"
+                  value={amountText}
+                  onChange={(ev) => setAmountText(ev.target.value)}
+                  aria-invalid={!amountValid}
+                  className="h-11 w-28 rounded-lg border border-line bg-panel px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none"
+                />
+                <span className="font-mono text-sm font-bold text-text">{support.unit}</span>
+              </span>
+            </label>
+            {support.concentrationOptions && (
+              <label className="block">
+                <span className="mb-1 block text-xs font-bold text-text">Concentration</span>
+                <select
+                  aria-label={`${entry.name} concentration for Lab`}
+                  value={conc}
+                  onChange={(ev) => setConc(Number(ev.target.value))}
+                  className="h-11 rounded-lg border border-line bg-panel px-3 font-mono text-sm font-bold text-text focus:border-accent focus:outline-none"
+                >
+                  {support.concentrationOptions.map((c) => (
+                    <option key={c} value={c}>{c} M</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <span className="flex flex-wrap gap-1.5" aria-label="Quick amounts">
+              {presets.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setAmountText(String(preset))}
+                  aria-pressed={amount === preset}
+                  className="min-h-11 rounded-full border border-line bg-panel-2 px-3 font-mono text-xs font-bold text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  {preset} {support.unit}
+                </button>
+              ))}
+            </span>
+          </div>
+          {!amountValid && (
+            <p role="alert" className="mt-2 text-xs font-semibold text-amber-500">
+              Set an amount above 0 {support.unit} first — the Lab tray needs a real amount.
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            <span
+              draggable={amountValid}
+              onDragStart={(ev) => setLabChemicalDragData(ev.dataTransfer, entry, options)}
+              role="img"
+              aria-label={`Drag specimen: ${entry.name}, ${amountValid ? amount : 'no'} ${support.unit}${conc ? `, ${conc} M` : ''}, ${support.state}. Or use Send to Lab.`}
+              title="Drag this specimen chip onto the Chemistry Lab tray"
+              className={`inline-flex min-h-11 select-none items-center gap-1.5 rounded-full border border-dashed border-teal-300/70 bg-panel px-3.5 text-sm font-bold text-text ${amountValid ? 'cursor-grab active:cursor-grabbing' : 'opacity-50'}`}
+            >
+              ⠿ {entry.formula ?? entry.name} · {amountValid ? amount : '—'} {support.unit}
+              {conc ? ` · ${conc} M` : ''}
+            </span>
+            <a
+              href={labSendUrl(entry.id, options)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Send ${entry.name} to Chemistry Lab`}
+              aria-disabled={!amountValid}
+              onClick={(ev) => { if (!amountValid) ev.preventDefault() }}
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border border-teal-300/60 bg-teal-400/20 px-4 text-sm font-bold text-text transition-colors hover:bg-teal-400/30 focus-visible:outline-2 focus-visible:outline-accent ${amountValid ? '' : 'opacity-50'}`}
+            >
+              <FlaskConical size={15} aria-hidden="true" /> Send to Lab
+            </a>
+            <span className="text-xs">
+              Opens a fresh Lab bench with this exact amount in the tray, ready to drop
+              into the {support.state === 'gas' ? 'gas chamber' : 'beaker'}.
+            </span>
+          </div>
+        </>
       ) : (
-        <span className="text-xs font-semibold text-amber-500">
-          Lab reaction not built yet — Lab will say so honestly
-        </span>
+        <>
+          <p className="mt-1 text-xs">
+            Honest limit: the Lab engine does not understand {entry.name} yet, so no
+            state, amount or reaction is invented here. You can still send it — the Lab
+            will say the same honestly and add nothing fake.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            <span
+              draggable
+              onDragStart={(ev) => setLabChemicalDragData(ev.dataTransfer, entry)}
+              role="img"
+              aria-label={`Drag specimen: ${entry.name}. Lab reaction not built yet.`}
+              title="Drag this specimen chip onto the Chemistry Lab tray"
+              className="inline-flex min-h-11 cursor-grab select-none items-center gap-1.5 rounded-full border border-dashed border-amber-400/70 bg-panel px-3.5 text-sm font-bold text-text active:cursor-grabbing"
+            >
+              ⠿ {entry.formula ?? entry.name}
+            </span>
+            <a
+              href={labSendUrl(entry.id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Send ${entry.name} to Chemistry Lab`}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-teal-300/60 bg-teal-400/20 px-4 text-sm font-bold text-text transition-colors hover:bg-teal-400/30 focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <FlaskConical size={15} aria-hidden="true" /> Send to Lab
+            </a>
+          </div>
+        </>
       )}
-      {detailed && (
-        <span className="w-full text-xs text-muted">
-          Drag this button onto the Lab tray, or tap it: the Lab opens fresh
-          with {entry.name} picked for you. Then set the amount and drop it
-          into the beaker.
-        </span>
-      )}
-    </div>
+    </section>
   )
 }
 
@@ -1571,15 +1691,11 @@ const ChemicalCard = memo(function ChemicalCard({
   const sectionLabel = CHEMICAL_SECTIONS.find((s) => s.id === entry.section)?.label ?? entry.section
   return (
     <article
-      draggable
-      onDragStart={(ev) => setLabChemicalDragData(ev.dataTransfer, entry)}
-      title={`Drag ${entry.name} to the Chemistry Lab tray`}
       className="flex flex-col rounded-xl border border-line bg-panel transition-colors hover:border-accent/60"
       style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 300px' }}
     >
       <button
         type="button"
-        draggable={false}
         aria-label={`${entry.name} — view detail`}
         onClick={() => onOpen(entry)}
         className="flex w-full flex-1 flex-col p-4 pb-2 text-left focus-visible:outline-2 focus-visible:outline-accent"
@@ -1622,9 +1738,6 @@ const ChemicalCard = memo(function ChemicalCard({
           View detail <ArrowRight size={15} aria-hidden="true" />
         </span>
       </button>
-      <div className="border-t border-line/60 px-4 py-2.5">
-        <SendToLab entry={entry} />
-      </div>
     </article>
   )
 })
@@ -1877,7 +1990,7 @@ function DetailPage({
           )}
         </p>
         {badges}
-        <SendToLab entry={entry} detailed />
+        <LabPickDrop key={entry.id} entry={entry} />
         <section className="mt-5 rounded-xl border border-accent/40 bg-accent/10 p-5 text-sm leading-relaxed text-muted" aria-label="In simple words">
           <h4 className="font-bold text-text">In simple words</h4>
           <p className="mt-1">
