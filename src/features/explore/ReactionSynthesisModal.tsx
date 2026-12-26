@@ -492,9 +492,9 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
               <Atom size={21} aria-hidden="true" />
             </div>
             <div>
-              <h1 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
+              <h2 id={headingId} className="text-lg font-bold leading-none sm:text-xl text-text">
                 Reaction Lab — v7.13 Real World + Balancer
-              </h1>
+              </h2>
               <p className="mt-0.5 text-xs text-muted">
                 Pick 2 to 10 elements from the table. Weigh them on the digital scale, heat them on the burner, and see
                 what they make — in simple words. Open Live Testing to see them in 3D, full screen.
@@ -512,7 +512,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
         </button>
       </header>
 
-      <main className="mx-auto w-full max-w-[1720px] flex-1 px-4 py-5 sm:px-6">
+      <div className="mx-auto w-full max-w-[1720px] flex-1 px-4 py-5 sm:px-6">
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_29rem]">
           {/* LEFT: Step 1 — pick elements, in periodic-table shape.
               v4.1: sticky on wide screens, so scrolling down to the
@@ -599,7 +599,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                         type="button"
                         onClick={() => updateCount(r.element.number, -1)}
                         aria-label={`Decrease ${r.element.name} count`}
-                        className="ml-1 grid h-5 w-5 place-items-center rounded bg-panel hover:text-emerald-300"
+                        className="ml-1 grid h-8 w-8 place-items-center rounded bg-panel hover:text-emerald-300"
                       >
                         <Minus size={11} aria-hidden="true" />
                       </button>
@@ -610,7 +610,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                         title={r.count >= 10 ? 'Maximum 10 of one element in this lab' : undefined}
                         onClick={() => updateCount(r.element.number, 1)}
                         aria-label={`Increase ${r.element.name} count`}
-                        className="grid h-5 w-5 place-items-center rounded bg-panel hover:text-emerald-300 disabled:opacity-40"
+                        className="grid h-8 w-8 place-items-center rounded bg-panel hover:text-emerald-300 disabled:opacity-40"
                       >
                         <Plus size={11} aria-hidden="true" />
                       </button>
@@ -618,7 +618,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
                         type="button"
                         onClick={() => updateCount(r.element.number, -r.count)}
                         aria-label={`Remove ${r.element.name}`}
-                        className="ml-0.5 text-muted hover:text-rose-400"
+                        className="ml-0.5 grid h-8 w-8 place-items-center text-muted hover:text-rose-400"
                       >
                         <Trash2 size={12} aria-hidden="true" />
                       </button>
@@ -840,7 +840,7 @@ export function ReactionSynthesisModal({ isOpen, onClose }: Props) {
             </div>
           </aside>
         </div>
-      </main>
+      </div>
 
       {/* Phase 2 full-screen 3D lab — lazy, so Three.js loads only when opened. */}
       {phase2Open && (
