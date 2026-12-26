@@ -533,4 +533,27 @@ describe('performance paging + detail page mode', () => {
       expect(screen.getByRole('button', { name: /Switch to Bases section \(79 entries\)/i })).toBeVisible()
     } finally { restoreIO() }
   })
+
+  it('card and detail Send to Lab: HCl lab-ready deep link, sulfuric honest label (v7.57.5)', async () => {
+    const user = userEvent.setup()
+    render(<ChemicalsModal isOpen onClose={() => {}} />)
+    await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'hydrochloric')
+    const send = screen.getByRole('link', { name: /Send Hydrochloric acid to Chemistry Lab/i })
+    expect(send).toHaveAttribute('href', 'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid')
+    expect(send).toHaveAttribute('target', '_blank')
+    expect(screen.getByText(/Lab ready · liquid · 25 mL · 0\.1 M in tray/i)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /Hydrochloric acid — view detail/i }))
+    const page = screen.getByLabelText(/Hydrochloric acid detail page/i)
+    expect(within(page).getByRole('link', { name: /Send Hydrochloric acid to Chemistry Lab/i })).toBeVisible()
+    expect(within(page).getByText(/Drag this button onto the Lab tray/i)).toBeVisible()
+  })
+
+  it('unsupported chemical still sends but is labelled not built yet (v7.57.5)', async () => {
+    const user = userEvent.setup()
+    render(<ChemicalsModal isOpen onClose={() => {}} />)
+    await user.type(screen.getByLabelText(/Search acids, bases and chemicals/i), 'sulfuric acid')
+    const send = screen.getByRole('link', { name: /Send Sulfuric acid to Chemistry Lab/i })
+    expect(send).toHaveAttribute('href', 'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=sulfuric-acid')
+    expect(screen.getAllByText(/Lab reaction not built yet/i).length).toBeGreaterThan(0)
+  })
 })

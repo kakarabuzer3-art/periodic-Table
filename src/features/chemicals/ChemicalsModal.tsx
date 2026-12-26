@@ -30,6 +30,7 @@ import {
 import { CHEMICAL_PHOTOS } from '../../data/chemicalPhotosData.ts'
 import { atomFitScale, atomPanLimit, clampAtomPan, atomZoomDoubleTap, atomZoomFromWheel, atomZoomIn, atomZoomOut, clampAtomZoom } from '../../lib/atomZoom.ts'
 import { mixtureSceneOf, REPRESENTATIVE_FRAGMENT_IDS, sceneSharedPairs, type MixtureScene } from '../../lib/mixtureStructures.ts'
+import { labSendUrl, labSupportOf, setLabChemicalDragData } from '../../lib/labChemical.ts'
 import { LearnSection } from './LearnSection.tsx'
 import { PhSimulator } from './PhSimulator.tsx'
 import { CompoundScienceTabs, ScientificMethodSection } from './ScientificMethodSection.tsx'
@@ -1517,6 +1518,49 @@ function CompositionDetail({ entry }: { entry: ChemicalEntry }) {
   )
 }
 
+/**
+ * Pick/drop to the Chemistry Lab (v7.57.5), like the Quantum Table element
+ * specimen: drag the card/detail chip, or tap Send to Lab — a fresh Lab
+ * bench opens with the chemical already in the tray. Only 6 chemicals have
+ * a real Lab reaction today; the rest are labelled honestly, never faked.
+ */
+function SendToLab({ entry, detailed }: { entry: ChemicalEntry; detailed?: boolean }) {
+  const support = labSupportOf(entry.id)
+  return (
+    <div className={detailed ? 'mt-4 flex flex-wrap items-center gap-2.5' : 'flex flex-wrap items-center gap-2'}>
+      <a
+        href={labSendUrl(entry.id)}
+        target="_blank"
+        rel="noopener noreferrer"
+        draggable
+        onDragStart={(ev) => setLabChemicalDragData(ev.dataTransfer, entry)}
+        aria-label={`Send ${entry.name} to Chemistry Lab`}
+        title="Drag me to the Lab, or tap to open the Lab with this chemical in the tray"
+        className="inline-flex min-h-11 cursor-grab items-center gap-1.5 rounded-full border border-teal-300/60 bg-teal-400/15 px-3.5 text-sm font-bold text-text transition-colors hover:bg-teal-400/25 focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing"
+      >
+        <FlaskConical size={15} aria-hidden="true" /> Send to Lab
+      </a>
+      {support ? (
+        <span className="text-xs font-semibold text-muted">
+          Lab ready · {support.state} · {support.defaultAmount} {support.unit}
+          {support.concentration ? ` · ${support.concentration} M` : ''} in tray
+        </span>
+      ) : (
+        <span className="text-xs font-semibold text-amber-500">
+          Lab reaction not built yet — Lab will say so honestly
+        </span>
+      )}
+      {detailed && (
+        <span className="w-full text-xs text-muted">
+          Drag this button onto the Lab tray, or tap it: the Lab opens fresh
+          with {entry.name} picked for you. Then set the amount and drop it
+          into the beaker.
+        </span>
+      )}
+    </div>
+  )
+}
+
 const ChemicalCard = memo(function ChemicalCard({
   entry,
   onOpen,
@@ -1527,14 +1571,18 @@ const ChemicalCard = memo(function ChemicalCard({
   const sectionLabel = CHEMICAL_SECTIONS.find((s) => s.id === entry.section)?.label ?? entry.section
   return (
     <article
-      className="rounded-xl border border-line bg-panel transition-colors hover:border-accent/60"
-      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 260px' }}
+      draggable
+      onDragStart={(ev) => setLabChemicalDragData(ev.dataTransfer, entry)}
+      title={`Drag ${entry.name} to the Chemistry Lab tray`}
+      className="flex flex-col rounded-xl border border-line bg-panel transition-colors hover:border-accent/60"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 300px' }}
     >
       <button
         type="button"
+        draggable={false}
         aria-label={`${entry.name} — view detail`}
         onClick={() => onOpen(entry)}
-        className="flex h-full w-full flex-col p-4 text-left focus-visible:outline-2 focus-visible:outline-accent"
+        className="flex w-full flex-1 flex-col p-4 pb-2 text-left focus-visible:outline-2 focus-visible:outline-accent"
       >
         <span className="block text-base font-bold text-text">{entry.name}</span>
         <span className="mt-0.5 block text-sm text-muted">
@@ -1574,6 +1622,9 @@ const ChemicalCard = memo(function ChemicalCard({
           View detail <ArrowRight size={15} aria-hidden="true" />
         </span>
       </button>
+      <div className="border-t border-line/60 px-4 py-2.5">
+        <SendToLab entry={entry} />
+      </div>
     </article>
   )
 })
@@ -1826,6 +1877,7 @@ function DetailPage({
           )}
         </p>
         {badges}
+        <SendToLab entry={entry} detailed />
         <section className="mt-5 rounded-xl border border-accent/40 bg-accent/10 p-5 text-sm leading-relaxed text-muted" aria-label="In simple words">
           <h4 className="font-bold text-text">In simple words</h4>
           <p className="mt-1">
