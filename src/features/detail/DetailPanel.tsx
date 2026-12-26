@@ -135,7 +135,7 @@ export function DetailPanel({
   const sourceName = (id: string) => datasetMeta.sources.find((s) => s.id === id)?.name ?? id
 
   return (
-    <article data-cat={e.category} aria-labelledby={headingId} className="p-3.5 sm:p-4">
+    <article data-cat={e.category} aria-labelledby={variant === 'panel' ? headingId : undefined} aria-label={variant === 'panel' ? undefined : e.name} className="p-3.5 sm:p-4">
       {variant === 'panel' && (
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <button
