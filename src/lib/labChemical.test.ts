@@ -16,7 +16,7 @@ const byId = (id: string) => {
   return entry
 }
 
-describe('send chemical to Lab (v7.57.5)', () => {
+describe('send chemical to Lab from View Detail (v7.57.6)', () => {
   it('maps exactly the Lab-supported chemicals, all real entry ids', () => {
     expect(Object.keys(LAB_SUPPORTED).sort()).toEqual([
       'acetic-acid',
@@ -47,10 +47,19 @@ describe('send chemical to Lab (v7.57.5)', () => {
     expect(payload.defaultAmount).toBeNull()
   })
 
-  it('deep link is the fresh Lab bench with the chemical id', () => {
+  it('deep link is the fresh Lab bench with chemical, chosen amount and conc', () => {
     expect(labSendUrl('hydrochloric-acid')).toBe(
       'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid',
     )
+    expect(labSendUrl('hydrochloric-acid', { amount: 50, concentration: 1 })).toBe(
+      'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid&amount=50&conc=1',
+    )
+    // Invalid amounts never ride along.
+    expect(labSendUrl('hydrochloric-acid', { amount: 0, concentration: -1 })).toBe(
+      'https://chemistry-beaker-lab.vercel.app/?fresh=1&chemical=hydrochloric-acid',
+    )
+    expect(labSupportOf('hydrochloric-acid')?.concentrationOptions).toEqual([0.1, 1])
+    expect(labSupportOf('sodium-hydroxide')?.concentrationOptions).toBeUndefined()
   })
 
   it('drag payload carries the chemical MIME plus a URL fallback', () => {
@@ -59,7 +68,7 @@ describe('send chemical to Lab (v7.57.5)', () => {
       setData: (type: string, value: string) => store.set(type, value),
       effectAllowed: 'none',
     } as unknown as DataTransfer
-    setLabChemicalDragData(dt, byId('hydrochloric-acid'))
+    setLabChemicalDragData(dt, byId('hydrochloric-acid'), { amount: 50, concentration: 1 })
     const payload = JSON.parse(store.get(LAB_CHEMICAL_MIME) ?? '{}') as Record<string, unknown>
     expect(payload).toMatchObject({
       schema: 1,
@@ -68,8 +77,10 @@ describe('send chemical to Lab (v7.57.5)', () => {
       labReady: true,
       labId: 'hcl',
       unit: 'mL',
+      amount: 50,
+      concentration: 1,
     })
-    expect(store.get('text/plain')).toContain('chemical=hydrochloric-acid')
+    expect(store.get('text/plain')).toContain('chemical=hydrochloric-acid&amount=50&conc=1')
     expect(dt.effectAllowed).toBe('copy')
   })
 })
