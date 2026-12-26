@@ -19,6 +19,7 @@
   --backdrop-bg: rgb(4 8 14 / 0.76);
   --surface-glow: radial-gradient(ellipse 80% 42% at 50% -8%, rgb(56 189 248 / 0.12), transparent 70%);
   --card-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.55);
+  --on-accent: #082f49;
   --tile-hover-shadow: 0 8px 20px -4px rgb(0 0 0 / 0.6), 0 0 18px -4px color-mix(in oklab, var(--cat, #38bdf8) 45%, transparent);
 }
 
@@ -32,6 +33,7 @@
   --color-muted: #475569;
   --color-warn: #b45309;
   --color-accent: #0369a1;
+  --on-accent: #ffffff;
   --ring-focus: #0f172a;
   --backdrop-bg: rgb(15 23 42 / 0.45);
   --surface-glow: radial-gradient(ellipse 80% 42% at 50% -8%, rgb(2 132 199 / 0.08), transparent 70%);
@@ -43,29 +45,29 @@
    labels use hardcoded dark-theme palette classes (emerald-200/300 text
    on near-black tints), which wash out on the light panel. In light
    theme only, map them to deep readable shades on pale tints. */
-:root[data-theme='light'] .reaction-lab .text-emerald-200,
-:root[data-theme='light'] .reaction-lab .text-emerald-300 { color: #047857; }
-:root[data-theme='light'] .reaction-lab .text-amber-200,
-:root[data-theme='light'] .reaction-lab .text-amber-300,
-:root[data-theme='light'] .reaction-lab .text-amber-400 { color: #b45309; }
-:root[data-theme='light'] .reaction-lab .text-rose-200,
-:root[data-theme='light'] .reaction-lab .text-rose-300,
-:root[data-theme='light'] .reaction-lab .text-rose-400 { color: #be123c; }
-:root[data-theme='light'] .reaction-lab .text-sky-200,
-:root[data-theme='light'] .reaction-lab .text-sky-300 { color: #0369a1; }
-:root[data-theme='light'] .reaction-lab .text-purple-300 { color: #7e22ce; }
-:root[data-theme='light'] .reaction-lab .bg-emerald-950\/20,
-:root[data-theme='light'] .reaction-lab .bg-emerald-950\/25,
-:root[data-theme='light'] .reaction-lab .bg-emerald-950\/30 { background-color: #d1fae5; }
-:root[data-theme='light'] .reaction-lab .bg-rose-950\/20,
-:root[data-theme='light'] .reaction-lab .bg-rose-950\/25,
-:root[data-theme='light'] .reaction-lab .bg-rose-950\/30 { background-color: #ffe4e6; }
-:root[data-theme='light'] .reaction-lab .bg-sky-950\/20,
-:root[data-theme='light'] .reaction-lab .bg-sky-950\/30 { background-color: #e0f2fe; }
-:root[data-theme='light'] .reaction-lab .bg-purple-950\/30 { background-color: #f3e8ff; }
-:root[data-theme='light'] .reaction-lab .border-emerald-300,
-:root[data-theme='light'] .reaction-lab .border-emerald-400 { border-color: #059669; }
-:root[data-theme='light'] .reaction-lab .border-sky-400 { border-color: #0284c7; }
+:root[data-theme='light'] .text-emerald-200,
+:root[data-theme='light'] .text-emerald-300 { color: #047857; }
+:root[data-theme='light'] .text-amber-200,
+:root[data-theme='light'] .text-amber-300,
+:root[data-theme='light'] .text-amber-400 { color: #b45309; }
+:root[data-theme='light'] .text-rose-200,
+:root[data-theme='light'] .text-rose-300,
+:root[data-theme='light'] .text-rose-400 { color: #be123c; }
+:root[data-theme='light'] .text-sky-200,
+:root[data-theme='light'] .text-sky-300 { color: #0369a1; }
+:root[data-theme='light'] .text-purple-300 { color: #7e22ce; }
+:root[data-theme='light'] .bg-emerald-950\/20,
+:root[data-theme='light'] .bg-emerald-950\/25,
+:root[data-theme='light'] .bg-emerald-950\/30 { background-color: #d1fae5; }
+:root[data-theme='light'] .bg-rose-950\/20,
+:root[data-theme='light'] .bg-rose-950\/25,
+:root[data-theme='light'] .bg-rose-950\/30 { background-color: #ffe4e6; }
+:root[data-theme='light'] .bg-sky-950\/20,
+:root[data-theme='light'] .bg-sky-950\/30 { background-color: #e0f2fe; }
+:root[data-theme='light'] .bg-purple-950\/30 { background-color: #f3e8ff; }
+:root[data-theme='light'] .border-emerald-300,
+:root[data-theme='light'] .border-emerald-400 { border-color: #059669; }
+:root[data-theme='light'] .border-sky-400 { border-color: #0284c7; }
 
 html,
 body,
@@ -258,7 +260,7 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; display: 
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.3rem 0.6rem;
+  padding: 0.45rem 0.7rem; min-height: 2rem;
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-panel);
@@ -477,7 +479,9 @@ dialog.sheet::backdrop { background: var(--backdrop-bg); backdrop-filter: blur(4
 
 /* Chemicals 3D fullscreen (v7.29.0): canvas fills the fullscreen wrap,
    model centred — no half-black. Beats the fixed sm: height. */
-.atom-wrap:fullscreen { background: #020617; overflow-y: auto; }
+.atom-wrap:fullscreen { background: #020617; overflow-y: auto; color: #eef3fb; }
+.atom-wrap:fullscreen .text-text { color: #eef3fb; }
+.atom-wrap:fullscreen .text-muted { color: #cbd5e1; }
 .atom-wrap:fullscreen .atom-canvas { flex: 1 1 auto; min-height: 240px; width: 100%; }
 
 /* While the Heat Dimmer scrubs, tile transitions/gradients are the hang:
@@ -489,3 +493,7 @@ html[data-scrubbing='true'] .tile { transition: none !important; box-shadow: non
 @media (pointer: coarse) {
   input, select, textarea { font-size: 16px; }
 }
+
+/* Range thumbs: appearance-none tracks need an explicit visible thumb. */
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 999px; background: var(--color-accent); border: 2px solid var(--color-panel); box-shadow: 0 1px 6px rgb(0 0 0 / 0.45); cursor: pointer; }
+input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius: 999px; background: var(--color-accent); border: 2px solid var(--color-panel); cursor: pointer; }

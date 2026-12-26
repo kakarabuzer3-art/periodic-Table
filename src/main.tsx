@@ -13,10 +13,11 @@ import('./App.tsx')
     console.error(error)
     root.render(
       <main role="alert" className="mx-auto mt-16 max-w-xl rounded-xl border border-line bg-panel p-6">
-        <h1 className="text-xl font-bold">The element data could not be loaded</h1>
+        <h1 className="text-xl font-bold">The app could not be loaded</h1>
         <p className="mt-2 text-sm text-muted">
-          The dataset failed validation, so nothing is shown rather than showing wrong science. Details are in the browser console.
+          A file may have failed to download, or a new version was deployed while this tab was open. Reloading usually fixes it.
         </p>
+        <button type="button" onClick={() => window.location.reload()} className="mt-4 min-h-11 rounded-xl bg-accent px-5 py-3 font-semibold text-[var(--on-accent)]">Reload</button>
       </main>,
     )
   })
