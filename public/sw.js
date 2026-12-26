@@ -8,14 +8,14 @@
  * - Other same-origin GETs (icons, manifest): stale-while-revalidate.
  * Cross-origin requests (photos, FX rates) are never cached here.
  */
-const CACHE = 'periodic-table-v3'
+const CACHE = 'periodic-table-v4'
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE)
-      await cache.addAll(SHELL)
+      await Promise.allSettled(SHELL.map((u) => cache.add(u))) // one missing icon must not kill offline
       // The main JS/CSS loaded before this worker took control, so precache
       // the hashed assets the shell HTML points at — otherwise an offline
       // reload gets the page but not the app.
@@ -79,7 +79,7 @@ self.addEventListener('fetch', (event) => {
           // the home shell.
           if (response.ok) {
             const copy = response.clone()
-            caches.open(CACHE).then((cache) => cache.put(url.pathname, copy))
+            caches.open(CACHE).then((cache) => cache.put(url.pathname, copy).catch(() => {}))
           }
           return response
         })
@@ -96,7 +96,7 @@ self.addEventListener('fetch', (event) => {
           fetch(request).then((response) => {
             if (response.ok) {
               const copy = response.clone()
-              caches.open(CACHE).then((cache) => cache.put(request, copy))
+              caches.open(CACHE).then((cache) => cache.put(request, copy).catch(() => {}))
             }
             return response
           }),
@@ -111,7 +111,7 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone()
-            caches.open(CACHE).then((cache) => cache.put(request, copy))
+            caches.open(CACHE).then((cache) => cache.put(request, copy).catch(() => {}))
           }
           return response
         })
